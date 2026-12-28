@@ -252,6 +252,7 @@
       "name": "@learning/playground",
       "dependencies": {
         "@eslint/js": "catalog:",
+        "@fortawesome/free-solid-svg-icons": "catalog:",
         "@learning/components": "workspace:*",
         "@learning/core": "workspace:*",
         "@learning/exercises": "workspace:*",

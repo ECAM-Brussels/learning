@@ -1,7 +1,7 @@
 import { cn, Spinner } from '@learning/components'
 import type { AnswerStore } from '@learning/core'
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
-import { checkPage } from './check'
+import { checkPage, checkStepFile } from './check'
 import { PageSpinner } from './Loading'
 import type { FunctionBody } from './module'
 import { compilePage } from './parse.remote'
@@ -14,7 +14,7 @@ import {
   type ServerCall,
   type ToFrame,
 } from './protocol'
-import { wholeFirstLine, type Compiled, type Issue, type Node } from './tree'
+import { wholeFirstLine, type Compiled, type Issue, type Node, type StepFile } from './tree'
 
 /** How long the page waits once its source stops changing before compiling it again, in milliseconds. */
 const DELAY = 300
@@ -33,6 +33,9 @@ const failure = (error: unknown): Compiled => ({
   ],
 })
 
+/** What the frame runs: a page, and the modules of its `.step` files, by the name it imports them under. */
+export type PageCode = { page: FunctionBody; files: Record<string, FunctionBody> }
+
 /** A page's source as the playground reads it, a moment after each change: what it runs, and what is wrong in it. */
 export type PageReading = {
   /** Whether the page has been read once. */
@@ -40,37 +43,50 @@ export type PageReading = {
   /** Whether the source, since it last stopped changing, waits to be read by the server. */
   reading: () => boolean
   /** The code of the last source that compiled, the same object until the code changes. */
-  page: () => FunctionBody | undefined
+  code: () => PageCode | undefined
   /** The tree of the last source that could be read. */
   nodes: () => readonly Node[]
+  /** What is wrong in the page, and in its files (`file`). */
   issues: () => Issue[]
+  /** The TypeScript each `.step` file compiles to, by its name, as the last one that could be read (`typescript.ts`). */
+  declarations: () => Record<string, string>
 }
 
+const NO_FILES: StepFile[] = []
+
+type Project = { source: string; files: readonly StepFile[] }
+
 /**
- * Compiles a page's source on the server, again a moment after it stops changing,
- * and checks what the compiler doesn't (`check.ts`): with `compile`, a source of another language, such as a `.step` file.
- * The editor underlines its issues, and the preview runs its code.
+ * Compiles a page's source and its `.step` files on the server, again a moment after they stop changing,
+ * and checks what the compiler doesn't (`check.ts`).
+ * The editors underline their issues, and the preview runs their code.
  */
 export function readPage(
   source: () => string,
-  compile: (source: string) => Promise<Compiled> = compilePage,
+  files: () => readonly StepFile[] = () => NO_FILES,
 ): PageReading {
   // The first source is read at once; the effect below follows the next ones.
-  const [settled, setSettled] = createSignal(untrack(source), { name: 'playground-settled-source' })
-  createEffect(source, (next) => {
-    const timer = setTimeout(() => setSettled(next), DELAY)
-    return () => clearTimeout(timer)
-  })
+  const [settled, setSettled] = createSignal<Project>(
+    untrack(() => ({ source: source(), files: files() })),
+    { name: 'playground-settled-source' },
+  )
+  createEffect(
+    () => ({ source: source(), files: files() }),
+    (next) => {
+      const timer = setTimeout(() => setSettled(next), DELAY)
+      return () => clearTimeout(timer)
+    },
+  )
 
   const [compiled, setCompiled] = createSignal<Compiled | undefined>(undefined, {
     name: 'playground-compiled',
   })
-  const [read, setRead] = createSignal<string | undefined>(undefined, {
+  const [read, setRead] = createSignal<Project | undefined>(undefined, {
     name: 'playground-read-source',
   })
   createEffect(settled, (text) => {
     let current = true
-    compile(text).then(
+    compilePage(text.source, [...text.files]).then(
       (result) => {
         if (!current) return
         setCompiled(result)
@@ -87,12 +103,32 @@ export function readPage(
     }
   })
 
-  const page = createMemo(
-    (previous: FunctionBody | undefined) => {
-      const next = compiled()?.page
-      return next && next.body !== previous?.body ? next : previous
+  /** The files of the last project the server read, whose names its issues and code go with. */
+  const readFiles = () => read()?.files ?? NO_FILES
+  const code = createMemo(
+    (previous: PageCode | undefined) => {
+      const read = compiled()
+      if (!read?.page) return previous
+      const next = { page: read.page, files: read.modules ?? {} }
+      return JSON.stringify(next) === JSON.stringify(previous) ? previous : next
     },
-    { name: 'playground-page' },
+    { name: 'playground-code' },
+  )
+  const declarations = createMemo(
+    (previous: Record<string, string> | undefined) => {
+      const read = compiled()?.declarations
+      if (!read) return previous ?? {}
+      const names = new Set(readFiles().map((file) => file.name))
+      // A file the compiler can't read keeps its last code, which the page's editor still knows.
+      const next = Object.fromEntries(
+        [...names].flatMap((name) => {
+          const code = read[name] ?? previous?.[name]
+          return code === undefined ? [] : [[name, code] as const]
+        }),
+      )
+      return previous && JSON.stringify(next) === JSON.stringify(previous) ? previous : next
+    },
+    { name: 'playground-declarations' },
   )
   const nodes = createMemo((previous: Node[] | undefined) => compiled()?.nodes ?? previous, {
     name: 'playground-nodes',
@@ -101,16 +137,22 @@ export function readPage(
     () => {
       const read = compiled()
       if (!read) return []
-      return [...read.issues, ...(read.nodes ? checkPage(read.nodes) : [])]
+      const names = readFiles().map((file) => file.name)
+      return [
+        ...read.issues,
+        ...(read.nodes ? checkPage(read.nodes, names) : []),
+        ...readFiles().flatMap((file) => checkStepFile(file, names)),
+      ]
     },
     { name: 'playground-issues' },
   )
   return {
     ready: () => compiled() !== undefined,
     reading: () => read() !== settled(),
-    page,
+    code,
     nodes: () => nodes() ?? [],
     issues,
+    declarations,
   }
 }
 
@@ -247,9 +289,9 @@ export function PagePreview(props: {
   )
 
   createEffect(
-    () => [port(), props.page.page()] as const,
-    ([opened, page]) => {
-      if (!opened || !page) return
+    () => [port(), props.page.code()] as const,
+    ([opened, code]) => {
+      if (!opened || !code) return
       const prefix = `${props.url}:`
       const answers = Object.fromEntries(
         props.store
@@ -259,7 +301,14 @@ export function PagePreview(props: {
       )
       const id = ++runs
       setSent(id)
-      const message: ToFrame = { type: 'run', id, page, url: props.url, answers }
+      const message: ToFrame = {
+        type: 'run',
+        id,
+        page: code.page,
+        files: code.files,
+        url: props.url,
+        answers,
+      }
       opened.postMessage(message)
     },
   )
@@ -272,10 +321,13 @@ export function PagePreview(props: {
           class="mx-4 mt-4 space-y-1 rounded-lg bg-red-50 p-3 text-sm text-red-800 shadow-sm ring-1 ring-red-200"
         >
           {/* Read anew at each edit: the same message at the same place is the same row. */}
-          <For each={errors()} keyed={(issue) => `${issue.position.line}:${issue.message}`}>
+          <For
+            each={errors()}
+            keyed={(issue) => `${issue.file ?? ''}:${issue.position.line}:${issue.message}`}
+          >
             {(issue) => (
               <li>
-                Ligne {issue().position.line}
+                {issue().file ? `${issue().file}, ligne` : 'Ligne'} {issue().position.line}
                 {'\u00a0'}: {issue().message}
               </li>
             )}
@@ -301,7 +353,7 @@ export function PagePreview(props: {
             Mise à jour…
           </div>
         </Show>
-        <Show when={!shown() && !(props.page.ready() && !props.page.page())}>
+        <Show when={!shown() && !(props.page.ready() && !props.page.code())}>
           <PageSpinner label="Préparation de la page…" class="absolute inset-0 bg-slate-50" />
         </Show>
       </div>

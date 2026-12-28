@@ -1,13 +1,10 @@
-import { compileStep, findExamples, locate, StepError } from '@learning/step'
+import { compileStep, locate, StepError } from '@learning/step'
 import { transform } from '@solidjs/compiler'
 import 'server-only'
 import ts from 'typescript'
-import { toFunctionBody } from './module'
-import { checkExamples, TRANSPILE } from './stepExamples'
-import type { Compiled, Issue, Position } from './tree'
-
-/** The file the compiler names in what it generates. */
-const FILE = 'Exercice.step'
+import { toFunctionBody, type FunctionBody } from './module'
+import { TRANSPILE } from './stepExamples'
+import type { Issue, Position, StepFile } from './tree'
 
 function toPosition(source: string, offset: number): Position {
   const { line, column } = locate(source, offset)
@@ -20,57 +17,61 @@ function toPosition(source: string, offset: number): Position {
   }
 }
 
+/** A `.step` file of a page as the server compiles it. */
+export type CompiledStep = {
+  /** What the frame runs, unless the file has a mistake. */
+  module: FunctionBody | null
+  /** The TypeScript it compiles to, for the page's editor to know its steps, unless the compiler can't read it. */
+  declaration: string | undefined
+  issues: Issue[]
+}
+
 /**
- * A `.step` file compiled as the site compiles one (`packages/step/vite.ts`), with Solid's compiler,
+ * A `.step` file of a page, compiled as the site compiles one (`packages/step/vite.ts`), with Solid's compiler,
  * into the body of a function that the playground's frame runs, and what is wrong in it.
- * The page it shows is the file's examples, the JSX below `@example` in its doc comments:
- * the step with the data a page gives it.
+ * It may import the page's other files as the page does, `./Factor.step`,
+ * and the modules the frame has, which the playground checks (`checkStepFile`).
  * It runs nothing: the frame runs it, sandboxed (`Frame.tsx`).
  */
-export function compileStepSource(source: string): Compiled {
+export function compileStepFile(file: StepFile): CompiledStep {
+  const { name, source } = file
   const issues: Issue[] = []
   const report = (error: StepError) =>
     issues.push({
       message: error.message,
       position: toPosition(source, error.offset),
       severity: 'error',
+      file: name,
+      inEditor: true,
     })
   let code: string
   try {
-    code = compileStep(source, FILE, report).code
+    code = compileStep(source, name, report).code
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     report(error)
-    return { nodes: [], issues, page: null }
+    return { module: null, declaration: undefined, issues }
   }
-  for (const { message, offset } of checkExamples(source))
-    issues.push({ message, position: toPosition(source, offset), severity: 'error' })
-  const examples = findExamples(source)
-  if (issues.length > 0) return { nodes: [], issues, page: null }
+  if (issues.length > 0) return { module: null, declaration: code, issues }
 
-  const page = `${code}\nexport default function Examples() {\n  return <>\n${examples.map((example) => example.code).join('')}</>\n}\n`
   try {
-    const javascript = ts.transpileModule(page, {
+    const javascript = ts.transpileModule(code, {
       compilerOptions: TRANSPILE,
-      fileName: 'exercise.tsx',
+      fileName: `${name}.tsx`,
     }).outputText
     const compiled = transform(javascript, {
       generate: 'dom',
       moduleName: '@solidjs/web',
-      filename: 'exercise.jsx',
+      filename: `${name}.jsx`,
     }).code
-    return { nodes: [], issues, page: toFunctionBody(compiled) }
+    return { module: toFunctionBody(compiled), declaration: code, issues }
   } catch (error) {
-    return {
-      nodes: [],
-      page: null,
-      issues: [
-        {
-          message: `L'exercice ne peut pas être compilé\u00a0: ${error instanceof Error ? error.message : String(error)}`,
-          position: toPosition(source, 0),
-          severity: 'error',
-        },
-      ],
-    }
+    issues.push({
+      message: `Le fichier ne peut pas être compilé\u00a0: ${error instanceof Error ? error.message : String(error)}`,
+      position: toPosition(source, 0),
+      severity: 'error',
+      file: name,
+    })
+    return { module: null, declaration: code, issues }
   }
 }

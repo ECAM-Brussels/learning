@@ -1,4 +1,5 @@
-import { tw } from '@learning/components'
+import { faDownload, faEraser, faShareNodes, faTrashCan } from '@fortawesome/free-solid-svg-icons'
+import { Fa, FileTabs, tw } from '@learning/components'
 import { findHeading } from '@learning/mdx/language'
 import { useLocation, useNavigate } from '@solidjs/router'
 import 'client-only'
@@ -6,8 +7,10 @@ import { createEffect, createMemo, createSignal, For, Show, untrack } from 'soli
 import { allowed } from './components'
 import Editor, { type EditorHandle } from './Editor'
 import {
+  adoptStepPlayground,
   answersAddress,
   createPage,
+  createStepPage,
   deleteAnswers,
   findTitle,
   readCurrent,
@@ -17,18 +20,45 @@ import {
   type PlaygroundPage,
 } from './pages'
 import { browserStore, PagePreview, readPage } from './Preview'
-import { decodeSource, encodeSource } from './share'
+import { decodePage, decodeStepLink, encodePage } from './share'
+import StepEditor from './StepEditor'
 import { markdownSnippets, templates } from './templates'
+import { MAX_FILES, STEP_FILE_NAME, type StepFile } from './tree'
 
-const button = tw`h-8 cursor-pointer rounded-md px-2.5 text-sm whitespace-nowrap text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:cursor-default disabled:opacity-50`
+const button = tw`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm whitespace-nowrap text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:cursor-default disabled:opacity-50`
 const select = tw`h-8 max-w-56 cursor-pointer rounded-md bg-white px-2 text-sm text-slate-700 ring-1 ring-slate-200 hover:ring-sky-300`
+
+/** A new file's code: a step named as the file, to start from. */
+const newStep = (name: string) => `step ${name}
+  data
+    expr: expr
+    variable: variable of expr
+  inputs
+    attempt: expr
+
+  prompt
+    Détermine une racine de $#expr$.
+    attempt $#variable =$ [attempt]
+
+  grade expr.checkRoot(attempt, variable)
+`
+
+/** `import … from './Old.step'` as `import … from './New.step'`, in a page or a file. */
+const renameImports = (source: string, from: string, to: string) =>
+  source.replaceAll(
+    new RegExp(`(['"])\\./${from.replaceAll('.', '\\.')}\\1`, 'g'),
+    (_, quote: string) => `${quote}./${to}${quote}`,
+  )
 
 /** The pages of this browser, and the one shown, kept in `localStorage` as they change. */
 function createPages() {
   const stored = readPages()
-  const initial = stored.length > 0 ? stored : [createPage(templates[0]!.source)]
+  // The file the step playground kept, which this one took the place of, as a page of its own.
+  const adopted = adoptStepPlayground()
+  const kept = adopted ? [...stored, adopted] : stored
+  const initial = kept.length > 0 ? kept : [createPage(templates[0]!.source)]
   const [pages, setPages] = createSignal<PlaygroundPage[]>(initial, { name: 'playground-pages' })
-  const first = readCurrent()
+  const first = adopted?.id ?? readCurrent()
   const [currentId, setCurrentId] = createSignal(
     initial.some((page) => page.id === first) ? first! : initial[0]!.id,
     { name: 'playground-current' },
@@ -38,21 +68,58 @@ function createPages() {
   const current = createMemo(() => pages().find((page) => page.id === currentId()) ?? pages()[0]!, {
     name: 'playground-current-page',
   })
+  const change = (update: (page: PlaygroundPage) => PlaygroundPage) => {
+    const id = currentId()
+    setPages((all) => all.map((page) => (page.id === id ? update(page) : page)))
+  }
   return {
     pages,
     current,
     select: setCurrentId,
-    /** Adds a page and shows it, or shows the one that already holds this source, as a link opened twice does. */
-    open(source: string, reuse = false) {
-      const same = reuse ? pages().find((page) => page.source === source) : undefined
+    /**
+     * Adds a page and shows it, or shows the one that already holds this source and these files,
+     * as a link opened twice does.
+     */
+    open(source: string, files: StepFile[] = [], reuse = false) {
+      const same = reuse
+        ? pages().find(
+            (page) =>
+              page.source === source && JSON.stringify(page.files) === JSON.stringify(files),
+          )
+        : undefined
       if (same) return setCurrentId(same.id)
-      const page = createPage(source)
+      const page = createPage(source, files)
       setPages((all) => [...all, page])
       setCurrentId(page.id)
     },
     edit(source: string) {
-      const id = currentId()
-      setPages((all) => all.map((page) => (page.id === id ? { ...page, source } : page)))
+      change((page) => ({ ...page, source }))
+    },
+    editFile(name: string, source: string) {
+      change((page) => ({
+        ...page,
+        files: page.files.map((file) => (file.name === name ? { name, source } : file)),
+      }))
+    },
+    addFile(name: string) {
+      change((page) => ({
+        ...page,
+        files: [...page.files, { name, source: newStep(name.replace(/\.step$/, '')) }],
+      }))
+    },
+    /** Renames a file, and the imports of it in the page and its other files. */
+    renameFile(from: string, to: string) {
+      change((page) => ({
+        source: renameImports(page.source, from, to),
+        id: page.id,
+        files: page.files.map((file) => ({
+          name: file.name === from ? to : file.name,
+          source: renameImports(file.source, from, to),
+        })),
+      }))
+    },
+    removeFile(name: string) {
+      change((page) => ({ ...page, files: page.files.filter((file) => file.name !== name) }))
     },
     remove() {
       const id = currentId()
@@ -65,15 +132,45 @@ function createPages() {
   }
 }
 
+/** The tab of the page's own source, beside those of its `.step` files, which are their names. */
+const PAGE = ''
+
 /**
- * The playground: pages written in MDX, each beside what it shows, kept in this browser only.
- * A link shares a page by holding its source in its hash, which opens a copy of it.
+ * The name a visitor gives a file, as a word ending in `.step`, or why it can't be one:
+ * a word, not already the name of another file of the page.
  */
-export default function Playground() {
+function readFileName(
+  answer: string,
+  taken: readonly string[],
+): { name: string } | { error: string } {
+  const trimmed = answer.trim()
+  const name = trimmed.endsWith('.step') ? trimmed : `${trimmed}.step`
+  if (!STEP_FILE_NAME.test(name))
+    return {
+      error:
+        'Un nom de fichier est un mot, de lettres, de chiffres et de _, qui commence par une lettre\u00a0: Factor.step.',
+    }
+  if (taken.includes(name)) return { error: `La page a déjà un fichier ${name}.` }
+  return { name }
+}
+
+/**
+ * The playground: pages written in MDX, each beside what it shows, with the `.step` files it imports,
+ * kept in this browser only.
+ * A link shares a page and its files by holding them in its hash, which opens a copy of them.
+ * `fromStepPlayground` is where to go from the address of the step playground, which this one took the place of:
+ * a link to it opens its `.step` file as a page.
+ */
+export default function Playground(props: { fromStepPlayground?: string }) {
   const playground = createPages()
   const location = useLocation()
   const navigate = useNavigate()
   const [tab, setTab] = createSignal<'code' | 'page'>('code', { name: 'playground-tab' })
+  /** The file the editor shows: the page's source (`PAGE`), or one of its files, by its name. */
+  const [shownFile, setShownFile] = createSignal(PAGE, { name: 'playground-file' })
+  const files = () => playground.current().files
+  /** The file shown, unless it was deleted or renamed meanwhile, or the page changed. */
+  const active = () => (files().some((file) => file.name === shownFile()) ? shownFile() : PAGE)
   const [status, setStatus] = createSignal('', { name: 'playground-status' })
   /** Shown again to start its exercises from nothing, once its answers are deleted. */
   const [run, setRun] = createSignal(0, { name: 'playground-run' })
@@ -84,10 +181,23 @@ export default function Playground() {
     () => location.hash,
     (hash) => {
       let current = true
-      if (hash) {
-        void decodeSource(hash).then((source) => {
-          if (!current || source === undefined) return
-          playground.open(source, true)
+      const leaveStepPlayground = props.fromStepPlayground
+      if (leaveStepPlayground) {
+        // The address as it was opened: the router may not give its hash yet.
+        void decodeStepLink(window.location.hash).then((step) => {
+          if (!current) return
+          // Saved at once: the playground at the address it goes to reads the pages as it starts.
+          if (step !== undefined) {
+            const page = createStepPage(step)
+            writePages([...playground.pages(), page])
+            writeCurrent(page.id)
+          }
+          navigate(leaveStepPlayground, { replace: true, scroll: false })
+        })
+      } else if (hash) {
+        void decodePage(hash).then((shared) => {
+          if (!current || shared === undefined) return
+          playground.open(shared.source, shared.files, true)
           setStatus('Page partagée ouverte, copiée dans vos pages.')
           navigate(`${location.pathname}${location.search}`, { replace: true, scroll: false })
         })
@@ -98,30 +208,90 @@ export default function Playground() {
     },
   )
 
+  // The page shown, once its option is there: a `value` bound to the select is set before a new page's option is added.
+  let pageMenu: HTMLSelectElement | undefined
+  createEffect(
+    () => [playground.pages(), playground.current().id] as const,
+    ([, id]) => {
+      if (pageMenu) pageMenu.value = id
+    },
+  )
+
   // The line the editor shows at its top, whose heading the preview shows.
   const [topLine, setTopLine] = createSignal(0, { name: 'playground-top-line' })
 
-  /** The page's source as a file, to start a course's page from. */
+  /** The file shown as a file, the page's or a `.step` file, to start a course's page from. */
   const download = () => {
-    const { source } = playground.current()
-    const name = findTitle(source)
-      .normalize('NFD')
-      .replaceAll(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, '-')
-      .replaceAll(/^-|-$/g, '')
+    const shown = files().find((file) => file.name === active())
+    let name: string
+    let blob: Blob
+    if (shown) {
+      name = shown.name
+      blob = new Blob([shown.source], { type: 'text/plain' })
+    } else {
+      const { source } = playground.current()
+      const title = findTitle(source)
+        .normalize('NFD')
+        .replaceAll(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]+/g, '-')
+        .replaceAll(/^-|-$/g, '')
+      name = `${title || 'page'}.mdx`
+      blob = new Blob([source], { type: 'text/markdown' })
+    }
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([source], { type: 'text/markdown' }))
-    link.download = `${name || 'page'}.mdx`
+    link.href = URL.createObjectURL(blob)
+    link.download = name
     link.click()
     URL.revokeObjectURL(link.href)
   }
 
+  const addFile = () => {
+    if (files().length >= MAX_FILES) return setStatus(`Une page a au plus ${MAX_FILES} fichiers.`)
+    const taken = files().map((file) => file.name)
+    let suggested = 'Exercice'
+    for (let n = 2; taken.includes(`${suggested}.step`); n++) suggested = `Exercice${n}`
+    const answer = window.prompt('Nom du nouveau fichier\u00a0:', `${suggested}.step`)
+    if (answer === null) return
+    const read = readFileName(answer, taken)
+    if ('error' in read) return setStatus(read.error)
+    playground.addFile(read.name)
+    setShownFile(read.name)
+    setTab('code')
+    setStatus(
+      `Importez-le dans la page\u00a0: import { ${read.name.replace(/\.step$/, '')} } from './${read.name}'`,
+    )
+  }
+
+  const renameFile = (from: string) => {
+    const answer = window.prompt(
+      `Nouveau nom de ${from}, que la page et ses fichiers importent sous ce nom\u00a0:`,
+      from,
+    )
+    if (answer === null || answer.trim() === from) return
+    const read = readFileName(
+      answer,
+      files()
+        .map((file) => file.name)
+        .filter((name) => name !== from),
+    )
+    if ('error' in read) return setStatus(read.error)
+    playground.renameFile(from, read.name)
+    setShownFile(read.name)
+  }
+
+  const removeFile = (name: string) => {
+    if (!window.confirm(`Supprimer le fichier ${name}\u202f?`)) return
+    playground.removeFile(name)
+    setShownFile(PAGE)
+  }
+
   const share = async () => {
-    const link = `${window.location.origin}${location.pathname}#${await encodeSource(playground.current().source)}`
+    const { source } = playground.current()
+    const link = `${window.location.origin}${location.pathname}#${await encodePage({ source, files: files() })}`
     try {
       await navigator.clipboard.writeText(link)
-      setStatus('Lien copié\u00a0: il ouvre une copie de cette page.')
+      setStatus('Lien copié\u00a0: il ouvre une copie de cette page et de ses fichiers.')
     } catch {
       window.prompt('Copiez ce lien, qui ouvre une copie de cette page\u00a0:', link)
     }
@@ -137,24 +307,32 @@ export default function Playground() {
   return (
     <div class="flex h-[calc(100dvh-3.5rem-1px)] flex-col bg-white">
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 sm:px-4">
-        <select
-          aria-label="Page"
-          class={select}
-          value={playground.current().id}
-          onChange={(e) => playground.select(e.currentTarget.value)}
+        <label
+          class="flex items-center gap-2 text-sm text-slate-600"
+          title={
+            'Les pages que vous avez écrites ici, gardées dans ce navigateur\u00a0: choisissez celle à afficher. Une page porte le nom de son premier titre (# …)\u00a0: changez-le pour la renommer.'
+          }
         >
-          <For each={playground.pages()}>
-            {(page) => <option value={page.id}>{findTitle(page.source)}</option>}
-          </For>
-        </select>
+          Mes pages
+          <select
+            ref={pageMenu}
+            class={select}
+            onChange={(e) => playground.select(e.currentTarget.value)}
+          >
+            <For each={playground.pages()}>
+              {(page) => <option value={page.id}>{findTitle(page.source)}</option>}
+            </For>
+          </select>
+        </label>
         <select
           class={select}
           aria-label="Nouvelle page"
+          title="Ajoute une page à vos pages, à partir d'un modèle."
           value=""
           onChange={(e) => {
             const template = templates[Number(e.currentTarget.value)]
             e.currentTarget.value = ''
-            if (template) playground.open(template.source)
+            if (template) playground.open(template.source, template.files)
           }}
         >
           <option value="" disabled>
@@ -167,12 +345,14 @@ export default function Playground() {
         <select
           class={select}
           aria-label="Insérer"
+          title="Écrit dans la page, où est le curseur, un composant ou un bloc à compléter."
           value=""
           onChange={(e) => {
             const chosen = snippets[Number(e.currentTarget.value)]
             e.currentTarget.value = ''
             if (chosen) {
               setTab('code')
+              setShownFile(PAGE)
               editor?.insert(chosen.snippet)
             }
           }}
@@ -188,26 +368,41 @@ export default function Playground() {
           <span role="status" class="text-sm text-slate-500">
             {status()}
           </span>
-          <button type="button" class={button} onClick={() => void share()}>
+          <button
+            type="button"
+            class={button}
+            title="Copie un lien qui ouvre une copie de cette page et de ses fichiers."
+            onClick={() => void share()}
+          >
+            <Fa icon={faShareNodes} />
             Partager
           </button>
-          <button type="button" class={button} onClick={download}>
+          <button
+            type="button"
+            class={button}
+            title="Télécharge le fichier affiché dans l'éditeur, pour le mettre dans un cours."
+            onClick={download}
+          >
+            <Fa icon={faDownload} />
             Télécharger
           </button>
           <button
             type="button"
             class={button}
+            title="Efface les réponses données aux exercices de cette page, pour les recommencer."
             onClick={() => {
               deleteAnswers(playground.current().id)
               setRun((n) => n + 1)
               setStatus('Réponses effacées.')
             }}
           >
+            <Fa icon={faEraser} />
             Effacer les réponses
           </button>
           <button
             type="button"
             class={button}
+            title="Supprime cette page, ses fichiers et ses réponses."
             onClick={() => {
               if (
                 window.confirm(
@@ -217,6 +412,7 @@ export default function Playground() {
                 playground.remove()
             }}
           >
+            <Fa icon={faTrashCan} />
             Supprimer
           </button>
         </div>
@@ -247,7 +443,10 @@ export default function Playground() {
         {/* Each page has an editor of its own, whose undo history and cursor stay its own. */}
         <Show when={playground.current().id} keyed>
           {(id) => {
-            const page = readPage(() => playground.current().source)
+            const page = readPage(() => playground.current().source, files)
+            /** Whether the page's source (`undefined`) or a file has an error, which its tab shows. */
+            const hasErrors = (name: string | undefined) =>
+              page.issues().some((issue) => issue.file === name && issue.severity === 'error')
             const heading = createMemo(() => findHeading(playground.current().source, topLine()), {
               name: 'playground-heading',
             })
@@ -255,17 +454,50 @@ export default function Playground() {
               <>
                 <div
                   class={[
-                    'min-h-0 border-slate-200 lg:block lg:border-r',
-                    tab() === 'code' ? 'block' : 'hidden',
+                    'min-h-0 flex-col border-slate-200 lg:flex lg:border-r',
+                    tab() === 'code' ? 'flex' : 'hidden',
                   ]}
                 >
-                  <Editor
-                    value={untrack(() => playground.current().source)}
-                    onChange={(source) => playground.edit(source)}
-                    issues={page.issues()}
-                    ref={(handle) => (editor = handle)}
-                    onTopLine={setTopLine}
+                  <FileTabs
+                    main={{ name: 'Page', hasErrors: hasErrors(undefined) }}
+                    files={files().map((file) => ({
+                      name: file.name,
+                      hasErrors: hasErrors(file.name),
+                    }))}
+                    active={active() === PAGE ? undefined : active()}
+                    onSelect={(name) => setShownFile(name ?? PAGE)}
+                    onAdd={addFile}
+                    addLabel="Nouveau fichier .step"
+                    onRename={renameFile}
+                    onRemove={removeFile}
                   />
+                  <div class={['min-h-0 flex-1', active() === PAGE ? 'block' : 'hidden']}>
+                    <Editor
+                      value={untrack(() => playground.current().source)}
+                      onChange={(source) => playground.edit(source)}
+                      issues={page.issues().filter((issue) => issue.file === undefined)}
+                      declarations={page.declarations()}
+                      ref={(handle) => (editor = handle)}
+                      onTopLine={setTopLine}
+                    />
+                  </div>
+                  {/* An editor for each file, whose undo history and cursor stay its own. */}
+                  <For each={files()} keyed={(file) => file.name}>
+                    {(file) => (
+                      <div
+                        class={['min-h-0 flex-1', active() === file().name ? 'block' : 'hidden']}
+                      >
+                        <StepEditor
+                          path={`/playground/${id}/${untrack(() => file().name)}`}
+                          value={file().source}
+                          onChange={(source) => playground.editFile(file().name, source)}
+                          issues={page
+                            .issues()
+                            .filter((issue) => issue.file === file().name && !issue.inEditor)}
+                        />
+                      </div>
+                    )}
+                  </For>
                 </div>
                 <div class={['min-h-0 min-w-0 lg:block', tab() === 'page' ? 'block' : 'hidden']}>
                   {/* Shown again once its answers are deleted, its exercises from nothing. */}
@@ -278,6 +510,7 @@ export default function Playground() {
                         heading={heading()}
                         onSource={(line) => {
                           setTab('code')
+                          setShownFile(PAGE)
                           editor?.reveal(line)
                         }}
                         class="h-full"

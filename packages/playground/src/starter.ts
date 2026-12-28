@@ -1,18 +1,14 @@
 import { dedent } from 'es-toolkit/string'
 
 /**
- * The exercise the step playground starts from, to show the language at a glance:
+ * The `.step` file of the template « Un exercice en fichier .step », to show the language at a glance:
  * a step whose feedback asks another step of the file, and that needs nothing but the platform.
- * Its `@example` is the one comment left: the playground shows it.
+ * The page of the template shows it: the file needs no `@example`.
  */
-export const starter = dedent /* step */ `
+export const starterStep = dedent /* step */ `
   import { tex } from '@learning/core'
 
-  /**
-   * @example
-   * <Factor id="factorisation" expr="x^2 - 5x + 6" />
-   */
-  step Factor
+  step FactorQuadratic
     data
       expr: expr
       variable: variable of expr
@@ -40,10 +36,10 @@ export const starter = dedent /* step */ `
       guide from-a-root
         example { expr: 'x^2 - 5x + 6', attempt: 'x(x - 5) + 6' }
         say Il y a un lien entre la factorisation de $#expr$ et ses racines\u00a0: cherchons-en une.
-        ask Root { expr, variable } as root
+        ask QuadraticRoot { expr, variable } as root
         say $#variable = #root.attempt$ annule $#expr$\u00a0: utilise cette racine pour trouver un premier facteur.
 
-  step Root
+  step QuadraticRoot
     data
       expr: expr
       variable: variable of expr

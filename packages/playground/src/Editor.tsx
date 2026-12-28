@@ -237,6 +237,8 @@ export default function Editor(props: {
   value: string
   onChange: (value: string) => void
   issues?: Issue[]
+  /** The TypeScript that each `.step` file of the page compiles to, by its name, which its code may import. */
+  declarations?: Record<string, string>
   grow?: boolean
   class?: string
   ref?: (handle: EditorHandle) => void
@@ -319,6 +321,13 @@ export default function Editor(props: {
     )
   }
   createEffect(() => props.issues ?? [], mark)
+  createEffect(
+    () => props.declarations ?? {},
+    (declarations) => {
+      types.declare(declarations)
+      check()
+    },
+  )
 
   const [loaded, setLoaded] = createSignal(false, { name: 'playground-editor-loaded' })
 

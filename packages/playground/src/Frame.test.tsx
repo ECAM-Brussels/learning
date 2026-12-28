@@ -2,13 +2,13 @@ import { compiledImports } from '@learning/step'
 import { render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { checkPage } from './check'
+import { checkPage, checkStepFile } from './check'
 import { createStore, runPage, ShownPage } from './Frame'
 import { compileOnServer } from './parse.testing'
 import type { FromFrame } from './protocol'
-import { starter } from './starter'
-import { compileStepSource } from './step.server'
-import type { Compiled } from './tree'
+import { compileStepFile } from './step.server'
+import { templates } from './templates'
+import type { StepFile } from './tree'
 
 // Exercises render once near the screen: here, at once.
 globalThis.IntersectionObserver = class {
@@ -28,13 +28,16 @@ globalThis.IntersectionObserver = class {
 
 let runs = 0
 
-/** A page compiled as the server compiles it, run as the frame runs it, and what it sends the playground. */
-async function show(source: string, compile: (source: string) => Compiled = compileOnServer) {
-  const { page, issues } = compile(source)
+/**
+ * A page and its `.step` files compiled as the server compiles them, run as the frame runs them,
+ * and what it sends the playground.
+ */
+async function show(source: string, files: StepFile[] = []) {
+  const { page, modules, issues } = compileOnServer(source, files)
   if (!page) throw new Error(issues.map((issue) => issue.message).join('\n'))
   const sent: FromFrame[] = []
   const store = createStore({}, (message) => sent.push(message))
-  const { Page, components } = await runPage(page)
+  const { Page, components } = await runPage(page, modules)
   render(() => (
     <ShownPage
       Page={Page}
@@ -48,11 +51,35 @@ async function show(source: string, compile: (source: string) => Compiled = comp
   return { sent }
 }
 
-/** What the playground underlines in a page, besides what TypeScript and ESLint say in the editor. */
-function findIssues(source: string) {
-  const { nodes, issues } = compileOnServer(source)
-  return [...issues, ...(nodes ? checkPage(nodes) : [])].map((issue) => issue.message).join('\n')
+/** What the playground underlines in a page and its files, besides what TypeScript and ESLint say in the editor. */
+function findIssues(source: string, files: StepFile[] = []) {
+  const { nodes, issues } = compileOnServer(source, files)
+  const names = files.map((file) => file.name)
+  return [
+    ...issues,
+    ...(nodes ? checkPage(nodes, names) : []),
+    ...files.flatMap((file) => checkStepFile(file, names)),
+  ]
+    .map((issue) => (issue.file ? `${issue.file}: ${issue.message}` : issue.message))
+    .join('\n')
 }
+
+const quotient = {
+  name: 'Quotient.step',
+  source: readFileSync(`${import.meta.dir}/../../exercises/math/algebra/Quotient.step`, 'utf8'),
+}
+const double = (name = 'Double') => `step ${name}
+  data
+    n: number
+  inputs
+    attempt: number
+
+  prompt
+    Que vaut le double de $#n$\u202f?
+    attempt [attempt]
+
+  grade attempt.isEqual(2 * n)
+`
 
 describe('A page of the playground', () => {
   test('shows its Markdown, its formulas and its boxes as a course page does', async () => {
@@ -146,28 +173,83 @@ describe('What a page imports', () => {
   })
 })
 
-describe('An exercise of the step playground', () => {
-  test('shows the example of its .step file, as a page using it would', async () => {
-    const quotient = await Bun.file(
-      `${import.meta.dir}/../../exercises/math/algebra/Quotient.step`,
-    ).text()
-    const { sent } = await show(quotient, compileStepSource)
+describe('A .step file of a page', () => {
+  test('is imported by the page, which shows its step as a course page does', async () => {
+    const { sent } = await show(
+      'import { Quotient } from \'./Quotient.step\'\n\n<Quotient id="q" expr="x^2 - 5x + 6" factor="x - 2" />',
+      [quotient],
+    )
     expect(await screen.findByText(/Complète la factorisation/)).toBeInTheDocument()
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 
-  test('starts from an exercise that shows', async () => {
-    const { sent } = await show(starter, compileStepSource)
+  test('starts from a template whose page shows its exercise', async () => {
+    const template = templates.find((entry) => entry.files)!
+    const { sent } = await show(template.source, template.files)
     expect(await screen.findByText(/Factorise/)).toBeInTheDocument()
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 
+  test('may import another file of the page', async () => {
+    await show('import { Twice } from \'./Twice.step\'\n\n<Twice id="t" n={4} />', [
+      { name: 'Double.step', source: double() },
+      {
+        name: 'Twice.step',
+        source: "import { Double } from './Double.step'\n\nexport const Twice = Double\n",
+      },
+    ])
+    expect(await screen.findByText(/Que vaut le double de/)).toBeInTheDocument()
+  })
+
+  test('is named where the page imports a file it lacks', () => {
+    expect(findIssues("import { Double } from './Double.step'\n\n# Titre")).toContain(
+      "La page n'a pas de fichier Double.step",
+    )
+  })
+
+  test('keeps the page from running while it has a mistake, said with its name and line', () => {
+    const broken = double().replace('  grade', '  grad')
+    const { page, issues } = compileOnServer(
+      'import { Double } from \'./Double.step\'\n\n<Double id="d" n={2} />',
+      [{ name: 'Double.step', source: broken }],
+    )
+    expect(page).toBeNull()
+    expect(issues).toMatchObject([
+      { file: 'Double.step', message: "A step doesn't know `grad`", position: { line: 11 } },
+    ])
+  })
+
+  test("doesn't keep the page from running when the page doesn't import it", () => {
+    const broken = double().replace('  grade', '  grad')
+    const { page } = compileOnServer('# Titre', [{ name: 'Double.step', source: broken }])
+    expect(page).not.toBeNull()
+  })
+
+  test('imports only the modules the frame has', () => {
+    expect(
+      findIssues('# Titre', [
+        { name: 'Double.step', source: `import { db } from '@learning/db'\n\n${double()}` },
+      ]),
+    ).toContain("Double.step: Le bac à sable n'a pas @learning/db")
+  })
+
+  test('is told when it imports itself through the files it imports', async () => {
+    const files = [
+      { name: 'A.step', source: "import { B } from './B.step'\n\nexport const A = B\n" },
+      { name: 'B.step', source: "import { A } from './A.step'\n\nexport const B = A\n" },
+    ]
+    const { page, modules } = compileOnServer("import { A } from './A.step'\n\n# Titre", files)
+    expect(runPage(page!, modules)).rejects.toThrow("s'importe lui-même")
+  })
+})
+
+describe('The frame', () => {
   test('has every module that the code of a .step file imports, as the compiler writes it', async () => {
     const page = { body: '"use strict";\nreturn {}', imports: compiledImports }
     expect(await runPage(page)).toBeDefined()
   })
 
-  // Those that import only the platform: the others import another file, or PythonCode, which the frame doesn't run.
+  // Those that import only the platform: the others import another file of the repository, or PythonCode, which the frame doesn't run.
   const selfContained = Bun.spawnSync(['git', 'ls-files', '*.step'], {
     cwd: `${import.meta.dir}/../../..`,
   })
@@ -182,8 +264,12 @@ describe('An exercise of the step playground', () => {
     )
 
   test.each(selfContained)('runs $file as the site does, without a mistake', async ({ source }) => {
-    const { page, issues } = compileStepSource(source)
+    const { module, issues } = compileStepFile({ name: 'Exercise.step', source })
     expect(issues.map((issue) => issue.message)).toEqual([])
-    await runPage(page!)
+    const page = {
+      body: '"use strict";\n{\n__import("./Exercise.step")\nreturn {}\n}',
+      imports: ['./Exercise.step'],
+    }
+    await runPage(page, { './Exercise.step': module! })
   })
 })

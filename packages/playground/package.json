@@ -11,7 +11,6 @@
     "./Playground": "./src/Playground.tsx",
     "./Example": "./src/Example.tsx",
     "./Frame": "./src/Frame.tsx",
-    "./StepPlayground": "./src/StepPlayground.tsx",
     "./types.vite": "./types.vite.ts",
     "./Loading": "./src/Loading.tsx",
     "./prose": "./src/prose.js"
@@ -31,6 +30,7 @@
   },
   "dependencies": {
     "@eslint/js": "catalog:",
+    "@fortawesome/free-solid-svg-icons": "catalog:",
     "@learning/components": "workspace:*",
     "@learning/core": "workspace:*",
     "@learning/exercises": "workspace:*",

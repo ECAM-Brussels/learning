@@ -58,27 +58,36 @@ which keeps them in `localStorage` under `/playground/<page id>`, even for whoev
 the documentation's examples keep theirs in memory.
 Its exercises are no page's of the site's: `PageRecorder` is hidden from them.
 
-## The step playground
+## Files of a page
 
-`/playground/step` (`StepPlayground.tsx`) shows a `.step` file beside the exercise it declares, to answer as a student.
-The server compiles it as the site compiles one (`step.server.ts`):
-`@learning/step`, TypeScript's types stripped, then Solid's compiler and `module.ts`, as a page is.
-What it shows is the file's examples, the JSX below `@example` in its doc comments (`findExamples`),
-so a file with none shows nothing but the message that asks for one.
-It runs in the same frame, which also has `valibot`, the steps' schemas:
-the frame must have every module the compiled code imports (`compiledImports` from `@learning/step`), which `Frame.test.tsx` checks,
-with the `.step` files of the repository that import only the platform, each compiled and run as the playground does.
-Its editor (`StepEditor.tsx`) runs VS Code's language server of `.step` files in a worker (`step.worker.ts`):
-the same Volar plugins (`@learning/step/volar`, `createStepServices`), on TypeScript in the browser,
-with the platform's types, which the editor sends as the worker's first message, and TypeScript's lib files, fetched as asked.
-So completions, hovers, signatures, definitions and mistakes, the compiler's and TypeScript's, come from one place:
-change them in `packages/step`, for both editors.
-The editor adds, as VS Code's extension does, a keyword's description and the keywords a line may start with (`@learning/step/keywords`),
-and makes a model of a platform file that a definition leads to, which Monaco needs to show it (`openSources`), in the `tsx` language,
-which Shiki colours and Monaco's own TypeScript, which checks `typescript` models, leaves alone.
-The worker also refuses a file without an example, or with one that isn't JSX (`checkExamples`, which the server reports too).
-A file importing another one, as `Derivative.step` imports `./DerivativeRules`, doesn't run there:
-it covers the exercises that need only the platform.
+A page may have `.step` files, each in a tab beside it (`FileTabs` from `@learning/components`, `Code/FileTabs.tsx`),
+which it imports as a course's page does, `import { Factor } from './Factor.step'`, and which may import each other.
+`/playground/step`, where the step playground was, opens the file of an old link as a page that shows its examples (`createStepPage`),
+and the file this browser kept there becomes a page too (`adoptStepPlayground`).
+
+- The server compiles a page with its files (`compileProject` in `project.server.ts`):
+  each file as the site compiles one (`step.server.ts`), `@learning/step`, TypeScript's types stripped, then Solid's compiler and `module.ts`.
+  A file with a mistake keeps the page from running only if the page uses it, through any chain of imports.
+  The frame runs a file when it is first imported, once (`runPage`), and refuses a file that imports itself through others.
+- The frame must have every module the compiled code imports (`compiledImports` from `@learning/step`), which `Frame.test.tsx` checks,
+  with the `.step` files of the repository that import only the platform, each compiled and run as the playground does.
+  What a file imports that the frame lacks is checked in the browser (`checkStepFile`), as a page's imports are (`checkPage`):
+  `components.ts` loads the platform, which the server's compiler doesn't.
+- Each file has its editor (`StepEditor.tsx`), which runs VS Code's language server of `.step` files in a worker (`step.worker.ts`):
+  the same Volar plugins (`@learning/step/volar`, `createStepServices`), on TypeScript in the browser,
+  with the platform's types, which the editor sends as the worker's first message, and TypeScript's lib files, fetched as asked.
+  A file's model is at `/playground/<page>/<name>`: the worker's file system answers for the open models,
+  and tells TypeScript of each opened or closed, so that a file finds the others it imports.
+  So completions, hovers, signatures, definitions and mistakes, the compiler's and TypeScript's, come from one place:
+  change them in `packages/step`, for both editors.
+  The worker imports no value from `@volar/monaco/worker` that comes from a CommonJS module, such as `FileType`:
+  Vite's prebundle leaves it out, and the worker then fails as it loads, on the dev server only.
+- The editor adds, as VS Code's extension does, a keyword's description and the keywords a line may start with (`@learning/step/keywords`),
+  and makes a model of a platform file that a definition leads to, which Monaco needs to show it (`openSources`), in the `tsx` language,
+  which Shiki colours and Monaco's own TypeScript, which checks `typescript` models, leaves alone.
+- The page's editor knows its files' steps: the server sends the TypeScript each compiles to (`declarations`),
+  which `typescript.ts` puts beside the page's shadow as `<name>.tsx`, as `bun run steps` writes a `.step.tsx` beside each file of the repository.
+- The server's mistakes in a file that its editor finds too are `inEditor`: the preview lists them, with the file's name, and its editor doesn't mark them twice.
 
 ## Tests
 

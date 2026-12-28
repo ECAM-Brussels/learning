@@ -19,10 +19,13 @@ rien n'est envoyé à la base de données,
 même pour une personne connectée,
 et personne d'autre ne les voit.
 Elles disparaissent si l'on efface les données du site.
+« Mes pages » passe d'une page à l'autre,
+chacune nommée par son premier titre :
+changer ce titre la renomme.
 Chaque page garde ses réponses à part,
 et « Effacer les réponses » les supprime pour recommencer ses exercices.
 
-« Partager » copie un lien qui contient toute la page :
+« Partager » copie un lien qui contient toute la page, avec ses fichiers `.step` :
 la personne qui l'ouvre en reçoit une copie,
 qu'elle peut modifier sans changer l'originale.
 
@@ -89,7 +92,8 @@ que la marge permet de replier.
 La page suit le titre que l'on lit dans l'éditeur ;
 un double clic sur un paragraphe, un titre ou une liste de la page
 place le curseur sur sa ligne.
-« Télécharger » enregistre la page dans un fichier `.mdx`,
+« Télécharger » enregistre le fichier de l'onglet ouvert,
+la page dans un fichier `.mdx` ou un fichier `.step`,
 à copier dans le dossier d'un cours.
 
 Une erreur est rappelée au-dessus de la page,
@@ -99,8 +103,10 @@ Quand la page tarde à suivre ce que l'on écrit,
 « Mise à jour… » s'affiche dans son coin.
 Un bloc `python run` est seulement affiché.
 
-Un exercice écrit en fichier `.step` s'essaie dans l'[atelier d'exercices](/playground/step),
-présenté dans [Écrire un exercice en fichier .step](/doc/step-files).
+Une page peut avoir des fichiers `.step`,
+chacun dans un onglet à côté d'elle,
+qu'elle importe comme une page de cours importe les siens :
+[Écrire un exercice en fichier .step](/doc/step-files) les présente.
 
 Le code d'une page s'exécute à part,
 dans un cadre isolé du site :

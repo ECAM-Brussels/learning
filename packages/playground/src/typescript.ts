@@ -119,6 +119,12 @@ export type PageTypes = {
     model: monaco.editor.ITextModel,
     position: monaco.Position,
   ) => Promise<monaco.languages.SignatureHelpResult | undefined>
+  /**
+   * The TypeScript that each `.step` file of the page compiles to, by its name:
+   * beside the page's code, as `Factor.step.tsx`, which TypeScript reads for `import … from './Factor.step'`,
+   * as editors read the one `bun run steps` writes beside each file of the repository.
+   */
+  declare: (declarations: Record<string, string>) => void
   dispose: () => void
 }
 
@@ -150,9 +156,12 @@ function toKind(kind: string) {
 
 export function createPageTypes(source: string): PageTypes {
   let shadow: Shadow = buildShadow(source)
-  const uri = monaco.Uri.parse(`file:///playground/page-${++shadows}.tsx`)
+  // A folder of its own, where its files' code goes too (`declare`).
+  const folder = `file:///playground/${++shadows}/`
+  const uri = monaco.Uri.parse(`${folder}page.tsx`)
   const model = monaco.editor.createModel(PRELUDE + shadow.text, 'typescript', uri)
   const file = uri.toString()
+  const declared = new Map<string, monaco.editor.ITextModel>()
   const worker = async (): Promise<Worker> => {
     await loadTypes()
     return (await monaco.typescript.getTypeScriptWorker())(uri)
@@ -297,7 +306,27 @@ export function createPageTypes(source: string): PageTypes {
         dispose: () => undefined,
       }
     },
-    dispose: () => model.dispose(),
+    declare(declarations) {
+      for (const [name, stale] of declared) {
+        if (!Object.hasOwn(declarations, name)) {
+          stale.dispose()
+          declared.delete(name)
+        }
+      }
+      for (const [name, code] of Object.entries(declarations)) {
+        const existing = declared.get(name)
+        if (existing) {
+          if (existing.getValue() !== code) existing.setValue(code)
+        } else {
+          const file = monaco.Uri.parse(`${folder}${name}.tsx`)
+          declared.set(name, monaco.editor.createModel(code, 'typescript', file))
+        }
+      }
+    },
+    dispose() {
+      model.dispose()
+      for (const code of declared.values()) code.dispose()
+    },
   }
 }
 
