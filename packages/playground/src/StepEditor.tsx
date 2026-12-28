@@ -195,7 +195,6 @@ let files = 0
 export default function StepEditor(props: { value: string; onChange: (value: string) => void }) {
   let container!: HTMLDivElement
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
-  void startLanguageServer()
   const [loaded, setLoaded] = createSignal(false, { name: 'step-editor-loaded' })
 
   createEffect(
@@ -242,6 +241,7 @@ export default function StepEditor(props: { value: string; onChange: (value: str
         unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
       })
       setLoaded(true)
+      void startLanguageServer()
       editor.onDidChangeModelContent(() => props.onChange(editor!.getValue()))
     })
     return () => {
