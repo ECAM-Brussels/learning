@@ -24,3 +24,5 @@ a name's help opens below it (`hover.above`), and a call's signature shows in a 
 whose height stays when it is empty, rather than in Monaco's box; CodeMirror shows it there too (`followSignature`).
 `patches/monaco-editor@*.patch` fixes how Monaco measures the room below a line on a scrolled page, for hovers and completions,
 which it always found too small: carry it over, or drop it once fixed upstream, when Monaco is upgraded.
+An editor of several files shows them in tabs (`FileTabs.tsx`), which know neither the language nor the editor:
+the playground's page and its `.step` files use it with Monaco, and exercises of several files will, with Monaco or CodeMirror.
