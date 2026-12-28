@@ -237,12 +237,10 @@ export function findCodeSpans(text: string) {
 }
 
 /**
- * The `step` blocks a page shows as exercises, as `readFence` reads them, with where their code is:
- * the page imports what they define from itself, `./page.mdx?step` (`writeStepImport`),
- * which compiles them with the page's other lines blank, so that its errors keep their lines.
- * A block written in a list or a directive, indented, is `nested`: its lines would no longer read as a step's.
+ * The `step` blocks of a page, `step example` included, each with where its code is,
+ * and whether a list or a directive holds it, indented (`nested`).
  */
-export function listStepFences(source: string) {
+export function listStepBlocks(source: string) {
   return findFencedBlocks(source).flatMap(({ start, end }) => {
     const newline = source.indexOf('\n', start)
     const opening = source.slice(start, newline === -1 || newline > end ? end : newline)
@@ -257,10 +255,24 @@ export function listStepFences(source: string) {
         .trim()
         .startsWith(match[2]!)
     const codeEnd = closed ? lastLine : end
-    const code = source.slice(codeStart, codeEnd)
-    const fence = readFence('step', match[3], code)
-    if (!fence.step) return []
-    return [{ ...fence.step, codeStart, codeEnd, nested: match[1] !== '' }]
+    return [{ meta: match[3], codeStart, codeEnd, nested: match[1] !== '' }]
+  })
+}
+
+/** The code of the `step` block at `offset` of a page, if any, an empty line of it included. */
+export const findStepBlock = (source: string, offset: number) =>
+  listStepBlocks(source).find((block) => block.codeStart <= offset && offset <= block.codeEnd)
+
+/**
+ * The `step` blocks a page shows as exercises, as `readFence` reads them, with where their code is:
+ * the page imports what they define from itself, `./page.mdx?step` (`writeStepImport`),
+ * which compiles them with the page's other lines blank, so that its errors keep their lines.
+ * A block written in a list or a directive, indented, is `nested`: its lines would no longer read as a step's.
+ */
+export function listStepFences(source: string) {
+  return listStepBlocks(source).flatMap(({ meta, codeStart, codeEnd, nested }) => {
+    const fence = readFence('step', meta, source.slice(codeStart, codeEnd))
+    return fence.step ? [{ ...fence.step, codeStart, codeEnd, nested }] : []
   })
 }
 

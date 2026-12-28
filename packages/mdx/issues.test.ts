@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mdxToMdast } from 'satteri'
 import config from './config'
 import { readClasses } from './directives.ts'
-import { readFence } from './fence.ts'
+import { findStepBlock, readFence } from './fence.ts'
 import { syntaxIssues } from './issues.ts'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
@@ -257,4 +257,11 @@ describe('a step block', () => {
       },
     ])
   })
+})
+
+test("finds the step block, example or not, around a place of the page, for an editor's help there", () => {
+  const page = '# A\n\n```step example\nstep A\n  prompt\n```\n\nText\n'
+  const block = findStepBlock(page, page.indexOf('prompt'))!
+  expect(page.slice(block.codeStart, block.codeEnd)).toBe('step A\n  prompt')
+  expect(findStepBlock(page, page.indexOf('Text'))).toBeUndefined()
 })

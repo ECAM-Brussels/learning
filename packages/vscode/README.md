@@ -34,6 +34,11 @@ Pour les exercices écrits en fichier `.step` (`packages/step`, `/doc/step-files
 - le fichier `.step.tsx` à côté de chaque fichier `.step`, que Git ignore, réécrit dès qu'un fichier `.step` change :
   le serveur TypeScript natif de l'éditeur le lit pour connaître les exercices des pages qui importent le fichier `.step`.
 
+Un bloc ` ```step ` d'une page s'édite de même :
+couleurs, indentation après un mot-clé, erreurs, survol et complétion,
+sans les complétions de la page à l'intérieur du bloc.
+Le serveur de langage démarre dès qu'une page ouverte a un premier bloc.
+
 L'éditeur du bac à sable fait de même :
 tous deux tiennent ce qu'ils savent d'une page de `@learning/mdx/language`,
 et leurs composants de `@learning/mdx/snippets`.
