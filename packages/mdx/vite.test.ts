@@ -197,3 +197,24 @@ test('runs the lines after #| hidden in a Python fence without showing them', as
   expect(code).toContain('children={"def f(a):\\n    print(a)"}')
   expect(code).toContain('hidden={"interact(f, a=(0, 3))"}')
 })
+
+test('shows each step block of a page as an exercise, saved under its name in kebab case, and only shows a step example', async () => {
+  const page = [
+    '# Dérivées',
+    '',
+    '```step',
+    'step SineDerivative',
+    '  prompt',
+    '    Dérive $\\sin(3x)$.',
+    '```',
+    '',
+    '```step example',
+    'step Shown',
+    '```',
+  ].join('\n')
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const { code } = await transform(page, '/content/A/page.mdx')
+  expect(code).toContain('import { SineDerivative } from "./page.mdx?step"')
+  expect(code).toContain('<SineDerivative id={"sine-derivative"} />')
+  expect(code).not.toContain('import { Shown')
+})

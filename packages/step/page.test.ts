@@ -1,4 +1,3 @@
-import { mdx } from '@learning/mdx/vite'
 import { expect, test } from 'bun:test'
 import { loadStep } from './index'
 import { step } from './vite'
@@ -19,14 +18,6 @@ const page = [
   'step Shown',
   '```',
 ].join('\n')
-
-test('a page shows each of its step blocks as an exercise, saved under its name in kebab case', async () => {
-  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
-  const { code } = await transform(page, '/content/A/page.mdx')
-  expect(code).toContain('import { SineDerivative } from "./page.mdx?step"')
-  expect(code).toContain('<SineDerivative id={"sine-derivative"} />')
-  expect(code).not.toContain('import { Shown')
-})
 
 test("a page's step blocks compile as a .step file, whose mistakes keep their line in the page", async () => {
   const transform = step().transform as {
