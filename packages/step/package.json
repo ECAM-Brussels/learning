@@ -15,6 +15,9 @@
   "exports": {
     ".": "./index.ts",
     "./volar": "./src/volar.ts",
+    "./service": "./src/service.ts",
+    "./examples": "./src/examples.ts",
+    "./parse": "./src/parse.ts",
     "./keywords": "./src/keywords.ts",
     "./vite": "./vite.ts",
     "./bun": "./bun.ts"
@@ -28,6 +31,6 @@
     "@volar/typescript": "catalog:",
     "vite": "catalog:",
     "volar-service-typescript": "^0.0.72",
-    "vscode-uri": "^3.0.8"
+    "vscode-uri": "catalog:"
   }
 }

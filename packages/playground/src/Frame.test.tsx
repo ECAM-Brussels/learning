@@ -1,9 +1,14 @@
+import { compiledImports } from '@learning/step'
 import { render, screen, waitFor } from '@solidjs/testing-library'
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { checkPage } from './check'
 import { createStore, runPage, ShownPage } from './Frame'
 import { compileOnServer } from './parse.testing'
 import type { FromFrame } from './protocol'
+import { starter } from './starter'
+import { compileStepSource } from './step.server'
+import type { Compiled } from './tree'
 
 // Exercises render once near the screen: here, at once.
 globalThis.IntersectionObserver = class {
@@ -24,8 +29,8 @@ globalThis.IntersectionObserver = class {
 let runs = 0
 
 /** A page compiled as the server compiles it, run as the frame runs it, and what it sends the playground. */
-async function show(source: string) {
-  const { page, issues } = compileOnServer(source)
+async function show(source: string, compile: (source: string) => Compiled = compileOnServer) {
+  const { page, issues } = compile(source)
   if (!page) throw new Error(issues.map((issue) => issue.message).join('\n'))
   const sent: FromFrame[] = []
   const store = createStore({}, (message) => sent.push(message))
@@ -138,5 +143,47 @@ describe('What a page imports', () => {
       "Le bac à sable n'a pas @learning/db",
     )
     expect(findIssues("import { tex } from '@learning/core'\n\n# Titre")).toBe('')
+  })
+})
+
+describe('An exercise of the step playground', () => {
+  test('shows the example of its .step file, as a page using it would', async () => {
+    const quotient = await Bun.file(
+      `${import.meta.dir}/../../exercises/math/algebra/Quotient.step`,
+    ).text()
+    const { sent } = await show(quotient, compileStepSource)
+    expect(await screen.findByText(/Complète la factorisation/)).toBeInTheDocument()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test('starts from an exercise that shows', async () => {
+    const { sent } = await show(starter, compileStepSource)
+    expect(await screen.findByText(/Factorise/)).toBeInTheDocument()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test('has every module that the code of a .step file imports, as the compiler writes it', async () => {
+    const page = { body: '"use strict";\nreturn {}', imports: compiledImports }
+    expect(await runPage(page)).toBeDefined()
+  })
+
+  // Those that import only the platform: the others import another file, or PythonCode, which the frame doesn't run.
+  const selfContained = Bun.spawnSync(['git', 'ls-files', '*.step'], {
+    cwd: `${import.meta.dir}/../../..`,
+  })
+    .stdout.toString()
+    .trim()
+    .split('\n')
+    .map((file) => ({ file, source: readFileSync(`${import.meta.dir}/../../../${file}`, 'utf8') }))
+    .filter(({ source }) =>
+      [...source.matchAll(/^import [^]*? from '([^']+)'/gm)].every(([, module]) =>
+        ['@learning/core', '@learning/components', 'solid-js', 'valibot'].includes(module!),
+      ),
+    )
+
+  test.each(selfContained)('runs $file as the site does, without a mistake', async ({ source }) => {
+    const { page, issues } = compileStepSource(source)
+    expect(issues.map((issue) => issue.message)).toEqual([])
+    await runPage(page!)
   })
 })

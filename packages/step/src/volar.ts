@@ -1,9 +1,7 @@
 import type { IScriptSnapshot, LanguagePlugin, VirtualCode } from '@volar/language-core'
 import type {} from '@volar/typescript'
-import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { compileStep } from './compile'
-import { findLang } from './lang'
 import { StepError } from './parse'
 
 /** A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses. */
@@ -19,8 +17,13 @@ export const compileErrors = new Map<string, CompileError[]>()
  * The code starts with blanks for each mistake the compiler finds (`compileErrors`), which the server reports.
  * A mistake that leaves the rest whole, such as a `#` with no value, keeps the code after them,
  * so that hover and completion work on while it is fixed; any other leaves an empty module.
+ * `readLang` gives the language of a file's prose from its id, a path or a URI (`findScriptLang` on disk),
+ * and `check` what else an editor refuses in a file, reported as the compiler's mistakes are.
  */
-export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
+export function createStepLanguagePlugin<T>(
+  readLang: (path: string) => string,
+  check?: (source: string) => StepError[],
+): LanguagePlugin<T> {
   return {
     getLanguageId: (scriptId) => (String(scriptId).endsWith('.step') ? 'step' : undefined),
     createVirtualCode(scriptId, languageId, snapshot): VirtualCode | undefined {
@@ -34,13 +37,13 @@ export function createStepLanguagePlugin<T>(): LanguagePlugin<T> {
           source,
           path.split('/').at(-1)!,
           (error) => errors.push(error),
-          // The language server names files by URI, `file:///…`, and the type check by path.
-          findLang(path.startsWith('file://') ? fileURLToPath(path) : path),
+          readLang(path),
         )
       } catch (error) {
         if (!(error instanceof StepError)) throw error
         errors.push(error)
       }
+      if (compiled) errors.push(...(check?.(source) ?? []))
       let header = ''
       const found: CompileError[] = []
       for (const error of errors) {

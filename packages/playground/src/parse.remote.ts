@@ -12,3 +12,11 @@ export async function compilePage(source: string): Promise<Compiled> {
   const { compilePageSource } = await import('./compile.server')
   return compilePageSource(text)
 }
+
+/** A `.step` file of the step playground compiled as the site compiles one, which only the server does: it returns code too. */
+export async function compileStepPage(source: string): Promise<Compiled> {
+  'use server'
+  const text = v.parse(v.pipe(v.string(), v.maxLength(MAX_SOURCE_LENGTH)), source)
+  const { compileStepSource } = await import('./step.server')
+  return compileStepSource(text)
+}

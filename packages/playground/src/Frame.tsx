@@ -17,6 +17,7 @@ import { configureServerFunctionsClient } from '@solidjs/web/server-functions'
 import 'client-only'
 import * as solid from 'solid-js'
 import { createSignal, Errored, Loading, onSettled, Show, type Component } from 'solid-js'
+import * as valibot from 'valibot'
 import { allowed } from './components'
 import * as globals from './globals'
 import type { FunctionBody } from './module'
@@ -28,9 +29,10 @@ import {
   type ToFrame,
 } from './protocol'
 
-/** The modules a page has without loading them: those the compiler's code imports, and the platform's. */
+/** The modules a page has without loading them: those the compilers' code imports, a step's schemas included, and the platform's. */
 const modules: Record<string, unknown> = {
   '@solidjs/web': web,
+  valibot,
   '@learning/mdx': mdx,
   'solid-js': solid,
   '@learning/core': core,

@@ -48,10 +48,13 @@ export type PageReading = {
 
 /**
  * Compiles a page's source on the server, again a moment after it stops changing,
- * and checks what the compiler doesn't (`check.ts`).
+ * and checks what the compiler doesn't (`check.ts`): with `compile`, a source of another language, such as a `.step` file.
  * The editor underlines its issues, and the preview runs its code.
  */
-export function readPage(source: () => string): PageReading {
+export function readPage(
+  source: () => string,
+  compile: (source: string) => Promise<Compiled> = compilePage,
+): PageReading {
   // The first source is read at once; the effect below follows the next ones.
   const [settled, setSettled] = createSignal(untrack(source), { name: 'playground-settled-source' })
   createEffect(source, (next) => {
@@ -67,7 +70,7 @@ export function readPage(source: () => string): PageReading {
   })
   createEffect(settled, (text) => {
     let current = true
-    compilePage(text).then(
+    compile(text).then(
       (result) => {
         if (!current) return
         setCompiled(result)

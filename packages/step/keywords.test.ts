@@ -1,15 +1,18 @@
 import { $ } from 'bun'
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { compileStep } from './src/compile'
+import { examples } from './src/keywordExamples'
 import {
   describeKeyword,
   describeText,
+  findExamplePath,
   keywords,
   listKeywords,
   listTexts,
   texts,
 } from './src/keywords'
-import { parseLines, type Line } from './src/parse'
+import { parseLines, type Line, type StepError } from './src/parse'
 
 const source = [
   'step S',
@@ -36,10 +39,10 @@ const describeAt = (line: number) =>
 
 describe('describeKeyword', () => {
   test('tells what a keyword does where it is written, ask as the final question or as a step asked', () => {
-    expect(describeAt(4)?.text).toContain('La question finale')
-    expect(describeAt(9)?.text).toContain('pose un autre exercice')
-    expect(describeAt(7)?.text).toContain('si la même erreur revient')
-    expect(describeAt(10)?.text).toContain("sur d'autres données")
+    expect(describeAt(4)?.text).toContain('writes the final question')
+    expect(describeAt(9)?.text).toContain('asks the student another exercise')
+    expect(describeAt(7)?.text).toContain('when the same mistake comes right back')
+    expect(describeAt(10)?.text).toContain("asks the exercise's own question with other data")
   })
 
   test("tells a guide's if as a choice of steps, and the steps below it as steps of the guide", () => {
@@ -54,9 +57,9 @@ describe('describeKeyword', () => {
       '',
     ].join('\n')
     const at = (text: string) => describeKeyword(guide, guide.indexOf(text))?.text
-    expect(at('if names')).toContain('Une étape de guidage')
-    expect(at('say Écris')).toContain('le coach dit ce texte')
-    expect(at('else')).toContain("Après les étapes d'un `if`")
+    expect(at('if names')).toContain('`if`, as a step of help')
+    expect(at('say Écris')).toContain('`say`, as a step of help')
+    expect(at('else')).toContain('`else`, as a step of help')
     expect(at('tell')).toBeUndefined()
   })
 
@@ -64,6 +67,32 @@ describe('describeKeyword', () => {
     const at = source.indexOf('tell') + 'tell '.length
     expect(describeKeyword(source, at)).toBeUndefined()
   })
+})
+
+describe('the example of a keyword', () => {
+  test.each(Object.entries(examples))('%s compiles without an error', (name, source) => {
+    const errors: StepError[] = []
+    compileStep(source, `${name}.step`, (error) => errors.push(error))
+    expect(errors.map((error) => error.message)).toEqual([])
+  })
+
+  const squeeze = (code: string) => code.replace(/\s+/g, '')
+  test.each(keywords.map((keyword) => [`${keyword.name} in ${keyword.in.join(', ')}`, keyword]))(
+    'of %s uses it, and compiles to what its hover shows',
+    (_, keyword) => {
+      expect(findExamplePath(keyword)).toBeDefined()
+      if (!keyword.compiled) return
+      const example = examples[keyword.example]
+      expect(example).toContain(keyword.compiled.source)
+      const code = squeeze(compileStep(example, 'Example.step').code)
+      let from = 0
+      for (const piece of keyword.compiled.code.split('…').map(squeeze).filter(Boolean)) {
+        const at = code.indexOf(piece, from)
+        expect(at === -1 ? piece : '').toBe('')
+        from = at + piece.length
+      }
+    },
+  )
 })
 
 describe('listKeywords', () => {

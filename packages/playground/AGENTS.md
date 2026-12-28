@@ -58,6 +58,28 @@ which keeps them in `localStorage` under `/playground/<page id>`, even for whoev
 the documentation's examples keep theirs in memory.
 Its exercises are no page's of the site's: `PageRecorder` is hidden from them.
 
+## The step playground
+
+`/playground/step` (`StepPlayground.tsx`) shows a `.step` file beside the exercise it declares, to answer as a student.
+The server compiles it as the site compiles one (`step.server.ts`):
+`@learning/step`, TypeScript's types stripped, then Solid's compiler and `module.ts`, as a page is.
+What it shows is the file's examples, the JSX below `@example` in its doc comments (`findExamples`),
+so a file with none shows nothing but the message that asks for one.
+It runs in the same frame, which also has `valibot`, the steps' schemas:
+the frame must have every module the compiled code imports (`compiledImports` from `@learning/step`), which `Frame.test.tsx` checks,
+with the `.step` files of the repository that import only the platform, each compiled and run as the playground does.
+Its editor (`StepEditor.tsx`) runs VS Code's language server of `.step` files in a worker (`step.worker.ts`):
+the same Volar plugins (`@learning/step/volar`, `createStepServices`), on TypeScript in the browser,
+with the platform's types, which the editor sends as the worker's first message, and TypeScript's lib files, fetched as asked.
+So completions, hovers, signatures, definitions and mistakes, the compiler's and TypeScript's, come from one place:
+change them in `packages/step`, for both editors.
+The editor adds, as VS Code's extension does, a keyword's description and the keywords a line may start with (`@learning/step/keywords`),
+and makes a model of a platform file that a definition leads to, which Monaco needs to show it (`openSources`), in the `tsx` language,
+which Shiki colours and Monaco's own TypeScript, which checks `typescript` models, leaves alone.
+The worker also refuses a file without an example, or with one that isn't JSX (`checkExamples`, which the server reports too).
+A file importing another one, as `Derivative.step` imports `./DerivativeRules`, doesn't run there:
+it covers the exercises that need only the platform.
+
 ## Tests
 
 `parse.testing.ts` compiles a page in a process of its own:

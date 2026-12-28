@@ -110,6 +110,7 @@ await mock.module(`${core}/exercise/preview`, () => ({ ...preview, Preview: () =
 // The playground's pages and the documentation's examples are the visitor's, and Monaco needs a browser.
 await mock.module('@learning/playground/Playground', () => ({ default: () => null }))
 await mock.module('@learning/playground/Example', () => ({ default: () => null }))
+await mock.module('@learning/playground/StepPlayground', () => ({ default: () => null }))
 
 const { Meta, PageRecorder } = await import('@learning/components')
 const { MDXProvider } = await import('@learning/mdx')

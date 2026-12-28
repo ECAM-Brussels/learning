@@ -497,13 +497,57 @@ Ce qui diffère encore, et pourquoi :
 - `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
 - Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.
 
+## L'essayer dans l'atelier
+
+L'[atelier d'exercices](/playground/step) montre un fichier `.step` en action,
+sans rien installer ni se connecter :
+le fichier à gauche,
+l'exercice à droite,
+qui suit chaque modification.
+On y répond comme un·e étudiant·e,
+et le feedback s'affiche comme dans un cours.
+L'exercice montré est l'exemple de son commentaire,
+écrit sous `@example` comme une page l'écrit :
+
+```step
+/**
+ * Asks to complete the factoring of a polynomial by one of its factors.
+ *
+ * @example
+ * <Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
+ */
+step Quotient
+```
+
+Plusieurs exemples, ou un exemple de plusieurs lignes, s'affichent l'un sous l'autre.
+L'atelier n'accepte qu'un fichier qui se suffit à lui-même :
+il importe seulement `@learning/core`, `@learning/components` et `solid-js`,
+et non un autre fichier du cours.
+L'éditeur aide comme VS Code,
+avec le même serveur de langage :
+il complète les mots-clés, les noms et ce qui suit un point,
+montre les paramètres d'une fonction pendant qu'on les écrit,
+souligne les erreurs du compilateur et celles de types,
+et le survol d'un mot-clé dit ce qu'il fait,
+en anglais,
+avec un exemple et le code qu'il devient,
+celui d'un nom son type et sa documentation.
+F12 va à la définition d'un nom,
+et Ctrl+Maj+F10 la montre sous la ligne,
+même dans le code de la plateforme.
+Une erreur qui empêche de montrer l'exercice est aussi rappelée au-dessus de lui.
+Comme dans le [bac à sable](/doc/playground),
+le fichier et les réponses restent dans le navigateur,
+« Partager » copie un lien qui en donne une copie,
+et « Télécharger » l'enregistre dans un fichier `.step`.
+
 ## Compiler et vérifier
 
 Dans VS Code, avec l'extension du dépôt,
 un fichier `.step` se lit comme du TypeScript :
 il est coloré,
 une erreur est soulignée pendant la frappe,
-le survol d'un nom en donne le type, là où une valeur est définie aussi, et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait,
+le survol d'un nom en donne le type, là où une valeur est définie aussi, et celui d'un mot-clé (`mistake`, `ask`…) ce qu'il fait, avec un exemple et le TypeScript qu'il devient,
 `#` propose les noms de l'exercice (ses données, ce qu'il calcule) et ceux du fichier (`findAxis`),
 `#P.` ce qu'on peut lire de `P`, et `[` sur la ligne de réponse les réponses de l'exercice,
 et une nouvelle ligne après une clause qui ouvre un bloc (`prompt`, `mistake`…) est indentée d'un niveau.

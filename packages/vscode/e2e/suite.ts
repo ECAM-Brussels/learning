@@ -257,7 +257,7 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(
       hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n'),
-      /Une vérification/,
+      /`check` is followed by the text of a check/,
     )
   },
 
@@ -279,8 +279,8 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
-    assert.match(await hoverAt('    mistake added', 4), /Une erreur fréquente/)
-    assert.match(await hoverAt('    guide on-the-axis', 4), /Un guidage/)
+    assert.match(await hoverAt('    mistake added', 4), /`mistake` describes a frequent mistake/)
+    assert.match(await hoverAt('    guide on-the-axis', 4), /`guide` describes how the coach helps/)
   },
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
