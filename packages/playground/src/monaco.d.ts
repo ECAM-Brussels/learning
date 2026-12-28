@@ -6,3 +6,9 @@ declare module 'virtual:playground-types' {
   const types: import('../types.vite').PlaygroundTypes
   export default types
 }
+
+// TypeScript's lib files by name, which `types.vite.ts` reads from the TypeScript that builds the site.
+declare module 'virtual:typescript-lib' {
+  const lib: Record<string, string>
+  export default lib
+}

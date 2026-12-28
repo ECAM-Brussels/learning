@@ -1,10 +1,16 @@
+import { compileStep, findLang } from '@learning/step'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
 import type { Plugin } from 'vite'
 
 const ID = 'virtual:playground-types'
 const RESOLVED = `\0${ID}`
+const LIB_ID = 'virtual:typescript-lib'
+const LIB_RESOLVED = `\0${LIB_ID}`
 
+const require = createRequire(import.meta.url)
 const root = path.resolve(import.meta.dirname, '../..')
 const sources = ['src/globals.ts', 'src/components.ts'].map((file) =>
   path.join(import.meta.dirname, file),
@@ -45,9 +51,25 @@ function collectTypes(): PlaygroundTypes {
   }
   const host = ts.createCompilerHost(options)
   const readFile = host.readFile.bind(host)
-  host.readFile = (file) => (file === stubPath ? stubText : readFile(file))
+  // A step's types are those of what its `.step` file compiles to, as for VS Code's language server:
+  // the `.step.tsx` beside it is gitignored, missing from the server's build, and may be stale.
+  const findStep = (file: string) =>
+    file.endsWith('.step.tsx') && existsSync(file.slice(0, -4)) ? file.slice(0, -4) : undefined
+  host.readFile = (file) => {
+    if (file === stubPath) return stubText
+    const step = findStep(file)
+    if (!step) return readFile(file)
+    // A step that doesn't compile still gives what it can, as in VS Code: its errors are the editor's to show.
+    const ignore = () => undefined
+    return compileStep(readFileSync(step, 'utf8'), path.basename(step), ignore, findLang(step)).code
+  }
   const fileExists = host.fileExists.bind(host)
-  host.fileExists = (file) => file === stubPath || fileExists(file)
+  host.fileExists = (file) => file === stubPath || !!findStep(file) || fileExists(file)
+  const realpath = host.realpath?.bind(host)
+  host.realpath = (file) => {
+    const step = findStep(file)
+    return step && realpath ? `${realpath(step)}.tsx` : (realpath?.(file) ?? file)
+  }
   const paths: Record<string, string[]> = {}
   const relative = (file: string) => path.relative(root, file).split(path.sep).join('/')
   host.resolveModuleNameLiterals = (literals, containingFile, _redirect, compilerOptions) =>
@@ -78,12 +100,27 @@ function collectTypes(): PlaygroundTypes {
  * read from the repository when the playground first asks for them.
  * The dev server reads them once: restart it to see a change to a step's types there.
  */
+/** TypeScript's lib files by name, from the TypeScript this plugin runs, wherever the install puts it. */
+function readLib() {
+  const folder = path.dirname(require.resolve('typescript'))
+  return Object.fromEntries(
+    readdirSync(folder)
+      .filter((name) => /^lib\..*\.d\.ts$/.test(name))
+      .map((name) => [name, readFileSync(path.join(folder, name), 'utf8')]),
+  )
+}
+
 export function playgroundTypes(): Plugin {
   let types: string | undefined
+  let lib: string | undefined
   return {
     name: 'playground-types',
-    resolveId: (id) => (id === ID ? RESOLVED : undefined),
+    resolveId: (id) => (id === ID ? RESOLVED : id === LIB_ID ? LIB_RESOLVED : undefined),
     load(id) {
+      if (id === LIB_RESOLVED) {
+        lib ??= JSON.stringify(readLib())
+        return `export default JSON.parse(${JSON.stringify(lib)})`
+      }
       if (id !== RESOLVED) return undefined
       types ??= JSON.stringify(collectTypes())
       return `export default JSON.parse(${JSON.stringify(types)})`

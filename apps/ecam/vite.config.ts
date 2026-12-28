@@ -198,7 +198,8 @@ export default defineConfig({
     tailwindcss(),
   ],
   worker: {
-    plugins: () => [workerBoundaryMarkers()],
+    // The step playground's worker holds TypeScript's lib files (`virtual:typescript-lib`).
+    plugins: () => [workerBoundaryMarkers(), playgroundTypes()],
   },
   // Dependencies are bundled apart, as the browser loads them while developing.
   environments: { client: { optimizeDeps: { rolldownOptions: { plugins: [browserPath] } } } },

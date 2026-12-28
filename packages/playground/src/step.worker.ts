@@ -10,6 +10,7 @@ import {
 } from '@volar/monaco/worker'
 import { initialize } from 'monaco-editor/internal/common/initialize'
 import ts from 'typescript'
+import lib from 'virtual:typescript-lib'
 import { URI } from 'vscode-uri'
 import type { PlaygroundTypes } from '../types.vite'
 import { checkExamples } from './stepExamples'
@@ -21,15 +22,7 @@ import { checkExamples } from './stepExamples'
  * and TypeScript's lib files, which the worker holds, as Monaco's own TypeScript worker does.
  */
 const LIB = '/node_modules/typescript/lib/'
-const libs = new Map(
-  Object.entries(
-    import.meta.glob<string>('../../../node_modules/typescript/lib/lib.*.d.ts', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }),
-  ).map(([file, text]) => [LIB + file.split('/').at(-1)!, text]),
-)
+const libs = new Map(Object.entries(lib).map(([name, text]) => [LIB + name, text]))
 
 function createFileSystem({ files }: PlaygroundTypes): FileSystem {
   const contents = new Map([
