@@ -436,6 +436,42 @@ const tests: Record<string, () => Promise<void>> = {
     const tab = await until(findPreviewTab, Boolean)
     assert.equal(tab?.label, 'Aperçu /demo')
   },
+
+  async "reads a page's step block as a step: a name's type on hover, a mistake underlined as it is typed"() {
+    const document = await openInRepository('content/doc/step-files/index.mdx')
+    // The page shows the block's code, then the block itself, which the page asks.
+    const grade = document.getText().lastIndexOf("grade attempt.isEqual('3") + 'grade '.length
+    const hover = async () =>
+      (
+        await vscode.commands.executeCommand<vscode.Hover[]>(
+          'vscode.executeHoverProvider',
+          document.uri,
+          document.positionAt(grade),
+        )
+      )
+        .flatMap((each) => each.contents.map(readContent))
+        .join('\n')
+    assert.match(await until(hover, (shown) => shown.includes('Expr'), 60), /attempt: Expr/)
+    const at = grade + 'attempt.'.length
+    const edit = new vscode.WorkspaceEdit()
+    edit.replace(
+      document.uri,
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 'isEqual'.length)),
+      'isEqul',
+    )
+    await vscode.workspace.applyEdit(edit)
+    try {
+      const found = await until(
+        () =>
+          vscode.languages.getDiagnostics(document.uri).filter((d) => d.message.includes('isEqul')),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.equal(document.getText(found[0]!.range), 'isEqul')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
 }
 
 export async function run() {

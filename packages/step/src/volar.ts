@@ -90,6 +90,35 @@ function createStepCode(
 }
 
 /**
+ * MDX pages for the `.step` language server, each read as the `.step` file its `step` blocks make (`readPageSteps`):
+ * hover, completion, go-to-definition and TypeScript's errors in a block, at its place in the page.
+ * The rest of the page is blank, which the MDX extension's own server reads.
+ */
+export function createPageStepsLanguagePlugin<T>(
+  readLang: (path: string) => string,
+): LanguagePlugin<T> {
+  return {
+    getLanguageId: (scriptId) => (String(scriptId).endsWith('.mdx') ? 'mdx' : undefined),
+    createVirtualCode(scriptId, languageId, snapshot): VirtualCode | undefined {
+      if (languageId !== 'mdx') return undefined
+      const path = String(scriptId)
+      const page = snapshot.getText(0, snapshot.getLength())
+      return createStepCode(readPageSteps(page), path, readLang(path))
+    },
+    typescript: {
+      extraFileExtensions: [
+        { extension: 'mdx', isMixedContent: true, scriptKind: ts.ScriptKind.Deferred },
+      ],
+      getServiceScript: (root) => ({
+        code: root,
+        extension: '.tsx',
+        scriptKind: ts.ScriptKind.TSX,
+      }),
+    },
+  }
+}
+
+/**
  * Adds to a program, as `bun run typecheck` creates it, a `page.mdx.step` beside each MDX page that has `step` blocks:
  * the `.step` file they make (`readPageSteps`), which `createStepLanguagePlugin` reads,
  * its offsets those of the page, so that a mistake is reported at its line and column in the page.

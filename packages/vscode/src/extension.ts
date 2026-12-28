@@ -240,15 +240,20 @@ function findTsdk() {
   return join(vscode.env.appRoot, 'extensions', 'node_modules', 'typescript', 'lib')
 }
 
+/** Whether a document is a `.step` file, or a page with `step` blocks, which the language server reads. */
+const readsSteps = (document: vscode.TextDocument) =>
+  document.languageId === 'step' ||
+  (document.languageId === 'mdx' && /^(`{3,}|~{3,})step\b/m.test(document.getText()))
+
 /**
- * The language server of `.step` files (`packages/step/server.ts`), with TypeScript's errors as they are edited,
- * types on hover, completion, go-to-definition and rename.
+ * The language server of `.step` files and pages' `step` blocks (`packages/step/server.ts`),
+ * with TypeScript's errors as they are edited, types on hover, completion, go-to-definition and rename.
  */
 function startStepServer(context: vscode.ExtensionContext) {
-  // Once a `.step` file is open: the extension starts for MDX and TypeScript files too.
-  if (!vscode.workspace.textDocuments.some((document) => document.languageId === 'step')) {
+  // Once a `.step` file or a page with `step` blocks is open: the extension starts for MDX and TypeScript files too.
+  if (!vscode.workspace.textDocuments.some(readsSteps)) {
     const opened = vscode.workspace.onDidOpenTextDocument((document) => {
-      if (document.languageId !== 'step') return
+      if (!readsSteps(document)) return
       opened.dispose()
       startStepServer(context)
     })
@@ -264,7 +269,7 @@ function startStepServer(context: vscode.ExtensionContext) {
       debug: { module, transport: TransportKind.ipc },
     },
     {
-      documentSelector: [{ language: 'step' }],
+      documentSelector: [{ language: 'step' }, { language: 'mdx' }],
       initializationOptions: { typescript: { tsdk: findTsdk() } },
     },
   )

@@ -2,7 +2,7 @@ import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import { bundledLanguages } from 'shiki/langs'
 import { bundledThemes } from 'shiki/themes'
-import { mdxDirectives, mdxMath, stepLanguage, texTemplate } from './grammars'
+import { mdxDirectives, mdxMath, mdxStep, stepLanguage, texTemplate } from './grammars'
 
 /** The colours of every piece of code, highlighted or in an editor. */
 export const CODE_THEME = 'github-light'
@@ -27,7 +27,7 @@ export function loadHighlighter() {
  * TypeScript is read with TSX's grammar, which Monaco then also uses: Monaco has one language for both.
  * JavaScript's grammar already reads JSX.
  * MDX's needs those of the code and the formulas it holds: without them, they show as plain text.
- * It is read with its formulas, directives and `` tex`…` `` templates (`grammars.ts`).
+ * It is read with its formulas, directives, `` tex`…` `` templates and `step` blocks (`grammars.ts`).
  * A `.step` file's (`step`) needs TSX's, LaTeX's and Python's too.
  */
 export async function loadLanguage(lang: string) {
@@ -39,8 +39,8 @@ export async function loadLanguage(lang: string) {
   const shiki = await loadHighlighter()
   if (shiki.getLoadedLanguages().includes(name)) return name
   if (name === 'mdx') {
-    await Promise.all([loadLanguage('typescript'), loadLanguage('latex')])
-    await shiki.loadLanguage(bundledLanguages.mdx, mdxMath, mdxDirectives, texTemplate)
+    await Promise.all([loadLanguage('typescript'), loadLanguage('latex'), loadLanguage('step')])
+    await shiki.loadLanguage(bundledLanguages.mdx, mdxMath, mdxDirectives, texTemplate, mdxStep)
   } else if (name === 'step') {
     await Promise.all([loadLanguage('typescript'), loadLanguage('latex'), loadLanguage('python')])
     await shiki.loadLanguage(stepLanguage)

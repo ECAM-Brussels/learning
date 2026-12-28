@@ -257,6 +257,39 @@ const pythonCheck: Rule = {
 }
 
 /**
+ * A page's `step` blocks, `step` and `step example`, read as a `.step` file.
+ * As Markdown's own fenced blocks, the code is a `while` rule, which the closing fence ends whatever is open:
+ * the step's `helpers` run to the end of the file.
+ */
+export const mdxStep: LanguageRegistration = {
+  name: 'mdx-step',
+  scopeName: 'text.mdx.step',
+  injectTo: ['source.mdx'],
+  injectionSelector: mdxProse,
+  patterns: [
+    {
+      begin: '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b([^`\\n]*)$',
+      end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
+      name: 'markup.fenced_code.block.mdx',
+      beginCaptures: {
+        3: { name: 'punctuation.definition.markdown' },
+        4: { name: 'fenced_code.block.language.markdown' },
+        5: { name: 'fenced_code.block.language.attributes.markdown' },
+      },
+      endCaptures: { 3: { name: 'punctuation.definition.markdown' } },
+      patterns: [
+        {
+          begin: '(^|\\G)(\\s*)(.*)',
+          while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
+          contentName: 'meta.embedded.block.step',
+          patterns: [{ include: 'source.step' }],
+        },
+      ],
+    },
+  ],
+}
+
+/**
  * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
  * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
  * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.

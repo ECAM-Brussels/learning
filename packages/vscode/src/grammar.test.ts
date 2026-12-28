@@ -47,3 +47,38 @@ describe('The colours of a .step file', () => {
     expect(await listUncoloured(source)).toEqual([])
   })
 })
+
+describe("The colours of a page's step block", () => {
+  /** The scopes of the first token of each line that holds `text`. */
+  async function scopesOf(source: string, text: string) {
+    await loadLanguage('mdx')
+    const { tokens } = (await loadHighlighter()).codeToTokens(source, {
+      lang: 'mdx',
+      theme: 'github-light',
+      includeExplanation: true,
+    })
+    const line = source.split('\n').findIndex((l) => l.includes(text))
+    const token = tokens[line]!.find((t) => t.content.includes(text))
+    return token?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
+  }
+
+  const page = [
+    '```step',
+    'step A',
+    '  grade attempt.isEqual(4)',
+    '',
+    'helpers',
+    'const a = 1',
+    '```',
+    '',
+    'Then $y$ in prose',
+  ].join('\n')
+
+  test("show its clauses as a .step file's", async () => {
+    expect(await scopesOf(page, 'grade')).toContain('keyword.control.step')
+  })
+
+  test('end at its closing fence, even after helpers, which run to the end of a .step file', async () => {
+    expect(await scopesOf(page, 'y')).toContain('markup.math.inline.mdx')
+  })
+})

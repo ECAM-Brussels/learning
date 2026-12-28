@@ -20,6 +20,7 @@ const grammars = await import('@learning/components/src/Code/grammars')
 const files = {
   'mdx-math': grammars.mdxMath,
   'mdx-directives': grammars.mdxDirectives,
+  'mdx-step': grammars.mdxStep,
   'tex-template': grammars.texTemplate,
   step: grammars.stepLanguage,
 }

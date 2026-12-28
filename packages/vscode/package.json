@@ -62,6 +62,16 @@
         ]
       },
       {
+        "scopeName": "text.mdx.step",
+        "path": "./syntaxes/mdx-step.json",
+        "injectTo": [
+          "source.mdx"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.step": "step"
+        }
+      },
+      {
         "scopeName": "text.tex.template",
         "path": "./syntaxes/tex-template.json",
         "injectTo": [
