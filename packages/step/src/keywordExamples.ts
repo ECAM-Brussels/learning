@@ -1,0 +1,265 @@
+/**
+ * The whole `.step` files that the hover of a keyword shows the part of around it (`keywords.ts`):
+ * each compiles, which `keywords.test.ts` checks, with what the hover says it compiles to.
+ */
+export const examples = {
+  /** An exercise with its data, its grading and its feedback: the most common shape. */
+  length: `step SegmentLength
+  name math/geometry/SegmentLength
+  skill geometry/distance
+  data
+    /** The names of the two points, such as \`AB\`. */
+    names: string
+    a: number
+    b: number
+    require a !== b
+      The two points must be different
+  inputs
+    attempt: exact
+    require attempt.isNumber()
+      Écris un nombre.
+  expected = Math.abs(b - a)
+
+  prompt
+    Sur une droite graduée, $#names[0]$ est en $#a$ et $#names[1]$ en $#b$.
+    Calcule la longueur $#names$.
+    attempt $#names =$ [attempt]
+
+  grade attempt.isEqual(expected)
+
+  feedback
+    answer { attempt: expected }
+    accept { names: 'AB', a: 1, b: 4, attempt: '\\sqrt{9}' }
+    exampleData { names: 'AB', a: 1, b: 4 }
+    ask Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
+
+    mistake reversed
+      description J'ai soustrait dans le mauvais ordre
+      when attempt.isEqual(a - b)
+      example { attempt: '-3' }
+      hint Une longueur peut-elle être négative ?
+      tip Soustrais toujours la plus petite valeur de la plus grande.
+
+    guide on-the-line
+      example { attempt: '5' }
+      say $#names[0]$ est en $#a$ et $#names[1]$ en $#b$ : compte les graduations entre les deux.
+      ask Difference { from: a, to: b } as difference
+
+    correct
+      say Bravo : $#names = #expected$.
+  migration rename length to attempt
+`,
+  /** An exercise whose grading and texts depend on its data, and whose coach names mistakes at once. */
+  rounding: `step AngleFromCosine
+  name math/geometry/AngleFromCosine
+  skill geometry/trigonometry/ratios
+  data
+    adjacent: number
+    hypotenuse: number
+    exact: boolean = false
+    decimals: number = 1
+  inputs
+    attempt: number
+  expected = Math.acos(adjacent / hypotenuse) * 180 / Math.PI
+  options { video: 'https://www.youtube.com/embed/32u4Pr0-XDk' }
+
+  prompt
+    Le côté adjacent mesure #adjacent cm et l'hypoténuse #hypotenuse cm.
+    if exact
+      Donne la valeur exacte de l'angle.
+    else
+      Donne l'angle arrondi à #decimals décimale.
+    attempt $\\alpha =$ [attempt]
+
+  grade
+    if exact
+      attempt.isExact() && attempt.isEqual(expected)
+    else
+      attempt.isRoundingOf(expected, decimals)
+
+  feedback
+    answer { attempt: expected }
+    exampleData { adjacent: 3, hypotenuse: 5 }
+
+    explain too-large
+      when attempt.N() > 90
+      example { attempt: '127' }
+      say Un angle aigu d'un triangle rectangle est plus petit que 90°.
+
+    mistake not-rounded
+      when attempt.isEqual(expected, 0.01)
+      example { attempt: '53.13' }
+      tell
+        if exact
+          C'est une valeur approchée : il faut la valeur exacte.
+        else
+          Il faut l'arrondir à #decimals décimale.
+      tell again Arrondis à #decimals décimale : 53,13 devient 53,1.
+
+    mistake radians
+      possible if !exact
+      when attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
+      example { attempt: '0.9' }
+      tell Ta réponse est en radians : passe ta calculatrice en degrés.
+`,
+  /** Guidance that several cases share, written once. */
+  chains: `import { Derivative } from './Derivative.step'
+
+data FunctionData
+  f: expr
+  variable: variable of f
+  figure?: boolean
+
+step Antiderivative
+  name math/calculus/Antiderivative
+  skill calculus/antiderivatives
+  data
+    ...FunctionData
+    default figure = f.isPolynomial()
+    complete simplifyFunction
+  inputs
+    attempt: expr
+
+  prompt
+    Trouve une primitive de $#f$.
+    attempt $F(#variable) =$ [attempt]
+
+  grade attempt.derivative(variable).isEqual(f)
+
+  feedback
+    terms = f.terms()
+    answer { attempt: f.integrate(variable) }
+
+    mistake derivative-instead
+      description J'ai dérivé au lieu de chercher une primitive
+      when attempt.isEqual(f.derivative(variable))
+      example { f: 'x^2', attempt: '2x' }
+      tip #checkTip
+
+    scaffold
+      use checkByDifferentiating
+
+    guide sum
+      when terms.length > 1
+      example { f: 'x^2 + x', attempt: 'x^3' }
+      say Cherchons une primitive de chaque terme.
+      each term in terms
+        again { f: term, variable }
+      if figure
+        show <AreaFigure f={f} />
+      else
+        say Additionne ces primitives.
+
+    guide one-term
+      example { f: 'x^2', attempt: 'x' }
+      use checkByDifferentiating
+      move on
+
+fragment checkByDifferentiating
+  say Vérifions ta réponse en la dérivant.
+  ask Derivative { f: attempt, variable }
+
+text checkTip
+  Dérive ta primitive : tu dois retrouver la fonction de départ.
+
+helpers
+
+/** The area under \`f\`, drawn. */
+export const AreaFigure = (props: { f: unknown }) => null
+
+/** The data with its function simplified, as the question shows it. */
+export const simplifyFunction = <T extends { f: { simplify(): unknown } }>(data: T) => ({
+  ...data,
+  f: data.f.simplify(),
+})
+`,
+  /** An existing exercise, a multiple choice, asked about data of its own. */
+  derived: `import { MultipleChoice } from '@learning/core'
+
+step OppositeSide from MultipleChoice
+  name math/geometry/OppositeSide
+  skill geometry/trigonometry/sides
+  data
+    vertex: string
+    side: string
+  prompt
+    Quel côté est opposé à l'angle $#vertex$ ?
+  choices ['AB', 'BC', 'AC']
+  answer side
+  then
+    Le côté opposé à $#vertex$ est $#side$ : il ne touche pas l'angle.
+`,
+  /** A Python exercise that appears once, with its data written in it. */
+  python: `import { PythonCode } from '@learning/exercises/python/Code'
+
+exercise Fibonacci from PythonCode
+  id fibonacci
+  skill algorithms/recursion
+  math
+  mode 'manual'
+  layout 'side'
+  explainErrors false
+  prompt
+    Écris \`fib(n)\`, le n-ième nombre de Fibonacci : \`fib(0)\` et \`fib(1)\` valent 1.
+  initialCode
+    def fib(n):
+        pass
+  given
+    import numpy as np
+  reference
+    def fib(n):
+        return 1 if n < 2 else fib(n - 1) + fib(n - 2)
+  check Les premiers nombres
+    fib(0)
+    fib(5)
+    mistake Tu commences à 0 : \`fib(0)\` vaut 1.
+      8
+  check Le nombre d'or
+    output equals fib(20) / fib(19)
+    within 1e-9
+  check La courbe
+    plots np.sin(x) on [0, 10]
+    points 50
+  mistake Une boucle suffit ici, sans récursion.
+    when code doesn't use for
+  solution
+    def fib(n):
+        a, b = 1, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return a
+`,
+  /** A Python exercise asked about data a page gives. */
+  pythonStep: `import { PythonCode } from '@learning/exercises/python/Code'
+
+step SumOfSquares from PythonCode
+  name numerical/SumOfSquares
+  skill algorithms/loops
+  data { large: 'boolean', average: 'boolean' }
+  prompt
+    Écris \`total(n)\`, la somme des carrés de 1 à \`n\`, puis affiche \`total(3)\` et \`total(10)\`.
+  initialCode
+    def total(n):
+        pass
+  check total(n) est correct
+    checker
+      def check(total, n):
+          if total(n) != n * (n + 1) * (2 * n + 1) // 6:
+              return f"total({n}) donne {total(n)}"
+    total(3)
+  each n in [3, 10]
+    check Le programme affiche total(#n)
+      output equals #{n * (n + 1) * (2 * n + 1) / 6}
+      if average
+        mistake Tu affiches la moyenne au lieu de la somme.
+          #{(n + 1) * (2 * n + 1) / 6}
+  if large
+    mistake Pour un grand n, la formule va plus vite qu'une boucle.
+      when code uses for
+  else
+    mistake Une boucle \`for\` suffit.
+      when code doesn't use for
+`,
+}
+
+export type ExampleName = keyof typeof examples
