@@ -66,33 +66,37 @@ describe('createStep', () => {
   })
 
   test('takes a vector as its components, or written whole', () => {
-    const Opposite = createStep({
-      schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
-      prompt: (ctx) => ctx.fields.y,
-      grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
-    })
-    accepts(() => <Opposite id="opposite" x={['1', '-2']} />)
-    accepts(() => <Opposite id="opposite" x="(1, -2)" />)
-    // @ts-expect-error -- a vector, not a number.
-    accepts(() => <Opposite id="opposite" x={1} />)
+    expect(() => {
+      const Opposite = createStep({
+        schema: { data: { x: 'vector' }, inputs: { y: 'vector2' } },
+        prompt: (ctx) => ctx.fields.y,
+        grade: (ctx) => ctx.inputs.y.isEqual(ctx.data.x.scale(-1)),
+      })
+      accepts(() => <Opposite id="opposite" x={['1', '-2']} />)
+      accepts(() => <Opposite id="opposite" x="(1, -2)" />)
+      // @ts-expect-error -- a vector, not a number.
+      accepts(() => <Opposite id="opposite" x={1} />)
+    }).not.toThrow()
   })
 
   test('takes its data as attributes, or as a whole, or drawn by generate', () => {
-    accepts(() => <Sum id="sum" a={1} b={2} />)
-    accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} />)
-    accepts(() => <Sum id="sum" generate={() => ({ a: 1, b: 2 })} />)
-    accepts(() => <Sum id="sum" generate={async () => ({ a: 1, b: 2 })} />)
-    // @ts-expect-error -- data drawn by `generate` can't be written too.
-    accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} generate={() => ({ a: 1, b: 2 })} />)
-    // @ts-expect-error -- data is written, or drawn by `generate`, not given as a function.
-    accepts(() => <Sum id="sum" data={() => ({ a: 1, b: 2 })} />)
-    // @ts-expect-error -- `a` is a number.
-    accepts(() => <Sum id="sum" a="1" b={2} />)
-    // @ts-expect-error -- `b` is missing.
-    accepts(() => <Sum id="sum" a={1} />)
-    accepts(() => <Sum id="sum" a={1} b={2} solution={{ answer: '3' }} />)
-    // @ts-expect-error -- a solution is given as the inputs take it.
-    accepts(() => <Sum id="sum" a={1} b={2} solution={{ answer: 3 }} />)
+    expect(() => {
+      accepts(() => <Sum id="sum" a={1} b={2} />)
+      accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} />)
+      accepts(() => <Sum id="sum" generate={() => ({ a: 1, b: 2 })} />)
+      accepts(() => <Sum id="sum" generate={async () => ({ a: 1, b: 2 })} />)
+      // @ts-expect-error -- data drawn by `generate` can't be written too.
+      accepts(() => <Sum id="sum" data={{ a: 1, b: 2 }} generate={() => ({ a: 1, b: 2 })} />)
+      // @ts-expect-error -- data is written, or drawn by `generate`, not given as a function.
+      accepts(() => <Sum id="sum" data={() => ({ a: 1, b: 2 })} />)
+      // @ts-expect-error -- `a` is a number.
+      accepts(() => <Sum id="sum" a="1" b={2} />)
+      // @ts-expect-error -- `b` is missing.
+      accepts(() => <Sum id="sum" a={1} />)
+      accepts(() => <Sum id="sum" a={1} b={2} solution={{ answer: '3' }} />)
+      // @ts-expect-error -- a solution is given as the inputs take it.
+      accepts(() => <Sum id="sum" a={1} b={2} solution={{ answer: 3 }} />)
+    }).not.toThrow()
   })
 
   test('refuses data that takes the name of one of its props', () => {
@@ -132,34 +136,38 @@ describe('createStep', () => {
 
   /* eslint-disable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- The values these tests expect TypeScript to refuse have no type. */
   test('refuses a value that reads what it comes before, or that takes a name already in its scope', () => {
-    createStep({
-      schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
-      compute: (v) =>
-        v
-          // @ts-expect-error -- Before an answer, there is none to read.
-          .asked('length', ({ answer }) => answer.length)
-          // @ts-expect-error -- `later` comes after it.
-          .asked('early', ({ later }) => later)
-          .asked('later', () => 1)
-          // @ts-expect-error -- The data has a field `a` already.
-          .asked('a', () => 2)
-          // @ts-expect-error -- The step has an input `answer` already.
-          .answered('answer', () => 3)
-          // @ts-expect-error -- `later` is declared already.
-          .answered('later', () => 4),
-      prompt: () => null,
-      grade: () => true,
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { a: 'number' }, inputs: { answer: 'string' } },
+        compute: (v) =>
+          v
+            // @ts-expect-error -- Before an answer, there is none to read.
+            .asked('length', ({ answer }) => answer.length)
+            // @ts-expect-error -- `later` comes after it.
+            .asked('early', ({ later }) => later)
+            .asked('later', () => 1)
+            // @ts-expect-error -- The data has a field `a` already.
+            .asked('a', () => 2)
+            // @ts-expect-error -- The step has an input `answer` already.
+            .answered('answer', () => 3)
+            // @ts-expect-error -- `later` is declared already.
+            .answered('later', () => 4),
+        prompt: () => null,
+        grade: () => true,
+      })
+    }).not.toThrow()
   })
 
   test('refuses a data field and an input of the same name, which values read side by side', () => {
-    createStep({
-      schema: { data: { x: 'number' }, inputs: { x: 'string' } },
-      // @ts-expect-error -- `x` is both a data field and an input.
-      compute: (v) => v.asked('double', ({ x }) => x * 2),
-      prompt: () => null,
-      grade: () => true,
-    })
+    expect(() => {
+      createStep({
+        schema: { data: { x: 'number' }, inputs: { x: 'string' } },
+        // @ts-expect-error -- `x` is both a data field and an input.
+        compute: (v) => v.asked('double', ({ x }) => x * 2),
+        prompt: () => null,
+        grade: () => true,
+      })
+    }).not.toThrow()
   })
   /* eslint-enable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 
@@ -241,15 +249,19 @@ describe('createDerivedStep', () => {
 
 describe('Step', () => {
   test('takes neither the kind nor the earlier answers, which only the platform gives', () => {
-    const schema = { data: { a: 'number' }, inputs: { answer: 'string' } } as const
-    const grade = () => true
-    const prompt = () => null
-    accepts(() => <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} />)
-    // @ts-expect-error -- `createStep` sets the kind.
-    accepts(() => <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} kind="sum" />)
-    accepts(() => (
-      // @ts-expect-error -- `Self` passes on the earlier answers.
-      <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} attempts={[]} />
-    ))
+    expect(() => {
+      const schema = { data: { a: 'number' }, inputs: { answer: 'string' } } as const
+      const grade = () => true
+      const prompt = () => null
+      accepts(() => <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} />)
+      accepts(() => (
+        // @ts-expect-error -- `createStep` sets the kind.
+        <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} kind="sum" />
+      ))
+      accepts(() => (
+        // @ts-expect-error -- `Self` passes on the earlier answers.
+        <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} attempts={[]} />
+      ))
+    }).not.toThrow()
   })
 })

@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
 import pages from '../src/pages.json'
-import { eventually, findMark, openPage, scenario, scrollToExercise, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -37,7 +37,7 @@ async function answerMultipleChoice(page: Page, choice: string) {
 const figure = (page: Page, label: string) =>
   page.locator('dl > div').filter({ hasText: label }).locator('dd').innerText()
 
-scenario('a student finds on their profile what they got right and what to review', async () => {
+test('a student finds on their profile what they got right and what to review', async () => {
   const email = '24020@ecam.be'
   await addStudent(email, 'Éloïse Martin')
   const { page, errors, close } = await openPage(browser, site, email)
@@ -72,7 +72,7 @@ scenario('a student finds on their profile what they got right and what to revie
   expect(errors).toEqual([])
 })
 
-scenario('a guest is asked to sign in to see their progress', async () => {
+test('a guest is asked to sign in to see their progress', async () => {
   const { page, errors, close } = await openPage(browser, site)
   await page.goto('/profile')
   await page.getByText('Connectez-vous pour retrouver votre progression.').waitFor()
@@ -81,7 +81,7 @@ scenario('a guest is asked to sign in to see their progress', async () => {
   expect(errors).toEqual([])
 })
 
-scenario('a teacher finds a student by name, then sees their progress', async () => {
+test('a teacher finds a student by name, then sees their progress', async () => {
   const email = '24021@ecam.be'
   await addStudent(email, 'Théo Dubois')
   await addStudent('24022@ecam.be', 'Inès Leroy')
@@ -116,7 +116,7 @@ scenario('a teacher finds a student by name, then sees their progress', async ()
   expect([...pupil.errors, ...teacher.errors]).toEqual([])
 })
 
-scenario("a teacher sees a course's table, a row per student who answered", async () => {
+test("a teacher sees a course's table, a row per student who answered", async () => {
   const email = '24023@ecam.be'
   await addStudent(email, 'Noah Lambert')
   await site.sql`insert into steps (user_email, url, sequence_id, data, state, submitted, correct)
@@ -143,7 +143,7 @@ scenario("a teacher sees a course's table, a row per student who answered", asyn
   expect(teacher.errors).toEqual([])
 })
 
-scenario("a student can't see the other students", async () => {
+test("a student can't see the other students", async () => {
   const email = '24024@ecam.be'
   await addStudent(email, 'Lucas Petit')
   const { page, errors, close } = await openPage(browser, site, email)
@@ -165,7 +165,7 @@ scenario("a student can't see the other students", async () => {
   expect(errors).toEqual([])
 })
 
-scenario('the home page lists every course, those a student works on first', async () => {
+test('the home page lists every course, those a student works on first', async () => {
   const courses = (page: Page) =>
     page.getByRole('main').getByRole('heading', { level: 3 }).allInnerTexts()
   const guest = await openPage(browser, site)
@@ -247,7 +247,7 @@ scenario('the home page lists every course, those a student works on first', asy
   expect([...guest.errors, ...errors, ...newcomer.errors]).toEqual([])
 })
 
-scenario("a student goes on from a course's home page where they last answered", async () => {
+test("a student goes on from a course's home page where they last answered", async () => {
   const guest = await openPage(browser, site)
   await guest.page.goto('/MN1M')
   const start = guest.page.getByRole('link', { name: 'Commencer' })

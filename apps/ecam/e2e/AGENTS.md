@@ -14,7 +14,7 @@ The scenarios ask the SymAPI that is running (`SYMAPI_URL`), as the packages' te
 the hydration test answers every request to SymAPI with an error instead, as it visits every page.
 A scenario finds elements by their role and French name, as a student reads them,
 and fails on an error the page throws or logs, or a server error.
-Write it with `scenario` (`e2e/browser.ts`) rather than `test`:
+Write it with the `test` of `e2e/browser.ts`, never Bun's:
 when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it opened (`bunx playwright-core show-trace <file>`),
 and a screenshot and the HTML of those still open, which CI uploads.
 Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.

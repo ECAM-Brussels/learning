@@ -266,16 +266,18 @@ describe('expect', () => {
   })
 
   test('an error can only be given with a number', () => {
-    const check = python.expect('1')
-    check.result().toBe(1, 0.5)
-    check.toReturn(1, 0.5)
-    // @ts-expect-error a text has no error
-    check.result().toBe('1', 0.5)
-    // @ts-expect-error a boolean has no error
-    check.toReturn(true, 0)
-    const answer: number | string = 1
-    // Unknown until it runs, as in the Calculator exercise: allowed.
-    check.result().toBe(answer, 0)
+    expect(() => {
+      const check = python.expect('1')
+      check.result().toBe(1, 0.5)
+      check.toReturn(1, 0.5)
+      // @ts-expect-error a text has no error
+      check.result().toBe('1', 0.5)
+      // @ts-expect-error a boolean has no error
+      check.toReturn(true, 0)
+      const answer: number | string = 1
+      // Unknown until it runs, as in the Calculator exercise: allowed.
+      check.result().toBe(answer, 0)
+    }).not.toThrow()
   })
 
   test('an error given is absolute: within it, a number is the expected one', async () => {

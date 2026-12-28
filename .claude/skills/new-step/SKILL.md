@@ -250,7 +250,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     `on('found', ({ chosen }) => chosen.found)`, first in a branch, naming a value read from an earlier answer,
     and `.moveOn()`, ending on what follows the step, for a correction only read.
   - Every case gives `examples`, the data and the answer as typed, which must lead to it:
-    `testFeedback(Step)` checks each without rendering, then plays it and checks the page shows that case.
+    `listFeedbackTests(Step)` checks each without rendering, then plays it and checks the page shows that case.
     `accept` are right answers written otherwise than the expected one, which the step must accept.
     They stay out of the browser's build.
     Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
@@ -347,12 +347,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
-- A feedback made by `feedback`: `testFeedback(Step)`, which tests every case on its examples;
+- A feedback made by `feedback`: `for (const [title, run] of listFeedbackTests(Step)) test(title, run)`, which tests every case on its examples;
   a `.step` file's are its `example` lines, which `packages/exercises/steps.test.tsx` runs for every `.step` file of the package.
-- A remediation: write the conversation as a script with `testConversation` from `@learning/core/testing`,
-  one line per turn, like `packages/exercises/math/algebra/Factor.remediation.test.tsx`,
+- A remediation: write the conversation as a script, `test(title, conversation(exercise, turns))`
+  with `conversation` from `@learning/core/testing`,
+  one line per turn, like `packages/exercises/math/calculus/DerivativeRules.remediation.test.tsx`,
   rather than checking it in a browser.
-  Teachers who don't code read these tests: write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
+  Write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
   then only the script's words (`answers`, `shows`, `asks`, `refuses`, `ends`).
   Each answer names the exercise it answers, which is checked, and its fields, by name when there are several:
   `answers(Root, '2')`, `answers(RemarkableIdentity, { a: 'x', b: '3' })`, type-checked against the step's inputs.
@@ -384,7 +385,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   a changed remediation or feedback updates its examples and the prose that describes them;
   a removed step loses its section.
   Each example is the step inside a `Preview` from `@learning/core`,
-  whose `turns` are those of the step's `testConversation` script (`answers`, `asksHelp`, from `@learning/core`):
+  whose `turns` are those of the step's `conversation` script (`answers`, `asksHelp`, from `@learning/core`):
   copy the script's turns, so the gallery shows what the tests check, help included.
   Also update the table of ready-made exercises in `exercises.mdx`, its name linked to its page of the gallery.
 - Ask the teacher to try it on the dev server, answering right, then wrong:

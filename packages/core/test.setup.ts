@@ -1,10 +1,13 @@
 import '@learning/step/bun'
-import { mock } from 'bun:test'
+import { mock, setDefaultTimeout } from 'bun:test'
 import '../components/test.setup'
 import { loadRootEnv, watchSymapi } from './symapi.testing'
 
 loadRootEnv()
 watchSymapi()
+// Bun's 5 seconds fit no conversation nor feedback's example:
+// each turn renders steps and may wait for SymAPI several times, slower on CI's runners.
+setDefaultTimeout(30_000)
 
 /**
  * Minimal `@solidjs/router` fake.

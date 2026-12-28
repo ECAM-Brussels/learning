@@ -1,7 +1,7 @@
 // What a script that reached a page could do with what it reads there.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { openPage, scenario, useChrome } from './browser'
+import { openPage, test, useChrome } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -18,7 +18,7 @@ afterAll(async () => {
   await site.stop()
 })
 
-scenario("a page can't send data to another site, nor load its scripts", async () => {
+test("a page can't send data to another site, nor load its scripts", async () => {
   const { page, close } = await openPage(browser, site)
   const reached: string[] = []
   await page.route('https://example.com/**', async (route) => {
@@ -49,7 +49,7 @@ scenario("a page can't send data to another site, nor load its scripts", async (
   await close()
 })
 
-scenario("another site can't show a page in a frame", async () => {
+test("another site can't show a page in a frame", async () => {
   const { page, close } = await openPage(browser, site)
   await page.route('https://example.com/', (route) =>
     route.fulfill({ contentType: 'text/html', body: `<iframe src="${site.url}/"></iframe>` }),
