@@ -3,7 +3,7 @@ import { transform } from '@solidjs/compiler'
 import 'server-only'
 import ts from 'typescript'
 import { toFunctionBody } from './module'
-import type { Compiled, Issue, Position } from './tree'
+import type { Compiled, Issue, Position, StepCode } from './tree'
 
 /** The file the compiler names in what it generates. */
 const FILE = 'Exercice.step'
@@ -51,9 +51,16 @@ export function compileStepSource(source: string): Compiled {
       position: toPosition(source, error.offset),
       severity: 'error',
     })
-  let code: string
+  let step: StepCode
   try {
-    code = compileStep(source, FILE, report).code
+    const built = compileStep(source, FILE, report)
+    step = {
+      code: built.code,
+      segments: built
+        .listSegments()
+        .filter((segment) => segment.exact)
+        .map(({ gen, length, src }) => ({ gen, length, src })),
+    }
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     report(error)
@@ -61,11 +68,11 @@ export function compileStepSource(source: string): Compiled {
   }
   const examples = findExamples(source)
   if (examples.length === 0) {
-    const step = /^step\s+(\w+)/m.exec(source)
-    const name = step?.[1] ?? 'Exercice'
+    const declared = /^step\s+(\w+)/m.exec(source)
+    const name = declared?.[1] ?? 'Exercice'
     issues.push({
       message: `Écrivez un exemple de l'exercice dans son commentaire, sous \`@example\`, tel qu'une page l'écrit, avec ses données\u00a0: \`<${name} id="exemple" … />\`. L'atelier le montre.`,
-      position: toPosition(source, step?.index ?? 0),
+      position: toPosition(source, declared?.index ?? 0),
       severity: 'error',
     })
   }
@@ -79,9 +86,9 @@ export function compileStepSource(source: string): Compiled {
       })
     }
   }
-  if (issues.length > 0) return { nodes: [], issues, page: null }
+  if (issues.length > 0) return { nodes: [], issues, page: null, step }
 
-  const page = `${code}\nexport default function Examples() {\n  return <>\n${examples.map((example) => example.code).join('')}</>\n}\n`
+  const page = `${step.code}\nexport default function Examples() {\n  return <>\n${examples.map((example) => example.code).join('')}</>\n}\n`
   try {
     const javascript = ts.transpileModule(page, {
       compilerOptions: TRANSPILE,
@@ -92,11 +99,12 @@ export function compileStepSource(source: string): Compiled {
       moduleName: '@solidjs/web',
       filename: 'exercise.jsx',
     }).code
-    return { nodes: [], issues, page: toFunctionBody(compiled) }
+    return { nodes: [], issues, page: toFunctionBody(compiled), step }
   } catch (error) {
     return {
       nodes: [],
       page: null,
+      step,
       issues: [
         {
           message: `L'exercice ne peut pas être compilé\u00a0: ${error instanceof Error ? error.message : String(error)}`,

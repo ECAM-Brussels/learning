@@ -151,7 +151,12 @@ export default function StepPlayground() {
             tab() === 'code' ? 'block' : 'hidden',
           ]}
         >
-          <StepEditor value={source()} onChange={setSource} issues={page.issues()} />
+          <StepEditor
+            value={source()}
+            onChange={setSource}
+            issues={page.issues()}
+            generated={page.step()}
+          />
         </div>
         <div class={['min-h-0 min-w-0 lg:block', tab() === 'page' ? 'block' : 'hidden']}>
           {/* Shown again once its answers are deleted, its exercises from nothing. */}

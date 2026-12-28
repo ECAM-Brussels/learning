@@ -66,8 +66,10 @@ The server compiles it as the site compiles one (`step.server.ts`):
 What it shows is the file's examples, the JSX below `@example` in its doc comments (`findExamples`),
 so a file with none shows nothing but the message that asks for one.
 It runs in the same frame, which also has `valibot`, the steps' schemas.
-Its editor (`StepEditor.tsx`) colours the file with the site's grammar and marks the compiler's mistakes;
-unlike a page's, it doesn't ask TypeScript or ESLint, which would need the generated code mapped back (`map.ts` does it for VS Code).
+Its editor (`StepEditor.tsx`) colours the file with the site's grammar and marks the compiler's mistakes.
+Its hovers are VS Code's: a keyword's description (`@learning/step/keywords`), otherwise TypeScript's quick info,
+asked in a hidden model of the code the file compiles to, which the server returns with the pieces copied from the file (`StepCode`).
+It marks none of TypeScript's mistakes yet.
 A file importing another one, as `Derivative.step` imports `./DerivativeRules`, doesn't run there:
 it covers the exercises that need only the platform.
 

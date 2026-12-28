@@ -14,7 +14,7 @@ import {
   type ServerCall,
   type ToFrame,
 } from './protocol'
-import { wholeFirstLine, type Compiled, type Issue, type Node } from './tree'
+import { wholeFirstLine, type Compiled, type Issue, type Node, type StepCode } from './tree'
 
 /** How long the page waits once its source stops changing before compiling it again, in milliseconds. */
 const DELAY = 300
@@ -44,6 +44,8 @@ export type PageReading = {
   /** The tree of the last source that could be read. */
   nodes: () => readonly Node[]
   issues: () => Issue[]
+  /** For a `.step` file, the TypeScript of the last source that compiled, with that source. */
+  step: () => (StepCode & { source: string }) | undefined
 }
 
 /**
@@ -105,8 +107,17 @@ export function readPage(
     },
     { name: 'playground-issues' },
   )
+  const step = createMemo(
+    (previous: (StepCode & { source: string }) | undefined) => {
+      const next = compiled()?.step
+      const source = read()
+      return next && source !== undefined ? { ...next, source } : previous
+    },
+    { name: 'playground-step-code' },
+  )
   return {
     ready: () => compiled() !== undefined,
+    step,
     reading: () => read() !== settled(),
     page,
     nodes: () => nodes() ?? [],

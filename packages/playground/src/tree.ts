@@ -38,8 +38,17 @@ export type Issue = { message: string; position: Position; severity: 'error' | '
 /** A page as the server reads it: its tree, or none when it can't be read, and what is wrong in it. */
 export type Parsed = { nodes: Node[] | null; issues: Issue[] }
 
-/** A page as the server compiles it: also the code that the frame runs, unless it has an error. */
-export type Compiled = Parsed & { page: FunctionBody | null }
+/**
+ * The TypeScript a `.step` file compiles to, and the pieces of it copied from the file, each at `src` there:
+ * the editor asks TypeScript about a name of the file at its place in the code.
+ */
+export type StepCode = { code: string; segments: { gen: number; length: number; src: number }[] }
+
+/**
+ * A page as the server compiles it: also the code that the frame runs, unless it has an error,
+ * and, for a `.step` file that compiles, the TypeScript it compiles to.
+ */
+export type Compiled = Parsed & { page: FunctionBody | null; step?: StepCode }
 
 export const wholeFirstLine: Position = { line: 1, column: 1, endLine: 1, endColumn: 1000 }
 

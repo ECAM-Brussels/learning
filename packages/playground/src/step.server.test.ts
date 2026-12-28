@@ -25,6 +25,14 @@ describe('A .step file of the step playground', () => {
     expect(page!.body).toContain('default: Examples')
   })
 
+  test('gives the TypeScript of its names at their place, for the editor to describe them on hover', () => {
+    const { step } = compileStepSource(quotient)
+    const offset = quotient.indexOf('isEqual(expr)')
+    const segment = step!.segments.find((s) => s.src <= offset && offset < s.src + s.length)!
+    const at = segment.gen + offset - segment.src
+    expect(step!.code.slice(at, at + 'isEqual'.length)).toBe('isEqual')
+  })
+
   test("shows the teacher the compiler's mistake on its line", () => {
     const broken = quotient.replace('  grade attempt', '  grad attempt')
     const { page, issues } = compileStepSource(broken)
