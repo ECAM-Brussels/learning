@@ -266,6 +266,7 @@ export const mdxStep: LanguageRegistration = {
   scopeName: 'text.mdx.step',
   injectTo: ['source.mdx'],
   injectionSelector: mdxProse,
+  repository: {},
   patterns: [
     {
       begin: '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b([^`\\n]*)$',
