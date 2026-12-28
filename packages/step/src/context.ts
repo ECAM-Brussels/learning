@@ -16,7 +16,8 @@ function createBlockState() {
     /** The values the step defines, each with the lines that may read it. */
     stepValues: [] as { name: string; offset: number; region: [number, number] }[],
     /** The fragments and shared cases the step uses, which read their scope as their types say (`checkRead`). */
-    readers: [] as { text: string; start: number }[],
+    /** What reads the step's values, copied from the source, and called with `call` when the compiler adds a call. */
+    readers: [] as { text: string; start: number; call?: string }[],
     /** Where the fragments and texts the step copies are written: what they read, the step reads. */
     copiedRegions: [] as [number, number][],
     /** The name the step gives its data, `data PythagorasData as triangle`, which reads its whole scope, and where. */
@@ -114,9 +115,9 @@ export function createContext(
     }
     c.out.emit(`void (() => {\nconst read = $checkRead([`)
     const distinct = c.block.readers.filter(
-      (r, i) => c.block.readers.findIndex((o) => o.text === r.text) === i,
+      (r, i) => c.block.readers.findIndex((o) => o.text === r.text && o.call === r.call) === i,
     )
-    for (const reader of distinct) raw(reader.text, reader.start).emit(', ')
+    for (const reader of distinct) raw(reader.text, reader.start).emit(`${reader.call ?? ''}, `)
     c.out.emit('])\n')
     for (const value of unread)
       c.out.emit('read(').emit(`'${value.name}'`, value.offset).emit(')\n')
@@ -203,7 +204,8 @@ export function createContext(
       }
       c.out.emit(`)($flatScope({ `, value.line.start)
       valueName(value).emit(': ')
-      expression(value.text, value.start)
+      if (value.written) c.out.emit(value.text, value.start)
+      else expression(value.text, value.start)
       c.out.emit(' }, scope))')
     }
   }

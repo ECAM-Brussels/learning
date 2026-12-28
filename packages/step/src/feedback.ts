@@ -379,9 +379,10 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
     if (named) {
       const [, caseName, helper] = named as unknown as [string, string, string]
-      c.block.readers.push({ text: `${helper}('${caseName}')`, start: line.restStart })
+      const helperAt = line.restStart + line.rest.lastIndexOf(helper)
+      c.block.readers.push({ text: helper, start: helperAt, call: `('${caseName}')` })
       c.out.emit('{ ...', line.start)
-      raw(helper, line.restStart + line.rest.lastIndexOf(helper))
+      raw(helper, helperAt)
       c.out.emit(`('${caseName}'), `)
     }
     const from = named ? null : /^from\s+([\s\S]+)$/.exec(line.rest)
@@ -425,7 +426,13 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     const helperStart = named ? line.restStart + line.rest.lastIndexOf(named[2]!) : 0
     const values: Definition[] = named
       ? [
-          { line, name: 'name', text: `'${named[1]}' as const`, start: line.restStart - 1 },
+          {
+            line,
+            name: 'name',
+            text: `'${named[1]}' as const`,
+            start: line.restStart,
+            written: true,
+          },
           { line, name: named[1]!, text: named[2]!, start: helperStart, shared: true },
           ...defined,
         ]
