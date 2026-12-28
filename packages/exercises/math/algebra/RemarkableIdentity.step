@@ -44,10 +44,10 @@ step RemarkableIdentity
 
   feedback
     wrong = diagnoseIdentity(identity, expr, attemptA, attemptB)
-    exampleData { expr: 'x^2 - 9', identity: 'a^2 - b^2' }
+    exampleData { expr: $x^2 - 9$, identity: $a^2 - b^2$ }
 
     explain computed
-      example { attemptA: 'x', attemptB: '9' }
+      example { attemptA: $x$, attemptB: $9$ }
       say
         <p>Avec ces valeurs, on obtient</p>
         #(tex.steps([inLetters, ...identity.subs({ a: attemptA, b: attemptB }).expand().steps()]))
@@ -55,27 +55,27 @@ step RemarkableIdentity
 
     explain b-wrong
       when wrong?.wrong === 'b'
-      example { attemptA: 'x', attemptB: '9' }
+      example { attemptA: $x$, attemptB: $9$ }
       say Ton $#letters[0]$ convient, mais $#letters[1]^2 = #wrong?.got$, et il faut $#letters[1]^2 = #wrong?.wanted$.
 
     explain a-wrong
       when wrong?.wrong === 'a'
-      example { expr: '4x^2 - 9', identity: 'a^2 - b^2', attemptA: 'x', attemptB: '3' }
+      example { expr: $4x^2 - 9$, identity: $a^2 - b^2$, attemptA: $x$, attemptB: $3$ }
       say Ton $#letters[1]$ convient, mais $#letters[0]^2 = #wrong?.got$, et il faut $#letters[0]^2 = #wrong?.wanted$.
 
     explain swapped
       when wrong?.wrong === 'swapped'
-      example { expr: '4x^2 - 9', identity: 'a^2 - b^2', attemptA: '3', attemptB: '2x' }
+      example { expr: $4x^2 - 9$, identity: $a^2 - b^2$, attemptA: $3$, attemptB: $2x$ }
       say Tes $#letters[0]$ et $#letters[1]$ sont échangés : $#letters[0]^2$ doit valoir $#wrong?.wanted$.
 
     explain sign
       when wrong?.wrong === 'sign'
-      example { expr: 'x^2 - 6x + 9', identity: 'a^2 + 2ab + b^2', attemptA: 'x', attemptB: '3' }
+      example { expr: $x^2 - 6x + 9$, identity: $a^2 + 2ab + b^2$, attemptA: $x$, attemptB: $3$ }
       say $#letters[0]^2$ et $#letters[1]^2$ conviennent, mais $2#letters[0]#letters[1] = #wrong?.got$, et il faut $#wrong?.wanted$ : change le signe de $#letters[0]$ ou de $#letters[1]$.
 
     explain origin
       when figure !== null
-      example { attemptA: 'x', attemptB: '9' }
+      example { attemptA: $x$, attemptB: $9$ }
       say D'où vient cette identité : <DrawIdentity figure={figure} />
 
     correct

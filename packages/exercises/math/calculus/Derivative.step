@@ -41,91 +41,91 @@ step Derivative
 
   feedback
     answer { attempt: expected }
-    accept { f: 'x^2\sin(3x)', attempt: 'x(2\sin(3x) + 3x\cos(3x))' }
+    accept { f: $x^2\sin(3x)$, attempt: $x(2\sin(3x) + 3x\cos(3x))$ }
     scaffold
       use breakDown
 
     mistake chain-inner-forgotten from diagnosis
       description J'ai oublié de multiplier par la dérivée de l'intérieur de $#written(part)$
-      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x) + x^2\cos(3x)' }
+      example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$ }
       hint $#written(part)$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
       tip On dérive une composée de l'extérieur vers l'intérieur : $\big(g(u)\big)' = g'(u) \cdot u'$.
 
     mistake product-as-product from diagnosis
       description J'ai dérivé le produit $#written(part)$ facteur par facteur
-      example { f: 'x^2\sin(3x)', attempt: '2x \cdot 3\cos(3x)' }
+      example { f: $x^2\sin(3x)$, attempt: $2x \cdot 3\cos(3x)$ }
       hint Regarde le produit $#written(part)$ : comment dérive-t-on un produit ?
       tip La dérivée d'un produit n'est pas le produit des dérivées : $(uv)' = u'v + uv'$.
 
     mistake product-one-term from diagnosis
       description J'ai oublié un des deux termes de la dérivée du produit $#written(part)$
-      example { f: 'x^2\sin(3x)', attempt: '2x\sin(3x)' }
+      example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x)$ }
       hint Regarde le produit $#written(part)$ : combien de termes a la dérivée d'un produit ?
       tip Chaque facteur est dérivé à son tour : $(uv)' = u'v + uv'$.
 
     mistake quotient-sign from diagnosis
       description J'ai inversé les termes du numérateur de la dérivée de $#written(part)$
-      example { f: '\frac{e^{2x}}{x+1}', attempt: '\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}' }
+      example { f: $\frac{e^{2x}}{x+1}$, attempt: $\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}$ }
       hint Regarde le numérateur de la dérivée de $#written(part)$ : dans quel ordre viennent ses termes ?
       tip Le terme où l'on dérive le numérateur vient en premier : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
     mistake quotient-no-square from diagnosis
       description J'ai oublié le carré au dénominateur de la dérivée de $#written(part)$
-      example { f: '\frac{x}{x+1}', attempt: '\frac{1}{x+1}' }
+      example { f: $\frac{x}{x+1}$, attempt: $\frac{1}{x+1}$ }
       hint Regarde le dénominateur de la dérivée de $#written(part)$.
       tip Le dénominateur est élevé au carré : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
     mistake quotient-as-quotient from diagnosis
       description J'ai divisé la dérivée du numérateur de $#written(part)$ par celle de son dénominateur
-      example { f: '\frac{x^2}{x+1}', attempt: '2x' }
+      example { f: $\frac{x^2}{x+1}$, attempt: $2x$ }
       hint Regarde le quotient $#written(part)$ : comment dérive-t-on un quotient ?
       tip La dérivée d'un quotient n'est pas le quotient des dérivées : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
     mistake power-exponent-kept from diagnosis
       description J'ai gardé l'exposant de $#written(part)$ au lieu de le diminuer de 1
-      example { f: 'x^3 - 2x', attempt: '3x^3 - 2' }
+      example { f: $x^3 - 2x$, attempt: $3x^3 - 2$ }
       hint Regarde l'exposant dans la dérivée de $#written(part)$.
       tip L'exposant descend en coefficient et diminue de 1 : $(x^n)' = n x^{n-1}$.
 
     mistake power-no-coefficient from diagnosis
       description J'ai oublié de multiplier par l'exposant dans la dérivée de $#written(part)$
-      example { f: 'x^3 - 2x', attempt: 'x^2 - 2' }
+      example { f: $x^3 - 2x$, attempt: $x^2 - 2$ }
       hint Dans la dérivée de $#written(part)$, où est passé l'exposant ?
       tip L'exposant descend en coefficient : $(x^n)' = n x^{n-1}$.
 
     mistake trig-sign from diagnosis
       description Je me suis trompé·e de signe en dérivant $#written(part)$
-      example { f: '\sqrt{x}\cos(x)', attempt: '\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x' }
+      example { f: $\sqrt{x}\cos(x)$, attempt: $\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x$ }
       hint Vérifie le signe de la dérivée de $#written(part)$.
       tip Seule la dérivée du cosinus a un signe moins : $(\sin x)' = \cos x$ et $(\cos x)' = -\sin x$.
 
     mistake constant-kept from diagnosis
       description J'ai gardé la constante $#written(part)$
-      example { f: 'x^2 + 3', attempt: '2x + 3' }
+      example { f: $x^2 + 3$, attempt: $2x + 3$ }
       hint Que vaut la dérivée de $#written(part)$ ?
       tip Une constante ne varie pas : sa dérivée est nulle.
 
     mistake exponential-as-power from diagnosis
       description J'ai dérivé l'exponentielle $#written(part)$ comme une puissance
-      example { f: 'e^{x^2}', attempt: 'x^2 e^{x^2 - 1} \cdot 2x' }
+      example { f: $e^{x^2}$, attempt: $x^2 e^{x^2 - 1} \cdot 2x$ }
       hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#formula(variable)$ ?
       tip Une exponentielle n'est pas une puissance de $x$ : $(e^x)' = e^x$ et $(a^x)' = a^x \ln a$.
 
     mistake exponential-no-log from diagnosis
       description J'ai dérivé $#written(part)$ comme si sa base était $e$
-      example { f: '2^x', attempt: '2^x' }
+      example { f: $2^x$, attempt: $2^x$ }
       hint Regarde la base de $#written(part)$ : est-ce $e$ ?
       tip Une autre base que $e$ donne un logarithme : $(a^x)' = a^x \ln a$.
 
     mistake log-base-forgotten from diagnosis
       description J'ai dérivé $#written(part)$ comme le logarithme népérien
-      example { f: '\log(x)', attempt: '\frac{1}{x}' }
+      example { f: $\log(x)$, attempt: $\frac{1}{x}$ }
       hint Regarde la base du logarithme $#written(part)$.
       tip Une autre base que $e$ divise par son logarithme : $(\log_a x)' = \frac{1}{x \ln a}$.
 
     guide break-down
       when part = whole(f)
-      example { f: 'x^3 - 2x', attempt: 'x^2' }
+      example { f: $x^3 - 2x$, attempt: $x^2$ }
       use breakDown
 
 /**

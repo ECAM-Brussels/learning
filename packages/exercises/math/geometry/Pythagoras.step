@@ -31,7 +31,7 @@ step PythagorasSquare
 
   feedback
     guide calculation
-      example { a: '3', b: '4', attempt: '49' }
+      example { a: $3$, b: $4$, attempt: $49$ }
       say #(tex.steps([`${missingSide}^2`, withNames(squareFormulas[missing], sides), ...square.steps()]))
       move on
   migration rename square to attempt
@@ -67,8 +67,8 @@ step PythagorasEquation
 
   feedback
     answer { attempt: relation(triangle, relations.right) }
-    exampleData { a: '3', b: '4', names: 'pqr' }
-    accept { attempt: '3^2 + 4^2 = r^2' }
+    exampleData { a: $3$, b: $4$, names: 'pqr' }
+    accept { attempt: $3^2 + 4^2 = r^2$ }
 
     ask Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?
 
@@ -76,14 +76,14 @@ step PythagorasEquation
       description J'ai pris un côté de l'angle droit pour l'hypoténuse
       when
         wroteRelation(triangle, relations.hypotenuseA) || wroteRelation(triangle, relations.hypotenuseB)
-      example { attempt: 'p^2 = q^2 + r^2' }
+      example { attempt: $p^2 = q^2 + r^2$ }
       hint Regarde bien la figure : quel côté est opposé à l'angle droit ?
       tip #markHypotenuse
       ask OppositeSide { a, b, c, names, rotation }
       say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
 
     guide water
-      example { attempt: 'r = p + q' }
+      example { attempt: $r = p + q$ }
       say Clique sur « Verser » et regarde où va l'eau.
       show <PythagorasWater a={a} b={b} c={c} sides={sides} />
       say Écris maintenant le théorème à nouveau.
@@ -116,7 +116,7 @@ step PythagorasTheorem from MultipleChoice
 
   feedback
     guide theorem
-      example { a: '3', b: '4', selection: ['lengths'] }
+      example { a: $3$, b: $4$, selection: ['lengths'] }
       say C'est $#withNames(relations.right, sides)$ : le carré de l'hypoténuse $#sides.c$, opposée à l'angle droit, est la somme des carrés des deux autres côtés.
       move on
 
@@ -161,9 +161,9 @@ step Pythagoras
 
   feedback
     answer { attempt: expected }
-    exampleData { a: '3', b: '4' }
-    accept { attempt: '\sqrt{25}' }
-    accept { a: '1', b: '1', attempt: '\sqrt{2}' }
+    exampleData { a: $3$, b: $4$ }
+    accept { attempt: $\sqrt{25}$ }
+    accept { a: $1$, b: $1$, attempt: $\sqrt{2}$ }
 
     mistake lengths
       description
@@ -172,7 +172,7 @@ step Pythagoras
         else
           J'ai soustrait les longueurs au lieu de leurs carrés
       when attempt.isEqual(withoutSquares(triangle))
-      example { attempt: '7' }
+      example { attempt: $7$ }
       tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
 
     mistake other-operation
@@ -182,25 +182,25 @@ step Pythagoras
         else
           J'ai additionné les carrés au lieu de les soustraire
       when attempt.isEqual(withOtherOperation(triangle))
-      example { attempt: '\sqrt{7}' }
+      example { attempt: $\sqrt{7}$ }
       tip #markHypotenuse
 
     mistake square
       description J'ai oublié la racine carrée
       when attempt.isEqual(computeSquare(triangle))
-      example { attempt: '25' }
+      example { attempt: $25$ }
       hint <SquareHint name={missingSide} />
       tip #sizeCheck
 
     mistake negative
       description J'ai gardé la racine carrée négative
       when attempt.isEqual(expected.negate())
-      example { attempt: '-5' }
+      example { attempt: $-5$ }
       hint <NegativeHint />
       tip #sizeCheck
 
     guide back-to-theorem
-      example { attempt: '6' }
+      example { attempt: $6$ }
       say Repartons du théorème de Pythagore.
       use backToTheorem
       say Il ne reste plus qu'à trouver $#missingSide$.

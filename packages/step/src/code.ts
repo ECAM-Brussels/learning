@@ -217,8 +217,23 @@ export function findDeclarations(code: string) {
 
 export type Property = { name: string; text: string; start: number }
 
-/** The properties of an object literal, `{ names: 'AC', attempt: '5' }`, each at its offset in `code`, or `undefined`. */
+/**
+ * The properties of an object literal, `{ names: 'AC', attempt: $5$ }`, each as `code` writes it, at its offset there,
+ * or `undefined`. Its formulas are read as values (`writeFormulas`), and kept as written.
+ */
 export function listProperties(code: string): Property[] | undefined {
+  const formulas = writeFormulas(code, true)
+  const properties = listWrittenProperties(formulas.code)
+  if (formulas.code === code || !properties) return properties
+  return properties.map((property) => {
+    const start = formulas.toInput(property.start)!
+    // A formula's last character, its closing `$`, stands for the backtick that ends what it is read as.
+    const end = formulas.toInput(property.start + property.text.length - 1)! + 1
+    return { ...property, start, text: code.slice(start, end) }
+  })
+}
+
+function listWrittenProperties(code: string): Property[] | undefined {
   const file = ts.createSourceFile('object.ts', `(${code})`, ts.ScriptTarget.Latest, true)
   const statement = file.statements[0]
   const expression =

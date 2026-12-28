@@ -17500,5 +17500,329 @@
       "selection": ["true"]
     },
     "correct": true
+  },
+  {
+    "step": "math/algebra/Root",
+    "version": 2,
+    "data": {
+      "expr": "2x^2 - 3x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "2x^2 + 4x + 5",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 2)^2 + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "2x^2 + 4x + 5",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2(x + 2)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
+    "data": {
+      "expr": "4x^2 - 9",
+      "identity": "a^2 - b^2"
+    },
+    "state": {
+      "attemptA": "3",
+      "attemptB": "2x"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
+    "data": {
+      "expr": "4x^2 - 9",
+      "identity": "a^2 - b^2"
+    },
+    "state": {
+      "attemptA": "x",
+      "attemptB": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
+    "data": {
+      "expr": "6x^2 + 4x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
+    "data": {
+      "expr": "6x^2 + 4x"
+    },
+    "state": {
+      "attempt": "2x^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
+    "data": {
+      "expr": "6x^2 + 4x"
+    },
+    "state": {
+      "attempt": "x + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Root",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 3x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Quotient",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 5x + 6",
+      "factor": "x - 2"
+    },
+    "state": {
+      "attempt": "x + 3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Root",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 5x + 6",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 6x + 9",
+      "identity": "a^2 + 2ab + b^2"
+    },
+    "state": {
+      "attemptA": "x",
+      "attemptB": "3"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 9",
+      "identity": "a^2 - b^2"
+    },
+    "state": {
+      "attemptA": "x",
+      "attemptB": "9"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x - 3)^2 - 8"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 1)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 3)^2 + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 6)^2 - 35"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "10"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x(x + 6) + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
+    "data": {
+      "expr": "x^2 + 6x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x - 3)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
+    "data": {
+      "expr": "x^2 + 6x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 1)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
+    "data": {
+      "expr": "x^2 + 6x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 6)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "-1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x - 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^2 - 4"
+    },
+    "correct": false
   }
 ]

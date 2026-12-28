@@ -38,9 +38,9 @@ step Root
     facts = findRootFacts(expr, variable)
 
     guide value
-      example { expr: 'x^2 - 5x + 6', attempt: '1' }
-      example { expr: 'x^2 - 3x', attempt: '1' }
-      example { expr: '2x^2 - 3x + 1', attempt: '2' }
+      example { expr: $x^2 - 5x + 6$, attempt: $1$ }
+      example { expr: $x^2 - 3x$, attempt: $1$ }
+      example { expr: $2x^2 - 3x + 1$, attempt: $2$ }
       say
         <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
         #(tex.steps(expr.subs({ [variable]: attempt }).steps(), '\\neq 0'))
