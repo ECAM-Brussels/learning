@@ -13,6 +13,10 @@ Change how code looks there, for all three, and compare them in Chrome.
 What the site's MDX adds to MDX's grammar (formulas, directives) and LaTeX in `` tex`…` `` are injected grammars (`Code/grammars.ts`),
 which the VS Code extension takes too (`packages/vscode`, built by its `build.ts`):
 change them there, for both.
+So is the grammar of `.step` files (`stepLanguage`), regular expressions written apart from the compiler:
+`packages/vscode/src/grammar.test.ts` checks that every keyword the compiler reads in the repository's `.step` files is coloured as one.
+A line that another grammar misreads may leave the rest of the file uncoloured,
+as Python's grammar read `#{a}` as a comment, and never closed the call around it (an injection now reads it first).
 Both editors help with Python the same way, Jedi's completions (`Code/python.ts`) and Ruff's underlines (`Code/pythonLint.ts`):
 these do the work, and each editor only adapts them (`codeMirrorPython.ts` for CodeMirror).
 Monaco opens its boxes above the line, over the question on the first lines:

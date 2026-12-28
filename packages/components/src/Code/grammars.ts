@@ -219,6 +219,8 @@ const pythonCheck: Rule = {
       patterns: [{ include: '#sentence' }],
     },
     stepCode('within|points'),
+    // `each other in listOtherMethods(method)` and `if average`: the mistakes below them, for each value or when it holds.
+    stepCode('each|if|else if|else'),
     { include: '#codeCheck' },
     {
       match: '^\\s+(shows|prints)\\b(.*)$',
@@ -308,10 +310,10 @@ export const stepLanguage: LanguageRegistration = {
           captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
         },
         {
-          // `mistake trig-sign from diagnosis` names the case that the helper makes;
+          // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own;
           // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
           match:
-            '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\b)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+            '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
           captures: {
             1: { name: 'keyword.control.step' },
             2: { name: 'entity.name.function.step' },
@@ -355,6 +357,8 @@ export const stepLanguage: LanguageRegistration = {
         stepCode(
           'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
         ),
+        // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
+        stepCode('prompt(?=\\s+\\S)'),
         // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
         stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
         {
@@ -385,6 +389,11 @@ export const stepLanguage: LanguageRegistration = {
     },
     { include: 'source.tsx' },
   ],
+  // A value in Python, `#{a}`, wherever Python's own rules are: in `f(#{a} + epsilon)`, Python's grammar would read
+  // a comment from `#` to the end of the line, and never close the call, nor what follows.
+  injections: {
+    'L:meta.embedded.python.step': { patterns: [python[0]!, pythonValue] },
+  },
   repository: {
     comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
     // `code calls np.arange`, `code doesn't match /for /`: what a mistake or a check reads in the student's code.
