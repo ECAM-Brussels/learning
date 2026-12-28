@@ -146,6 +146,40 @@ describe('compileStep', () => {
   })
 })
 
+describe('a step that asks the same question every time', () => {
+  const oneOff = [
+    'step Sum',
+    '  prompt',
+    '    Combien vaut $2 + 2$\u202f?',
+    '  grade attempt.isEqual(4)',
+  ].join('\n')
+
+  test('has no data, and asks for one expression in a box below its question', () => {
+    const code = compileStep(oneOff, 'Sum.step').code
+    expect(code).toContain("schema: { data: {}, inputs: { attempt: 'expr' } }")
+    expect(code).toContain('?</p>\n<$Attempt>{scope.fields.attempt}</$Attempt>\n</>')
+  })
+
+  test('shows its box only where its prompt places it', () => {
+    const placed = oneOff.replace('Combien vaut $2 + 2$\u202f?', 'attempt $2 + 2 =$ [attempt]')
+    const code = compileStep(placed, 'Sum.step').code
+    expect(code.match(/scope\.fields\.attempt/g)).toHaveLength(1)
+  })
+
+  test('names the inputs it asks for when they are not one expression', () => {
+    const exact = oneOff.replace('  prompt', '  inputs\n    attempt: exact\n  prompt')
+    const code = compileStep(exact, 'Sum.step').code
+    expect(code).toContain("attempt: 'exact'")
+    expect(code).not.toContain('<$Attempt>')
+  })
+
+  test('is refused as a derived step, whose data is what it gives its base', () => {
+    expect(() => compileStep('step Sum from Twice\n  prompt\n    Combien\n', 'Sum.step')).toThrow(
+      'A derived step has `data`',
+    )
+  })
+})
+
 describe('the cases of a feedback', () => {
   const feedback = (lines: string[]) =>
     compileStep(

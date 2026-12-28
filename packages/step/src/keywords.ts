@@ -80,7 +80,7 @@ export const keywords: Keyword[] = [
     name: 'data',
     in: ['step', 'top'],
     example: 'length',
-    summary: `\`data\` lists, one per line below, what a page gives the exercise: a name, then a kind of value. For example, with \`a: number\`, a page writes \`<Length a={1} … />\`, and the exercise reads this number as \`a\`. \`?\` after the name makes the value optional, and \`= …\` after the kind gives the value used when the page leaves it out. Written outside an exercise, \`data\` is followed by a name, and exercises take back its lines by writing \`...\` and this name.`,
+    summary: `\`data\` lists, one per line below, what a page gives the exercise: a name, then a kind of value. For example, with \`a: number\`, a page writes \`<Length a={1} … />\`, and the exercise reads this number as \`a\`. \`?\` after the name makes the value optional, and \`= …\` after the kind gives the value used when the page leaves it out. An exercise that asks the same question every time leaves \`data\` out. Written outside an exercise, \`data\` is followed by a name, and exercises take back its lines by writing \`...\` and this name.`,
     compiled: { source: `a: number`, code: `a: 'number',` },
   },
   {
@@ -114,7 +114,7 @@ export const keywords: Keyword[] = [
     name: 'inputs',
     in: ['step'],
     example: 'length',
-    summary: `\`inputs\` lists, one per line below, what the student answers: a name, then the kind of answer. For example, \`attempt: exact\` asks for an exact value, which the exercise reads as \`attempt\`. Name an answer as what the student gave, which may be wrong: \`attempt\` rather than \`length\`.`,
+    summary: `\`inputs\` lists, one per line below, what the student answers: a name, then the kind of answer. For example, \`attempt: exact\` asks for an exact value, which the exercise reads as \`attempt\`. Name an answer as what the student gave, which may be wrong: \`attempt\` rather than \`length\`. An exercise without \`inputs\` asks for one expression, \`attempt: expr\`, its box below the question unless the prompt places it.`,
     compiled: { source: `attempt: exact`, code: `attempt: $field('exact')` },
   },
   {
