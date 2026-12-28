@@ -1,4 +1,4 @@
-import { findStepBlock } from '@learning/mdx/fence'
+import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
 import { findFormula } from '@learning/mdx/formulas'
 import { findLatexError } from '@learning/mdx/katex'
 import {
@@ -284,22 +284,9 @@ function startStepServer(context: vscode.ExtensionContext) {
   void client.start()
 }
 
-/**
- * The `.step` source around a place of a document: a `.step` file whole,
- * or the `step` block of a page that holds it, the rest of the page blank, so that its offsets stay the page's.
- */
-function readStepSource(document: vscode.TextDocument, offset: number) {
-  const text = document.getText()
-  if (document.languageId === 'step') return text
-  const block = findStepBlock(text, offset)
-  if (!block) return undefined
-  const blank = (part: string) => part.replaceAll(/[^\n]/g, ' ')
-  return (
-    blank(text.slice(0, block.codeStart)) +
-    text.slice(block.codeStart, block.codeEnd) +
-    blank(text.slice(block.codeEnd))
-  )
-}
+/** The `.step` source around a place of a document: a `.step` file whole, or the `step` block of a page that holds it. */
+const readStepSource = (document: vscode.TextDocument, offset: number) =>
+  document.languageId === 'step' ? document.getText() : readStepBlock(document.getText(), offset)
 
 /** What a keyword of a `.step` file or a page's `step` block does (`@learning/step/keywords`). */
 const stepKeywordHover: vscode.HoverProvider = {

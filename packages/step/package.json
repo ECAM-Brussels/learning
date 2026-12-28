@@ -20,6 +20,7 @@
     "./parse": "./src/parse.ts",
     "./page": "./src/page.ts",
     "./keywords": "./src/keywords.ts",
+    "./language": "./src/language.ts",
     "./vite": "./vite.ts",
     "./bun": "./bun.ts"
   },

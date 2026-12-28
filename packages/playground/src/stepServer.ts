@@ -1,4 +1,7 @@
 import { setUpMonaco } from '@learning/components/src/Code/monacoSetup'
+import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
+import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
+import { indentsAfter, stepLanguageConfiguration } from '@learning/step/language'
 import { activateAutoInsertion, activateMarkers, registerProviders } from '@volar/monaco'
 import type { WorkerLanguageService } from '@volar/monaco/worker'
 import 'client-only'
@@ -8,18 +11,121 @@ setUpMonaco()
 // Monaco knows no `.step` language: Shiki colours only those it knows.
 monaco.languages.register({ id: 'step', extensions: ['.step'] })
 monaco.languages.setLanguageConfiguration('step', {
-  comments: { lineComment: '//', blockComment: ['/*', '*/'] },
-  brackets: [
-    ['{', '}'],
-    ['[', ']'],
-    ['(', ')'],
-  ],
+  ...stepLanguageConfiguration,
+  surroundingPairs: stepLanguageConfiguration.surroundingPairs.map(([open, close]) => ({
+    open,
+    close,
+  })),
+  onEnterRules: stepLanguageConfiguration.onEnterRules.map(({ beforeText }) => ({
+    beforeText: new RegExp(beforeText),
+    action: { indentAction: monaco.languages.IndentAction.Indent },
+  })),
 })
-// The platform's sources, which a definition opens (`openSources`).
-monaco.languages.register({ id: 'tsx' })
 
 /** The models the language server reads: `.step` files, and pages, for their `step` blocks. */
 const LANGUAGES = ['step', 'mdx']
+
+/** The `.step` source around a place of a model: a `.step` file whole, or the `step` block of a page that holds it. */
+const readStepSource = (model: monaco.editor.ITextModel, offset: number) =>
+  model.getLanguageId() === 'step' ? model.getValue() : readStepBlock(model.getValue(), offset)
+
+// The platform's sources, which a definition opens (`openSources`).
+monaco.languages.register({ id: 'tsx' })
+
+/** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
+const toSnippet = (signature: string) =>
+  signature.replace(
+    /\(([^()]*)\)/,
+    (_, params: string) =>
+      `(${params
+        .split(',')
+        .map((param, i) => `\${${i + 1}:${param.trim()}}`)
+        .join(', ')})`,
+  )
+
+// What VS Code's extension adds to the language server (`packages/vscode/src/extension.ts`), in `.step` files and pages' blocks:
+// what a keyword does and what a shared text says on hover (`@learning/step/keywords`),
+// the keywords a line may start with, and the texts after `#`.
+monaco.languages.registerHoverProvider(LANGUAGES, {
+  provideHover(model, position) {
+    const offset = model.getOffsetAt(position)
+    const source = readStepSource(model, offset)
+    if (source === undefined) return undefined
+    const described = describeKeyword(source, offset) ?? describeText(source, offset)
+    if (!described) return undefined
+    return {
+      contents: [{ value: described.text }],
+      range: monaco.Range.fromPositions(
+        model.getPositionAt(described.start),
+        model.getPositionAt(described.end),
+      ),
+    }
+  },
+})
+monaco.languages.registerCompletionItemProvider(LANGUAGES, {
+  triggerCharacters: ['#'],
+  provideCompletionItems(model, position) {
+    const source = readStepSource(model, model.getOffsetAt(position))
+    if (source === undefined) return undefined
+    const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1)
+    const word = model.getWordUntilPosition(position)
+    const range = new monaco.Range(
+      position.lineNumber,
+      word.startColumn,
+      position.lineNumber,
+      word.endColumn,
+    )
+    // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
+    if (/(?:^|[^\\])#\w*$/.test(line))
+      return {
+        suggestions: listTexts(source).map((text) => ({
+          label: text.signature,
+          kind: monaco.languages.CompletionItemKind.Text,
+          insertText: toSnippet(text.signature),
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          documentation: { value: `${text.doc ?? ''}\n\n${text.said}` },
+          range,
+        })),
+      }
+    if (!/^\s*[a-z]*$/.test(line)) return undefined
+    return {
+      suggestions: listKeywords(source, model.getOffsetAt(position)).map((keyword) => ({
+        label: keyword.name,
+        kind: monaco.languages.CompletionItemKind.Keyword,
+        insertText: keyword.name,
+        documentation: { value: keyword.summary },
+        range,
+      })),
+    }
+  },
+})
+
+/**
+ * Enter in a page's `step` block indents as in a `.step` file, one level deeper after a clause that starts a block:
+ * Monaco, which Shiki colours, doesn't know the block is another language.
+ */
+export function indentStepBlocks(editor: monaco.editor.IStandaloneCodeEditor) {
+  return editor.onDidChangeModelContent((event) => {
+    const model = editor.getModel()
+    const [change] = event.changes
+    if (!model || event.isUndoing || event.isRedoing || event.changes.length !== 1) return
+    if (!change || !/^\r?\n[ \t]*$/.test(change.text)) return
+    if (!findStepBlock(model.getValue(), change.rangeOffset)) return
+    const line = change.range.startLineNumber
+    if (!indentsAfter(model.getLineContent(line))) return
+    const opened = line + 1
+    const column = model.getLineMaxColumn(opened)
+    // Only the indentation Enter gave it, which keeps the line before's.
+    if (model.getLineContent(opened).trim() !== '') return
+    const position = { lineNumber: opened, column }
+    editor.executeEdits('step', [
+      {
+        range: monaco.Range.fromPositions(position),
+        text: ' '.repeat(model.getOptions().indentSize),
+      },
+    ])
+  })
+}
 
 const listModels = () =>
   monaco.editor

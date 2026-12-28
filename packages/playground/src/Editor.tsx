@@ -2,6 +2,7 @@ import { cn } from '@learning/components'
 import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
 import { CODE_THEME } from '@learning/components/src/Code/highlighter'
 import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
+import { findStepBlock } from '@learning/mdx/fence'
 import {
   complete,
   describe,
@@ -17,7 +18,7 @@ import { allowed } from './components'
 import { showFormulas } from './formulaHover'
 import type { Report } from './lint'
 import { CodeSkeleton } from './Loading'
-import { startLanguageServer } from './stepServer'
+import { indentStepBlocks, startLanguageServer } from './stepServer'
 import type { Issue } from './tree'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
 
@@ -170,6 +171,8 @@ function configureMdx() {
     triggerCharacters: ['<', ' ', '.', ':', '"', '/'],
     resolveCompletionItem: resolveCompletion,
     async provideCompletionItems(model, position) {
+      // In a `step` block, the step's keywords and names (`stepServer.ts`).
+      if (findStepBlock(model.getValue(), model.getOffsetAt(position))) return undefined
       // In the page's code, TypeScript's.
       const code = await pageTypes.get(model.uri.toString())?.complete(model, position)
       if (code) return code
@@ -382,6 +385,7 @@ export default function Editor(props: {
       })
       setLoaded(true)
       readSteps(untrack(() => props.value))
+      indentStepBlocks(editor)
       showFormulas(editor)
       pageTypes.set(editor.getModel()!.uri.toString(), types)
       editor.onDidChangeModelContent(() => {

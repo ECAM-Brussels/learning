@@ -12,6 +12,7 @@ import {
   listTexts,
   texts,
 } from './src/keywords'
+import { indentsAfter, stepLanguageConfiguration } from './src/language'
 import { parseLines, type Line, type StepError } from './src/parse'
 
 const source = [
@@ -115,13 +116,8 @@ describe('listKeywords', () => {
   })
 })
 
-test('VS Code indents the line after a keyword that opens a block, or after a text clause written alone', async () => {
-  const language = (await Bun.file(
-    join(import.meta.dir, '../vscode/step-language.json'),
-  ).json()) as {
-    onEnterRules: { beforeText: string }[]
-  }
-  const [always, alone] = language.onEnterRules.map((rule) =>
+test('VS Code and the playground indent the line after a keyword that opens a block, or after a text clause written alone', () => {
+  const [always, alone] = stepLanguageConfiguration.onEnterRules.map((rule) =>
     /\(([^()]*)\)/.exec(rule.beforeText)![1]!.split('|'),
   )
   const blocks = new Set(
@@ -133,6 +129,8 @@ test('VS Code indents the line after a keyword that opens a block, or after a te
   expect(always!.toSorted()).toEqual(
     [...blocks].filter((block) => !aloneBlocks.includes(block)).toSorted(),
   )
+  expect(indentsAfter('  prompt')).toBe(true)
+  expect(indentsAfter('  grade attempt.isEqual(1)')).toBe(false)
 })
 
 const root = join(import.meta.dir, '../..')

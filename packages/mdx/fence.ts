@@ -264,6 +264,21 @@ export const findStepBlock = (source: string, offset: number) =>
   listStepBlocks(source).find((block) => block.codeStart <= offset && offset <= block.codeEnd)
 
 /**
+ * The `step` block at `offset` of a page as a `.step` file, for an editor's help there:
+ * the rest of the page blank, so that its offsets stay the page's.
+ */
+export function readStepBlock(source: string, offset: number) {
+  const block = findStepBlock(source, offset)
+  if (!block) return undefined
+  const blank = (part: string) => part.replaceAll(/[^\n]/g, ' ')
+  return (
+    blank(source.slice(0, block.codeStart)) +
+    source.slice(block.codeStart, block.codeEnd) +
+    blank(source.slice(block.codeEnd))
+  )
+}
+
+/**
  * The `step` blocks a page shows as exercises, as `readFence` reads them, with where their code is:
  * the page imports what they define from itself, `./page.mdx?step` (`writeStepImport`),
  * which compiles them with the page's other lines blank, so that its errors keep their lines.

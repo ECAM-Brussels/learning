@@ -40,7 +40,7 @@
         "extensions": [
           ".step"
         ],
-        "configuration": "./step-language.json"
+        "configuration": "./syntaxes/step-language.json"
       }
     ],
     "grammars": [

@@ -1,7 +1,6 @@
 import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
 import { CODE_THEME } from '@learning/components/src/Code/highlighter'
 import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
-import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
 import 'client-only'
 import * as monaco from 'monaco-editor'
 import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
@@ -11,78 +10,6 @@ import type { Issue } from './tree'
 
 setUpMonaco()
 const colours = colourMonaco(['step'])
-
-/** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
-const toSnippet = (signature: string) =>
-  signature.replace(
-    /\(([^()]*)\)/,
-    (_, params: string) =>
-      `(${params
-        .split(',')
-        .map((param, i) => `\${${i + 1}:${param.trim()}}`)
-        .join(', ')})`,
-  )
-
-let configured = false
-/**
- * What VS Code's extension adds to the language server (`packages/vscode/src/extension.ts`):
- * what a keyword does and what a shared text says on hover (`@learning/step/keywords`),
- * the keywords a line may start with, and the texts after `#`.
- */
-function configureStep() {
-  if (configured) return
-  configured = true
-  monaco.languages.registerHoverProvider('step', {
-    provideHover(model, position) {
-      const source = model.getValue()
-      const offset = model.getOffsetAt(position)
-      const described = describeKeyword(source, offset) ?? describeText(source, offset)
-      if (!described) return undefined
-      return {
-        contents: [{ value: described.text }],
-        range: monaco.Range.fromPositions(
-          model.getPositionAt(described.start),
-          model.getPositionAt(described.end),
-        ),
-      }
-    },
-  })
-  monaco.languages.registerCompletionItemProvider('step', {
-    triggerCharacters: ['#'],
-    provideCompletionItems(model, position) {
-      const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1)
-      const word = model.getWordUntilPosition(position)
-      const range = new monaco.Range(
-        position.lineNumber,
-        word.startColumn,
-        position.lineNumber,
-        word.endColumn,
-      )
-      // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
-      if (/(?:^|[^\\])#\w*$/.test(line))
-        return {
-          suggestions: listTexts(model.getValue()).map((text) => ({
-            label: text.signature,
-            kind: monaco.languages.CompletionItemKind.Text,
-            insertText: toSnippet(text.signature),
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-            documentation: { value: `${text.doc ?? ''}\n\n${text.said}` },
-            range,
-          })),
-        }
-      if (!/^\s*[a-z]*$/.test(line)) return undefined
-      return {
-        suggestions: listKeywords(model.getValue(), model.getOffsetAt(position)).map((keyword) => ({
-          label: keyword.name,
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          insertText: keyword.name,
-          documentation: { value: keyword.summary },
-          range,
-        })),
-      }
-    },
-  })
-}
 
 /**
  * A `.step` file in Monaco, coloured, completed, checked and described on hover as VS Code does,
@@ -131,7 +58,6 @@ export default function StepEditor(props: {
     let disposed = false
     void colours.then(() => {
       if (disposed) return
-      configureStep()
       const font = getComputedStyle(container)
       editor = monaco.editor.create(container, {
         // The source as it is now: the effect above follows it from here.
