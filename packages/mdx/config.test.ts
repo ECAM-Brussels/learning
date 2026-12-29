@@ -81,6 +81,21 @@ describe('what a teacher writes becomes', () => {
     expect(page('```mdx\n# Titre\n```')).toMatchObject({ type: 'Highlight', lang: 'jsx' })
   })
 
+  test("an exercise for a step block, saved under its id, or in a sequence under the sequence's", () => {
+    const blocks = { ...components, Sequence: named('Sequence'), Sine: named('Sine') }
+    const shown = (source: string) => compile(source, blocks).tree
+    expect(shown('```step Sine\nprompt\n```')).toEqual({ type: 'Sine', id: 'sine' })
+    expect(shown('```step Sine id="sinus"\nprompt\n```')).toEqual({
+      type: 'Sine',
+      id: 'sinus',
+    })
+    expect(shown('<Sequence id="s">\n\n```step Sine\nprompt\n```\n\n</Sequence>')).toEqual({
+      type: 'Sequence',
+      id: 's',
+      children: { type: 'Sine' },
+    })
+  })
+
   test('a playground for an MDX block marked playground, whose page shows beside it', () => {
     expect(page('```mdx playground\n# Titre\n```')).toEqual({
       type: 'Playground',
