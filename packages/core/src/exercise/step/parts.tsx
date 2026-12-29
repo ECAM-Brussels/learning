@@ -115,7 +115,7 @@ export function SubmitButton(props: {
   return (
     <div class="mt-4 flex justify-center">
       <button
-        class="cursor-pointer rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
+        class="cursor-pointer rounded-lg bg-sky-700 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
         disabled={props.disabled}
       >
         <Switch fallback="Soumettre">
@@ -141,19 +141,38 @@ export function HelpButton(props: { onClick: () => void }) {
   )
 }
 
-/** In the corner of an answered step, whether it was right, for whoever scrolls back through a page. */
+/**
+ * On the left border of an answered step, whether it was right, for whoever scrolls back through a page:
+ * an icon in the margin, which no prompt's first line runs under, whatever the screen's width.
+ */
 export function VerdictBadge(props: { verdict: 'correct' | 'wrong' }) {
+  const label = () => (props.verdict === 'correct' ? 'Réussi' : 'À revoir')
   return (
     <span
+      role="img"
+      aria-label={label()}
+      title={label()}
       class={[
-        'absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1',
-        props.verdict === 'correct'
-          ? 'bg-emerald-100 text-emerald-800 ring-emerald-200'
-          : 'bg-rose-100 text-rose-800 ring-rose-200',
+        // Centred on the step's 4px border, which starts 4px before the padding box.
+        'absolute top-4.5 -left-3.25 flex size-5.5 items-center justify-center rounded-full text-white ring-2 ring-white',
+        props.verdict === 'correct' ? 'bg-emerald-600' : 'bg-rose-600',
       ]}
       data-verdict={props.verdict}
     >
-      {props.verdict === 'correct' ? '✓ Réussi' : '✗ À revoir'}
+      <svg
+        class="size-3"
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <Show when={props.verdict === 'correct'} fallback={<path d="M3 3 9 9M9 3 3 9" />}>
+          <path d="M2.5 6.5 5 9l4.5-5.5" />
+        </Show>
+      </svg>
     </span>
   )
 }
