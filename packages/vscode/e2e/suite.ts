@@ -196,6 +196,9 @@ const tests: Record<string, () => Promise<void>> = {
       ranges.some((range) => range.start === 6 && range.end === 8),
       JSON.stringify(ranges),
     )
+    // A page opens on its text, its imports folded.
+    const editor = vscode.workspace.getConfiguration('editor', { languageId: 'mdx' })
+    assert.equal(editor.get('foldingImportsByDefault'), true)
   },
 
   async "runs TypeScript's native server, as the repository's editor does, which reads no .step file"() {

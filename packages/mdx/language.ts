@@ -284,7 +284,7 @@ function nest(symbols: PageSymbol[]) {
 /** The lines an editor folds, counted from 0: each heading's section and each directive. */
 export function fold(source: string) {
   const lineOf = (offset: number) => source.slice(0, offset).split('\n').length - 1
-  const ranges: { start: number; end: number }[] = []
+  const ranges: { start: number; end: number; kind?: 'imports' }[] = []
   const visit = (symbols: PageSymbol[]) => {
     for (const symbol of symbols) {
       const start = lineOf(symbol.start)
@@ -294,8 +294,34 @@ export function fold(source: string) {
       visit(symbol.children)
     }
   }
+  const imports = findImportLines(source)
+  if (imports) ranges.push({ ...imports, kind: 'imports' })
   visit(outline(source))
   return ranges
+}
+
+/**
+ * The lines of a page's imports, from the first to the end of the last, blank lines between them included:
+ * editors fold them as imports (`editor.foldingImportsByDefault`), so that a page opens on its text.
+ */
+function findImportLines(source: string) {
+  const lines = source.split('\n')
+  let start: number | undefined
+  let end: number | undefined
+  let open = false
+  for (const [index, text] of lines.entries()) {
+    if (open) {
+      if (/\bfrom\s*['"][^'"]+['"]/.test(text)) {
+        open = false
+        end = index
+      }
+    } else if (/^import\b/.test(text)) {
+      start ??= index
+      open = !/['"][^'"]+['"]\s*;?\s*$/.test(text)
+      if (!open) end = index
+    } else if (start !== undefined && text.trim() !== '') break
+  }
+  return start !== undefined && end !== undefined && end > start ? { start, end } : undefined
 }
 
 /**

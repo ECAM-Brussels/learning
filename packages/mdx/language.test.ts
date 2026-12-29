@@ -108,6 +108,27 @@ describe("a page's outline", () => {
   })
 })
 
+test("folds a page's imports as imports, so that editors can fold them as it opens", () => {
+  const source = [
+    '---',
+    'title: Limites',
+    '---',
+    '',
+    "import { Sequence } from '@learning/core'",
+    'import {',
+    '  Limit,',
+    '  Continuity,',
+    "} from './_limits'",
+    '',
+    "import { Figure } from '@learning/components'",
+    '',
+    '# Limites',
+    "import { NotAnImport } from 'nowhere'",
+  ].join('\n')
+  expect(fold(source)[0]).toEqual({ start: 4, end: 10, kind: 'imports' })
+  expect(fold("import { A } from 'a'\n\n# A").filter((range) => 'kind' in range)).toEqual([])
+})
+
 test('the heading a line is under is numbered as the page numbers them, from 0', () => {
   const source = '# A\n```\n# code\n```\n## B\n#### C\ntexte'
   expect(findHeading(source, 2)).toBe(0)

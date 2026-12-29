@@ -125,7 +125,10 @@ const symbols: vscode.DocumentSymbolProvider = {
 
 const folding: vscode.FoldingRangeProvider = {
   provideFoldingRanges: (document) =>
-    fold(document.getText()).map(({ start, end }) => new vscode.FoldingRange(start, end)),
+    fold(document.getText()).map(
+      ({ start, end, kind }) =>
+        new vscode.FoldingRange(start, end, kind && vscode.FoldingRangeKind.Imports),
+    ),
 }
 
 /** What is wrong in the MDX pages open, a moment after each change: unknown skills, ids used twice. */
