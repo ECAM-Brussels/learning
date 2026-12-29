@@ -63,7 +63,8 @@ PythonFunction
   skill python/functions
   fnName 'ma_premiere_fonction'
   prompt
-    Définissez une fonction `ma_premiere_fonction` qui affiche le texte `Vive Python!`. Ensuite, appelez cette fonction **deux fois**.
+    Définissez une fonction `ma_premiere_fonction` qui affiche le texte `Vive Python!`.
+    Ensuite, appelez cette fonction **deux fois**.
   check `ma_premiere_fonction()` affiche `Vive Python!`
     expect.with('ma_premiere_fonction()')
       .stdout()
@@ -96,7 +97,11 @@ PythonFunction
   skill python/functions
   fnName 'test'
   prompt
-    Définissez une fonction `test` qui affiche le texte `A`, puis `B` à la ligne suivante, en deux instructions. N'appelez **pas encore** cette fonction. Ensuite, affichez le texte `C` à l'écran, **hors de la fonction**. Enfin, appelez la fonction `test` une seule fois.
+    Définissez une fonction `test` qui affiche le texte `A`, puis `B` à la ligne suivante,
+    en deux instructions.
+    N'appelez **pas encore** cette fonction.
+    Ensuite, affichez le texte `C` à l'écran, **hors de la fonction**.
+    Enfin, appelez la fonction `test` une seule fois.
   check Affiche `C`
     expect.stdout().toBe('C\nA\nB', {
       mistakes: {
@@ -171,7 +176,9 @@ PythonFunction
   skill python/functions
   fnName 'double'
   prompt
-    Définissez une fonction `double`, qui prend un paramètre et affiche le double de cette valeur à l'écran. Appelez ensuite cette fonction avec la valeur $3$.
+    Définissez une fonction `double`,
+    qui prend un paramètre et affiche le double de cette valeur à l'écran.
+    Appelez ensuite cette fonction avec la valeur $3$.
   check Affiche `6`
     expect.stdout().toBe('6', {
       mistakes: {
@@ -201,7 +208,8 @@ PythonFunction
   skill python/functions
   fnName 'produit'
   prompt
-    Définissez une fonction `produit`, qui prend deux paramètres et affiche leur produit à l'écran. Appelez ensuite cette fonction avec les valeurs $5$ et $3$.
+    Définissez une fonction `produit`, qui prend deux paramètres et affiche leur produit à l'écran.
+    Appelez ensuite cette fonction avec les valeurs $5$ et $3$.
   check Affiche `15`
     expect.stdout().toBe('15', {
       mistakes: {
@@ -277,7 +285,8 @@ PythonFunction
   skill python/functions
   fnName 'perimetre_carre'
   prompt
-    Définissez une fonction `perimetre_carre` qui prend en entrée la longueur du côté d'un carré et qui retourne son périmètre. Appelez-la ensuite avec la valeur $5$.
+    Définissez une fonction `perimetre_carre` qui prend en entrée la longueur du côté d'un carré et qui retourne son périmètre.
+    Appelez-la ensuite avec la valeur $5$.
   check `perimetre_carre(5)` vaut `20`
     expect.result().toBe(20)
   check `perimetre_carre` est correcte
@@ -313,7 +322,8 @@ PythonFunction
   skill python/functions
   fnName 'aire_triangle'
   prompt
-    Définissez une fonction `aire_triangle` qui prend en entrée la longueur du côté d'un **triangle équilatéral** et qui retourne son aire. Vous pouvez appeler la fonction pour la tester.
+    Définissez une fonction `aire_triangle` qui prend en entrée la longueur du côté d'un **triangle équilatéral** et qui retourne son aire.
+    Vous pouvez appeler la fonction pour la tester.
   check `aire_triangle` est correcte
     expect.function('aire_triangle').toBehaveLike(
       dedent /* python */ `
@@ -359,7 +369,8 @@ PythonFunction
   skill python/functions
   fnName 'angle_vecteurs'
   prompt
-    Définissez une fonction `angle_vecteurs` qui prend en entrée deux listes et qui retourne l'angle **en degrés** entre les vecteurs associés à ces listes. Vous pouvez appeler la fonction pour la tester.
+    Définissez une fonction `angle_vecteurs` qui prend en entrée deux listes et qui retourne l'angle **en degrés** entre les vecteurs associés à ces listes.
+    Vous pouvez appeler la fonction pour la tester.
   check `angle_vecteurs` est correcte
     expect.function('angle_vecteurs').toBehaveLike(
       dedent /* python */ `
@@ -398,7 +409,8 @@ PythonFunction
   skill python/functions
   fnName 'distance'
   prompt
-    Définissez une fonction `distance` qui prend en entrée deux listes et qui retourne la distance entre les points associés à ces listes. Vous pouvez appeler la fonction pour la tester.
+    Définissez une fonction `distance` qui prend en entrée deux listes et qui retourne la distance entre les points associés à ces listes.
+    Vous pouvez appeler la fonction pour la tester.
   check `distance` est correcte
     expect.function('distance').toBehaveLike(
       dedent /* python */ `
@@ -907,7 +919,8 @@ plt.plot(x, np.sin(x), label="f(x) = sin(x)", color="magenta")
 Matplotlib
   skill python/plotting
   prompt
-    Tracez le graphe de $f(x) = x^3$ sur $[-1, 1]$. Assurez-vous que les axes sont affichés et correctement nommés.
+    Tracez le graphe de $f(x) = x^3$ sur $[-1, 1]$.
+    Assurez-vous que les axes sont affichés et correctement nommés.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
       (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
@@ -931,7 +944,8 @@ Matplotlib
 Matplotlib
   skill python/plotting
   prompt
-    Tracez le graphe de $f(x) = x^2$ sur $[-2, 2]$. Assurez-vous que les axes sont affichés et correctement nommés.
+    Tracez le graphe de $f(x) = x^2$ sur $[-2, 2]$.
+    Assurez-vous que les axes sont affichés et correctement nommés.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
       (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
@@ -955,7 +969,9 @@ Matplotlib
 Matplotlib
   skill python/plotting
   prompt
-    Tracez le graphe de $f(x) = \cos x$ sur $[-\pi, \pi]$. Assurez-vous que les axes sont affichés, correctement nommés et que la grille est affichée. Le titre de la figure doit être $\cos x$.
+    Tracez le graphe de $f(x) = \cos x$ sur $[-\pi, \pi]$.
+    Assurez-vous que les axes sont affichés, correctement nommés et que la grille est affichée.
+    Le titre de la figure doit être $\cos x$.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
       (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
@@ -1025,7 +1041,9 @@ En pratique, une approximation polynomiale telle que $g(x)$ est utilisée pour c
 Matplotlib
   skill python/plotting
   prompt
-    Tracez les graphes de $f(x) = x^2$, $g(x) = \sqrt x$ et $h(x) = x$ sur $[0, 1]$. Assurez-vous que les axes sont affichés, correctement nommés, que la grille est affichée, et que vous employez la **même échelle** pour $x$ et $y$.
+    Tracez les graphes de $f(x) = x^2$, $g(x) = \sqrt x$ et $h(x) = x$ sur $[0, 1]$.
+    Assurez-vous que les axes sont affichés, correctement nommés, que la grille est affichée,
+    et que vous employez la **même échelle** pour $x$ et $y$.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
       (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
@@ -1054,7 +1072,9 @@ Matplotlib
   children
     <Remark>
 
-    Observez que les graphes sont symétriques par rapport à la droite $y = x$. Ceci n'est pas accidentel. Ceci se produit lorsque $f(x)$ et $g(x)$ sont **réciproques**.
+    Observez que les graphes sont symétriques par rapport à la droite $y = x$.
+    Ceci n'est pas accidentel.
+    Ceci se produit lorsque $f(x)$ et $g(x)$ sont **réciproques**.
 
     </Remark>
   solution
@@ -1075,7 +1095,9 @@ Matplotlib
 Matplotlib
   skill python/plotting
   prompt
-    Tracez les graphes de $f(x) = \sin x$ et $g(x) = x - \frac{x^3} 6 + \frac{x^5} {120}$ sur $[-\pi, \pi]$. Assurez-vous que les axes sont correctement nommés et que la grille est affichée. Le titre de la figure doit être `Approximation polynomiale`.
+    Tracez les graphes de $f(x) = \sin x$ et $g(x) = x - \frac{x^3} 6 + \frac{x^5} {120}$ sur $[-\pi, \pi]$.
+    Assurez-vous que les axes sont correctement nommés et que la grille est affichée.
+    Le titre de la figure doit être `Approximation polynomiale`.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
       (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
@@ -1098,9 +1120,12 @@ Matplotlib
   children
     <Remark>
 
-    Remarquez que les deux graphes sont très proches autour de $0$. Ceci n'est pas une coïncidence, et nous verrons plus tard que $g(x)$ un *développement de Taylor* de $\sin x$.
+    Remarquez que les deux graphes sont très proches autour de $0$.
+    Ceci n'est pas une coïncidence,
+    et nous verrons plus tard que $g(x)$ un *développement de Taylor* de $\sin x$.
 
-    En pratique, pour une valeur $x$ proche de $0$, on peut donc utiliser $g(x)$ au lieu de $\sin x$. En pratique, c'est exactement ce que fait l'ordinateur.
+    En pratique, pour une valeur $x$ proche de $0$, on peut donc utiliser $g(x)$ au lieu de $\sin x$.
+    En pratique, c'est exactement ce que fait l'ordinateur.
 
     $$
     \sin x \approx x - \frac{x^3} {3 \cdot 2 \cdot 1}

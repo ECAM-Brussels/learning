@@ -364,7 +364,8 @@ MultipleChoice
 MultipleChoice
   skill numerical/finite-differences/difference-quotient
   prompt
-    Pour $f(x) = x^2$, $a = 1$ et $h = 0.1$, que vaut le quotient différentiel central $\displaystyle \frac{f(a+h) - f(a-h)}{2h}$ ?
+    Pour $f(x) = x^2$, $a = 1$ et $h = 0.1$,
+    que vaut le quotient différentiel central $\displaystyle \frac{f(a+h) - f(a-h)}{2h}$ ?
   choices { A: tex`2.1`, B: tex`1.9`, C: tex`2.01`, D: tex`2` }
   answer 'D'
 
@@ -405,7 +406,8 @@ MultipleChoice
 MultipleChoice
   skill numerical/automatic-differentiation/tangent
   prompt
-    Le code `f(2 + epsilon)` affiche `7 + 15ε`. Quelle est l'équation de la tangente au graphe de $f$ en $x = 2$ ?
+    Le code `f(2 + epsilon)` affiche `7 + 15ε`.
+    Quelle est l'équation de la tangente au graphe de $f$ en $x = 2$ ?
   choices
     {
       A: tex`y = 7(x - 2) + 15`,
@@ -418,14 +420,16 @@ MultipleChoice
 MultipleChoice
   skill numerical/newton-raphson
   prompt
-    En appliquant une itération de Newton-Raphson à $f(x) = x^2 - 3$ en partant de $x_0 = 2$, que vaut $x_1$ ?
+    En appliquant une itération de Newton-Raphson à $f(x) = x^2 - 3$ en partant de $x_0 = 2$,
+    que vaut $x_1$ ?
   choices { A: tex`1.5`, B: tex`1.75`, C: tex`2.25`, D: tex`1` }
   answer 'B'
 
 MultipleChoice
   skill numerical/automatic-differentiation/second-derivative
   prompt
-    Sachant que $\epsilon^2 = \delta^2 = 0$, que vaut le coefficient de $\epsilon\delta$ dans $(1 + \epsilon + \delta)^3$ ?
+    Sachant que $\epsilon^2 = \delta^2 = 0$,
+    que vaut le coefficient de $\epsilon\delta$ dans $(1 + \epsilon + \delta)^3$ ?
   choices { A: tex`3`, B: tex`1`, C: tex`0`, D: tex`6` }
   answer 'D'
 
@@ -459,14 +463,16 @@ MultipleChoice
 MultipleChoice
   skill numerical/integration/midpoint
   prompt
-    Avec la méthode du point milieu et $2$ sous-intervalles, que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
+    Avec la méthode du point milieu et $2$ sous-intervalles,
+    que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
   choices { A: tex`2.5`, B: tex`\frac 8 3`, C: tex`2`, D: tex`4` }
   answer 'A'
 
 MultipleChoice
   skill numerical/integration/trapezoid
   prompt
-    Avec la règle des trapèzes et $1$ seul sous-intervalle, que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
+    Avec la règle des trapèzes et $1$ seul sous-intervalle,
+    que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
   choices { A: tex`2`, B: tex`4`, C: tex`8`, D: tex`\frac 8 3` }
   answer 'B'
 ```

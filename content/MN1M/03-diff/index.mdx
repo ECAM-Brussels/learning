@@ -156,7 +156,8 @@ se rapproche de la tangente à la fonction.
 Matplotlib
   skill python/plotting
   prompt
-    Sur $[-5, 5]$, tracez le graphe de la droite ayant pour pente $-2$ et passant par le point $(-3, -4)$. Nommez les axes.
+    Sur $[-5, 5]$, tracez le graphe de la droite ayant pour pente $-2$ et passant par le point $(-3, -4)$.
+    Nommez les axes.
   check La droite est tracée
     plots -2 * (x + 3) - 4 on [-5, 5]
     mistake La droite passe par `(-3, -4)` : dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.
@@ -177,7 +178,8 @@ Matplotlib
 Matplotlib
   skill numerical/finite-differences/secant
   prompt
-    Tracez le graphe de $f(x) = \sin x$ sur $[-\pi, \pi]$, ainsi que de la droite qui croise le graphe en $x = -2$ et $x = 2$. Nommez les axes.
+    Tracez le graphe de $f(x) = \sin x$ sur $[-\pi, \pi]$, ainsi que de la droite qui croise le graphe en $x = -2$ et $x = 2$.
+    Nommez les axes.
   check La courbe de sin est tracée
     plots np.sin(x) on [-Math.PI, Math.PI]
   check La sécante est tracée
@@ -207,7 +209,8 @@ Matplotlib
 Matplotlib
   skill numerical/finite-differences/secant
   prompt
-    Tracez le graphe de $f(x) = e^x$ sur $[-1, 1]$, ainsi que de la droite qui croise le graphe en $x = 0$ et $x = 0.01$. Nommez les axes.
+    Tracez le graphe de $f(x) = e^x$ sur $[-1, 1]$, ainsi que de la droite qui croise le graphe en $x = 0$ et $x = 0.01$.
+    Nommez les axes.
   check La courbe de exp est tracée
     plots np.exp(x) on [-1, 1]
   check La sécante est tracée
@@ -235,7 +238,9 @@ Matplotlib
 Matplotlib
   skill numerical/finite-differences/secant
   prompt
-    Tracez le graphe de $f(x) = \cos x$ sur $[-1, 3]$. Nommez les axes. Ensuite, tracez les séquentes qui passent par $a = 0.25$ et $b = 0.25 + h$ pour $h = 1$ et $h = 0.1$.
+    Tracez le graphe de $f(x) = \cos x$ sur $[-1, 3]$.
+    Nommez les axes.
+    Ensuite, tracez les séquentes qui passent par $a = 0.25$ et $b = 0.25 + h$ pour $h = 1$ et $h = 0.1$.
   check Les axes sont nommés
     axes named /x/, /y/
   check La courbe de cos est tracée
@@ -844,7 +849,8 @@ Matplotlib
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
 
     - la **dérivée seconde** de $f(x) = \sin x$
-    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois,
+      avec le pas $h = 10^{-3}$.
 
     Nommez les axes.
   check La dérivée seconde de f est tracée
@@ -878,7 +884,8 @@ Matplotlib
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
 
     - la **dérivée seconde** de $f(x) = \cos x$
-    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois,
+      avec le pas $h = 10^{-3}$.
 
     Nommez les axes.
   check La dérivée seconde de f est tracée
@@ -912,7 +919,8 @@ Matplotlib
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
 
     - la **dérivée seconde** de $e^{-x}$
-    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois,
+      avec le pas $h = 10^{-3}$.
 
     Nommez les axes.
   check La dérivée seconde de f est tracée
