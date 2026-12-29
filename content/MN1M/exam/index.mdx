@@ -313,229 +313,163 @@ Elle n'est pour le moment pas exhaustive et sera complétée au fur et à mesure
 Cet examen blanc contient $20$ questions à choix multiple, corrigées automatiquement.
 Chaque question a une seule bonne réponse.
 
-<Sequence id="mn1m-mock-exam" options={{ allowResubmissions: false }}>
-  <MultipleChoice
-    skill="python/floating-point"
-    prompt={
-      <p>
-        Quel est le résultat de <code>1e16 + 1 - 1e16</code>
-        {'\u202f'}?
-      </p>
-    }
-    choices={{
-      A: <code>1.0</code>,
-      B: <code>0.0</code>,
-      C: <code>-1.0</code>,
-      D: <code>1e16</code>,
-    }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="python/floating-point"
-    prompt={<p>Lequel de ces nombres est représentable exactement en binaire{'\u202f'}?</p>}
-    choices={{ A: tex`0.1`, B: tex`0.3`, C: tex`\frac 1 3`, D: tex`0.375` }}
-    answer="D"
-  />
-  <ElementwiseProgram />
-  <MultipleChoice
-    skill="python/numpy/linspace"
-    prompt={
-      <p>
-        Quel est le résultat de <code>np.linspace(0, 1, 5)</code>
-        {'\u202f'}?
-      </p>
-    }
-    choices={{
+```sequence mn1m-mock-exam
+options { allowResubmissions: false }
+
+MultipleChoice
+  skill python/floating-point
+  prompt
+    Quel est le résultat de `1e16 + 1 - 1e16` ?
+  choices { A: <code>1.0</code>, B: <code>0.0</code>, C: <code>-1.0</code>, D: <code>1e16</code> }
+  answer 'B'
+
+MultipleChoice
+  skill python/floating-point
+  prompt
+    Lequel de ces nombres est représentable exactement en binaire ?
+  choices { A: tex`0.1`, B: tex`0.3`, C: tex`\frac 1 3`, D: tex`0.375` }
+  answer 'D'
+
+ElementwiseProgram
+
+MultipleChoice
+  skill python/numpy/linspace
+  prompt
+    Quel est le résultat de `np.linspace(0, 1, 5)` ?
+  choices
+    {
       A: <code>[0, 0.2, 0.4, 0.6, 0.8]</code>,
       B: <code>[0.2, 0.4, 0.6, 0.8, 1]</code>,
       C: <code>[0, 0.25, 0.5, 0.75, 1]</code>,
       D: <code>[0, 1, 2, 3, 4]</code>,
-    }}
-    answer="C"
-  />
-  <FunctionProgram />
-  <MultipleChoice
-    skill="python/plotting"
-    prompt={
-      <p>
-        Combien de segments de droite sont tracés par <code>plt.plot([0, 1, 2], [1, 3, 2])</code>
-        {'\u202f'}?
-      </p>
     }
-    choices={{ A: tex`1`, B: tex`2`, C: tex`3`, D: 'Une infinité' }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="numerical/finite-differences/secant"
-    prompt={
-      <p>
-        Que vaut la pente de la sécante à {tex`f(x) = x^2`} en {tex`x = 1`} et {tex`x = 3`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`2`, B: tex`4`, C: tex`8`, D: tex`6` }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="numerical/finite-differences/difference-quotient"
-    prompt={
-      <p>
-        Pour {tex`f(x) = x^2`}, {tex`a = 1`} et {tex`h = 0.1`}, que vaut le quotient différentiel
-        central {tex`\displaystyle \frac{f(a+h) - f(a-h)}{2h}`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`2.1`, B: tex`1.9`, C: tex`2.01`, D: tex`2` }}
-    answer="D"
-  />
-  <DifferenceQuotientProgram />
-  <MultipleChoice
-    skill="numerical/finite-differences/difference-quotient"
-    prompt={
-      <p>
-        Pour approximer {tex`f'(1)`} avec un quotient différentiel avant, quel pas {tex`h`} donne le
-        meilleur résultat{'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`1`, B: tex`10^{-6}`, C: tex`10^{-20}`, D: tex`10^{-30}` }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="numerical/automatic-differentiation/dual-numbers"
-    prompt={
-      <p>
-        Que vaut {tex`(3 + 2 \epsilon) (1 - \epsilon)`} après simplification{'\u202f'}?
-      </p>
-    }
-    choices={{
+  answer 'C'
+
+FunctionProgram
+
+MultipleChoice
+  skill python/plotting
+  prompt
+    Combien de segments de droite sont tracés par `plt.plot([0, 1, 2], [1, 3, 2])` ?
+  choices { A: tex`1`, B: tex`2`, C: tex`3`, D: 'Une infinité' }
+  answer 'B'
+
+MultipleChoice
+  skill numerical/finite-differences/secant
+  prompt
+    Que vaut la pente de la sécante à $f(x) = x^2$ en $x = 1$ et $x = 3$ ?
+  choices { A: tex`2`, B: tex`4`, C: tex`8`, D: tex`6` }
+  answer 'B'
+
+MultipleChoice
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Pour $f(x) = x^2$, $a = 1$ et $h = 0.1$, que vaut le quotient différentiel central $\displaystyle \frac{f(a+h) - f(a-h)}{2h}$ ?
+  choices { A: tex`2.1`, B: tex`1.9`, C: tex`2.01`, D: tex`2` }
+  answer 'D'
+
+DifferenceQuotientProgram
+
+MultipleChoice
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Pour approximer $f'(1)$ avec un quotient différentiel avant, quel pas $h$ donne le meilleur résultat ?
+  choices { A: tex`1`, B: tex`10^{-6}`, C: tex`10^{-20}`, D: tex`10^{-30}` }
+  answer 'B'
+
+MultipleChoice
+  skill numerical/automatic-differentiation/dual-numbers
+  prompt
+    Que vaut $(3 + 2 \epsilon) (1 - \epsilon)$ après simplification ?
+  choices
+    {
       A: tex`3 + 5 \epsilon`,
       B: tex`3 - \epsilon`,
       C: tex`3 - \epsilon - 2 \epsilon^2`,
       D: tex`3 + \epsilon`,
-    }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="numerical/automatic-differentiation/dual-numbers"
-    prompt={
-      <p>
-        Que vaut {tex`\sin(3 + 4 \epsilon)`}
-        {'\u202f'}?
-      </p>
     }
-    choices={{
+  answer 'B'
+
+MultipleChoice
+  skill numerical/automatic-differentiation/dual-numbers
+  prompt
+    Que vaut $\sin(3 + 4 \epsilon)$ ?
+  choices
+    {
       A: tex`\sin 3 + (4 \cos 3) \epsilon`,
       B: tex`\sin 3 + (\cos 3) \epsilon`,
       C: tex`\sin 3 + (4 \sin 3) \epsilon`,
-    }}
-    answer="A"
-  />
-  <MultipleChoice
-    skill="numerical/automatic-differentiation/tangent"
-    prompt={
-      <p>
-        Le code <code>f(2 + epsilon)</code> affiche <code>7 + 15ε</code>. Quelle est l'équation de
-        la tangente au graphe de {tex`f`} en {tex`x = 2`}
-        {'\u202f'}?
-      </p>
     }
-    choices={{
+  answer 'A'
+
+MultipleChoice
+  skill numerical/automatic-differentiation/tangent
+  prompt
+    Le code `f(2 + epsilon)` affiche `7 + 15ε`. Quelle est l'équation de la tangente au graphe de $f$ en $x = 2$ ?
+  choices
+    {
       A: tex`y = 7(x - 2) + 15`,
       B: tex`y = 15x + 7`,
       C: tex`y = 15(x - 2) + 7`,
       D: tex`y = 7x + 15`,
-    }}
-    answer="C"
-  />
-  <MultipleChoice
-    skill="numerical/newton-raphson"
-    prompt={
-      <p>
-        En appliquant une itération de Newton-Raphson à {tex`f(x) = x^2 - 3`} en partant de{' '}
-        {tex`x_0 = 2`}, que vaut {tex`x_1`}
-        {'\u202f'}?
-      </p>
     }
-    choices={{ A: tex`1.5`, B: tex`1.75`, C: tex`2.25`, D: tex`1` }}
-    answer="B"
-  />
-  <MultipleChoice
-    skill="numerical/automatic-differentiation/second-derivative"
-    prompt={
-      <p>
-        Sachant que {tex`\epsilon^2 = \delta^2 = 0`}, que vaut le coefficient de{' '}
-        {tex`\epsilon\delta`} dans {tex`(1 + \epsilon + \delta)^3`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`3`, B: tex`1`, C: tex`0`, D: tex`6` }}
-    answer="D"
-  />
-  <MultipleChoice
-    skill="numerical/optimisation/newton-raphson"
-    prompt={
-      <p>
-        En appliquant une itération de Newton-Raphson pour minimiser {tex`f(x) = x^2 + 3x + 5`} en
-        partant de {tex`x_0 = 0`}, que vaut {tex`x_1`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`-3`, B: tex`-\frac 5 3`, C: tex`-1.5`, D: tex`1.5` }}
-    answer="C"
-  />
-  <MultipleChoice
-    skill="numerical/optimisation/gradient-descent"
-    prompt={
-      <p>
-        En appliquant une itération de la descente de gradient à {tex`f(x) = x^2`} avec{' '}
-        {tex`x_0 = 2`} et {tex`\eta = 0.1`}, que vaut {tex`x_1`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`1.8`, B: tex`2.4`, C: tex`1.6`, D: tex`0` }}
-    answer="C"
-  />
-  <MultipleChoice
-    skill="numerical/integration/partition"
-    prompt={
-      <p>
-        Quels sont les points milieux d'une partition de {tex`[0, 1]`} en {tex`2`} sous-intervalles
-        {'\u202f'}?
-      </p>
-    }
-    choices={{
+  answer 'C'
+
+MultipleChoice
+  skill numerical/newton-raphson
+  prompt
+    En appliquant une itération de Newton-Raphson à $f(x) = x^2 - 3$ en partant de $x_0 = 2$, que vaut $x_1$ ?
+  choices { A: tex`1.5`, B: tex`1.75`, C: tex`2.25`, D: tex`1` }
+  answer 'B'
+
+MultipleChoice
+  skill numerical/automatic-differentiation/second-derivative
+  prompt
+    Sachant que $\epsilon^2 = \delta^2 = 0$, que vaut le coefficient de $\epsilon\delta$ dans $(1 + \epsilon + \delta)^3$ ?
+  choices { A: tex`3`, B: tex`1`, C: tex`0`, D: tex`6` }
+  answer 'D'
+
+MultipleChoice
+  skill numerical/optimisation/newton-raphson
+  prompt
+    En appliquant une itération de Newton-Raphson pour minimiser $f(x) = x^2 + 3x + 5$ en partant de $x_0 = 0$, que vaut $x_1$ ?
+  choices { A: tex`-3`, B: tex`-\frac 5 3`, C: tex`-1.5`, D: tex`1.5` }
+  answer 'C'
+
+MultipleChoice
+  skill numerical/optimisation/gradient-descent
+  prompt
+    En appliquant une itération de la descente de gradient à $f(x) = x^2$ avec $x_0 = 2$ et $\eta = 0.1$, que vaut $x_1$ ?
+  choices { A: tex`1.8`, B: tex`2.4`, C: tex`1.6`, D: tex`0` }
+  answer 'C'
+
+MultipleChoice
+  skill numerical/integration/partition
+  prompt
+    Quels sont les points milieux d'une partition de $[0, 1]$ en $2$ sous-intervalles ?
+  choices
+    {
       A: tex`0 \text{ et } 0.5`,
       B: tex`0.5 \text{ et } 1`,
       C: tex`0.25 \text{ et } 0.75`,
       D: tex`0.5`,
-    }}
-    answer="C"
-  />
-  <MultipleChoice
-    skill="numerical/integration/midpoint"
-    prompt={
-      <p>
-        Avec la méthode du point milieu et {tex`2`} sous-intervalles, que vaut l'approximation de{' '}
-        {tex`\int_0^2 x^2 \, \mathrm{d}x`}
-        {'\u202f'}?
-      </p>
     }
-    choices={{ A: tex`2.5`, B: tex`\frac 8 3`, C: tex`2`, D: tex`4` }}
-    answer="A"
-  />
-  <MultipleChoice
-    skill="numerical/integration/trapezoid"
-    prompt={
-      <p>
-        Avec la règle des trapèzes et {tex`1`} seul sous-intervalle, que vaut l'approximation de{' '}
-        {tex`\int_0^2 x^2 \, \mathrm{d}x`}
-        {'\u202f'}?
-      </p>
-    }
-    choices={{ A: tex`2`, B: tex`4`, C: tex`8`, D: tex`\frac 8 3` }}
-    answer="B"
-  />
-</Sequence>
+  answer 'C'
+
+MultipleChoice
+  skill numerical/integration/midpoint
+  prompt
+    Avec la méthode du point milieu et $2$ sous-intervalles, que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
+  choices { A: tex`2.5`, B: tex`\frac 8 3`, C: tex`2`, D: tex`4` }
+  answer 'A'
+
+MultipleChoice
+  skill numerical/integration/trapezoid
+  prompt
+    Avec la règle des trapèzes et $1$ seul sous-intervalle, que vaut l'approximation de $\int_0^2 x^2 \, \mathrm{d}x$ ?
+  choices { A: tex`2`, B: tex`4`, C: tex`8`, D: tex`\frac 8 3` }
+  answer 'B'
+```
 
 ## Entraînement
 

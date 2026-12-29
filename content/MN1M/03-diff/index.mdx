@@ -152,124 +152,118 @@ se rapproche de la tangente à la fonction.
 
 :::exercise[Sécante à un graphe]
 
-<Sequence id="secant">
+```sequence secant
+LineFromSlope from Matplotlib
+  skill python/plotting
+  prompt
+    Sur $[-5, 5]$, tracez le graphe de la droite ayant pour pente $-2$ et passant par le point $(-3, -4)$. Nommez les axes.
+  check La droite est tracée
+    plots -2 * (x + 3) - 4 on [-5, 5]
+    mistake La droite passe par `(-3, -4)` : dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.
+      -2 * (x - 3) - 4
+    mistake Ta droite a la bonne pente, mais ne passe pas par `(-3, -4)` : sa forme est `pente * (x - a) + b`.
+      -2 * x - 4
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-```exercise LineFromSlope from Matplotlib
-skill python/plotting
-prompt
-  Sur $[-5, 5]$, tracez le graphe de la droite ayant pour pente $-2$ et passant par le point $(-3, -4)$. Nommez les axes.
-check La droite est tracée
-  plots -2 * (x + 3) - 4 on [-5, 5]
-  mistake La droite passe par `(-3, -4)` : dans `pente * (x - a) + b`, `a` vaut -3, donc `x - (-3)`.
-    -2 * (x - 3) - 4
-  mistake Ta droite a la bonne pente, mais ne passe pas par `(-3, -4)` : sa forme est `pente * (x - a) + b`.
-    -2 * x - 4
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
+    x = np.linspace(-5, 5, 100)
+    plt.plot(x, -2 * (x - (-3)) + (-4))
+    plt.xlabel("x")
+    plt.ylabel("y")
 
-  x = np.linspace(-5, 5, 100)
-  plt.plot(x, -2 * (x - (-3)) + (-4))
-  plt.xlabel("x")
-  plt.ylabel("y")
+SineSecant from Matplotlib
+  skill numerical/finite-differences/secant
+  prompt
+    Tracez le graphe de $f(x) = \sin x$ sur $[-\pi, \pi]$, ainsi que de la droite qui croise le graphe en $x = -2$ et $x = 2$. Nommez les axes.
+  check La courbe de sin est tracée
+    plots np.sin(x) on [-Math.PI, Math.PI]
+  check La sécante est tracée
+    plots np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2)) on [-Math.PI, Math.PI]
+    mistake La pente divise par la distance entre les deux abscisses, `2 - (-2)`, soit 4.
+      np.sin(-2) + (np.sin(2) - np.sin(-2)) / 2 * (x + 2)
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.sin(x)
+
+    def secante(f, a, b):
+        pente = (f(b) - f(a)) / (b - a)
+        return lambda x: f(a) + pente * (x - a)
+
+    x = np.linspace(-np.pi, np.pi, 100)
+    plt.plot(x, f(x), label="sin")
+    plt.plot(x, secante(f, -2, 2)(x), label="sécante")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
+
+ExpSecant from Matplotlib
+  skill numerical/finite-differences/secant
+  prompt
+    Tracez le graphe de $f(x) = e^x$ sur $[-1, 1]$, ainsi que de la droite qui croise le graphe en $x = 0$ et $x = 0.01$. Nommez les axes.
+  check La courbe de exp est tracée
+    plots np.exp(x) on [-1, 1]
+  check La sécante est tracée
+    plots 1 + (np.exp(0.01) - 1) / 0.01 * x on [-1, 1]
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.exp(x)
+
+    def secante(f, a, b):
+        pente = (f(b) - f(a)) / (b - a)
+        return lambda x: f(a) + pente * (x - a)
+
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, f(x), label="exp")
+    plt.plot(x, secante(f, 0, 0.01)(x), label="sécante")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
+
+CosineSecants from Matplotlib
+  skill numerical/finite-differences/secant
+  prompt
+    Tracez le graphe de $f(x) = \cos x$ sur $[-1, 3]$. Nommez les axes. Ensuite, tracez les séquentes qui passent par $a = 0.25$ et $b = 0.25 + h$ pour $h = 1$ et $h = 0.1$.
+  check Les axes sont nommés
+    axes named /x/, /y/
+  check La courbe de cos est tracée
+    plots np.cos(x) on [-1, 3]
+  check La sécante pour h = 1 est tracée
+    plots np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25) on [-1, 3]
+  check La sécante pour h = 0.1 est tracée
+    plots np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25) on [-1, 3]
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.cos(x)
+
+    def secante(f, a, b):
+        pente = (f(b) - f(a)) / (b - a)
+        return lambda x: f(a) + pente * (x - a)
+
+    a = 0.25
+    x = np.linspace(-1, 3, 100)
+    plt.plot(x, f(x), label="cos")
+    for h in [1, 0.1]:
+        plt.plot(x, secante(f, a, a + h)(x), label=f"h = {h}")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 ```
-
-```exercise SineSecant from Matplotlib
-skill numerical/finite-differences/secant
-prompt
-  Tracez le graphe de $f(x) = \sin x$ sur $[-\pi, \pi]$, ainsi que de la droite qui croise le graphe en $x = -2$ et $x = 2$. Nommez les axes.
-check La courbe de sin est tracée
-  plots np.sin(x) on [-Math.PI, Math.PI]
-check La sécante est tracée
-  plots np.sin(-2) + (np.sin(2) - np.sin(-2)) / 4 * (x - (-2)) on [-Math.PI, Math.PI]
-  mistake La pente divise par la distance entre les deux abscisses, `2 - (-2)`, soit 4.
-    np.sin(-2) + (np.sin(2) - np.sin(-2)) / 2 * (x + 2)
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.sin(x)
-
-  def secante(f, a, b):
-      pente = (f(b) - f(a)) / (b - a)
-      return lambda x: f(a) + pente * (x - a)
-
-  x = np.linspace(-np.pi, np.pi, 100)
-  plt.plot(x, f(x), label="sin")
-  plt.plot(x, secante(f, -2, 2)(x), label="sécante")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-```exercise ExpSecant from Matplotlib
-skill numerical/finite-differences/secant
-prompt
-  Tracez le graphe de $f(x) = e^x$ sur $[-1, 1]$, ainsi que de la droite qui croise le graphe en $x = 0$ et $x = 0.01$. Nommez les axes.
-check La courbe de exp est tracée
-  plots np.exp(x) on [-1, 1]
-check La sécante est tracée
-  plots 1 + (np.exp(0.01) - 1) / 0.01 * x on [-1, 1]
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.exp(x)
-
-  def secante(f, a, b):
-      pente = (f(b) - f(a)) / (b - a)
-      return lambda x: f(a) + pente * (x - a)
-
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, f(x), label="exp")
-  plt.plot(x, secante(f, 0, 0.01)(x), label="sécante")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-```exercise CosineSecants from Matplotlib
-skill numerical/finite-differences/secant
-prompt
-  Tracez le graphe de $f(x) = \cos x$ sur $[-1, 3]$. Nommez les axes. Ensuite, tracez les séquentes qui passent par $a = 0.25$ et $b = 0.25 + h$ pour $h = 1$ et $h = 0.1$.
-check Les axes sont nommés
-  axes named /x/, /y/
-check La courbe de cos est tracée
-  plots np.cos(x) on [-1, 3]
-check La sécante pour h = 1 est tracée
-  plots np.cos(0.25) + (np.cos(1.25) - np.cos(0.25)) / 1 * (x - 0.25) on [-1, 3]
-check La sécante pour h = 0.1 est tracée
-  plots np.cos(0.25) + (np.cos(0.35) - np.cos(0.25)) / 0.1 * (x - 0.25) on [-1, 3]
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.cos(x)
-
-  def secante(f, a, b):
-      pente = (f(b) - f(a)) / (b - a)
-      return lambda x: f(a) + pente * (x - a)
-
-  a = 0.25
-  x = np.linspace(-1, 3, 100)
-  plt.plot(x, f(x), label="cos")
-  for h in [1, 0.1]:
-      plt.plot(x, secante(f, a, a + h)(x), label=f"h = {h}")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-</Sequence>
 
 :::
 
@@ -372,69 +366,63 @@ L'erreur se propage alors
 
 :::exercise
 
-<Sequence id="differential-quotients">
+```sequence differential-quotients
+SquareQuotient from DifferentialQuotient
+  f $x^2$
+  x $1$
+  h $0.1$
+  solution
+    import numpy as np
 
-```exercise SquareQuotient from DifferentialQuotient
-f $x^2$
-x $1$
-h $0.1$
-solution
-  import numpy as np
+    def f(x):
+        return x**2
 
-  def f(x):
-      return x**2
+    a = 1
+    h = 0.1
+    (f(a + h) - f(a)) / h
 
-  a = 1
-  h = 0.1
-  (f(a + h) - f(a)) / h
+SquareQuotientSmallStep from DifferentialQuotient
+  f $x^2$
+  x $1$
+  h $10^{-6}$
+  solution
+    import numpy as np
+
+    def f(x):
+        return x**2
+
+    a = 1
+    h = 1e-6
+    (f(a + h) - f(a)) / h
+
+SineQuotientTinyStep from DifferentialQuotient
+  f $\sin x$
+  x $0$
+  h $10^{-20}$
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.sin(x)
+
+    a = 0
+    h = 1e-20
+    (f(a + h) - f(a)) / h
+
+ExpQuotient from DifferentialQuotient
+  f $\exponentialE^{-x}$
+  x $1$
+  h $10^{-8}$
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.exp(-x)
+
+    a = 1
+    h = 1e-8
+    (f(a + h) - f(a)) / h
 ```
-
-```exercise SquareQuotientSmallStep from DifferentialQuotient
-f $x^2$
-x $1$
-h $10^{-6}$
-solution
-  import numpy as np
-
-  def f(x):
-      return x**2
-
-  a = 1
-  h = 1e-6
-  (f(a + h) - f(a)) / h
-```
-
-```exercise SineQuotientTinyStep from DifferentialQuotient
-f $\sin x$
-x $0$
-h $10^{-20}$
-solution
-  import numpy as np
-
-  def f(x):
-      return np.sin(x)
-
-  a = 0
-  h = 1e-20
-  (f(a + h) - f(a)) / h
-```
-
-```exercise ExpQuotient from DifferentialQuotient
-f $\exponentialE^{-x}$
-x $1$
-h $10^{-8}$
-solution
-  import numpy as np
-
-  def f(x):
-      return np.exp(-x)
-
-  a = 1
-  h = 1e-8
-  (f(a + h) - f(a)) / h
-```
-
-</Sequence>
 
 :::
 
@@ -466,101 +454,97 @@ il se rapproche plus vite de la valeur théorique de la dérivée.
 
 Nous privilégierons dès lors l'emploi du **quotient différentiel central**.
 
-<Sequence id="tangents">
+```sequence tangents
+SineTangent from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[0.5, 1.5]$, tracez le graphe des fonctions suivantes :
 
-```exercise SineTangent from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[0.5, 1.5]$, tracez le graphe des fonctions suivantes :
+    - $f(x) = \sin x$
+    - la vraie tangente de $f$ en $x = 1$
+    - L'approximation de la tangente de $f$ en $x = 1$ obtenue par le *quotient différentiel central* de pas $h = 0.5$.
+    - L'approximation de la tangente de $f$ en $x = 1$ obtenue par le *quotient différentiel avant* de pas $h = 0.5$.
 
-  - $f(x) = \sin x$
-  - la vraie tangente de $f$ en $x = 1$
-  - L'approximation de la tangente de $f$ en $x = 1$ obtenue par le *quotient différentiel central* de pas $h = 0.5$.
-  - L'approximation de la tangente de $f$ en $x = 1$ obtenue par le *quotient différentiel avant* de pas $h = 0.5$.
+    Nommez les axes.
 
-  Nommez les axes.
+    *Indication : pour distinguer les courbes, vous pouvez utiliser l'argument `label` de `plt.plot` et ensuite appeler `plt.legend()` pour afficher la légende.*
+  check La courbe de f est tracée
+    plots np.sin(x) on [0.5, 1.5]
+  check La vraie tangente est tracée
+    plots np.cos(1) * (x - 1) + np.sin(1) on [0.5, 1.5]
+    mistake Une tangente passe par le point `(a, f(a))` : sa droite est `pente * (x - a) + f(a)`.
+      np.cos(1) * x + np.sin(1)
+  check La tangente approchée par le quotient central est tracée
+    plots (np.sin(1 + 0.5) - np.sin(1 - 0.5)) / (2 * 0.5) * (x - 1) + np.sin(1) on [0.5, 1.5]
+  check La tangente approchée par le quotient avant est tracée
+    plots (np.sin(1 + 0.5) - np.sin(1)) / (0.5) * (x - 1) + np.sin(1) on [0.5, 1.5]
+  check Les axes sont nommés
+    axes named /x/, /y/
+  children
+    Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-  *Indication : pour distinguer les courbes, vous pouvez utiliser l'argument `label` de `plt.plot` et ensuite appeler `plt.legend()` pour afficher la légende.*
-check La courbe de f est tracée
-  plots np.sin(x) on [0.5, 1.5]
-check La vraie tangente est tracée
-  plots np.cos(1) * (x - 1) + np.sin(1) on [0.5, 1.5]
-  mistake Une tangente passe par le point `(a, f(a))` : sa droite est `pente * (x - a) + f(a)`.
-    np.cos(1) * x + np.sin(1)
-check La tangente approchée par le quotient central est tracée
-  plots (np.sin(1 + 0.5) - np.sin(1 - 0.5)) / (2 * 0.5) * (x - 1) + np.sin(1) on [0.5, 1.5]
-check La tangente approchée par le quotient avant est tracée
-  plots (np.sin(1 + 0.5) - np.sin(1)) / (0.5) * (x - 1) + np.sin(1) on [0.5, 1.5]
-check Les axes sont nommés
-  axes named /x/, /y/
-children
-  Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
+    f = np.sin
+    a = 1
+    h = 0.5
+    central = (f(a + h) - f(a - h)) / (2 * h)
+    forward = (f(a + h) - f(a)) / h
 
-  f = np.sin
-  a = 1
-  h = 0.5
-  central = (f(a + h) - f(a - h)) / (2 * h)
-  forward = (f(a + h) - f(a)) / h
+    x = np.linspace(0.5, 1.5, 100)
+    plt.plot(x, f(x), label="f")
+    plt.plot(x, np.cos(a) * (x - a) + f(a), label="tangente")
+    plt.plot(x, central * (x - a) + f(a), label="centrale")
+    plt.plot(x, forward * (x - a) + f(a), label="avant")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 
-  x = np.linspace(0.5, 1.5, 100)
-  plt.plot(x, f(x), label="f")
-  plt.plot(x, np.cos(a) * (x - a) + f(a), label="tangente")
-  plt.plot(x, central * (x - a) + f(a), label="centrale")
-  plt.plot(x, forward * (x - a) + f(a), label="avant")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
+ExpTangent from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-0.5, 0.5]$, tracez le graphe des fonctions suivantes :
+
+    - $f(x) = e^x$
+    - la vraie tangente de $f$ en $x = 0$
+    - L'approximation de la tangente de $f$ en $x = 0$ obtenue par le *quotient différentiel central* de pas $h = 0.5$.
+    - L'approximation de la tangente de $f$ en $x = 0$ obtenue par le *quotient différentiel arrière* de pas $h = 0.5$.
+
+    Nommez les axes.
+  check La courbe de f est tracée
+    plots np.exp(x) on [-0.5, 0.5]
+  check La vraie tangente est tracée
+    plots x + 1 on [-0.5, 0.5]
+  check La tangente approchée par le quotient central est tracée
+    plots (np.exp(0.5) - np.exp(-0.5)) / (2 * 0.5) * x + 1 on [-0.5, 0.5]
+  check La tangente approchée par le quotient arrière est tracée
+    plots (np.exp(0) - np.exp(-0.5)) / 0.5 * x + 1 on [-0.5, 0.5]
+    mistake Le quotient arrière compare f(a) à f(a − h) : `(f(a) - f(a - h)) / h`. Ta droite utilise f(a + h).
+      (np.exp(0.5) - np.exp(0)) / 0.5 * x + 1
+  check Les axes sont nommés
+    axes named /x/, /y/
+  children
+    Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    f = np.exp
+    a = 0
+    h = 0.5
+    central = (f(a + h) - f(a - h)) / (2 * h)
+    backward = (f(a) - f(a - h)) / h
+
+    x = np.linspace(-0.5, 0.5, 100)
+    plt.plot(x, f(x), label="f")
+    plt.plot(x, np.exp(a) * (x - a) + f(a), label="tangente")
+    plt.plot(x, central * (x - a) + f(a), label="centrale")
+    plt.plot(x, backward * (x - a) + f(a), label="arrière")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 ```
-
-```exercise ExpTangent from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-0.5, 0.5]$, tracez le graphe des fonctions suivantes :
-
-  - $f(x) = e^x$
-  - la vraie tangente de $f$ en $x = 0$
-  - L'approximation de la tangente de $f$ en $x = 0$ obtenue par le *quotient différentiel central* de pas $h = 0.5$.
-  - L'approximation de la tangente de $f$ en $x = 0$ obtenue par le *quotient différentiel arrière* de pas $h = 0.5$.
-
-  Nommez les axes.
-check La courbe de f est tracée
-  plots np.exp(x) on [-0.5, 0.5]
-check La vraie tangente est tracée
-  plots x + 1 on [-0.5, 0.5]
-check La tangente approchée par le quotient central est tracée
-  plots (np.exp(0.5) - np.exp(-0.5)) / (2 * 0.5) * x + 1 on [-0.5, 0.5]
-check La tangente approchée par le quotient arrière est tracée
-  plots (np.exp(0) - np.exp(-0.5)) / 0.5 * x + 1 on [-0.5, 0.5]
-  mistake Le quotient arrière compare f(a) à f(a − h) : `(f(a) - f(a - h)) / h`. Ta droite utilise f(a + h).
-    (np.exp(0.5) - np.exp(0)) / 0.5 * x + 1
-check Les axes sont nommés
-  axes named /x/, /y/
-children
-  Comme vous le constatez, sur cet exemple, la différence centrale est plus précise.
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  f = np.exp
-  a = 0
-  h = 0.5
-  central = (f(a + h) - f(a - h)) / (2 * h)
-  backward = (f(a) - f(a - h)) / h
-
-  x = np.linspace(-0.5, 0.5, 100)
-  plt.plot(x, f(x), label="f")
-  plt.plot(x, np.exp(a) * (x - a) + f(a), label="tangente")
-  plt.plot(x, central * (x - a) + f(a), label="centrale")
-  plt.plot(x, backward * (x - a) + f(a), label="arrière")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-</Sequence>
 
 # Fonctions dérivées
 
@@ -615,132 +599,127 @@ pour {tex`h = 10^{-6}`}, mais complètement fausse pour {tex`h = 10^{-20}`}.
 
 :::
 
-<Sequence id="derivatives">
+```sequence derivatives
+SineDifferenceQuotients from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
 
-```exercise SineDifferenceQuotients from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+    - $f(x) = \sin x$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 0.5$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **avant** de pas $h = 0.5$
 
-  - $f(x) = \sin x$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 0.5$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **avant** de pas $h = 0.5$
+    Nommez les axes.
+  check La courbe de f est tracée
+    plots np.sin(x) on [-1, 1]
+  check La dérivée approchée par le quotient central est tracée
+    plots (np.sin(x + 0.5) - np.sin(x - 0.5)) / (2 * 0.5) on [-1, 1]
+    mistake Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.
+      (np.sin(x + 0.5) - np.sin(x - 0.5)) / 0.5
+  check La dérivée approchée par le quotient avant est tracée
+    plots (np.sin(x + 0.5) - np.sin(x)) / (0.5) on [-1, 1]
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-  Nommez les axes.
-check La courbe de f est tracée
-  plots np.sin(x) on [-1, 1]
-check La dérivée approchée par le quotient central est tracée
-  plots (np.sin(x + 0.5) - np.sin(x - 0.5)) / (2 * 0.5) on [-1, 1]
-  mistake Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.
-    (np.sin(x + 0.5) - np.sin(x - 0.5)) / 0.5
-check La dérivée approchée par le quotient avant est tracée
-  plots (np.sin(x + 0.5) - np.sin(x)) / (0.5) on [-1, 1]
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
+    def f(x):
+        return np.sin(x)
 
-  def f(x):
-      return np.sin(x)
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
 
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+    def forward(f, h):
+        return lambda x: (f(x + h) - f(x)) / h
 
-  def forward(f, h):
-      return lambda x: (f(x + h) - f(x)) / h
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, f(x), label="sin")
+    plt.plot(x, central(f, 0.5)(x), label="centrale")
+    plt.plot(x, forward(f, 0.5)(x), label="avant")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, f(x), label="sin")
-  plt.plot(x, central(f, 0.5)(x), label="centrale")
-  plt.plot(x, forward(f, 0.5)(x), label="avant")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
+ExpDifferenceQuotients from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+
+    - $f(x) = e^x$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 0.5$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **avant** de pas $h = 0.5$
+
+    Nommez les axes.
+  check La courbe de f est tracée
+    plots np.exp(x) on [-1, 1]
+  check La dérivée approchée par le quotient central est tracée
+    plots (np.exp(x + 0.5) - np.exp(x - 0.5)) / (2 * 0.5) on [-1, 1]
+    mistake Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.
+      (np.exp(x + 0.5) - np.exp(x - 0.5)) / 0.5
+  check La dérivée approchée par le quotient avant est tracée
+    plots (np.exp(x + 0.5) - np.exp(x)) / (0.5) on [-1, 1]
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.exp(x)
+
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+    def forward(f, h):
+        return lambda x: (f(x + h) - f(x)) / h
+
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, f(x), label="exp")
+    plt.plot(x, central(f, 0.5)(x), label="centrale")
+    plt.plot(x, forward(f, 0.5)(x), label="avant")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
+
+RoundingError from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+
+    - la **dérivée** de $f(x) = e^{-x}$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 10^{-6}$
+    - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 10^{-20}$
+
+    Nommez les axes.
+  check La dérivée de f est tracée
+    plots -np.exp(-x) on [-1, 1]
+    mistake La dérivée de `e^(-x)` est `-e^(-x)` : n’oublie pas le signe, qui vient de la dérivée de `-x`.
+      np.exp(-x)
+  check Le quotient central de pas 1e-6 est tracé
+    plots (np.exp(-(x + 1e-6)) - np.exp(-(x - 1e-6))) / (2 * 1e-6) on [-1, 1]
+  check Le quotient central de pas 1e-20 est tracé
+    plots (np.exp(-(x + 1e-20)) - np.exp(-(x - 1e-20))) / (2 * 1e-20) on [-1, 1]
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.exp(-x)
+
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, -np.exp(-x), label="f'")
+    plt.plot(x, central(f, 1e-6)(x), label="h = 1e-6")
+    plt.plot(x, central(f, 1e-20)(x), label="h = 1e-20")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 ```
-
-```exercise ExpDifferenceQuotients from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
-
-  - $f(x) = e^x$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 0.5$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **avant** de pas $h = 0.5$
-
-  Nommez les axes.
-check La courbe de f est tracée
-  plots np.exp(x) on [-1, 1]
-check La dérivée approchée par le quotient central est tracée
-  plots (np.exp(x + 0.5) - np.exp(x - 0.5)) / (2 * 0.5) on [-1, 1]
-  mistake Le quotient central divise par `2 * h`, la distance entre `x - h` et `x + h`.
-    (np.exp(x + 0.5) - np.exp(x - 0.5)) / 0.5
-check La dérivée approchée par le quotient avant est tracée
-  plots (np.exp(x + 0.5) - np.exp(x)) / (0.5) on [-1, 1]
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.exp(x)
-
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
-
-  def forward(f, h):
-      return lambda x: (f(x + h) - f(x)) / h
-
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, f(x), label="exp")
-  plt.plot(x, central(f, 0.5)(x), label="centrale")
-  plt.plot(x, forward(f, 0.5)(x), label="avant")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-```exercise RoundingError from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
-
-  - la **dérivée** de $f(x) = e^{-x}$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 10^{-6}$
-  - Une approximation de la dérivée de $f$ utilisant le quotient différentiel **central** de pas $h = 10^{-20}$
-
-  Nommez les axes.
-check La dérivée de f est tracée
-  plots -np.exp(-x) on [-1, 1]
-  mistake La dérivée de `e^(-x)` est `-e^(-x)` : n’oublie pas le signe, qui vient de la dérivée de `-x`.
-    np.exp(-x)
-check Le quotient central de pas 1e-6 est tracé
-  plots (np.exp(-(x + 1e-6)) - np.exp(-(x - 1e-6))) / (2 * 1e-6) on [-1, 1]
-check Le quotient central de pas 1e-20 est tracé
-  plots (np.exp(-(x + 1e-20)) - np.exp(-(x - 1e-20))) / (2 * 1e-20) on [-1, 1]
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.exp(-x)
-
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
-
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, -np.exp(-x), label="f'")
-  plt.plot(x, central(f, 1e-6)(x), label="h = 1e-6")
-  plt.plot(x, central(f, 1e-20)(x), label="h = 1e-20")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-</Sequence>
 
 # Dérivées secondes
 
@@ -858,114 +837,109 @@ Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée p
 
 :::
 
-<Sequence id="second-derivatives">
+```sequence second-derivatives
+SineSecondDifference from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
 
-```exercise SineSecondDifference from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+    - la **dérivée seconde** de $f(x) = \sin x$
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
 
-  - la **dérivée seconde** de $f(x) = \sin x$
-  - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+    Nommez les axes.
+  check La dérivée seconde de f est tracée
+    plots -np.sin(x) on [-1, 1]
+  check Son approximation par deux quotients centraux est tracée
+    plots (np.sin(x + 2e-3) - 2 * np.sin(x) + np.sin(x - 2e-3)) / (2e-3**2) on [-1, 1]
+    mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
+      (np.sin(x + 1e-3) - np.sin(x - 1e-3)) / 2e-3
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-  Nommez les axes.
-check La dérivée seconde de f est tracée
-  plots -np.sin(x) on [-1, 1]
-check Son approximation par deux quotients centraux est tracée
-  plots (np.sin(x + 2e-3) - 2 * np.sin(x) + np.sin(x - 2e-3)) / (2e-3**2) on [-1, 1]
-  mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
-    (np.sin(x + 1e-3) - np.sin(x - 1e-3)) / 2e-3
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
+    def f(x):
+        return np.sin(x)
 
-  def f(x):
-      return np.sin(x)
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
 
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, -np.sin(x), label="f''")
+    plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, -np.sin(x), label="f''")
-  plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
+CosineSecondDifference from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+
+    - la **dérivée seconde** de $f(x) = \cos x$
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+
+    Nommez les axes.
+  check La dérivée seconde de f est tracée
+    plots -np.cos(x) on [-1, 1]
+  check Son approximation par deux quotients centraux est tracée
+    plots (np.cos(x + 2e-3) - 2 * np.cos(x) + np.cos(x - 2e-3)) / (2e-3**2) on [-1, 1]
+    mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
+      (np.cos(x + 1e-3) - np.cos(x - 1e-3)) / 2e-3
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.cos(x)
+
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, -np.cos(x), label="f''")
+    plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
+
+ExpSecondDifference from Matplotlib
+  skill numerical/finite-differences/difference-quotient
+  prompt
+    Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
+
+    - la **dérivée seconde** de $e^{-x}$
+    - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
+
+    Nommez les axes.
+  check La dérivée seconde de f est tracée
+    plots np.exp(-x) on [-1, 1]
+  check Son approximation par deux quotients centraux est tracée
+    plots (np.exp(-(x + 2e-3)) - 2 * np.exp(-(x)) + np.exp(-(x - 2e-3))) / (2e-3**2) on [-1, 1]
+    mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
+      (np.exp(-(x + 1e-3)) - np.exp(-(x - 1e-3))) / 2e-3
+  check Les axes sont nommés
+    axes named /x/, /y/
+  solution
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def f(x):
+        return np.exp(-x)
+
+    def central(f, h):
+        return lambda x: (f(x + h) - f(x - h)) / (2 * h)
+
+    x = np.linspace(-1, 1, 100)
+    plt.plot(x, np.exp(-x), label="f''")
+    plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
+    plt.xlabel("x")
+    plt.ylabel("y")
+    plt.legend()
 ```
-
-```exercise CosineSecondDifference from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
-
-  - la **dérivée seconde** de $f(x) = \cos x$
-  - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
-
-  Nommez les axes.
-check La dérivée seconde de f est tracée
-  plots -np.cos(x) on [-1, 1]
-check Son approximation par deux quotients centraux est tracée
-  plots (np.cos(x + 2e-3) - 2 * np.cos(x) + np.cos(x - 2e-3)) / (2e-3**2) on [-1, 1]
-  mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
-    (np.cos(x + 1e-3) - np.cos(x - 1e-3)) / 2e-3
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.cos(x)
-
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
-
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, -np.cos(x), label="f''")
-  plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-```exercise ExpSecondDifference from Matplotlib
-skill numerical/finite-differences/difference-quotient
-prompt
-  Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
-
-  - la **dérivée seconde** de $e^{-x}$
-  - Une approximation de $f''$ en utilisant le *quotient différentiel central* deux fois, avec le pas $h = 10^{-3}$.
-
-  Nommez les axes.
-check La dérivée seconde de f est tracée
-  plots np.exp(-x) on [-1, 1]
-check Son approximation par deux quotients centraux est tracée
-  plots (np.exp(-(x + 2e-3)) - 2 * np.exp(-(x)) + np.exp(-(x - 2e-3))) / (2e-3**2) on [-1, 1]
-  mistake Ton approximation n’applique le quotient central qu’une fois : c’est la dérivée première. Applique-le à la dérivée approchée elle-même.
-    (np.exp(-(x + 1e-3)) - np.exp(-(x - 1e-3))) / 2e-3
-check Les axes sont nommés
-  axes named /x/, /y/
-solution
-  import numpy as np
-  import matplotlib.pyplot as plt
-
-  def f(x):
-      return np.exp(-x)
-
-  def central(f, h):
-      return lambda x: (f(x + h) - f(x - h)) / (2 * h)
-
-  x = np.linspace(-1, 1, 100)
-  plt.plot(x, np.exp(-x), label="f''")
-  plt.plot(x, central(central(f, 1e-3), 1e-3)(x), label="approximation")
-  plt.xlabel("x")
-  plt.ylabel("y")
-  plt.legend()
-```
-
-</Sequence>
 
 # Résumé
 
