@@ -76,8 +76,7 @@ step Factor
     if [reducible-factor] reducibleFactor
       example { expr: $x^3 - x$, attempt: $x(x^2 - 1)$ }
       say Ta réponse est bien égale à $#expr$, mais le facteur $#reducibleFactor$ peut encore être factorisé. Factorise-le d'abord.
-      again
-        data { expr: reducibleFactor, variable }
+      again { expr: reducibleFactor, variable }
 
     else if [common-factor] technique === 'algebra/factoring/common-factor'
       example { expr: $2x^2 + 4x$, attempt: $2x(x + 4)$ }

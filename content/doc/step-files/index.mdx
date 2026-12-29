@@ -64,7 +64,7 @@ Sous `feedback`, le coach dit (`say`), montre (`show`) et demande (`ask`), dans 
 et `if [nom] condition`, `else if` et `else` choisissent selon la réponse :
 la première branche qui tient est jouée.
 Chaque chemin finit par une commande qui dit où va l'étudiant·e :
-`again`, la question à nouveau ;
+`again`, la question à nouveau, ou d'abord sur d'autres données, `again { expr: facteur }` ;
 `move on`, la suite de la page, sans la reposer ;
 `mistake`, la question à nouveau après une erreur fréquente,
 que l'étudiant·e reconnaît une fois la réponse juste, parmi les descriptions des autres (`description`), avant son conseil (`tip`).
@@ -479,7 +479,6 @@ Une séquence qui tire ses exercices au fur et à mesure (`next`) reste en JSX, 
 | `example`, `possible if`                                 | une branche                         | une réponse qui y mène, si l'erreur peut se produire          |
 | `x = …`                                                  | en tête d'une branche               | une valeur que la branche lit                                 |
 | `again`, `move on`, `mistake`                            | `feedback`, une branche             | la fin d'un chemin : où va l'étudiant·e                       |
-| `data { … }`                                             | `again`                             | d'autres données, posées d'abord                              |
 | `description`, `tip`                                     | `mistake`                           | l'erreur décrite, et le conseil                               |
 | `previous is x`, `mistake is x`                          | une condition                       | la branche d'avant, l'erreur de cette réponse                 |
 | `fragment nom`, `text nom(valeur)`                       | le fichier                          | une suite d'étapes, un texte que plusieurs branches partagent |
@@ -552,7 +551,7 @@ un `if` sans `else` dans une branche est une étape facultative :
 ```
 
 Une valeur écrite en tête d'une branche, `part = mistake.part`, se lit dans ses étapes comme dans les textes de son erreur.
-`again`, suivi en dessous de `data { expr: reducibleFactor, variable }`, pose d'abord la question sur ces données,
+`again { expr: reducibleFactor, variable }` pose d'abord la question sur ces données,
 comme le facteur d'une réponse qui reste à factoriser, puis la question elle-même.
 
 Une condition lit aussi la branche de la réponse précédente :
@@ -718,7 +717,7 @@ un exercice se lit de la même façon dans l'une ou l'autre forme.
 | `description`, `tip`, `possible if`        | `description`, `tip`, `possible`                          |
 | `say`, `show`, `ask`, `use`, `each`        | `.say`, `.show`, `.ask`, `.use`, `.each`                  |
 | `again`, `move on`, `mistake`              | `.again()`, `.moveOn()`, `.mistake()`                     |
-| `again` et `data { … }`                    | `.again((scope) => ({ … }))`                              |
+| `again { … }`                              | `.again((scope) => ({ … }))`                              |
 | `if x = …`, `if x`, `x = …` en tête        | `.when('x', …)`, `.when('x')`, `.withValues(…)`           |
 | `previous is x`, `mistake is x`            | `previous.is('x')`, `mistake?.name === 'x'`               |
 

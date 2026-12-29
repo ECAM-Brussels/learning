@@ -267,6 +267,28 @@ describe('the cases of a feedback', () => {
     expect(code).toContain('steps: (b) => b.again()')
   })
 
+  test('asks the question about other data first, written on the line of again', () => {
+    const code = feedback([
+      'if [zero] y.isZero()',
+      '  say Zéro.',
+      '  mistake',
+      "    description J'ai répondu zéro",
+      'else',
+      '  again { y: 1 }',
+    ])
+    expect(code).toContain('b.again((scope) => ({ y: 1 }))')
+    expect(() =>
+      feedback([
+        'if [zero] y.isZero()',
+        '  mistake',
+        "    description J'ai répondu zéro",
+        'else',
+        '  again',
+        '    data { y: 1 }',
+      ]),
+    ).toThrow('Nothing goes below `again`: write the other data on its line')
+  })
+
   test('spreads the branch a helper shared by several steps makes, from', () => {
     const code = feedback(['if [lengths] from distance.lengths', '  mistake', 'else', '  again'])
     expect(code).toContain("{ ...$branchFrom(distance.lengths, 'lengths'), name: 'lengths', ")

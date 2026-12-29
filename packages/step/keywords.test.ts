@@ -28,8 +28,7 @@ const source = [
   '        description Je me suis trompé·e de signe',
   '    else [g]',
   '      ask Root { expr } as root',
-  '      again',
-  '        data { expr: f }',
+  '      again { expr: f }',
   '',
 ].join('\n')
 
@@ -42,12 +41,12 @@ const describeAt = (line: number) =>
   )
 
 describe('describeKeyword', () => {
-  test('tells what a keyword does where it is written: the final question, a step asked, a closing command and its clauses', () => {
+  test('tells what a keyword does where it is written: the final question, a step asked, the closing commands and their clauses', () => {
     expect(describeAt(4)?.text).toContain('writes the final question')
     expect(describeAt(10)?.text).toContain('asks the student another exercise')
     expect(describeAt(7)?.text).toContain('ends a path through the feedback')
     expect(describeAt(8)?.text).toContain('as the student would describe it')
-    expect(describeAt(12)?.text).toContain('the question is first asked with')
+    expect(describeAt(11)?.text).toContain('first asks the question about them')
   })
 
   test("tells a feedback's if as a branch, the steps below it as steps of the feedback, and a text's if as a choice of lines", () => {
@@ -70,6 +69,34 @@ describe('describeKeyword', () => {
     expect(at('else\n')).toContain('when no condition of the `if` above holds')
     expect(at('if exact')).toContain('`if`, in a text')
     expect(at('again')).toContain('ends a path')
+  })
+
+  test("tells what previous and mistake read in a branch's condition, but not a property or a branch's name", () => {
+    const feedback = [
+      'step S',
+      '  feedback',
+      '    if [stuck] previous is mistake && mistake',
+      '      part = mistake.part',
+      '      again',
+      '    else if [sign] previous is sign || mistake is sign',
+      '      again',
+      '    else [mistake-free]',
+      '      again',
+      '',
+    ].join('\n')
+    const at = (text: string, from = 0) =>
+      describeKeyword(feedback, feedback.indexOf(text, from) + 1)?.text
+    expect(at('previous is mistake')).toContain(
+      'the branch that the previous answer to this question took',
+    )
+    expect(at('mistake &&')).toContain(
+      'holds when the branch that the previous answer took ended with',
+    )
+    expect(at('mistake\n')).toContain('the frequent mistake this answer comes from')
+    expect(at('mistake is sign')).toContain('the frequent mistake this answer comes from')
+    expect(at('mistake.part')).toBeUndefined()
+    expect(at('part')).toBeUndefined()
+    expect(at('mistake-free')).toBeUndefined()
   })
 
   test('covers the keyword only, not the text after it', () => {
@@ -117,7 +144,6 @@ describe('listKeywords', () => {
     // A Python exercise's `mistake` takes `when`, which a closing `mistake` refuses.
     for (const name of ['description', 'tip'])
       expect(names(source.indexOf('        description'))).toContain(name)
-    expect(names(source.indexOf('        data'))).toEqual(['data'])
   })
 
   test("offers in a page's block its step's clauses and what it may declare, then the clauses of what it declares", () => {

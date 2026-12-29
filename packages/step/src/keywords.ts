@@ -288,16 +288,9 @@ export const keywords: Keyword[] = [
     name: 'again',
     in: ['feedback'],
     example: 'chains',
-    summary: `\`again\` ends a path through the feedback: the question is asked again. With \`data\` below it, the coach first asks the question with other data, such as a part of the expression, then the question itself.`,
-    compiled: { source: `again`, code: `.again()` },
-  },
-  {
-    name: 'data',
-    in: ['again'],
-    example: 'chains',
-    summary: `\`data\`, below \`again\`, gives the other data the question is first asked with: for example, \`data { f: terms[0], variable }\`.`,
+    summary: `\`again\` ends a path through the feedback: the question is asked again. Followed by other data, \`again { f: terms[0], variable }\`, the coach first asks the question about them, such as a part of the expression, then the question itself.`,
     compiled: {
-      source: `data { f: terms[0], variable }`,
+      source: `again { f: terms[0], variable }`,
       code: `.again((scope) => ({ f: scope.terms[0], variable: scope.variable }))`,
     },
   },
@@ -610,10 +603,43 @@ export function findExamplePath(keyword: Keyword): Line[] | undefined {
   return search(parseLines(source.slice(0, helpers?.start)), [])
 }
 
-/** What the keyword at `offset` of a `.step` file does, where it is written, or `undefined` elsewhere. */
+/** What a branch's condition reads of the conversation: the answer before this one, and the mistake this one comes from. */
+const history = {
+  previous: `\`previous\` is the branch that the previous answer to this question took: \`previous is reversed\` holds when it took the branch \`reversed\`, and \`previous is mistake\` when its branch ended with \`mistake\`, whichever it was. On the first answer, it is none. The coach can so say something else when the same mistake comes back, or build the solution with a student who makes a second one.`,
+  mistake: `\`mistake\` is the frequent mistake this answer comes from: the first branch ending with \`mistake\` whose condition holds, even when a branch above it is played, with the values that branch computed, \`mistake.part\`. \`mistake is reversed\` tests which, and \`mistake\` alone holds when there is one.`,
+  previousMistake: `\`previous is mistake\` holds when the branch that the previous answer took ended with \`mistake\`, whichever it was.`,
+}
+
+/** The word of `history` at `offset`, in the condition of a feedback's branch, or `undefined`. */
+function describeHistory(source: string, offset: number) {
+  const helpers = findHelpers(source)
+  if (helpers && offset >= helpers.start) return undefined
+  const found = findParents(parseLines(source.slice(0, helpers?.start)), offset)
+  if (!found) return undefined
+  const [line, parent] = found
+  if ((line.keyword !== 'if' && line.keyword !== 'else') || !chains.includes(parent))
+    return undefined
+  const text = source.slice(line.start, line.end)
+  // Not a property, `x.mistake`, nor the branch's name between brackets.
+  for (const word of text.matchAll(/(?<![.\w[])(previous|mistake)\b(?!\])/g)) {
+    const start = line.start + word.index
+    const end = start + word[0].length
+    if (offset < start || offset > end) continue
+    const afterPrevious =
+      word[0] === 'mistake' && /\bprevious\s+is\s+$/.test(text.slice(0, word.index))
+    const key = afterPrevious ? 'previousMistake' : (word[0] as 'previous' | 'mistake')
+    return { start, end, text: history[key] }
+  }
+  return undefined
+}
+
+/**
+ * What the keyword at `offset` of a `.step` file does, where it is written,
+ * or a word of a branch's condition that reads the conversation (`previous`, `mistake`), or `undefined` elsewhere.
+ */
 export function describeKeyword(source: string, offset: number) {
   const found = findKeyword(source, offset)
-  if (!found) return undefined
+  if (!found) return describeHistory(source, offset)
   const { keyword, line } = found
   return {
     start: line.start,

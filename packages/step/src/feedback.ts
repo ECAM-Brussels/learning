@@ -370,17 +370,18 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           break
         }
         case 'again': {
-          if (line.rest !== '')
+          if (line.rest !== '' && !line.rest.startsWith('{'))
             fail(
-              'Write `again` alone, and the question about other data below it: `data { expr: factor }`',
+              'Write `again` alone, or with the other data to ask about first: `again { expr: factor }`',
               line.restStart,
             )
-          const data = line.children.find((child) => child.keyword === 'data')
-          for (const child of line.children)
-            if (child.keyword !== 'data')
-              fail(`\`again\` takes \`data { … }\`, not \`${child.keyword}\``, child.start)
+          if (line.children[0])
+            fail(
+              'Nothing goes below `again`: write the other data on its line, `again { expr: factor }`',
+              line.children[0].start,
+            )
           c.out.emit('.again(', line.start)
-          if (data) scopeFunction(clause(data).text, clause(data).start)
+          if (line.rest !== '') scopeFunction(line.rest, line.restStart)
           c.out.emit(')')
           closed = line
           break

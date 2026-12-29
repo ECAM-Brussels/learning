@@ -131,7 +131,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
   Every path ends with one closing command, which nothing follows:
-  `again` (the question again; with `data { … }` below it, first on other data), `move on` (what follows the step),
+  `again` (the question again; `again { expr: factor }`, first about other data), `move on` (what follows the step),
   or `mistake`, with `description` and `tip` below it, in a named branch: a frequent mistake, recognised in the final question once right.
   A branch reads the one the previous answer took, `previous is name`, `previous is mistake`,
   and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:

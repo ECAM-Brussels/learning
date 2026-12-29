@@ -172,8 +172,7 @@ step Antiderivative
 
     else if [first-term] terms.length > 1 && previous is sum
       example { f: 'x^2 + x', attempt: 'x^3', previous: 'sum' }
-      again
-        data { f: terms[0], variable }
+      again { f: terms[0], variable }
 
     else if [sum] terms.length > 1
       example { f: 'x^2 + x', attempt: 'x^3' }
