@@ -3,6 +3,7 @@
 // without remark-math, braces in $\frac{a}{b}$ would be parsed as JSX expressions.
 
 import { closestAddress, internalAddress, pageAddresses } from './eslint/routes.js'
+import { readFence } from './packages/mdx/fence.ts'
 import { syntaxIssues } from './packages/mdx/issues.ts'
 
 const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDirective'])
@@ -58,16 +59,72 @@ function classesExpression({ value, start, end }) {
 }
 
 /**
+ * The names of the page's imports that a `step` or `exercise` block mentions, such as `PythonCode` or `dedent`,
+ * as an expression that reads them: the page imports what its blocks use (`readPageSteps`),
+ * which ESLint, reading only JavaScript, would report as unused.
+ */
+function blockUses(node, imported) {
+  const words = new Set(`${node.meta ?? ''}\n${node.value}`.match(/[A-Za-z_$][\w$]*/g))
+  const { start, end } = node.position
+  const at = {
+    range: [start.offset, end.offset],
+    loc: {
+      start: { line: start.line, column: start.column - 1 },
+      end: { line: end.line, column: end.column - 1 },
+    },
+  }
+  const names = [...imported].filter((name) => words.has(name))
+  return {
+    type: 'mdxFlowExpression',
+    value: '',
+    position: node.position,
+    data: {
+      estree: {
+        ...at,
+        type: 'Program',
+        sourceType: 'module',
+        body: [
+          {
+            ...at,
+            type: 'ExpressionStatement',
+            expression: {
+              ...at,
+              type: 'ArrayExpression',
+              elements: names.map((name) => ({ ...at, type: 'Identifier', name })),
+            },
+          },
+        ],
+        comments: [],
+      },
+    },
+  }
+}
+
+/** The local names of the page's imports. */
+function findImported(tree) {
+  return new Set(
+    tree.children
+      .filter((node) => node.type === 'mdxjsEsm')
+      .flatMap((node) => node.data?.estree?.body ?? [])
+      .filter((statement) => statement.type === 'ImportDeclaration')
+      .flatMap((statement) => statement.specifiers.map((specifier) => specifier.local.name)),
+  )
+}
+
+/**
  * Replaces directive nodes (:::exercise ... :::) with their children.
  * eslint-mdx does not descend into directives, so JSX and expressions inside them
  * would be invisible to ESLint and their imports reported as unused.
  * What the site's pipeline would ignore or refuse is found first, for `checkSyntax` to report.
  */
 function unwrapDirectives() {
+  let imported = new Set()
   const unwrap = (node) => {
     if (!('children' in node)) return
     node.children = node.children.flatMap((child) => {
       unwrap(child)
+      if (child.type === 'code' && readFence(child.lang, child.meta, child.value).step)
+        return [blockUses(child, imported)]
       if (!directiveTypes.has(child.type)) return [child]
       const [label, ...rest] = child.children
       const classes = child.name === 'div' && label?.data?.classes
@@ -76,6 +133,7 @@ function unwrapDirectives() {
   }
   const transform = (tree) => {
     tree.data = { ...tree.data, syntaxIssues: syntaxIssues(tree) }
+    imported = findImported(tree)
     unwrap(tree)
   }
   const data = this.data()

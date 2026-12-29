@@ -49,6 +49,10 @@ jobs:
       - name: Test the Course scope check
         run: bun test scripts/content-safety.test.ts
 
+      # How ESLint reads a page (`.remarkrc.js`), which no package's tests run.
+      - name: Test the lint configuration
+        run: bun test eslint
+
       - name: Name covered files from the repository's root
         run: bun scripts/coverage-paths.mjs
 
