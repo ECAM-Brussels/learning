@@ -22,9 +22,11 @@ export const stepFence =
 
 /**
  * The lines of a file, each with those indented below it, blank lines and `//` comments left out.
- * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses.
+ * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses,
+ * which the steps, fragments and texts it declares, each a `step`, `fragment` or `text` line from column 0, may follow.
  */
 export function parseLines(source: string): Line[] {
+  const declarations = new Set(['step', 'fragment', 'text'])
   const roots: Line[] = []
   const stack: Line[] = []
   let offset = 0
@@ -85,6 +87,18 @@ export function parseLines(source: string): Line[] {
       openImport.children.push(line)
       if (indent === 0) openImport = undefined
       continue
+    }
+    // Below its clauses, a block declares the steps, fragments and texts its step uses, as a `.step` file does:
+    // each from the first column, its own clauses indented below it.
+    if (fence && indent === 0) {
+      stack.length = 0
+      if (declarations.has(keyword)) {
+        roots.push(line)
+        stack.push(line)
+        continue
+      }
+      // A clause of the block's step: after a declaration, the compiler says it comes too late (`compileStep`).
+      stack.push(fence.line)
     }
     while (stack.length > 0 && stack.at(-1)!.indent >= indent) stack.pop()
     const parent = stack.at(-1)

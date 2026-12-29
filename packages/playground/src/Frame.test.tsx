@@ -253,6 +253,30 @@ describe("A page's step block", () => {
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 
+  test("shows only its step, not those it declares for its step's feedback", async () => {
+    const page = [
+      '```step Sum',
+      'prompt',
+      '  Combien vaut $2 + 2$\u202f?',
+      'grade attempt.isEqual(4)',
+      'feedback',
+      '  guide one-more',
+      '    ask Successor { n: 3 }',
+      '',
+      'step Successor',
+      '  data',
+      '    n: number',
+      '  prompt',
+      '    Quel nombre suit $#n$\u202f?',
+      '  grade attempt.isEqual(n + 1)',
+      '```',
+    ].join('\n')
+    const { sent } = await show(page)
+    expect(await screen.findByText(/Combien vaut/)).toBeInTheDocument()
+    expect(screen.queryByText(/Quel nombre suit/)).toBeNull()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
   test('may use a step of a .step file that the page imports', async () => {
     const page = [
       "import { Double } from './Double.step'",

@@ -64,8 +64,8 @@ describe('The colours of a .step file', () => {
 })
 
 describe("The colours of a page's step block", () => {
-  /** The scopes of the first token of each line that holds `text`. */
-  async function scopesOf(source: string, text: string) {
+  /** The scopes of the first token holding `token`, `text` by default, on the first line that holds `text`. */
+  async function scopesOf(source: string, text: string, token = text) {
     await loadLanguage('mdx')
     const { tokens } = (await loadHighlighter()).codeToTokens(source, {
       lang: 'mdx',
@@ -73,8 +73,8 @@ describe("The colours of a page's step block", () => {
       includeExplanation: true,
     })
     const line = source.split('\n').findIndex((l) => l.includes(text))
-    const token = tokens[line]!.find((t) => t.content.includes(text))
-    return token?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
+    const found = tokens[line]!.find((t) => t.content.includes(token))
+    return found?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
   }
 
   const page = [
@@ -99,6 +99,28 @@ describe("The colours of a page's step block", () => {
     expect(await scopesOf(page, 'chain-rule')).toContain('entity.name.function.step')
     expect(await scopesOf(page, 'expected')).toContain('variable.other.constant.step')
     expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
+  })
+
+  test('show what it declares below its clauses as a .step file shows it, up to its closing fence', async () => {
+    const declaring = [
+      '```step SineDerivative',
+      'prompt',
+      '  Dérive.',
+      '',
+      'step InnerDerivative',
+      '  data',
+      '    u: expr',
+      '  prompt',
+      '    Dérive $#u$.',
+      '  grade attempt.isEqual(u)',
+      '```',
+      '',
+      'Then $y$ in prose',
+    ].join('\n')
+    expect(await scopesOf(declaring, 'step Inner', 'step')).toContain('storage.type.step')
+    expect(await scopesOf(declaring, 'InnerDerivative')).toContain('entity.name.type.step')
+    expect(await scopesOf(declaring, '  grade', 'grade')).toContain('keyword.control.step')
+    expect(await scopesOf(declaring, 'y')).toContain('markup.math.inline.mdx')
   })
 
   test('end at its closing fence', async () => {

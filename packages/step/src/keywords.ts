@@ -659,8 +659,22 @@ export function listKeywords(source: string, offset: number) {
   }
   const parent = resolveParent(parents)
   const seen = new Set<string>()
-  return keywords.filter((k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name))
+  const offered = keywords.filter(
+    (k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name),
+  )
+  // In a page's block, a line from the first column is a clause of its step, or declares what the step uses.
+  if (indent > 0 || !before.some((line) => line.indent === -1)) return offered
+  const declarations = keywords.filter(
+    (k, i) =>
+      k.in.includes('top') &&
+      pageDeclarations.has(k.name) &&
+      keywords.findIndex((other) => other.name === k.name && other.in.includes('top')) === i,
+  )
+  return parent === 'top' ? declarations : [...offered, ...declarations]
 }
+
+/** What a page's `step` block declares below its step's clauses, as a `.step` file does (`parseLines`). */
+const pageDeclarations = new Set(['step', 'fragment', 'text'])
 
 /** The texts a `.step` file shares, `text squareHint(side)`, with what they say and the doc comment above them. */
 export function listTexts(source: string) {

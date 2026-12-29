@@ -108,6 +108,33 @@ describe('listKeywords', () => {
       expect(inMistake).toContain(name)
   })
 
+  test("offers in a page's block its step's clauses and what it may declare, then the clauses of what it declares", () => {
+    const page = [
+      '```step Sine',
+      'prompt',
+      '  Dérive.',
+      '',
+      'step Inner',
+      '  prompt',
+      '    Combien\u202f?',
+      '  ',
+      '',
+      '```',
+    ].join('\n')
+    const names = (at: number) => listKeywords(page, at).map((k) => k.name)
+    const clause = names(page.indexOf('\n\nstep Inner') + 1)
+    for (const name of ['grade', 'feedback', 'step', 'fragment', 'text'])
+      expect(clause).toContain(name)
+    expect(clause).not.toContain('helpers')
+    expect(names(page.indexOf('  \n\n```') + 2)).toContain('grade')
+    expect(names(page.lastIndexOf('\n```'))).toEqual(['step', 'fragment', 'text'])
+    expect(describeKeyword(page, page.indexOf('step Inner'))?.text).toBeDefined()
+    expect(listDefaultClauses(page)).toEqual([
+      { offset: page.indexOf('\nprompt'), text: 'data {} · inputs attempt: expr' },
+      { offset: page.indexOf('\n  prompt'), text: 'data {} · inputs attempt: expr' },
+    ])
+  })
+
   test('offers no keyword below helpers, where TypeScript completes the code', () => {
     const withHelpers = `${source}\nhelpers\n\nexport const half = (n: number) => n / 2\n  `
     expect(listKeywords(withHelpers, withHelpers.length)).toEqual([])

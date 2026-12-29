@@ -288,7 +288,11 @@ export const mdxStep: LanguageRegistration = {
           begin: '(^|\\G)(\\s*)(.*)',
           while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
           contentName: 'meta.embedded.block.step',
-          patterns: [{ include: 'source.step#comment' }, { include: 'source.step#pageBody' }],
+          patterns: [
+            { include: 'source.step#comment' },
+            { include: 'source.step#pageDeclaration' },
+            { include: 'source.step#pageBody' },
+          ],
         },
       ],
     },
@@ -411,6 +415,21 @@ const pageClauses = JSON.parse(
     .replaceAll(String.raw`^(\\s+)`, String.raw`^(\\s*)`),
 ) as LanguageRegistration['patterns']
 
+/** A `step`, `fragment`… block of a `.step` file, its clauses indented below it. */
+function declaration(keywords: string) {
+  return {
+    // `fragment breakDown: { … }` gives the type of the scope it reads.
+    begin: `^(${keywords})\\b\\s*(\\w+)?(.*)$`,
+    end: '^(?=\\S)',
+    beginCaptures: {
+      1: { name: 'storage.type.step' },
+      2: { name: 'entity.name.type.step' },
+      3: { patterns: [{ include: 'source.tsx' }] },
+    },
+    patterns: stepClauses,
+  }
+}
+
 /**
  * A formula in a step's code, `attempt.isEqual($\\cos(3x)$)`, a value written in LaTeX (`writeFormulas` in `packages/step`),
  * wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
@@ -453,17 +472,7 @@ export const stepLanguage: LanguageRegistration = {
       contentName: 'meta.embedded.block.tsx',
       patterns: [{ include: 'source.tsx' }],
     },
-    {
-      // `fragment breakDown: { … }` gives the type of the scope it reads.
-      begin: '^(step|fragment|exercise|text|data)\\b\\s*(\\w+)?(.*)$',
-      end: '^(?=\\S)',
-      beginCaptures: {
-        1: { name: 'storage.type.step' },
-        2: { name: 'entity.name.type.step' },
-        3: { patterns: [{ include: 'source.tsx' }] },
-      },
-      patterns: stepClauses,
-    },
+    declaration('step|fragment|exercise|text|data'),
     { include: 'source.tsx' },
   ],
   // A value in Python, `#{a}`, wherever Python's own rules are: in `f(#{a} + epsilon)`, Python's grammar would read
@@ -473,6 +482,8 @@ export const stepLanguage: LanguageRegistration = {
   },
   repository: {
     pageBody: { patterns: pageClauses },
+    // Below its step's clauses, what a page's block declares, as a `.step` file does.
+    pageDeclaration: declaration('step|fragment|text'),
     comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
     // `code calls np.arange`, `code doesn't match /for /`: what a mistake or a check reads in the student's code.
     codeCheck: {

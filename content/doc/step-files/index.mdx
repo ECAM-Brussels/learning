@@ -357,6 +357,32 @@ grade attempt.isEqual($3\cos(3x)$)
 
 La séquence enregistre leurs réponses sous son `id`, par position :
 un bloc n'y prend pas d'`id`.
+
+Sous les clauses de son exercice, le bloc peut déclarer ce que cet exercice emploie,
+comme dans un fichier `.step` : un exercice que son guidage pose (`step`),
+une suite d'étapes (`fragment`) ou un texte (`text`),
+chacun au début de sa ligne, ses clauses en retrait en dessous.
+La page n'en montre que l'exercice que le bloc nomme :
+
+````mdx
+```step SineDerivative
+prompt
+  Dérive $\sin(3x)$.
+grade attempt.isEqual($3\cos(3x)$)
+feedback
+  guide inside
+    ask InnerDerivative { u: $3x$ }
+
+step InnerDerivative
+  data
+    u: expr
+  prompt
+    Dérive $#u$.
+  grade attempt.isEqual(u.diff())
+```
+````
+
+Les clauses de l'exercice viennent d'abord : une clause écrite sous une déclaration est refusée.
 Un exercice que plusieurs pages posent, que la page pose avec d'autres données,
 ou dont le code partage des `helpers` avec d'autres, va dans un fichier `.step`.
 Un bloc `step example`, comme ceux de cette page, montre son code sans poser l'exercice.

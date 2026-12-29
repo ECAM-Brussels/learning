@@ -266,6 +266,14 @@ describe('a step block', () => {
     ])
   })
 
+  test('declares below its clauses the steps its step asks, as a .step file does', () => {
+    expect(
+      messages(
+        '```step A\nprompt\n  Combien\u202f?\n\nstep Inner\n  prompt\n    Et ici\u202f?\n```\n',
+      ),
+    ).toEqual([])
+  })
+
   test('is an exercise of a sequence, or of a box, written from the first column', () => {
     expect(messages('<Sequence id="d">\n\n```step A\nprompt\n```\n\n</Sequence>\n')).toEqual([])
     expect(messages(':::exercise\n```step A\nprompt\n```\n:::\n')).toEqual([])

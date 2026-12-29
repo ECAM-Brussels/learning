@@ -115,7 +115,8 @@ export function readFence(
       issues.push(
         'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
       )
-    else if (/^(?:step|exercise)\s/m.test(value))
+    // Below its clauses, the block may declare the steps it uses, as a `.step` file does: only a first line is one too many.
+    else if (/^(?:step|exercise)\s/.test(value.replace(/^(?:[ \t]*(?:\/\/.*)?\n)+/, '')))
       issues.push(
         `The fence names the step: write its clauses from the first column, without a \`step ${name}\` line`,
       )

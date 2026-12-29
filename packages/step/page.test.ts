@@ -53,3 +53,33 @@ test("a page's step blocks read the page's imports, and write none of their own"
     /^\/content\/A\/page\.mdx:6:1: A page's `step` block reads the page's imports: write this one at the top of the page/,
   )
 })
+
+test("a page's step block declares below its clauses the steps its step asks, which the page doesn't show", async () => {
+  const transform = step().transform as {
+    handler: (code: string, id: string) => Promise<{ code: string }>
+  }
+  const block = [
+    '```step SineDerivative',
+    'prompt',
+    '  Dérive $\\sin(3x)$.',
+    'grade attempt.isEqual($3\\cos(3x)$)',
+    'feedback',
+    '  guide inside',
+    '    ask InnerDerivative { u: $3x$ }',
+    '',
+    'step InnerDerivative',
+    '  data',
+    '    u: expr',
+    '  prompt',
+    '    Dérive $#u$.',
+    '  grade attempt.isEqual(u.diff())',
+    '```',
+  ]
+  const { code } = await transform.handler(block.join('\n'), '/content/A/page.mdx?step')
+  expect(code).toContain('export const InnerDerivative = $createStep(')
+  expect(code).toMatch(/\.ask\(InnerDerivative, /)
+  const late = [...block.slice(0, -1), 'skill analysis/derivatives', '```'].join('\n')
+  expect(() => loadStep('/content/A/page.mdx', late)).toThrow(
+    /^\/content\/A\/page\.mdx:15:1: The block's own clauses come before what it declares: write `skill` above `step InnerDerivative`/,
+  )
+})
