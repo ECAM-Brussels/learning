@@ -1,5 +1,5 @@
 import type { RecordedSolution } from '@learning/components'
-import { findFencedBlocks, listStepFences } from '@learning/mdx/fence'
+import { findCodeSpans, findFencedBlocks, listStepFences } from '@learning/mdx/fence'
 import { createTestPython } from '@learning/repl/python/testing'
 import { describe, expect, mock, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -33,9 +33,11 @@ function writesSolutions(file: string) {
     const text = readFileSync(source, 'utf8')
     if (source.endsWith('.step')) return /^\s*solution\b/m.test(text)
     if (!source.endsWith('.mdx')) return text.includes('solution=')
-    // In MDX, a code block may show the attribute, as the documentation does: only the page's JSX and its blocks count.
+    // In MDX, code may show the attribute, as the documentation does: only the page's JSX and its blocks count.
     let jsx = text
     for (const { start, end } of findFencedBlocks(text).toReversed())
+      jsx = jsx.slice(0, start) + jsx.slice(end)
+    for (const { start, end } of findCodeSpans(jsx).toReversed())
       jsx = jsx.slice(0, start) + jsx.slice(end)
     return (
       jsx.includes('solution=') ||

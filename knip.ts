@@ -81,6 +81,8 @@ export default {
         'better-auth',
         '@solidjs/diagnostics',
         'pathe',
+        // The tests load pages' blocks, which import steps from it, from here (solutions.test.tsx, strip.vite.test.ts).
+        '@learning/exercises',
       ],
     },
     'packages/vscode': {
