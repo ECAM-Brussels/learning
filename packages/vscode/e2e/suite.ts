@@ -514,7 +514,9 @@ const tests: Record<string, () => Promise<void>> = {
           /meta\.embedded\.expression\.step.*entity\.name\.function/.test(token.t),
       ),
     )
-    const grade = document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + 1
+    // The block the page shows, not the samples of its code.
+    const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n') + 16
+    const grade = document.getText().indexOf('\ngrade attempt.isEqual(expected)', fence) + 1
     const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
       'vscode.executeHoverProvider',
       document.uri,
@@ -523,7 +525,6 @@ const tests: Record<string, () => Promise<void>> = {
     const shown = hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
     assert.match(shown, /`grade`/)
     // What the step leaves out, after its name on the fence.
-    const fence = document.getText().lastIndexOf('\n```step SineDerivative\n') + 1
     const hints = await vscode.commands.executeCommand<vscode.InlayHint[]>(
       'vscode.executeInlayHintProvider',
       document.uri,
@@ -544,7 +545,8 @@ const tests: Record<string, () => Promise<void>> = {
   async "indents the line that Enter opens after a keyword, in a page's step block"() {
     const document = await openInRepository('content/doc/step-files/index.mdx')
     const editor = vscode.window.activeTextEditor!
-    const prompt = document.getText().lastIndexOf('\nprompt\n') + 1
+    const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n')
+    const prompt = document.getText().indexOf('\nprompt\n', fence) + 1
     const line = document.positionAt(prompt).line
     editor.selection = new vscode.Selection(line, 6, line, 6)
     await vscode.commands.executeCommand('type', { text: '\n' })
