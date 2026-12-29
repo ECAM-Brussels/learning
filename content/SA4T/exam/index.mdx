@@ -4,10 +4,16 @@ title: Exam preparation
 
 import { tex } from '@learning/core'
 import { ByHandPractice, ComplexityPractice } from './_bank'
-import { DivideAndConquerPractice } from './_divide-and-conquer'
-import { DynamicProgrammingPractice } from './_dynamic-programming'
-import { GraphPractice } from './_graphs'
-import { GreedyPractice } from './_greedy'
+import { FirstIndex, Isqrt, MaxSubarray, Peak, RotatedMin } from './_divide-and-conquer.step'
+import {
+  CanSplit,
+  CountChange,
+  GridPaths,
+  LongestPalindrome,
+  Stairs,
+} from './_dynamic-programming.step'
+import { Delay, IsBipartite, Islands, LongestPath, Maze } from './_graphs.step'
+import { Boats, JoinRopes, MinArrows, MinJumps, Satisfied } from './_greedy.step'
 
 # Exam preparation
 
@@ -55,7 +61,15 @@ Five exercises for each family follow.
 
 ### Divide and conquer
 
-<DivideAndConquerPractice />
+{/* Five exercises like those of session 1, each solved by halving the problem. */}
+
+<Sequence id="sa4t-exam-divide-and-conquer">
+  <FirstIndex />
+  <MaxSubarray />
+  <Isqrt />
+  <RotatedMin />
+  <Peak />
+</Sequence>
 
 ### Dynamic programming
 
@@ -63,12 +77,36 @@ Answer the five questions first:
 subproblems, base cases, guess, recurrence and complexity.
 If you are stuck, each exercise gives their answers as a hint.
 
-<DynamicProgrammingPractice />
+{/* Five exercises like those of session 2, each with the answers to its five questions as a hint. */}
+
+<Sequence id="sa4t-exam-dynamic-programming">
+  <Stairs />
+  <GridPaths />
+  <CountChange />
+  <CanSplit />
+  <LongestPalindrome />
+</Sequence>
 
 ### Greedy algorithms
 
-<GreedyPractice />
+{/* Five exercises like those of session 3: each takes the choice that looks best, and never goes back on it. */}
+
+<Sequence id="sa4t-exam-greedy">
+  <Satisfied />
+  <MinArrows />
+  <Boats />
+  <JoinRopes />
+  <MinJumps />
+</Sequence>
 
 ### Graphs
 
-<GraphPractice />
+{/* Five exercises like those of sessions 4 and 5, each a graph search or a shortest path. */}
+
+<Sequence id="sa4t-exam-graphs">
+  <IsBipartite />
+  <Maze />
+  <Delay />
+  <Islands />
+  <LongestPath />
+</Sequence>

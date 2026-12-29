@@ -14,6 +14,8 @@ A page shows what the teacher chooses, and its `_` files how it is built:
   and an exercise whose props hold code, such as a Python `solution`, `tests` or a mistakes map, or a prompt of several paragraphs of JSX:
   each such exercise is a component without props, named for what it asks (`export const SquareArea = () => <Variables … />`),
   that the page lists in its sequence (`<SquareArea />`), where a teacher sees which it asks and in what order.
+- A sequence the page shows twice, as SA4T's in their deck and again below it, stays a component of its `_` file,
+  so that both show the same exercises.
 - An exercise written out several times with other data is a step with that data, written once, that the page asks with each:
   a new step saves its answers under its own name, so this waits for a page whose answers needn't be kept, such as next year's.
 
