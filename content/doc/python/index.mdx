@@ -2,6 +2,7 @@
 title: Créer des exercices Python
 ---
 
+import { PythonCode } from '@learning/exercises/python/Code'
 import * as Demo from './_demo'
 
 # Créer des exercices Python
@@ -12,34 +13,77 @@ et la plateforme le corrige en vérifiant une liste de tests.
 
 ## Un premier exercice
 
+Un exercice Python s'écrit dans la page, là où elle le montre,
+dans un bloc `exercise` qui le nomme et dit qu'il est un `PythonCode` :
+
+````mdx
+import { PythonCode } from '@learning/exercises/python/Code'
+
+```exercise Square from PythonCode id="demo-carre"
+prompt
+  Définissez une fonction `carre` qui renvoie le carré d'un nombre.
+initialCode
+  def carre(x):
+      pass
+check `carre(3)` vaut `9`
+  carre(3) returns 9
+check `carre(-2)` vaut `4`
+  carre(-2) returns 4
+check `carre(0.5)` vaut `0.25`
+  carre(0.5) returns 0.25
+```
+````
+
+```exercise Square from PythonCode id="demo-carre"
+prompt
+  Définissez une fonction `carre` qui renvoie le carré d'un nombre.
+initialCode
+  def carre(x):
+      pass
+check `carre(3)` vaut `9`
+  carre(3) returns 9
+check `carre(-2)` vaut `4`
+  carre(-2) returns 4
+check `carre(0.5)` vaut `0.25`
+  carre(0.5) returns 0.25
+```
+
+Chaque vérification, `check`, a une description, affichée à l'étudiant·e avec une coche ou une croix,
+et en dessous ce qu'elle vérifie, ici ce que renvoie un appel.
+La réponse est juste quand toutes passent.
+[Un exercice Python](/doc/step-files#un-exercice-python) liste ce qu'un bloc vérifie en mots,
+les erreurs fréquentes qu'il reconnaît et sa solution, écrite en Python tel quel.
+
+## En TypeScript
+
+Un exercice que plusieurs pages posent, ou que la page construit à partir de données,
+s'écrit en TypeScript, dans un fichier `_` de la page ou dans `@learning/exercises`,
+avec les attributs que le bloc écrit :
+
 ```tsx
 import { PythonCode } from '@learning/exercises/python/Code'
 import { dedent } from 'es-toolkit/string'
 
-;<PythonCode
-  id="carre"
-  prompt={
-    <p>
-      Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
-    </p>
-  }
-  initialCode={dedent /* python */ `
-    def carre(x):
-        pass
-  `}
-  tests={(expect) => ({
-    '`carre(3)` vaut `9`': expect.with('carre(3)').toReturn(9),
-    '`carre(-2)` vaut `4`': expect.with('carre(-2)').toReturn(4),
-    '`carre(0.5)` vaut `0.25`': expect.with('carre(0.5)').toReturn(0.25),
-  })}
-/>
+export const Square = () => (
+  <PythonCode
+    id="carre"
+    prompt={
+      <p>
+        Définissez une fonction <code>carre</code> qui renvoie le carré d'un nombre.
+      </p>
+    }
+    initialCode={dedent /* python */ `
+      def carre(x):
+          pass
+    `}
+    tests={(expect) => ({
+      '`carre(3)` vaut `9`': expect.with('carre(3)').toReturn(9),
+      '`carre(-2)` vaut `4`': expect.with('carre(-2)').toReturn(4),
+      '`carre(0.5)` vaut `0.25`': expect.with('carre(0.5)').toReturn(0.25),
+    })}
+  />
+)
 ```
-
-<Demo.Square />
-
-Un exercice posé une seule fois s'écrit aussi dans un fichier `.step`,
-avec ses vérifications sous la forme qu'un·e enseignant·e relit :
-voir [un exercice Python en fichier `.step`](/doc/step-files#un-exercice-python).
 
 Chaque test a une description, affichée à l'étudiant·e avec une coche ou une croix,
 et une vérification écrite avec `expect`.

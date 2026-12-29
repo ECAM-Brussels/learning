@@ -15,6 +15,27 @@ export type Snippet = {
   snippet: string
 }
 
+/**
+ * The components the site gives every page, which a page writes without importing them:
+ * those that pages of every course use. The site provides each (`providedComponents` in `apps/ecam/src/mdxComponents.tsx`),
+ * and the editors' completions add no import for them.
+ */
+export const providedNames = [
+  'Sequence',
+  'MultipleChoice',
+  'Board',
+  'Figure',
+  'Coach',
+  'Youtube',
+  'Video',
+  'Geogebra',
+  'Card',
+  'Fact',
+  'Facts',
+] as const
+
+export type ProvidedName = (typeof providedNames)[number]
+
 export const snippets = {
   Expand: {
     module: '@learning/exercises/math/algebra/Expand',

@@ -22,6 +22,19 @@ describe('the check lets through', () => {
     expect(await listMessages(page, text)).toEqual([])
   })
 
+  test('a sequence of the components every page has without importing them', async () => {
+    const text = [
+      '---\ntitle: Limites\n---\n',
+      "import { Factor } from '@learning/exercises/math/algebra/Factor'\n",
+      '<Sequence id="limits">',
+      '  <Factor expr="x^2 - 1" />',
+      '  <MultipleChoice choices={{ a: <>Oui</>, b: <>Non</> }} answer="a" />',
+      '</Sequence>\n',
+      '<Figure />',
+    ].join('\n')
+    expect(await listMessages(page, text)).toEqual([])
+  })
+
   test('exercises with state, timers and classes of their own', async () => {
     const text = `
       import { createStep, tex } from '@learning/core'

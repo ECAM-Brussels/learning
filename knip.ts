@@ -51,7 +51,7 @@ export default {
   },
   workspaces: {
     '.': {
-      entry: ['.remarkrc.js', 'eslint/*.js', 'scripts/*.{ts,mjs}'],
+      entry: ['.remarkrc.js', 'eslint/*.js', 'eslint/*.test.ts', 'scripts/*.{ts,mjs}'],
       // Named as strings, in `.remarkrc.js`'s plugins and `tsconfig.json`'s `mdx.plugins`.
       ignoreDependencies: ['remark-directive', 'remark-frontmatter', 'remark-gfm', 'remark-math'],
     },
@@ -68,6 +68,8 @@ export default {
         // The browser tests' preload (e2e/bunfig.toml).
         'e2e/setup.ts',
         'mdx.compile.ts',
+        // `strip.vite.test.ts` runs it in a process of its own, with the site's Vite.
+        'strip.transform.ts',
       ],
       ignoreDependencies: [
         // The server's image installs only the app's dependencies, for what its bundle leaves out (Dockerfile):
@@ -79,6 +81,8 @@ export default {
         'better-auth',
         '@solidjs/diagnostics',
         'pathe',
+        // The tests load pages' blocks, which import steps from it, from here (solutions.test.tsx, strip.vite.test.ts).
+        '@learning/exercises',
       ],
     },
     'packages/vscode': {

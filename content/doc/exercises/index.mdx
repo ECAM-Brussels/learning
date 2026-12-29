@@ -103,22 +103,35 @@ et avec les $a$ et $b$ de l'étudiant·e quand sa réponse est juste.
 
 ## Les séquences
 
-Une séquence regroupe des exercices, avec une pagination et une barre de progression :
+Une séquence regroupe des exercices, avec une pagination et une barre de progression.
+Elle s'écrit dans un bloc `sequence`, son `id` après le mot `sequence`,
+chaque exercice au début d'une ligne, ses attributs en retrait en dessous :
 
-```mdx
-import { Sequence } from '@learning/core'
+````mdx
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 
-<Sequence id="factorisation">
-  <Factor expr="x^2 - 5x + 6" />
-  <Factor expr="x^2 - 9" />
-  <Factor expr="2x^2 + 4x + 2" />
-</Sequence>
+```sequence factorisation
+Factor
+  expr $x^2 - 5x + 6$
+
+Factor
+  expr $x^2 - 9$
+
+Factor
+  expr $2x^2 + 4x + 2$
 ```
+````
 
 <Demo.Factorisation />
 
 Les réponses sont sauvegardées par séquence et par position dans la séquence.
+[Écrire un exercice en fichier `.step`](/doc/step-files#une-séquence-dans-la-page) détaille ce bloc,
+où un exercice Python s'écrit tel quel.
+Une page écrit `Sequence` sans l'importer,
+comme les composants que tous les cours emploient :
+`MultipleChoice`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
+Les autres, comme `Factor`, s'importent en tête de la page,
+où l'éditeur replie les imports.
 
 :::info[Une fois les exercices utilisés par les étudiant·es]
 Ne changez plus l'`id` d'une séquence,
@@ -182,11 +195,14 @@ une explication, ou un exercice qui va plus loin.
 
 ## Les options
 
-L'attribut `options` règle le comportement d'un exercice ou d'une séquence :
+L'attribut `options` règle le comportement d'un exercice,
+et la clause `options`, avant son premier exercice, celui d'une séquence :
 
-```mdx
-<Sequence id="factorisation" options={{ allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }}>
+````mdx
+```sequence factorisation
+options { allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }
 ```
+````
 
 | Option               | Effet                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------- |
@@ -229,7 +245,7 @@ connecté·e comme étudiant·e, vous le voyez corrigé et fermé.
 
 ## Tester avec une solution
 
-L'attribut `solution` donne à un exercice une réponse juste,
+La clause `solution` d'un bloc `exercise`, ou l'attribut du même nom, donne à un exercice une réponse juste,
 que les tests du site corrigent à chaque changement de la plateforme,
 pour vérifier que l'exercice l'accepte toujours :
 une mise à jour de la plateforme ou de SymAPI ne peut plus refuser les bonnes réponses sans qu'on le voie.
@@ -237,26 +253,24 @@ Les étudiant·es ne la voient jamais :
 elle n'est pas enregistrée,
 et le site la retire de ce qu'il envoie au navigateur.
 
-```tsx
-<PythonCode
-  id="carre"
-  …
-  solution={{
-    code: dedent /* python */ `
-      def carre(x):
-          return x * x
-    `,
-  }}
-/>
+````mdx
+```exercise Square from PythonCode id="carre"
+…
+solution
+  def carre(x):
+      return x * x
 ```
+````
+
+Dans un exercice écrit en JSX, elle est un attribut : ``solution={{ code: dedent /* python */ `…` }}``.
 
 La solution a la forme de la réponse de l'étudiant·e :
 `code` pour un exercice Python,
 et pour les autres les champs qu'il ou elle remplit, que l'éditeur propose.
 Écrivez-la comme un·e étudiant·e, sans reprendre la réponse attendue ni le modèle des tests :
 elle ne vérifierait alors que l'accord de la correction avec elle-même.
-Écrivez-la directement dans l'attribut, et non dans une constante :
-seul l'attribut est retiré du navigateur.
+Écrivez-la directement dans le bloc ou l'attribut, et non dans une constante :
+seuls eux sont retirés du navigateur.
 
 `bun run test:solutions`, dans `apps/ecam`, affiche chaque page qui donne des solutions,
 répond à ses séquences dans l'ordre, une bonne réponse après l'autre,
@@ -301,29 +315,44 @@ qui doit rester ouvert jusqu'à la fin de l'aperçu.
 
 ## Ranger les exercices d'une page
 
-Un exercice sur une ligne a sa place dans la page `.mdx`.
-Dès qu'une séquence devient longue,
-rangez-la dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
-comme `limits/_factorisation.tsx` pour la page `limits/index.mdx`,
-où l'éditeur détecte mieux les erreurs :
+La page montre ce que vous choisissez :
+ses séquences, les exercices qu'elles posent, dans leur ordre, et leurs données quand elles s'écrivent simplement.
+Vous les lisez et les changez dans la page elle-même :
 
-```tsx
-// limits/_factorisation.tsx
-import { Sequence } from '@learning/core'
-import { Factor } from '@learning/exercises/math/algebra/Factor'
+````mdx
+```sequence factorisation
+Factor
+  expr $x^2 - 5x + 6$
 
-export const Factorisation = () => (
-  <Sequence id="factorisation">
-    <Factor expr="x^2 - 5x + 6" />
-    <Factor expr="x^2 - 9" />
-  </Sequence>
-)
+Factor
+  expr $x^2 - 9$
 ```
+````
 
-La page l'importe alors en une ligne :
+Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit de même,
+dans sa séquence, ou, hors d'une séquence, dans un bloc `exercise` nommé d'après ce qu'il demande
+([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
+son énoncé en Markdown, ses vérifications en mots et sa solution en Python tel quel.
 
-```mdx
-import { Factorisation } from './_factorisation'
+````mdx
+import { Variables } from '@learning/exercises/python/Variables'
 
-<Factorisation />
+```sequence variables
+Variables
+  vars { c: 5 }
+  answer 25
+  calculate <>l'aire du carré de côté <code>c</code></>
+  solution
+    c = 5
+    c**2
 ```
+````
+
+Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
+comme `python/_variables.tsx` pour la page `python/index.mdx` :
+un exercice créé avec `createStep`, une figure, des erreurs que plusieurs exercices partagent,
+ou des exercices construits à partir d'une liste de données.
+La page importe ce qu'elle en emploie.
+
+Déplacer un exercice entre la page et ses fichiers, ou l'écrire en bloc, garde ses réponses,
+tant que ses données, son `id` et sa place dans la séquence ne changent pas.

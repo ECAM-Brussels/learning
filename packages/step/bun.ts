@@ -26,6 +26,16 @@ plugin({
       path: resolve(dirname(importer), path.slice(0, -'?step'.length)),
       namespace: 'page-steps',
     }))
-    build.onLoad({ filter: /\.mdx$/, namespace: 'page-steps' }, ({ path }) => compile(path))
+    // Outside the file system's namespace, Bun resolves the blocks' relative imports against nothing, and calls no plugin for them:
+    // they import from the page's folder.
+    build.onLoad({ filter: /\.mdx$/, namespace: 'page-steps' }, async ({ path }) => {
+      const compiled = await compile(path)
+      const contents = compiled.contents.replaceAll(
+        /(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\.?\/[^"']*)\2/g,
+        (_, keyword: string, quote: string, relative: string) =>
+          `${keyword}${quote}${resolve(dirname(path), relative)}${quote}`,
+      )
+      return { ...compiled, contents }
+    })
   },
 })

@@ -1,7 +1,7 @@
 import { skills, type SkillId } from '@learning/skills'
 import { directives } from './directives.ts'
-import { findCodeSpans, findFencedBlocks } from './fence.ts'
-import { snippets, type Snippet } from './snippets.ts'
+import { findCodeSpans, findFencedBlocks, listStepFences } from './fence.ts'
+import { providedNames, snippets, type Snippet } from './snippets.ts'
 
 /**
  * What an editor knows of a page's MDX beyond its grammar, as plain functions of its source:
@@ -112,7 +112,9 @@ export function complete(source: string, offset: number): Completion[] | undefin
         snippet: entry.snippet,
         range,
         filter: `<${name}`,
-        import: { module: entry.module, export: entry.export },
+        import: (providedNames as readonly string[]).includes(entry.export)
+          ? undefined
+          : { module: entry.module, export: entry.export },
       }))
   }
   return undefined
@@ -171,6 +173,25 @@ function* findTags(text: string) {
 }
 
 /**
+ * Each component tag of the prose, `<Factor …>`, and each `sequence` block, as a `Sequence` whose `id` follows its language.
+ */
+function* findExercises(source: string, text: string) {
+  yield* findTags(text)
+  for (const fence of listStepFences(source)) {
+    if (!fence.sequence) continue
+    const opening = source.slice(fence.start, fence.codeStart)
+    const start =
+      fence.start + opening.indexOf(fence.id, opening.indexOf('sequence') + 'sequence'.length)
+    yield {
+      name: 'Sequence',
+      start: fence.start,
+      end: fence.end,
+      id: { value: fence.id, start, end: start + fence.id.length },
+    }
+  }
+}
+
+/**
  * What is wrong in a page that its compiler lets through:
  * a skill that `packages/skills` doesn't define, and two exercises of one page with the same `id`,
  * which would share their answers.
@@ -189,7 +210,8 @@ export function diagnose(source: string): Diagnostic[] {
     })
   }
   const ids = new Map<string, number>()
-  for (const tag of findTags(text)) {
+  const exercises = [...findExercises(source, text)].toSorted((a, b) => a.start - b.start)
+  for (const tag of exercises) {
     if (!tag.id || notAnswers.has(tag.name)) continue
     const first = ids.get(tag.id.value)
     if (first === undefined) {
@@ -254,7 +276,7 @@ export function outline(source: string): PageSymbol[] {
       open.splice(index)
     }
   }
-  for (const tag of findTags(text)) {
+  for (const tag of findExercises(source, text)) {
     if (!tag.id || notAnswers.has(tag.name)) continue
     flat.push({
       name: `${tag.name} #${tag.id.value}`,
@@ -284,7 +306,7 @@ function nest(symbols: PageSymbol[]) {
 /** The lines an editor folds, counted from 0: each heading's section and each directive. */
 export function fold(source: string) {
   const lineOf = (offset: number) => source.slice(0, offset).split('\n').length - 1
-  const ranges: { start: number; end: number }[] = []
+  const ranges: { start: number; end: number; kind?: 'imports' }[] = []
   const visit = (symbols: PageSymbol[]) => {
     for (const symbol of symbols) {
       const start = lineOf(symbol.start)
@@ -294,8 +316,34 @@ export function fold(source: string) {
       visit(symbol.children)
     }
   }
+  const imports = findImportLines(source)
+  if (imports) ranges.push({ ...imports, kind: 'imports' })
   visit(outline(source))
   return ranges
+}
+
+/**
+ * The lines of a page's imports, from the first to the end of the last, blank lines between them included:
+ * editors fold them as imports (`editor.foldingImportsByDefault`), so that a page opens on its text.
+ */
+function findImportLines(source: string) {
+  const lines = source.split('\n')
+  let start: number | undefined
+  let end: number | undefined
+  let open = false
+  for (const [index, text] of lines.entries()) {
+    if (open) {
+      if (/\bfrom\s*['"][^'"]+['"]/.test(text)) {
+        open = false
+        end = index
+      }
+    } else if (/^import\b/.test(text)) {
+      start ??= index
+      open = !/['"][^'"]+['"]\s*;?\s*$/.test(text)
+      if (!open) end = index
+    } else if (start !== undefined && text.trim() !== '') break
+  }
+  return start !== undefined && end !== undefined && end > start ? { start, end } : undefined
 }
 
 /**

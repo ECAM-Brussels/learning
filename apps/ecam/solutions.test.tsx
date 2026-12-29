@@ -1,4 +1,5 @@
 import type { RecordedSolution } from '@learning/components'
+import { findCodeSpans, findFencedBlocks, listStepFences } from '@learning/mdx/fence'
 import { createTestPython } from '@learning/repl/python/testing'
 import { describe, expect, mock, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -19,19 +20,32 @@ const repl = await import('@learning/repl')
 await mock.module('@learning/repl', () => ({ ...repl, python: createTestPython() }))
 const { files, isPage, only, renderPage, savedAnswers, sources } = await import('./test.pages')
 
-/** Whether a page, or a file beside it that only it uses (`_topic.tsx`), writes a model answer. */
+/** Whether a page, or a file beside it that only it uses (`_topic.tsx`, `_topic.step`), writes a model answer. */
 function writesSolutions(file: string) {
   const path = sources.get(file)!
   const folder = dirname(path)
   const beside = basename(path).startsWith('index.')
     ? readdirSync(folder)
-        .filter((name) => name.startsWith('_') && name.endsWith('.tsx'))
+        .filter((name) => name.startsWith('_') && /\.(?:tsx|step)$/.test(name))
         .map((name) => join(folder, name))
     : []
-  // Not MDX, whose code blocks may show the attribute, as the documentation does.
-  return [path, ...beside]
-    .filter((source) => source.endsWith('.tsx'))
-    .some((source) => readFileSync(source, 'utf8').includes('solution='))
+  return [path, ...beside].some((source) => {
+    const text = readFileSync(source, 'utf8')
+    if (source.endsWith('.step')) return /^\s*solution\b/m.test(text)
+    if (!source.endsWith('.mdx')) return text.includes('solution=')
+    // In MDX, code may show the attribute, as the documentation does: only the page's JSX and its blocks count.
+    let jsx = text
+    for (const { start, end } of findFencedBlocks(text).toReversed())
+      jsx = jsx.slice(0, start) + jsx.slice(end)
+    for (const { start, end } of findCodeSpans(jsx).toReversed())
+      jsx = jsx.slice(0, start) + jsx.slice(end)
+    return (
+      jsx.includes('solution=') ||
+      listStepFences(text).some(({ codeStart, codeEnd }) =>
+        /^\s*solution\b/m.test(text.slice(codeStart, codeEnd)),
+      )
+    )
+  })
 }
 
 const name = (s: RecordedSolution) =>

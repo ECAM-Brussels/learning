@@ -4,17 +4,44 @@ These rules add to the root `AGENTS.md`, for work in this folder.
 
 ## MDX pages
 
-Keep MDX files mostly prose:
-TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
-Put exercises, sequences and any non-trivial JSX in the page's `_` files ("Where code goes" below)
-and use them as one-line components, e.g. `import { Practice } from './_derivatives'` then `<Practice id="..." />`.
-An exercise of its own that only this page asks, once, may instead be a ` ```step SineDerivative ` block where the page shows it
-(`content/doc/step-files/index.mdx`, "Un exercice dans la page"): the `.step` language reads as prose, and the page shows the exercise in its place.
-It moves to a `_*.step` file as soon as another page asks it, or the page asks it with other data.
+A page shows what the teacher chooses, and its `_` files how it is built:
+
+- In the page: its sequences and the exercises they list,
+  so that a teacher reads and changes a page's exercises, their order and their data in the page itself.
+  A sequence is a ` ```sequence python-as-calculator ` block (`content/doc/step-files/index.mdx`, "Une séquence dans la page"),
+  never a directive: its `options`, then each exercise from the first column, the step it is and its props indented below,
+  `Calculator`, without a name, which the sequence would never use, or alone, `Square`, for one the page imports.
+  A sequence that draws its exercises (`next`) stays JSX, `<Sequence id="…">`.
+  A block's step comes from the page's imports, as `PythonCode` does, or from the steps every page has, as `MultipleChoice`.
+  In an exercise's prop, a formula is its LaTeX as typed, `prompt $\sqrt{67}$`, which a text prop takes and an `'expr'` field reads;
+  a prop named as a clause of Python exercises is written `prop check`.
+  Outside a sequence:
+  - an exercise of a step asked with literal data, in JSX, such as `<Factor expr="x^2 - 9" />` or `generate={randomVectorSum}`;
+  - an exercise written once with props of its own, a Python exercise above all, as an `exercise` block where it shows,
+    ` ```exercise ZeroToTen from PythonCode `, named for what it asks:
+    its prompt in Markdown, its checks and mistakes as clauses, its model answer in plain Python,
+    where JSX would need `dedent`, doubled backslashes and functions of `expect`;
+  - an exercise of a step of its own that only this page asks, as a ` ```step SineDerivative ` block.
+- Short JSX that a block would only lengthen stays JSX, such as `<Factor expr="x^2 - 9" />` outside a sequence.
+- In its `_` files: what computes or builds,
+  a step with `createStep`, a generator, a figure, a helper that several exercises' checks or mistakes share (`mistake from axesMistakes`),
+  and exercises made from a list of data.
+- A sequence the page shows twice, as SA4T's in their deck and again below it, stays a component of its `_` file,
+  so that both show the same exercises.
+- An exercise written out several times with other data is a step with that data, written once, that the page asks with each:
+  a new step saves its answers under its own name, so this waits for a page whose answers needn't be kept, such as next year's.
+
+An exercise that another page asks too moves to a `_*.step` file, or to `packages/exercises` for several courses.
+A page writes the components that every course uses without importing them
+(`providedNames` in `packages/mdx/snippets.ts`: `Sequence`, `MultipleChoice`, `Board`, `Figure`, `Coach`, the embeds),
+and imports the others, such as `Factor`; editors fold its imports.
+Moving an exercise between a page and its `_` files, or from JSX to a block, keeps its saved answers when its props, its `id` and its place in its sequence stay:
+`apps/ecam/src/pages.json` then doesn't change.
 Files whose name starts with `_` (besides `_layout`) or has an extra dot, such as `*.content.mdx`, are not turned into routes.
 `bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
 Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),
-otherwise every component in MDX loses its types.
+otherwise every component in MDX loses its types:
+one that every course uses goes in `providedNames` and `providedComponents` (`apps/ecam/src/mdxComponents.tsx`), whose types it reads.
 Write LaTeX that contains curly braces with `tex` from `@learning/core` (``{tex`\frac{a}{b}`}``, ``{tex.display`…`}``), not `$…$`:
 the MDX language server reads the braces as expressions,
 and ESLint reports them (`eslint/tex-braces.js`, which also fixes them).

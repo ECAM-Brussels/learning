@@ -1,5 +1,5 @@
 import { tex } from '@learning/core'
-import { Practice } from './_practice'
+import { RightTriangleAngle } from '@learning/exercises/math/geometry/RightTriangleAngle'
 
 Dans un triangle {tex`ABC`} rectangle en {tex`C`},
 chaque angle aigu est déterminé par le rapport de deux côtés.
@@ -30,4 +30,46 @@ l'autre angle aigu,
 le rapport donné à la place de l'angle,
 ou un arrondi incorrect.
 
-<Practice />
+{/* The tangent, the sine, then the cosine, each angle in turn; then exact values and radians. */}
+
+```sequence trigonometry-angle-practice
+RightTriangleAngle
+  a $4$
+  b $3$
+  angle 'A'
+
+RightTriangleAngle
+  a $5$
+  c $13$
+  angle 'A'
+
+RightTriangleAngle
+  b $7$
+  c $10$
+  angle 'A'
+
+RightTriangleAngle
+  a $8$
+  b $6$
+  angle 'B'
+
+RightTriangleAngle
+  a $1$
+  c $2$
+  angle 'A'
+  exact
+
+RightTriangleAngle
+  a $1$
+  b $1$
+  angle 'B'
+  unit 'radians'
+  exact
+
+RightTriangleAngle
+  b $5$
+  c $13$
+  angle 'B'
+  unit 'radians'
+  decimals 2
+```

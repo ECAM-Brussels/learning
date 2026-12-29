@@ -55,6 +55,7 @@
         "@learning/components": "workspace:*",
         "@learning/core": "workspace:*",
         "@learning/db": "workspace:*",
+        "@learning/exercises": "workspace:*",
         "@learning/mdx": "workspace:*",
         "@learning/playground": "workspace:*",
         "@learning/repl": "workspace:*",

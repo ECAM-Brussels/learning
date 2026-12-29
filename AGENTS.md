@@ -169,7 +169,7 @@ so that a diff shows the clause that changed; Markdown still joins the lines int
 Never start the new line with what would open a block (`- `, `1. `, `#`, `>`, `<`, `{`).
 Text inside a JSX element is the exception: Prettier fills it up to 100 characters.
 
-MDX pages follow `content/AGENTS.md` ("MDX pages"): prose in MDX, code in `_` files, `tex` for LaTeX with braces, frontmatter, decks.
+MDX pages follow `content/AGENTS.md` ("MDX pages"): prose, sequences and the exercises they list in MDX, what computes in `_` files, `tex` for LaTeX with braces, frontmatter, decks.
 
 ## Course content
 
@@ -196,7 +196,9 @@ These rules hold whatever the task:
   An exercise that appears once is a step with fixed props, `id` included:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`,
-  or, for a step of its own that only its page asks, as a ` ```step ` block of the page, where it shows.
+  or, in its page, as a ` ```exercise Knapsack from PythonCode ` block where it shows, its props as the clauses of a `.step` file's `exercise`
+  (Python ones above all, whose code, checks and model answer read there as written),
+  and, for a step of its own that only its page asks, as a ` ```step ` block of the page.
 - Declare steps at module level, never inside a component.
 - A step written as a `.step` file (`packages/step`) is imported as itself (`./X.step`): Vite and the tests compile it as they load it.
   The `.step.tsx` beside it, which git ignores, is for the editor's TypeScript and ESLint only,
@@ -205,7 +207,13 @@ These rules hold whatever the task:
   and saved under the block's `id="…"` or the name in kebab case,
   which the page imports from itself, `./page.mdx?step` (`listStepFences` in `packages/mdx/fence.ts`, `readPageSteps` in `packages/step`);
   it reads the page's imports (`listPageImports`), and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
-  A block from the first column may be an exercise of a `<Sequence>`, beside imported ones, saved under the sequence's `id` by position.
+  A ` ```exercise Name from Base ` block is an exercise written once, as a `.step` file's `exercise`, saved as a `step` block is.
+  A ` ```sequence python-as-calculator ` block is a sequence of the page, the component `PythonAsCalculatorSequence` (`nameSequence`):
+  its `options`, then its exercises from the first column, each the step it is, `Calculator`, without a name,
+  its props indented below as an `exercise`'s clauses, or an imported exercise alone on its line; it saves them under its `id` by position.
+  A block from the first column may also be an exercise of a JSX `<Sequence>`, beside imported ones.
+  In an exercise's prop, a formula is its LaTeX as typed (`raw`), `prompt $\sqrt{67}$`, and `prop check` writes a prop named as a clause.
+  The blocks have the provided steps that have a snippet (`MultipleChoice`) without the page importing them.
   Below its step's clauses, a block declares what that step uses, as a `.step` file does: `step`, `fragment` and `text` from the first column,
   their clauses indented below; the page shows only the step the fence names.
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,

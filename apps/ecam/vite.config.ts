@@ -119,19 +119,26 @@ const clientOnlyLoaders = (): Plugin => ({
 
 /**
  * Steps' model answers (`solution`) and the examples of feedback's cases stay out of the browser's build (`stripForBrowser`).
+ * A page's own JSX is read once `mdx()` has compiled it (`pages`), as JSX:
+ * before, it is Markdown, which the parser can't read.
  */
-const stripSolutions = (): Plugin => ({
-  name: 'strip-solutions',
+const stripSolutions = ({ pages = false } = {}): Plugin => ({
+  name: pages ? 'strip-page-solutions' : 'strip-solutions',
+  // Before Solid's compiler, which runs before the other plugins; a page's after `mdx()`, which comes first in the list.
   enforce: 'pre',
   applyToEnvironment: (environment) => environment.config.consumer === 'client',
   transform: {
-    filter: { id: [/\.(tsx?|step)$/, /\.mdx\?step$/], code: /solution=|examples:/ },
+    filter: {
+      id: pages ? [/\.mdx$/] : [/\.(tsx?|step)$/, /\.mdx\?step$/],
+      code: /solution=|examples:/,
+    },
     handler(code, id) {
       // The code of a `.step` file or of a page's `step` blocks (`page.mdx?step`), compiled by now, is TypeScript and JSX:
       // the parser reads it by its extension.
+      const path = id.split('?')[0]!
       const stripped = stripForBrowser(
         code,
-        /\.(?:step|mdx\?step)$/.test(id) ? `${id.split('?')[0]}.tsx` : id,
+        pages ? `${path}.jsx` : /\.(?:step|mdx\?step)$/.test(id) ? `${path}.tsx` : id,
       )
       return stripped === null ? null : { code: stripped, map: null }
     },
@@ -174,6 +181,7 @@ export default defineConfig({
     step(),
     stripSolutions(),
     mdx(),
+    stripSolutions({ pages: true }),
     playgroundTypes(),
     solidPlugin({
       ssr: true,

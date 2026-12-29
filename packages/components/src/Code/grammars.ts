@@ -257,7 +257,7 @@ const pythonCheck: Rule = {
 }
 
 /**
- * A page's `step` blocks, `step` and `step example`, read as a `.step` file.
+ * A page's `step` blocks, `step` and `step example`, its `exercise` and `sequence` blocks, read as a `.step` file.
  * As Markdown's own fenced blocks, the code is a `while` rule, which the closing fence ends whatever is open:
  * the step's `helpers` run to the end of the file.
  */
@@ -269,9 +269,10 @@ export const mdxStep: LanguageRegistration = {
   repository: {},
   patterns: [
     {
-      // ```` ```step SineDerivative id="derivee" ````: the block is the step it names, its clauses from the first column.
+      // ```` ```step SineDerivative id="derivee" ````: the block is the step it names, its clauses from the first column;
+      // ```` ```exercise ZeroToTen from PythonCode ````, the exercise it names, its props from the first column.
       begin:
-        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b(?:[ \\t]+([A-Z]\\w*)(?:[ \\t]+(from)[ \\t]+([A-Z]\\w*))?)?([^`\\n]*)$',
+        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step|exercise)\\b(?:[ \\t]+([A-Z]\\w*)(?:[ \\t]+(from)[ \\t]+([A-Z][\\w.]*))?)?([^`\\n]*)$',
       end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
       name: 'markup.fenced_code.block.mdx',
       beginCaptures: {
@@ -291,6 +292,32 @@ export const mdxStep: LanguageRegistration = {
           patterns: [
             { include: 'source.step#comment' },
             { include: 'source.step#pageDeclaration' },
+            { include: 'source.step#pageBody' },
+          ],
+        },
+      ],
+    },
+    {
+      // ```` ```sequence python-as-calculator ````: its exercises from the first column, `Calculator`, their props indented below.
+      begin:
+        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(sequence)\\b(?:[ \\t]+([A-Za-z\\d][\\w/-]*))?([^`\\n]*)$',
+      end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
+      name: 'markup.fenced_code.block.mdx',
+      beginCaptures: {
+        3: { name: 'punctuation.definition.markdown' },
+        4: { name: 'fenced_code.block.language.markdown' },
+        5: { name: 'string.unquoted.id.step' },
+        6: { name: 'fenced_code.block.language.attributes.markdown' },
+      },
+      endCaptures: { 3: { name: 'punctuation.definition.markdown' } },
+      patterns: [
+        {
+          begin: '(^|\\G)(\\s*)(.*)',
+          while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
+          contentName: 'meta.embedded.block.step',
+          patterns: [
+            { include: 'source.step#comment' },
+            { include: 'source.step#sequenceEntry' },
             { include: 'source.step#pageBody' },
           ],
         },
@@ -484,6 +511,13 @@ export const stepLanguage: LanguageRegistration = {
     pageBody: { patterns: pageClauses },
     // Below its step's clauses, what a page's block declares, as a `.step` file does.
     pageDeclaration: declaration('step|fragment|text'),
+    // An exercise of a page's sequence, `Calculator`, its props indented below.
+    sequenceEntry: {
+      begin: '^([A-Z][\\w.]*)[ \\t]*$',
+      end: '^(?=\\S)',
+      beginCaptures: { 1: { name: 'entity.name.type.step' } },
+      patterns: stepClauses,
+    },
     comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },
     // `code calls np.arange`, `code doesn't match /for /`: what a mistake or a check reads in the student's code.
     codeCheck: {

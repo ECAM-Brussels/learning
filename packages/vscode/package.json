@@ -22,6 +22,11 @@
     "onWebviewPanel:learning.preview"
   ],
   "contributes": {
+    "configurationDefaults": {
+      "[mdx]": {
+        "editor.foldingImportsByDefault": true
+      }
+    },
     "languages": [
       {
         "id": "mdx",

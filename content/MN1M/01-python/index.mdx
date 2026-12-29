@@ -2,20 +2,21 @@
 title: 'Séance 1: Introduction à Python'
 ---
 
-import { getRep } from '@learning/exercises/numerical/Calculator'
+import { PythonCode } from '@learning/exercises/python/Code'
+import { Calculator, getRep } from '@learning/exercises/numerical/Calculator'
 import { createMemo, createSignal } from 'solid-js'
 import { tex } from '@learning/core'
-import { HasBinaryRepresentation, Integer } from './_binary'
+import { Representable } from '@learning/exercises/numerical/Representable'
+import { Integer } from './_binary'
 import {
-  BinaryRepresentation,
-  HelloWorld,
-  Input,
-  MathLibrary,
-  PythonAsCalculator,
-} from './_calculator'
-import { LinearCombinations, NormSequence, VectorProducts, Vectorizations } from './_numpy'
-import { Review } from './_review'
-import { VariablesExercises } from './_variables'
+  LinearCombination,
+  Norm,
+  VectorProduct,
+  Vectorization,
+} from '@learning/exercises/python/Numpy'
+import { Variables } from '@learning/exercises/python/Variables'
+import { Print } from '@learning/exercises/python/Print'
+import { BinaryRepresentation, Input } from './_calculator'
 
 # Introduction à Python
 
@@ -29,7 +30,19 @@ pour vérifier vos réponses et _sauvegarder votre progrès_.
 Pour votre premier exercice,
 nous allons commencer par afficher un message à l'écran.
 
-<HelloWorld />
+<Print
+  id="hello-world"
+  message="Vive Python"
+  initialCode={/* python */ `print('Hello world')`}
+  solution={{ code: /* python */ `print('Vive Python')` }}
+  prompt={
+    <p>
+      Modifiez le code pour afficher le message <code>Vive Python</code> à la place de{' '}
+      <code>Hello world</code>. Ensuite, cliquez sur le bouton <strong>Soumettre</strong> pour
+      vérifier votre réponse.
+    </p>
+  }
+/>
 
 :::
 
@@ -75,7 +88,51 @@ vous pouvez ignorer ces exercices et les faire plus tard.
 
 :::exercise[Opérations arithmétiques]
 
-<PythonAsCalculator />
+```sequence python-as-calculator
+Calculator
+  prompt $4^3$
+  answer 4 ** 3
+  solution 4**3
+
+Calculator
+  prompt $10^{15} + 0.01$
+  answer 10 ** 15 + 0.01
+  rounded
+  solution 10**15 + 0.01
+
+Calculator
+  prompt $0.1 \cdot 0.1$
+  answer 0.1 * 0.1
+  inexact ['0.1']
+  solution 0.1 * 0.1
+
+Calculator
+  prompt $1.1 + 2.2$
+  answer 1.1 + 2.2
+  inexact ['1.1', '2.2']
+  solution 1.1 + 2.2
+
+Calculator
+  prompt $0.1 + 0.1 + 0.1 - 0.3$
+  answer 0.1 + 0.1 + 0.1 - 0.3
+  inexact ['0.1', '0.3']
+  solution 0.1 + 0.1 + 0.1 - 0.3
+
+Calculator
+  prompt $i^2$
+  answer '(-1+0j)'
+  solution 1j**2
+
+Calculator
+  prompt $\sqrt[3]{5}$
+  answer 5 ** (1 / 3)
+  solution 5 ** (1 / 3)
+
+Calculator
+  prompt $(3 + 2i)^5$
+  answer '(-597+122j)'
+  solution (3 + 2j)**5
+```
 
 :::
 
@@ -224,7 +281,54 @@ math.sin(theta)
 
 :::exercise[Bibliothèque math]
 
-<MathLibrary />
+```sequence math-library
+Calculator
+  prompt $\sqrt{67}$
+  answer Math.sqrt(67)
+  solution
+    import math
+    math.sqrt(67)
+
+Calculator
+  prompt $\cos {1}$
+  answer Math.cos(1)
+  mistakes
+    {
+      'L’angle est en radians : `math.cos(1)` le prend tel quel, sans conversion.': Math.cos(
+        Math.PI / 180,
+      ),
+    }
+  solution
+    import math
+    math.cos(1)
+
+Calculator
+  prompt $\sin{\frac \pi 4}$
+  answer Math.sin(Math.PI / 4)
+  mistakes
+    {
+      '`math.sin` attend un angle en radians : π/4 s’écrit `math.pi / 4`, pas 45.':
+        Math.sin(45),
+    }
+  solution
+    import math
+    math.sin(math.pi / 4)
+
+Calculator
+  prompt $\log_{10}(85)$
+  answer 1.9294189257142926
+  solution
+    import math
+    math.log10(85)
+
+Calculator
+  prompt $-\log_{10} (1.05 \cdot 10^{-5})$
+  answer -Math.log10(1.05 * 10 ** -5)
+  mistakes { 'Il manque le signe `-` devant le logarithme.': Math.log10(1.05e-5) }
+  solution
+    import math
+    -math.log10(1.05 * 10**-5)
+```
 
 :::
 
@@ -283,7 +387,61 @@ Les avantages des variables sont les suivants :
 
 :::
 
-<VariablesExercises />
+```sequence variables
+Variables
+  vars { c: 5 }
+  calculate <>l'aire du carré de côté <code>c</code></>
+  answer 5 * 5
+  mistakes
+    {
+      'Tu as calculé le périmètre du carré : son aire est le côté multiplié par lui-même.':
+        4 * 5,
+      '`c * 2` double le côté : le carré s’écrit `c**2`, ou `c * c`.': 5 * 2,
+    }
+  solution
+    c = 5
+    c**2
+
+Variables
+  vars { rayon: 7 }
+  calculate <>l'aire du disque de rayon <code>rayon</code></>
+  answer Math.PI * 7 ** 2
+  mistakes
+    {
+      'Tu as calculé le périmètre du cercle, 2πr : l’aire du disque est πr².': 2 * Math.PI * 7,
+      '`rayon * 2` double le rayon : le carré s’écrit `rayon**2`.': Math.PI * 7 * 2,
+    }
+  solution
+    import math
+    rayon = 7
+    math.pi * rayon**2
+
+Variables
+  vars { rayon: 4, hauteur: 10 }
+  calculate <>le volume du cylindre de rayon <code>rayon</code> et de hauteur <code>hauteur</code></>
+  answer Math.PI * 4 ** 2 * 10
+  mistakes
+    {
+      '`rayon * 2` double le rayon : le carré s’écrit `rayon**2`.': Math.PI * 4 * 2 * 10,
+      'Tu as calculé l’aire de la base : le volume du cylindre la multiplie par la hauteur.':
+        Math.PI * 4 ** 2,
+    }
+  solution
+    import math
+    rayon = 4
+    hauteur = 10
+    math.pi * rayon**2 * hauteur
+
+Variables
+  vars { x: 3, y: 4, z: 5 }
+  calculate <>le volume du parallélépipède rectangle de côtés <code>x</code>, <code>y</code> et <code>z</code></>
+  answer 3 * 4 * 5
+  solution
+    x = 3
+    y = 4
+    z = 5
+    x * y * z
+```
 
 ## Le calcul vectoriel avec `numpy`
 
@@ -452,7 +610,57 @@ w = np.array([4, 5, 6])
 
 :::
 
-<LinearCombinations />
+```sequence linear-combination
+LinearCombination
+  c [-2, 7]
+  v [[1, -1, 0], [4, 3, 12]]
+  solution
+    import numpy as np
+
+    u = np.array([1, -1, 0])
+    v = np.array([4, 3, 12])
+    -2 * u + 7 * v
+
+LinearCombination
+  c [1, -1]
+  v [[1, 2], [3, 4]]
+  solution
+    import numpy as np
+
+    u = np.array([1, 2])
+    v = np.array([3, 4])
+    u - v
+
+LinearCombination
+  c [0.5, 0.5]
+  v [[1, 0], [0, 1]]
+  solution
+    import numpy as np
+
+    u = np.array([1, 0])
+    v = np.array([0, 1])
+    0.5 * u + 0.5 * v
+
+LinearCombination
+  c [1, 2]
+  v [[1, 2, 3], [4, 5, 6]]
+  solution
+    import numpy as np
+
+    u = np.array([1, 2, 3])
+    v = np.array([4, 5, 6])
+    u + 2 * v
+
+LinearCombination
+  c [3, -2]
+  v [[1, 0, 0], [0, 1, 0]]
+  solution
+    import numpy as np
+
+    u = np.array([1, 0, 0])
+    v = np.array([0, 1, 0])
+    3 * u - 2 * v
+```
 
 ### Produits scalaires et vectoriels
 
@@ -517,7 +725,39 @@ np.cross([1, 2, 3], [4, 5, 6])
 
 :::
 
-<VectorProducts />
+```sequence vector-products
+VectorProduct
+  type 'dot'
+  v [[3, -1, 2], [0, -5, -3]]
+  solution
+    import numpy as np
+
+    np.array([3, -1, 2]) @ np.array([0, -5, -3])
+
+VectorProduct
+  type 'cross'
+  v [[3, -1, 2], [0, -5, -3]]
+  solution
+    import numpy as np
+
+    np.cross([3, -1, 2], [0, -5, -3])
+
+VectorProduct
+  type 'dot'
+  v [[5, 3, 2], [7, 8, -2]]
+  solution
+    import numpy as np
+
+    np.dot([5, 3, 2], [7, 8, -2])
+
+VectorProduct
+  type 'cross'
+  v [[5, 3, 2], [7, 8, -2]]
+  solution
+    import numpy as np
+
+    np.cross([5, 3, 2], [7, 8, -2])
+```
 
 ### Norme d'un vecteur
 
@@ -552,7 +792,31 @@ np.linalg.norm([1, 2, 3])
 
 :::
 
-<NormSequence />
+```sequence norm
+Norm
+  x [-14, -13, 35]
+  solution
+    import numpy as np
+    np.linalg.norm([-14, -13, 35])
+
+Norm
+  x [-3, -7, 8]
+  solution
+    import numpy as np
+    np.linalg.norm([-3, -7, 8])
+
+Norm
+  x [-13, 23, 7, -15, 12]
+  solution
+    import numpy as np
+    np.linalg.norm([-13, 23, 7, -15, 12])
+
+Norm
+  x [-13, 3, -27, -18, 24, 0.5]
+  solution
+    import numpy as np
+    np.linalg.norm([-13, 3, -27, -18, 24, 0.5])
+```
 
 ### Vectorisation
 
@@ -584,7 +848,62 @@ La différence, dès lors, entre `math.sin` et `np.sin` est que la seconde est *
 Calculer l'image de plusieurs points en une commande
 sera très utile pour tracer les graphes des fonctions.
 
-<Vectorizations />
+```sequence vectorization
+Vectorization
+  fn 'sqrt'
+  x ['0', '0.1', '0.2', '0.3', '0.4', '0.5']
+  latex
+    (x) => `\\sqrt{${x}}`
+  solution
+    import numpy as np
+
+    x = np.array([0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    np.sqrt(x)
+
+Vectorization
+  fn 'sin'
+  x ['0', 'np.pi/6', 'np.pi/4', 'np.pi/3', 'np.pi/2']
+  latex
+    (x) => `\\sin{\\left(${x.replace('np.pi', '\\pi')}\\right)}`
+  solution
+    import numpy as np
+
+    x = np.array([0, np.pi / 6, np.pi / 4, np.pi / 3, np.pi / 2])
+    np.sin(x)
+
+Vectorization
+  fn 'tan'
+  x ['0', '0.1', '0.2', '0.3', '0.4', '0.5']
+  latex
+    (x) => `\\tan{${x}}`
+  solution
+    import numpy as np
+
+    x = np.array([0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    np.tan(x)
+
+Vectorization
+  fn 'exp'
+  x ['0', '0.01', '0.02', '0.03', '0.04', '0.05']
+  latex
+    (x) => `e^{${x}}`
+  solution
+    import numpy as np
+
+    x = np.array([0, 0.01, 0.02, 0.03, 0.04, 0.05])
+    np.exp(x)
+
+Vectorization
+  fn 'log'
+  x ['1', '1.1', '1.2', '1.3', '1.4', '1.5']
+  latex
+    (x) => `\\ln{${x}}`
+  solution
+    import numpy as np
+
+    x = np.array([1, 1.1, 1.2, 1.3, 1.4, 1.5])
+    np.log(x)
+```
 
 ### Exemples récapitulatifs
 
@@ -612,7 +931,134 @@ theta
 
 :::
 
-<Review />
+```sequence final-exercises
+PythonCode
+  skill python/numpy/products
+  prompt
+    Avec l'aide de `numpy`, calculez le volume du parallélépipède engendré par les vecteurs $\vec a = (1, -2, 3)$, $\vec b = (4, 5, -6)$ et $\vec c = (7, 8, -9)$.
+  check Résultat final
+    output equals np.abs(np.dot(a, np.cross(b, c)))
+    given
+      import numpy as np
+      a = np.array([1, -2, 3])
+      b = np.array([4, 5, -6])
+      c = np.array([7, 8, -9])
+    mistake Le volume est un nombre : `*` multiplie composante par composante, le produit scalaire s’écrit `@` ou `np.dot`.
+      a * np.cross(b, c)
+  check `numpy` est importé
+    code imports numpy
+  check `cross` est utilisé
+    code calls np.cross
+  check `dot` ou `@` est utilisé
+    code matches /dot|@/
+  solution
+    import numpy as np
+
+    a = np.array([1, -2, 3])
+    b = np.array([4, 5, -6])
+    c = np.array([7, 8, -9])
+    abs(a @ np.cross(b, c))
+
+PythonCode
+  skill python/numpy/norm
+  prompt
+    Avec l'aide de `numpy`, calculez la distance entre les points $A(-1, 7, -8)$ et $B(4, -17, -6)$.
+  check Résultat final
+    output equals np.linalg.norm(B - A)
+    given
+      import numpy as np
+      A = np.array([-1, 7, -8])
+      B = np.array([4, -17, -6])
+    mistake La distance est la norme de la différence `B - A` : tu as additionné les points.
+      np.linalg.norm(A + B)
+    mistake Tu donnes le vecteur `B - A` : la distance est sa norme, `np.linalg.norm(…)`.
+      B - A
+  check `numpy` est importé
+    code imports numpy
+  solution
+    import numpy as np
+
+    A = np.array([-1, 7, -8])
+    B = np.array([4, -17, -6])
+    np.linalg.norm(B - A)
+
+PythonCode
+  skill python/numpy/products
+  prompt
+    Avec l'aide de `numpy`, calculez l'angle **en degrés** entre les vecteurs $\vec a = (4, -3, 2, 9)$ et $\vec b = (-6, 1, 13, -4)$.
+  check Résultat final
+    output equals np.degrees(np.arccos((a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))))
+    given
+      import numpy as np
+      a = np.array([4, -3, 2, 9])
+      b = np.array([-6, 1, 13, -4])
+    mistake Ton angle est en radians : convertis-le en degrés avec `np.degrees(…)`.
+      np.arccos((a @ b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+    mistake Tu donnes le cosinus de l’angle : l’angle lui-même s’obtient avec `np.arccos`.
+      (a @ b) / (np.linalg.norm(a) * np.linalg.norm(b))
+  check `numpy` est importé
+    code imports numpy
+  check `arccos` est utilisé
+    code calls np.arccos
+  mistake Sans parenthèses, `/` ne divise que par la première norme : écris `/ (np.linalg.norm(a) * np.linalg.norm(b))`.
+    when code matches /\/\s*np\.linalg\.norm\(\w+\)\s*\*\s*np\.linalg\.norm/
+  solution
+    import numpy as np
+
+    a = np.array([4, -3, 2, 9])
+    b = np.array([-6, 1, 13, -4])
+    angle = np.arccos(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+    np.degrees(angle)
+
+PythonCode
+  skill python/numpy/norm
+  prompt
+    À l'aide de `numpy`, calculez la **norme** du vecteur $\vec v = (3, -2, -4, 9)$, <em>sans utiliser `linalg.norm`.</em>
+  check Résultat final
+    output equals np.linalg.norm([3, -2, -4, 9])
+    given
+      import numpy as np
+    mistake Tu donnes la somme des carrés des coordonnées : la norme en est la racine carrée.
+      9 + 4 + 16 + 81
+  check `numpy` est importé
+    code imports numpy
+  check `sqrt` est utilisé
+    code calls np.sqrt
+  check `linalg` n'est pas utilisé
+    code doesn't match /linalg/
+  mistake `np.linalg.norm` est justement ce que l’exercice te demande de refaire : calcule la racine de la somme des carrés.
+    when code matches /linalg/
+  solution
+    import numpy as np
+
+    v = np.array([3, -2, -4, 9])
+    np.sqrt(np.sum(v**2))
+
+PythonCode
+  skill python/numpy/products
+  prompt
+    À l'aide de `numpy`, calculez la **projection vectorielle** du vecteur $\vec a = (4, -3, 2, 9)$ sur le vecteur $\vec b = (-6, 1, 13, -4)$.
+  check Résultat final
+    output equals (a @ b) / (b @ b) * b
+    given
+      import numpy as np
+      a = np.array([4, -3, 2, 9])
+      b = np.array([-6, 1, 13, -4])
+    mistake Tu donnes la projection scalaire, un nombre : la projection vectorielle est un vecteur, parallèle à b.
+      (a @ b) / np.linalg.norm(b)
+    mistake Tu as divisé par la norme de b : pour la projection vectorielle, il faut diviser par son carré, `b @ b`.
+      (a @ b) / np.linalg.norm(b) * b
+    mistake Tu as projeté b sur a : ici, c’est a qu’on projette sur b.
+      (a @ b) / (a @ a) * a
+  check `numpy` est importé
+    code imports numpy
+  solution
+    import numpy as np
+
+    a = np.array([4, -3, 2, 9])
+    b = np.array([-6, 1, 13, -4])
+    (a @ b) / (b @ b) * b
+```
 
 # Le binaire
 
@@ -735,7 +1181,25 @@ est représentable exactement en binaire,
 puisque sa forme fractionnelle simplifiée a pour dénominateur une puissance de $2$.
 :::
 
-<HasBinaryRepresentation />
+```sequence has-binary-representation
+Representable
+  x $\frac{1}{3}$
+
+Representable
+  x $\frac{3}{4}$
+
+Representable
+  x $\frac{5}{10}$
+
+Representable
+  x $\frac{3}{10}$
+
+Representable
+  x $\frac{1}{14}$
+
+Representable
+  x $\frac{3}{5}$
+```
 
 # Résumé
 

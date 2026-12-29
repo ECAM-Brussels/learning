@@ -38,6 +38,24 @@ describe('MDX, highlighted', () => {
     expect((await findColours('Note:abc et la suite\n', 0)).size).toBe(1)
   })
 
+  test("colours an exercise block's name, and its model answer as Python", async () => {
+    const source =
+      '```exercise ZeroToTen from PythonCode\nsolution\n  x = np.linspace(0, 10, 100)\n```\n'
+    expect((await findColours(source, 0)).size).toBeGreaterThan(2)
+    expect((await findColours(source, 2)).size).toBeGreaterThan(2)
+  })
+
+  test("colours a sequence block's exercises apart from their props, and their model answers as Python", async () => {
+    const source =
+      '```sequence calculs\nCalculator\n  prompt $1 + 1$\n  solution\n    x = np.linspace(0, 10, 100)\n```\n'
+    const tokens = await highlightCode(source, 'mdx')
+    const colour = (line: number, content: string) =>
+      tokens[line]?.find((token) => token.content === content)?.color
+    expect(colour(1, 'Calculator')).toBeDefined()
+    expect(colour(1, 'Calculator')).not.toBe(colour(2, 'prompt'))
+    expect((await findColours(source, 4)).size).toBeGreaterThan(2)
+  })
+
   test("colours the LaTeX of a tex template in a component's props", async () => {
     const source = '<Latex value={tex`\\frac{${a}}{2}`} />\n'
     expect(await findColour(source, '\\frac', 'mdx')).not.toBe(await findColour(source, '`', 'mdx'))

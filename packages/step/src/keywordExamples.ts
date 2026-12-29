@@ -1,8 +1,25 @@
 /**
- * Whole `.step` files that use every keyword, for `keywords.test.ts`: each compiles,
+ * Whole `.step` files, or a page's blocks, that use every keyword, for `keywords.test.ts`: each compiles,
  * holds the example a keyword's hover gives, and compiles that example to the code the hover shows.
  */
 export const examples = {
+  /** A page's sequence, its options and its exercises, each the exercise it is and its values below it. */
+  sequence: `import { Calculator } from '@learning/exercises/numerical/Calculator'
+import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
+
+\`\`\`sequence python-as-calculator
+options { allowResubmissions: false }
+
+Calculator
+  prompt $\\sqrt{67}$
+  answer Math.sqrt(67)
+
+DiffAtPoint
+  expr $x^3$
+  a 2
+  prop check
+\`\`\`
+`,
   /** An exercise with its data, its grading and its feedback: the most common shape. */
   length: `step Length
   name math/geometry/Length

@@ -4,25 +4,17 @@ release: 2026-11-05 07:00
 ---
 
 import { tex } from '@learning/core'
+import { DualMultiplication, FunctionExtension } from '@learning/exercises/numerical/DualNumbers'
+import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
+import { FirstExample } from './_dual-numbers'
+import { NewtonRaphson } from '@learning/exercises/numerical/NewtonRaphson'
 import {
-  FirstExample,
-  FunctionExtensionSequence,
-  MultiplicationSequence,
-  PolynomialSequence,
-} from './_dual-numbers'
-import {
-  AutomaticDifferentiation,
   DerivativeSequence,
   SinSquaredDerivative,
   SinSquaredImage,
   TangentSequence,
 } from './_python'
-import {
-  NewtonRaphsonAnimation,
-  NewtonRaphsonSequence,
-  NewtonRaphsonSqrt3,
-  NewtonRaphsonSqrt3Twice,
-} from './_newton-raphson'
+import { NewtonRaphsonAnimation } from './_newton-raphson'
 
 # Introduction
 
@@ -95,7 +87,21 @@ et nous le verrons de cette manière à partir de maintenant.
 
 :::
 
-<MultiplicationSequence />
+```sequence dual-multiplication
+options { allowResubmissions: false }
+
+DualMultiplication
+  z1 $1 + 3 \epsilon$
+  z2 $2 - 4 \epsilon$
+
+DualMultiplication
+  z1 $-1 - 3 \epsilon$
+  z2 $4 - \epsilon$
+
+DualMultiplication
+  z1 $3 - \epsilon$
+  z2 $1 + \epsilon$
+```
 
 :::question
 Pourquoi les nombres duaux sont-ils utiles pour calculer des dérivées ?
@@ -192,7 +198,36 @@ Calculez la dérivée de $f(x) = x^3 + 2x^2 - 5x + 1$ en $x = 2$ en utilisant $\
 
 La méthode présentée ci-dessus s'appelle la **dérivation automatique**.
 
-<PolynomialSequence />
+```sequence polynomial-sequence
+DiffAtPoint
+  expr $x^3$
+  a 2
+  prop check
+  solution
+    def f(x):
+        return x**3
+
+    f(2 + epsilon).dual
+
+DiffAtPoint
+  expr $x^2 + 2x + 1$
+  a 1
+  prop check
+  solution
+    def f(x):
+        return x**2 + 2*x + 1
+
+    f(1 + epsilon).dual
+
+DiffAtPoint
+  expr $(x^3 + 3x^2 + 1) (x^2 + 1)$
+  a 3
+  solution
+    def f(x):
+        return (x**3 + 3*x**2 + 1) * (x**2 + 1)
+
+    f(3 + epsilon).dual
+```
 
 Nous verrons que le calcul de $f'(a)$ via `f(a + epsilon).dual` fonctionne **de manière générale**.
 
@@ -245,7 +280,34 @@ qui nous donne ensuite
 {tex.display`\cos(\underbrace{2}_{a} \underbrace{- 4}_b \epsilon) = \cos(2) + \underbrace{(-4)}_b \underbrace{(-\sin(2))}_{\cos'(a)} \epsilon = \cos(2) + 4 \sin(2) \epsilon`}
 :::
 
-<FunctionExtensionSequence />
+```sequence function-extension
+options { allowResubmissions: false }
+
+FunctionExtension
+  expr $\sin(x)$
+  a 2
+  b 1
+
+FunctionExtension
+  expr $e^x$
+  a 1
+  b 1
+
+FunctionExtension
+  expr $x^2$
+  a 2
+  b 3
+
+FunctionExtension
+  expr $e^x$
+  a 1
+  b -1
+
+FunctionExtension
+  expr $\sin(x)$
+  a 0
+  b 1
+```
 
 Nous avons étendu les fonctions de `numpy` pour qu'elles fonctionnent avec les nombres duaux.
 Par exemple,
@@ -351,7 +413,38 @@ Calculez la dérivée de $f(x) = \sin(x^2)$ en $x = 1$ en utilisant la dérivati
 
 :::
 
-<AutomaticDifferentiation />
+```sequence automatic-differentiation-with-python
+DiffAtPoint
+  expr $\cos(x^3)$
+  a 2
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.cos(x**3)
+
+    f(2 + epsilon).dual
+
+DiffAtPoint
+  expr $e^{-x^2}$
+  a 1
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.exp(-x**2)
+
+    f(1 + epsilon).dual
+
+DiffAtPoint
+  expr $\frac{x^2 + 1}{x - 1}$
+  a 3
+  solution
+    def f(x):
+        return (x**2 + 1) / (x - 1)
+
+    f(3 + epsilon).dual
+```
 
 ### Dérivée de fonctions
 
@@ -535,7 +628,19 @@ en approximant $f(x)$ par sa tangente autour de $x_0 = 0.8$.
 :::exercise
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`}.
 
-<NewtonRaphsonSqrt3 />
+```exercise NewtonRaphsonSqrt3 from NewtonRaphson
+prompt
+  Déterminez une racine approchée de $f(x) = x^2 - 3$ en utilisant une approximation de $f(x)$ par sa tangente en $x_0 = 1.5$.
+expr $x^2 - 3$
+x0 1.5
+n 1
+solution
+  def f(x):
+      return x**2 - 3
+
+  x0 = 1.5
+  x0 - f(x0) / f(x0 + epsilon).dual
+```
 
 :::
 
@@ -614,16 +719,30 @@ en appliquant la méthode de Newton-Raphson **deux fois** à partir de $x_0 = 0.
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`} de nouveau,
 mais avec deux itérations cette fois-ci.
 
-<NewtonRaphsonSqrt3Twice />
+```exercise NewtonRaphsonSqrt3Twice from NewtonRaphson id="newton-raphson-sqrt3-2"
+expr $x^2 - 3$
+x0 1.5
+n 2
+loop false
+solution
+  def f(x):
+      return x**2 - 3
+
+  x0 = 1.5
+  x1 = x0 - f(x0) / f(x0 + epsilon).dual
+  x2 = x1 - f(x1) / f(x1 + epsilon).dual
+  x2
+```
+
 :::
 
 On peut bien entendu répéter l'itération autant de fois que l'on souhaite
 pour améliorer notre approximation de la racine.
 Prenez un instant pour regarder l'animation ci-dessous.
 
-import NewtonRaphson from './newton_raphson.gif'
+import newtonRaphsonAnimation from './newton_raphson.gif'
 
-<img src={NewtonRaphson} alt="Animation de la méthode de Newton-Raphson" class="mx-auto" />
+<img src={newtonRaphsonAnimation} alt="Animation de la méthode de Newton-Raphson" class="mx-auto" />
 
 ## Boucles
 
@@ -649,7 +768,7 @@ print("Ceci n'est pas répété")
 
 ## Newton-Raphson avec $n$ itérations
 
-<img src={NewtonRaphson} alt="Animation de la méthode de Newton-Raphson" class="mx-auto" />
+<img src={newtonRaphsonAnimation} alt="Animation de la méthode de Newton-Raphson" class="mx-auto" />
 
 :::example
 En utilisant $10$ itérations de la méthode de Newton-Raphson à $f(x) = x^2 - 2$
@@ -718,7 +837,55 @@ approximez {tex`\sqrt{2}`}.
 
 ## Exercices
 
-<NewtonRaphsonSequence />
+```sequence newton-raphson-sequence
+NewtonRaphson
+  expr $\ln{x}$
+  x0 2
+  n 5
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.log(x)
+
+    x = 2
+    for i in range(5):
+        x = x - f(x) / f(x + epsilon).dual
+
+    x
+
+NewtonRaphson
+  expr $\sin{x}$
+  x0 3
+  n 5
+  solution
+    import numpy as np
+
+    def f(x):
+        return np.sin(x)
+
+    x = 3
+    for i in range(5):
+        x = x - f(x) / f(x + epsilon).dual
+
+    x
+
+NewtonRaphson
+  expr $x^3 - 5x - 2$
+  x0 2
+  n 10
+  solution
+    import numpy as np
+
+    def f(x):
+        return x**3 - 5*x - 2
+
+    x = 2
+    for i in range(10):
+        x = x - f(x) / f(x + epsilon).dual
+
+    x
+```
 
 # Résumé
 

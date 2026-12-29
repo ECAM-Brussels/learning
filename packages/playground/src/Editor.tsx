@@ -126,7 +126,11 @@ function configureMdx() {
   })
   monaco.languages.registerFoldingRangeProvider('mdx', {
     provideFoldingRanges: (model) =>
-      fold(model.getValue()).map(({ start, end }) => ({ start: start + 1, end: end + 1 })),
+      fold(model.getValue()).map(({ start, end, kind }) => ({
+        start: start + 1,
+        end: end + 1,
+        kind: kind && monaco.languages.FoldingRangeKind.Imports,
+      })),
   })
   monaco.languages.registerCodeActionProvider('mdx', {
     provideCodeActions(model, range) {

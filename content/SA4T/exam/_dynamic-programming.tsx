@@ -1,12 +1,4 @@
-import { Sequence } from '@learning/core'
 import type { JSX } from '@solidjs/web/jsx-runtime'
-import {
-  CanSplit,
-  CountChange,
-  GridPaths,
-  LongestPalindrome,
-  Stairs,
-} from './_dynamic-programming.step'
 
 /** The answers to the five questions of session 2, folded away until a student opens them. */
 export function Hint(props: {
@@ -39,14 +31,3 @@ export function Hint(props: {
     </details>
   )
 }
-
-/** Five exercises like those of session 2, each with the answers to its five questions as a hint. */
-export const DynamicProgrammingPractice = () => (
-  <Sequence id="sa4t-exam-dynamic-programming">
-    <Stairs />
-    <GridPaths />
-    <CountChange />
-    <CanSplit />
-    <LongestPalindrome />
-  </Sequence>
-)

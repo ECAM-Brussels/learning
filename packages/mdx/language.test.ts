@@ -24,6 +24,13 @@ describe('completions', () => {
     expect(factor?.range).toEqual({ start: 7, end: 11 })
   })
 
+  test('import nothing for the components every page has, such as a sequence', () => {
+    const [source, offset] = at('<Seq|')
+    const sequence = complete(source, offset)?.find((item) => item.label === 'Sequence')
+    expect(sequence?.snippet).toStartWith('<Sequence id="')
+    expect(sequence?.import).toBeUndefined()
+  })
+
   test('offer the directives after `:::`, closed with as many colons', () => {
     const [source, offset] = at('::::def|')
     const definition = complete(source, offset)?.find((item) => item.label === '::::definition')
@@ -58,6 +65,14 @@ describe('problems in a page', () => {
     const [problem] = diagnose(source)
     expect(problem?.message).toContain('ligne 1')
     expect(source.slice(problem!.start, problem!.end)).toBe('f')
+  })
+
+  test('a sequence block whose id another exercise of the page has', () => {
+    const source = '<Factor id="calculs" />\n\n```sequence calculs\nSquare\n```\n'
+    const [problem] = diagnose(source)
+    expect(problem?.message).toContain('ligne 1')
+    expect(source.slice(problem!.start, problem!.end)).toBe('calculs')
+    expect(problem!.start).toBeGreaterThan(source.indexOf('```'))
   })
 
   test('not in code blocks or inline code, nor the same GeoGebra applet twice', () => {
@@ -106,6 +121,27 @@ describe("a page's outline", () => {
       { start: 7, end: 11 },
     ])
   })
+})
+
+test("folds a page's imports as imports, so that editors can fold them as it opens", () => {
+  const source = [
+    '---',
+    'title: Limites',
+    '---',
+    '',
+    "import { Sequence } from '@learning/core'",
+    'import {',
+    '  Limit,',
+    '  Continuity,',
+    "} from './_limits'",
+    '',
+    "import { Figure } from '@learning/components'",
+    '',
+    '# Limites',
+    "import { NotAnImport } from 'nowhere'",
+  ].join('\n')
+  expect(fold(source)[0]).toEqual({ start: 4, end: 10, kind: 'imports' })
+  expect(fold("import { A } from 'a'\n\n# A").filter((range) => 'kind' in range)).toEqual([])
 })
 
 test('the heading a line is under is numbered as the page numbers them, from 0', () => {

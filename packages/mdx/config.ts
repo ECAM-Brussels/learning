@@ -48,15 +48,28 @@ const directivesPlugin = ({ source }: { source: string }) =>
     },
   })
 
+/** Whether a `Sequence` holds the node, however deep. */
+function inSequence(node: Readonly<MdastTarget>, ctx: Parameters<MdastVisitorFn<MdastTarget>>[1]) {
+  for (let parent = ctx.parent(node); parent; parent = ctx.parent(parent))
+    if (parent.type === 'mdxJsxFlowElement' && parent.name === 'Sequence') return true
+  return false
+}
+
 const code = defineMdastPlugin({
   name: 'code-meta',
-  code(node) {
+  code(node, ctx) {
     // What the options of a block don't say is left out: the checks of the page report it (`issues.ts`).
     const fence = readFence(node.lang, node.meta, node.value)
     if (fence.runs) return jsx('Code', fence.props as never)
     if (fence.playground) return jsx('Playground', { code: node.value })
     // The page imports it from its own blocks (`writeStepImport`).
-    if (fence.step) return jsx(fence.step.name, { id: fence.step.id })
+    // In a sequence, it saves its answers under the sequence's id, by position, which an id of its own would override.
+    // A `sequence` block's component gives the sequence its id itself.
+    if (fence.step)
+      return jsx(
+        fence.step.name,
+        fence.step.sequence || inSequence(node, ctx) ? {} : { id: fence.step.id },
+      )
     return jsx('Highlight', {
       lang: node.lang === 'mdx' ? 'jsx' : node.lang,
       code: node.value,

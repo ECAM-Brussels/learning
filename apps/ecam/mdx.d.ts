@@ -8,11 +8,14 @@ declare module '*.mdx' {
 }
 
 // Components the layout passes to every MDX page (see `MDXProvider` in src/Layout.tsx),
-// so that the MDX type checker knows them when a page uses them without importing them.
-interface MDXProvidedComponents {
+// so that the MDX type checker knows them when a page uses them without importing them:
+// those of every course are listed once, in `providedComponents`.
+interface MDXProvidedComponents extends ProvidedComponents {
   Code: typeof import('@learning/components').Code
   Deck: typeof import('@learning/components').Deck
   Highlight: typeof import('@learning/components').Highlight
   Formula: typeof import('@learning/components').Formula
   Steps: typeof import('@learning/components').Steps
 }
+
+type ProvidedComponents = import('./src/mdxComponents').ProvidedComponents

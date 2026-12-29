@@ -337,26 +337,40 @@ Le bloc s'écrit au début de ses lignes, hors d'une liste.
 Il lit les imports de la page :
 un nom qu'il emploie s'importe en tête de la page, comme ce qu'elle emploie elle-même.
 
-Dans une `<Sequence>`, des blocs et des exercices importés se suivent dans l'ordre de la page :
+Un exercice écrit une seule fois avec ses propres attributs, un exercice Python surtout,
+s'écrit de même dans un bloc `exercise`, qui le nomme d'après ce qu'il demande et dit l'exercice qu'il est :
 
 ````mdx
-import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { PythonCode } from '@learning/exercises/python/Code'
 
-<Sequence id="derivees">
-
-```step SineDerivative
+```exercise ZeroToTen from PythonCode
+skill python/numpy/linspace
 prompt
-  Dérive $\sin(3x)$.
-grade attempt.isEqual($3\cos(3x)$)
+  Créez une variable `x` contenant $100$ points uniformément répartis entre $0$ et $10$.
+check La variable `x` a 100 points
+  len(x) returns 100
+mistake `np.arange` s'arrête avant la borne de fin : `np.linspace` l'inclut.
+  when code calls np.arange
+solution
+  import numpy as np
+
+  x = np.linspace(0, 10, 100)
 ```
-
-<Factor expr="x^2 - 9" />
-
-</Sequence>
 ````
 
-La séquence enregistre leurs réponses sous son `id`, par position :
-un bloc n'y prend pas d'`id`.
+Chaque clause donne un attribut de l'exercice :
+`skill` sa compétence, `prompt` son énoncé en Markdown,
+une valeur sur sa ligne, comme `f $x^2 - 6x + 13$` ou `method 'newton'`,
+et, pour un exercice Python, ses vérifications, ses erreurs et sa solution, en Python tel quel
+([un exercice Python](#un-exercice-python)).
+Une formule y est son LaTeX tel qu'il est tapé :
+`prompt $\sqrt{67}$` donne le texte `\sqrt{67}` à un attribut qui attend du LaTeX,
+et une expression à un attribut `'expr'`.
+Un attribut qui porte le nom d'une clause des exercices Python s'écrit après `prop` : `prop check`.
+L'exercice qu'il est, `PythonCode` ou un exercice tout fait comme `Optimisation`, s'importe en tête de la page,
+sauf ceux que toute page a sans les importer, comme `MultipleChoice`.
+Ses réponses s'enregistrent sous son nom en minuscules et en tirets, `zero-to-ten`,
+ou sous l'`id` que le bloc donne, ` ```exercise ZeroToTen from PythonCode id="zero-dix" `.
 
 Sous les clauses de son exercice, le bloc peut déclarer ce que cet exercice emploie,
 comme dans un fichier `.step` : un exercice que son guidage pose (`step`),
@@ -386,6 +400,42 @@ Les clauses de l'exercice viennent d'abord : une clause écrite sous une décla
 Un exercice que plusieurs pages posent, que la page pose avec d'autres données,
 ou dont le code partage des `helpers` avec d'autres, va dans un fichier `.step`.
 Un bloc `step example`, comme ceux de cette page, montre son code sans poser l'exercice.
+
+### Une séquence dans la page
+
+Une séquence s'écrit dans un bloc `sequence`, son `id` après le mot `sequence`.
+Chacun de ses exercices commence une ligne par l'exercice qu'il est,
+ses attributs en retrait en dessous, comme ceux d'un bloc `exercise`, sans nom :
+la séquence les enregistre par position.
+Un exercice que la page importe, sans attributs, tient en son nom, `Square` :
+
+````mdx
+import { Calculator } from '@learning/exercises/numerical/Calculator'
+import { Square } from './_demo'
+
+```sequence python-as-calculator
+options { allowResubmissions: false }
+
+Calculator
+  prompt $\sqrt{67}$
+  answer Math.sqrt(67)
+  solution
+    import math
+    math.sqrt(67)
+
+Calculator
+  prompt $10^{15} + 0.01$
+  answer 10 ** 15 + 0.01
+  rounded
+
+Square
+```
+````
+
+La séquence enregistre les réponses de ses exercices sous son `id`, par position :
+ses exercices n'en prennent pas.
+Ses `options`, s'il y en a, viennent avant son premier exercice.
+Une séquence qui tire ses exercices au fur et à mesure (`next`) reste en JSX, `<Sequence id="…" next={…} />`.
 
 ## Les clauses
 
@@ -526,8 +576,9 @@ Le survol d'une prop, comme `choices`, en donne le type.
 
 ## Un exercice Python
 
-Un exercice Python posé une seule fois s'écrit dans un bloc `exercise`,
-dans un fichier `.step` à côté de la page :
+Un exercice Python posé une seule fois s'écrit dans un bloc `exercise` :
+dans sa page ([un exercice dans la page](#un-exercice-dans-la-page)),
+ou dans un fichier `.step` à côté des pages qui le posent :
 
 ```step example
 import { PythonCode } from '@learning/exercises/python/Code'

@@ -1,5 +1,4 @@
-import { Sequence, tex } from '@learning/core'
-import { Representable } from '@learning/exercises/numerical/Representable'
+import { tex } from '@learning/core'
 import { createMemo, createSignal, For, merge, Show } from 'solid-js'
 
 export function Integer(rawProps: {
@@ -134,14 +133,3 @@ export function Integer(rawProps: {
     </div>
   )
 }
-
-export const HasBinaryRepresentation = () => (
-  <Sequence id="has-binary-representation">
-    <Representable x={`\\frac{1}{3}`} />
-    <Representable x={`\\frac{3}{4}`} />
-    <Representable x={`\\frac{5}{10}`} />
-    <Representable x={`\\frac{3}{10}`} />
-    <Representable x={`\\frac{1}{14}`} />
-    <Representable x={`\\frac{3}{5}`} />
-  </Sequence>
-)
