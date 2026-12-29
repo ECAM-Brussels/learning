@@ -220,19 +220,15 @@ La méthode présentée ci-dessus s'appelle la **dérivation automatique**.
 
 />
 
-  <DiffAtPoint
-    expr="(x^3 + 3x^2 + 1) (x^2 + 1)"
-    a={3}
-    solution={{
-      code: dedent /* python */ `
-        def f(x):
-            return (x**3 + 3*x**2 + 1) * (x**2 + 1)
+```exercise ProductDerivative from DiffAtPoint
+expr $(x^3 + 3x^2 + 1) (x^2 + 1)$
+a 3
+solution
+  def f(x):
+      return (x**3 + 3*x**2 + 1) * (x**2 + 1)
 
-        f(3 + epsilon).dual
-      `,
-    }}
-
-/>
+  f(3 + epsilon).dual
+```
 
 </Sequence>
 
@@ -400,51 +396,40 @@ Calculez la dérivée de $f(x) = \sin(x^2)$ en $x = 1$ en utilisant la dérivati
 :::
 
 <Sequence id="automatic-differentiation-with-python">
-  <DiffAtPoint
-    expr="\cos(x^3)"
-    a={2}
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return np.cos(x**3)
+```exercise CosineOfCubeDerivative from DiffAtPoint
+expr $\cos(x^3)$
+a 2
+solution
+  import numpy as np
 
-        f(2 + epsilon).dual
-      `,
-    }}
+  def f(x):
+      return np.cos(x**3)
 
-/>
+  f(2 + epsilon).dual
+```
 
-  <DiffAtPoint
-    expr="e^{-x^2}"
-    a={1}
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise GaussianDerivative from DiffAtPoint
+expr $e^{-x^2}$
+a 1
+solution
+  import numpy as np
 
-        def f(x):
-            return np.exp(-x**2)
+  def f(x):
+      return np.exp(-x**2)
 
-        f(1 + epsilon).dual
-      `,
-    }}
+  f(1 + epsilon).dual
+```
 
-/>
+```exercise QuotientDerivative from DiffAtPoint
+expr $\frac{x^2 + 1}{x - 1}$
+a 3
+solution
+  def f(x):
+      return (x**2 + 1) / (x - 1)
 
-  <DiffAtPoint
-    expr="\frac{x^2 + 1}{x - 1}"
-    a={3}
-    solution={{
-      code: dedent /* python */ `
-        def f(x):
-            return (x**2 + 1) / (x - 1)
-
-        f(3 + epsilon).dual
-      `,
-    }}
-
-/>
+  f(3 + epsilon).dual
+```
 
 </Sequence>
 
@@ -630,30 +615,19 @@ en approximant $f(x)$ par sa tangente autour de $x_0 = 0.8$.
 :::exercise
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`}.
 
-<NewtonRaphson
-  prompt={
-    <>
-      <p>
-        Déterminez une racine approchée de {tex`f(x) = x^2 - 3`} en utilisant une approximation de{' '}
-        {tex`f(x)`} par sa tangente en {tex`x_0 = 1.5`}.
-      </p>
-    </>
-  }
-  id="newton-raphson-sqrt3"
-  expr="x^2 - 3"
-  x0={1.5}
-  n={1}
-  solution={{
-    code: dedent /* python */ `
-      def f(x):
-          return x**2 - 3
+```exercise NewtonRaphsonSqrt3 from NewtonRaphson
+prompt
+  Déterminez une racine approchée de $f(x) = x^2 - 3$ en utilisant une approximation de $f(x)$ par sa tangente en $x_0 = 1.5$.
+expr $x^2 - 3$
+x0 1.5
+n 1
+solution
+  def f(x):
+      return x**2 - 3
 
-      x0 = 1.5
-      x0 - f(x0) / f(x0 + epsilon).dual
-    `,
-
-}}
-/>
+  x0 = 1.5
+  x0 - f(x0) / f(x0 + epsilon).dual
+```
 
 :::
 
@@ -732,25 +706,21 @@ en appliquant la méthode de Newton-Raphson **deux fois** à partir de $x_0 = 0.
 Essayons d'approximer {tex`\sqrt{3} \approx ${Math.sqrt(3)}`} de nouveau,
 mais avec deux itérations cette fois-ci.
 
-<NewtonRaphson
-  id="newton-raphson-sqrt3-2"
-  expr="x^2 - 3"
-  x0={1.5}
-  n={2}
-  loop={false}
-  solution={{
-    code: dedent /* python */ `
-      def f(x):
-          return x**2 - 3
+```exercise NewtonRaphsonSqrt3Twice from NewtonRaphson id="newton-raphson-sqrt3-2"
+expr $x^2 - 3$
+x0 1.5
+n 2
+loop false
+solution
+  def f(x):
+      return x**2 - 3
 
-      x0 = 1.5
-      x1 = x0 - f(x0) / f(x0 + epsilon).dual
-      x2 = x1 - f(x1) / f(x1 + epsilon).dual
-      x2
-    `,
+  x0 = 1.5
+  x1 = x0 - f(x0) / f(x0 + epsilon).dual
+  x2 = x1 - f(x1) / f(x1 + epsilon).dual
+  x2
+```
 
-}}
-/>
 :::
 
 On peut bien entendu répéter l'itération autant de fois que l'on souhaite
@@ -855,68 +825,57 @@ approximez {tex`\sqrt{2}`}.
 ## Exercices
 
 <Sequence id="newton-raphson-sequence">
-  <NewtonRaphson
-    expr="\ln{x}"
-    x0={2}
-    n={5}
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return np.log(x)
+```exercise LogarithmRoot from NewtonRaphson
+expr $\ln{x}$
+x0 2
+n 5
+solution
+  import numpy as np
 
-        x = 2
-        for i in range(5):
-            x = x - f(x) / f(x + epsilon).dual
+  def f(x):
+      return np.log(x)
 
-        x
-      `,
-    }}
+  x = 2
+  for i in range(5):
+      x = x - f(x) / f(x + epsilon).dual
 
-/>
+  x
+```
 
-  <NewtonRaphson
-    expr="\sin{x}"
-    x0={3}
-    n={5}
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise SineRoot from NewtonRaphson
+expr $\sin{x}$
+x0 3
+n 5
+solution
+  import numpy as np
 
-        def f(x):
-            return np.sin(x)
+  def f(x):
+      return np.sin(x)
 
-        x = 3
-        for i in range(5):
-            x = x - f(x) / f(x + epsilon).dual
+  x = 3
+  for i in range(5):
+      x = x - f(x) / f(x + epsilon).dual
 
-        x
-      `,
-    }}
+  x
+```
 
-/>
+```exercise CubicRoot from NewtonRaphson
+expr $x^3 - 5x - 2$
+x0 2
+n 10
+solution
+  import numpy as np
 
-  <NewtonRaphson
-    expr="x^3 - 5x - 2"
-    x0={2}
-    n={10}
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+  def f(x):
+      return x**3 - 5*x - 2
 
-        def f(x):
-            return x**3 - 5*x - 2
+  x = 2
+  for i in range(10):
+      x = x - f(x) / f(x + epsilon).dual
 
-        x = 2
-        for i in range(10):
-            x = x - f(x) / f(x + epsilon).dual
-
-        x
-      `,
-    }}
-
-/>
+  x
+```
 
 </Sequence>
 

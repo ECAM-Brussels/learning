@@ -3,33 +3,15 @@ title: 'Séance 2: Fonctions et graphiques'
 release: 2026-10-02 07:00
 ---
 
+import { PythonCode } from '@learning/exercises/python/Code'
+import { lengthMistakes, orderMistake, uniform } from './_discretization'
 import { tex } from '@learning/core'
-import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step'
-import {
-  DefineThenCall,
-  DoubleFunction,
-  EquilateralTriangleArea,
-  HelloTwice,
-  PointDistance,
-  ProductFunction,
-  SquarePerimeter,
-  VectorAngle,
-} from './_functions'
-import {
-  CosineWithTitle,
-  CubeWithAxes,
-  CubicPlot,
-  LogPlot,
-  PiecewiseLinear1,
-  PiecewiseLinear2,
-  PiecewiseLinear3,
-  QuadraticPlot,
-  RationalPlot,
-  SineAndTaylor,
-  SqrtPlot,
-  SquareWithAxes,
-  ThreeCurvesWithLegend,
-} from './_plots'
+import { Matplotlib } from '@learning/exercises/python/Matplotlib'
+import { PythonFunction } from '@learning/exercises/python/Function'
+import { axesMistakes } from './_plots'
+import { printsInsteadOfReturning } from '@learning/exercises/python/mistakes'
+import { Remark } from '@learning/components'
+import { dedent } from 'es-toolkit/string'
 
 # Fonctions
 
@@ -77,8 +59,74 @@ La convention est d'utiliser **4 espaces**.
 La première ligne non indentée signale la fin de la fonction.
 
 <Sequence id="first-functions">
-  <HelloTwice />
-  <DefineThenCall />
+
+```exercise HelloTwice from PythonFunction
+skill python/functions
+fnName 'ma_premiere_fonction'
+prompt
+  Définissez une fonction `ma_premiere_fonction` qui affiche le texte `Vive Python!`. Ensuite, appelez cette fonction **deux fois**.
+check `ma_premiere_fonction()` affiche `Vive Python!`
+  expect.with('ma_premiere_fonction()')
+    .stdout()
+    .toBe('Vive Python!\nVive Python!\nVive Python!')
+check La fonction est bien appelée deux fois
+  expect.stdout().toBe('Vive Python!\nVive Python!', {
+    mistakes: {
+      'Définir la fonction ne l’exécute pas : appelle-la ensuite, `ma_premiere_fonction()`, hors de la fonction.':
+        '',
+      'La fonction n’est appelée qu’une fois : écris son appel, `ma_premiere_fonction()`, sur deux lignes.':
+        'Vive Python!',
+    },
+  })
+mistake Sans parenthèses, `ma_premiere_fonction` ne fait que nommer la fonction : appelle-la avec `ma_premiere_fonction()`.
+  when code matches /^ma_premiere_fonction\s*$/m
+mistake Le texte affiché doit être exactement `Vive Python!`, majuscules et espaces compris.
+  when code.toSatisfy((text) =>
+      [...text.matchAll(/["']([^"'\n]*)["']/g)].some(
+        ([, shown = '']) => /vive\s*python/i.test(shown) && shown !== 'Vive Python!',
+      ),
+    )
+solution
+  def ma_premiere_fonction():
+      print("Vive Python!")
+
+  ma_premiere_fonction()
+  ma_premiere_fonction()
+```
+
+```exercise DefineThenCall from PythonFunction
+skill python/functions
+fnName 'test'
+prompt
+  Définissez une fonction `test` qui affiche le texte `A`, puis `B` à la ligne suivante, en deux instructions. N'appelez **pas encore** cette fonction. Ensuite, affichez le texte `C` à l'écran, **hors de la fonction**. Enfin, appelez la fonction `test` une seule fois.
+check Affiche `C`
+  expect.stdout().toBe('C\nA\nB', {
+    mistakes: {
+      'Python exécute les lignes dans l’ordre : affiche `C` avant d’appeler `test()`.':
+        'A\nB\nC',
+      'Définir la fonction ne l’exécute pas : appelle-la une fois, `test()`, après avoir affiché `C`.':
+        'C',
+    },
+  })
+check `test()` affiche `A` puis `B`
+  expect.with('test()').stdout().toBe('C\nA\nB\nA\nB')
+check 3 appels de `print`
+  expect.code.toSatisfy((code) => code.match(/print/g)?.length === 3)
+mistake `print("C")` est décalé sous `def`, dans la fonction : aligne-le sur `def` pour l’écrire hors de la fonction.
+  when code.toSatisfy((text) => /^[ \t]+print\([ \t]*['"]C/m.test(text))
+mistake Affiche `A` et `B` en deux instructions, un `print` pour chacun.
+  when code.toSatisfy(
+      (text) => (text.match(/print/g)?.length ?? 0) < 3 && /\\n|sep\s*=/.test(text),
+    )
+solution
+  def test():
+      print("A")
+      print("B")
+
+  print("C")
+  test()
+```
+
 </Sequence>
 
 ## Paramètres
@@ -123,8 +171,70 @@ rectangle(2, 4) # longueur = 2, largeur = 4
 ```
 
 <Sequence id="parameters">
-  <DoubleFunction />
-  <ProductFunction />
+
+```exercise DoubleFunction from PythonFunction
+skill python/functions
+fnName 'double'
+prompt
+  Définissez une fonction `double`, qui prend un paramètre et affiche le double de cette valeur à l'écran. Appelez ensuite cette fonction avec la valeur $3$.
+check Affiche `6`
+  expect.stdout().toBe('6', {
+    mistakes: {
+      'Appelle la fonction avec la valeur 3, hors de la fonction : `double(3)`.': '',
+    },
+  })
+check `double(2)` affiche `4`
+  expect.with('double(2)')
+    .stdout()
+    .toBe('6\n4', {
+      mistakes: {
+        'La fonction affiche toujours `6` : calcule le double de son paramètre, plutôt que de `3`.':
+          '6\n6',
+      },
+    })
+check `double(5)` affiche `10`
+  expect.with('double(5)').stdout().toBe('6\n10')
+mistake `return` renvoie le double sans l’afficher : ici, la fonction l’affiche, avec `print(…)`.
+  when code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text))
+solution
+  def double(x):
+      print(2 * x)
+
+  double(3)
+```
+
+```exercise ProductFunction from PythonFunction
+skill python/functions
+fnName 'produit'
+prompt
+  Définissez une fonction `produit`, qui prend deux paramètres et affiche leur produit à l'écran. Appelez ensuite cette fonction avec les valeurs $5$ et $3$.
+check Affiche `15`
+  expect.stdout().toBe('15', {
+    mistakes: {
+      'Appelle la fonction avec les valeurs 5 et 3, hors de la fonction : `produit(5, 3)`.':
+        '',
+    },
+  })
+check `produit(2, 2)` affiche `4`
+  expect.with('produit(2, 2)')
+    .stdout()
+    .toBe('15\n4', {
+      mistakes: {
+        'La fonction affiche toujours `15` : calcule le produit de ses deux paramètres, plutôt que de `5` et `3`.':
+          '15\n15',
+      },
+    })
+check `produit(15, 1)` affiche `15`
+  expect.with('produit(15, 1)').stdout().toBe('15\n15')
+mistake `return` renvoie le produit sans l’afficher : ici, la fonction l’affiche, avec `print(…)`.
+  when code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text))
+solution
+  def produit(a, b):
+      print(a * b)
+
+  produit(5, 3)
+```
+
 </Sequence>
 
 ## Retour de valeur
@@ -171,10 +281,162 @@ avec les valeurs de `rayon` et de `hauteur` que l'on souhaite.
 :::
 
 <Sequence id="functions">
-  <SquarePerimeter />
-  <EquilateralTriangleArea />
-  <VectorAngle />
-  <PointDistance />
+
+```exercise SquarePerimeter from PythonFunction
+skill python/functions
+fnName 'perimetre_carre'
+prompt
+  Définissez une fonction `perimetre_carre` qui prend en entrée la longueur du côté d'un carré et qui retourne son périmètre. Appelez-la ensuite avec la valeur $5$.
+check `perimetre_carre(5)` vaut `20`
+  expect.result().toBe(20)
+check `perimetre_carre` est correcte
+  expect.function('perimetre_carre').toBehaveLike(
+    dedent /* python */ `
+      def perimetre_carre(c):
+          return 4 * c
+    `,
+    [
+      'perimetre_carre(1)',
+      'perimetre_carre(2)',
+      'perimetre_carre(3)',
+      'perimetre_carre(7)',
+      'perimetre_carre(10)',
+    ],
+    {
+      mistakes: {
+        'Tu calcules l’aire du carré : son périmètre est la longueur de ses quatre côtés mis bout à bout.': dedent /* python */ `
+          def perimetre_carre(c):
+              return c**2
+        `,
+      },
+    },
+  )
+mistake from printsInsteadOfReturning
+solution
+  def perimetre_carre(cote):
+      return 4 * cote
+
+  perimetre_carre(5)
+```
+
+```exercise EquilateralTriangleArea from PythonFunction
+skill python/functions
+fnName 'aire_triangle'
+prompt
+  Définissez une fonction `aire_triangle` qui prend en entrée la longueur du côté d'un **triangle équilatéral** et qui retourne son aire. Vous pouvez appeler la fonction pour la tester.
+check `aire_triangle` est correcte
+  expect.function('aire_triangle').toBehaveLike(
+    dedent /* python */ `
+      import math
+      def aire_triangle(c):
+          return c**2 * math.sin(math.pi / 3) / 2
+    `,
+    [
+      'aire_triangle(1)',
+      'aire_triangle(2)',
+      'aire_triangle(3)',
+      'aire_triangle(4)',
+      'aire_triangle(5)',
+    ],
+    {
+      error: 1e-6,
+      mistakes: {
+        '`math.sin` attend un angle en radians : 60° s’écrit `math.pi / 3`.': dedent /* python */ `
+          import math
+          def aire_triangle(c):
+              return c**2 * math.sin(60) / 2
+        `,
+        'Tu as calculé la base fois la hauteur : l’aire d’un triangle en est la moitié.': dedent /* python */ `
+          import math
+          def aire_triangle(c):
+              return c**2 * math.sqrt(3) / 2
+        `,
+        'Tu as pris la hauteur égale au côté : dans un triangle équilatéral, elle est plus courte que le côté.': dedent /* python */ `
+          def aire_triangle(c):
+              return c**2 / 2
+        `,
+      },
+    },
+  )
+mistake from printsInsteadOfReturning
+solution
+  import math
+
+  def aire_triangle(cote):
+      return math.sqrt(3) / 4 * cote**2
+```
+
+```exercise VectorAngle from PythonFunction
+skill python/functions
+fnName 'angle_vecteurs'
+prompt
+  Définissez une fonction `angle_vecteurs` qui prend en entrée deux listes et qui retourne l'angle **en degrés** entre les vecteurs associés à ces listes. Vous pouvez appeler la fonction pour la tester.
+check `angle_vecteurs` est correcte
+  expect.function('angle_vecteurs').toBehaveLike(
+    dedent /* python */ `
+      import numpy as np
+      def angle_vecteurs(u, v):
+          return np.degrees(np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))))
+    `,
+    [
+      'angle_vecteurs([1, 0], [0, 1])',
+      'angle_vecteurs([1, 0], [1, 0])',
+      'angle_vecteurs([0, 1], [0, 1])',
+      'angle_vecteurs([1, 0], [-1, 0])',
+    ],
+    {
+      error: 1e-6,
+      mistakes: {
+        'Ton angle est en radians : convertis-le en degrés avec `np.degrees(…)`.': dedent /* python */ `
+          import numpy as np
+          def angle_vecteurs(u, v):
+              return np.arccos(np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v)))
+        `,
+      },
+    },
+  )
+mistake from printsInsteadOfReturning
+solution
+  import numpy as np
+
+  def angle_vecteurs(u, v):
+      u = np.array(u)
+      v = np.array(v)
+      cosinus = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
+      return np.degrees(np.arccos(cosinus))
+```
+
+```exercise PointDistance from PythonFunction
+skill python/functions
+fnName 'distance'
+prompt
+  Définissez une fonction `distance` qui prend en entrée deux listes et qui retourne la distance entre les points associés à ces listes. Vous pouvez appeler la fonction pour la tester.
+check `distance` est correcte
+  expect.function('distance').toBehaveLike(
+    dedent /* python */ `
+      import math
+      def distance(a, b):
+          return math.dist(a, b)
+    `,
+    ['distance([0, 0], [1, 1])', 'distance([1, 2], [4, 6])', 'distance([0, 0], [0, 0])'],
+    {
+      mistakes: {
+        'Tu donnes le carré de la distance : il manque la racine carrée.': dedent /* python */ `
+          import math
+          def distance(a, b):
+              return math.dist(a, b)**2
+        `,
+      },
+    },
+  )
+mistake from printsInsteadOfReturning
+solution
+  import numpy as np
+
+  def distance(a, b):
+      return np.linalg.norm(np.array(b) - np.array(a))
+```
+
 </Sequence>
 
 # Graphe d'une fonction
@@ -218,9 +480,55 @@ Spécifier les points à tracer un par un peut être fastidieux.
 Nous allons voir que `numpy` permet de fortement accélérer le processus grâce à la _vectorisation_.
 
 <Sequence id="piecewise-linear">
-  <PiecewiseLinear1 />
-  <PiecewiseLinear2 />
-  <PiecewiseLinear3 />
+
+```exercise PiecewiseLinear1 from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe d'une fonction linéaire par morceaux passant par les points $(0, 0)$, $(1, 1)$, et $(2, 0)$.
+check La figure contient les points demandés
+  expect.matplotlib.line([0, 1, 2], [0, 1, 0])
+mistake `plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées : `plt.plot([0, 1, 2], [0, 1, 0])`.
+  when code matches /plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/
+mistake `plt.scatter` place des points isolés : `plt.plot` les relie par des segments.
+  when code calls plt.scatter
+solution
+  import matplotlib.pyplot as plt
+
+  plt.plot([0, 1, 2], [0, 1, 0])
+```
+
+```exercise PiecewiseLinear2 from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe d'une fonction linéaire par morceaux passant par les points $(3, -2)$, $(5, 7)$, et $(7, 3)$.
+check La figure contient les points demandés
+  expect.matplotlib.line([3, 5, 7], [-2, 7, 3])
+mistake `plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées : `plt.plot([3, 5, 7], [-2, 7, 3])`.
+  when code matches /plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/
+mistake `plt.scatter` place des points isolés : `plt.plot` les relie par des segments.
+  when code calls plt.scatter
+solution
+  import matplotlib.pyplot as plt
+
+  plt.plot([3, 5, 7], [-2, 7, 3])
+```
+
+```exercise PiecewiseLinear3 from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe d'une fonction linéaire par morceaux passant par les points $(-1, 4)$, $(2, 10)$, et $(5, -11)$.
+check La figure contient les points demandés
+  expect.matplotlib.line([-1, 2, 5], [4, 10, -11])
+mistake `plt.plot` reçoit d’abord la liste des abscisses, puis celle des ordonnées : `plt.plot([-1, 2, 5], [4, 10, -11])`.
+  when code matches /plt\.plot\(\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[[^[\],]*,[^[\],]*\]\s*,\s*\[/
+mistake `plt.scatter` place des points isolés : `plt.plot` les relie par des segments.
+  when code calls plt.scatter
+solution
+  import matplotlib.pyplot as plt
+
+  plt.plot([-1, 2, 5], [4, 10, -11])
+```
+
 </Sequence>
 
 ## _"Multiplication"_ de vecteurs et _"addition scalaire"_
@@ -356,9 +664,83 @@ x
 ```
 
 <Sequence id="discretization">
-  <ZeroToTen />
-  <MinusPiToPi />
-  <GeometricSequence />
+
+```exercise ZeroToTen from PythonCode
+skill python/numpy/linspace
+prompt
+  Créez une variable `x` contenant $100$ points uniformément répartis entre $0$ et $10$.
+check La variable `x` est un vecteur de 100 points
+  len(x) returns 100
+  mistake from lengthMistakes(100)
+check La première composante de `x` est `0`
+  x[0] returns 0
+check La dernière composante de `x` est `10`
+  x[-1] returns 10
+  mistake from orderMistake(100)
+check Les points de `x` sont uniformément répartis entre 0 et 10
+  expect.with(uniform).toReturn(true)
+mistake `np.arange` s’arrête avant la borne de fin : `np.linspace` donne des points de 0 à 10 inclus.
+  when code calls np.arange
+solution
+  import numpy as np
+
+  x = np.linspace(0, 10, 100)
+```
+
+```exercise MinusPiToPi from PythonCode
+skill python/numpy/linspace
+prompt
+  Définissez un vecteur `x` contenant $50$ points uniformément répartis entre $-\pi$ et $\pi$.
+check La variable `x` est un vecteur de 50 points
+  len(x) returns 50
+  mistake from lengthMistakes(50)
+check La première composante de `x` est `-pi`
+  x[0] returns -Math.PI
+check La dernière composante de `x` est `pi`
+  x[-1] returns Math.PI
+  mistake from orderMistake(50)
+check Les points de `x` sont uniformément répartis
+  expect.with(uniform).toReturn(true)
+mistake `np.arange` s’arrête avant la borne de fin : `np.linspace` donne des points de -π à π inclus.
+  when code calls np.arange
+solution
+  import numpy as np
+
+  x = np.linspace(-np.pi, np.pi, 50)
+```
+
+```exercise GeometricSequence from PythonCode
+skill python/numpy/linspace
+prompt
+  Définissez un vecteur `x` contenant les nombres entiers naturels de $0$ à $10$.
+  Ensuite, utilisez `x` pour définir un vecteur `y` contenant les 11 premiers termes de la suite géométrique $3, 6, 12, \dots$.
+
+  <em>Indication</em> : l'exponentielle est bien vectorisée également.
+check La variable `x` a le bon nombre de composantes
+  len(x) returns 11
+  mistake `np.arange(10)` s’arrête à 9 : la borne de fin n’est pas incluse.
+    10
+check La première composante de `x` est `0`
+  x[0] returns 0
+check La dernière composante de `x` est `10`
+  x[-1] returns 10
+check Les points de `x` sont uniformément répartis
+  expect.with(uniform).toReturn(true)
+check La variable `y` est la suite géométrique de raison 2 et de premier terme 3
+  result of y equals 3 * 2 ** np.arange(11)
+  given
+    import numpy as np
+  mistake Ta suite multiplie chaque terme par 3 : ici, chaque terme est le double du précédent.
+    3 * 3 ** np.arange(11)
+  mistake Ta suite commence à 6 : son premier terme, pour `x = 0`, est 3.
+    6 * 2 ** np.arange(11)
+solution
+  import numpy as np
+
+  x = np.arange(11)
+  y = 3 * 2**x
+```
+
 </Sequence>
 
 ## Graphe de polynômes
@@ -384,9 +766,49 @@ plt.plot(x, f(x))
 :::
 
 <Sequence id="polynomials">
-  <QuadraticPlot />
-  <RationalPlot />
-  <CubicPlot />
+
+```exercise QuadraticPlot from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = x^2 - 5x + 3$ sur $[-4, 4]$.
+check La figure contient la courbe demandée
+  plots x**2 - 5*x + 3 on [-4, 4]
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-4, 4, 100)
+  plt.plot(x, x**2 - 5*x + 3)
+```
+
+```exercise RationalPlot from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = 1 / (x^2 + 1)$ sur $[-1, 1]$.
+check La figure contient la courbe demandée
+  plots 1 / (x**2 + 1) on [-1, 1]
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-1, 1, 100)
+  plt.plot(x, 1 / (x**2 + 1))
+```
+
+```exercise CubicPlot from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = x^3 - 3x^2 + 5x - 1$ sur $[0, 7]$.
+check La figure contient la courbe demandée
+  plots x**3 - 3*x**2 + 5*x - 1 on [0, 7]
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(0, 7, 100)
+  plt.plot(x, x**3 - 3*x**2 + 5*x - 1)
+```
+
 </Sequence>
 
 ## Vectorisation
@@ -436,8 +858,37 @@ plt.plot(x, np.sqrt(x))
 ```
 
 <Sequence id="vectorization">
-  <LogPlot />
-  <SqrtPlot />
+
+```exercise LogPlot from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = \ln x$ sur $[3, 7]$.
+check La figure contient la courbe demandée
+  plots np.log(x) on [3, 7]
+  mistake `np.log` est le logarithme naturel ln : `np.log10` est celui en base 10.
+    np.log10(x)
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(3, 7, 100)
+  plt.plot(x, np.log(x))
+```
+
+```exercise SqrtPlot from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = \sqrt x$ sur $[0, 9]$.
+check La figure contient la courbe demandée
+  plots np.sqrt(x) on [0, 9]
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(0, 9, 100)
+  plt.plot(x, np.sqrt(x))
+```
+
 </Sequence>
 
 ## Personnalisation du graphe
@@ -486,9 +937,88 @@ plt.plot(x, np.sin(x), label="f(x) = sin(x)", color="magenta")
 :::
 
 <Sequence id="pretty-plots">
-  <CubeWithAxes />
-  <SquareWithAxes />
-  <CosineWithTitle />
+
+```exercise CubeWithAxes from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = x^3$ sur $[-1, 1]$. Assurez-vous que les axes sont affichés et correctement nommés.
+check La figure contient les axes demandés
+  expect.code.toSatisfy(
+    (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+  )
+check Les axes sont nommés
+  axes named /x/i, /y/i
+check La courbe de x³ est tracée
+  plots x**3 on [-1, 1]
+mistake from axesMistakes
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-1, 1, 100)
+  plt.plot(x, x**3)
+  plt.axhline(0, color="black")
+  plt.axvline(0, color="black")
+  plt.xlabel("x")
+  plt.ylabel("y")
+```
+
+```exercise SquareWithAxes from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = x^2$ sur $[-2, 2]$. Assurez-vous que les axes sont affichés et correctement nommés.
+check La figure contient les axes demandés
+  expect.code.toSatisfy(
+    (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+  )
+check Les axes sont nommés
+  axes named /x/i, /y/i
+check La courbe de x² est tracée
+  plots x**2 on [-2, 2]
+mistake from axesMistakes
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-2, 2, 100)
+  plt.plot(x, x**2)
+  plt.axhline(0, color="black")
+  plt.axvline(0, color="black")
+  plt.xlabel("x")
+  plt.ylabel("y")
+```
+
+```exercise CosineWithTitle from Matplotlib
+skill python/plotting
+prompt
+  Tracez le graphe de $f(x) = \cos x$ sur $[-\pi, \pi]$. Assurez-vous que les axes sont affichés, correctement nommés et que la grille est affichée. Le titre de la figure doit être $\cos x$.
+check La figure contient les axes demandés
+  expect.code.toSatisfy(
+    (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+  )
+check Les axes sont nommés
+  axes named /x/i, /y/i
+check La figure contient la grille
+  expect.matplotlib.grid()
+check Le titre de la figure est cos x
+  expect.matplotlib.title().toMatch(/cos[\s(]*x/i)
+check La courbe de cos x est tracée
+  plots np.cos(x) on [-Math.PI, Math.PI]
+mistake from axesMistakes
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-np.pi, np.pi, 100)
+  plt.plot(x, np.cos(x))
+  plt.axhline(0, color="black")
+  plt.axvline(0, color="black")
+  plt.xlabel("x")
+  plt.ylabel("y")
+  plt.grid()
+  plt.title("cos x")
+```
+
 </Sequence>
 
 ## Plusieurs courbes
@@ -530,8 +1060,111 @@ En pratique, une approximation polynomiale telle que $g(x)$ est utilisée pour c
 :::
 
 <Sequence id="multiple-plots">
-  <ThreeCurvesWithLegend />
-  <SineAndTaylor />
+
+```exercise ThreeCurvesWithLegend from Matplotlib
+skill python/plotting
+prompt
+  Tracez les graphes de $f(x) = x^2$, $g(x) = \sqrt x$ et $h(x) = x$ sur $[0, 1]$. Assurez-vous que les axes sont affichés, correctement nommés, que la grille est affichée, et que vous employez la **même échelle** pour $x$ et $y$.
+check La figure contient les axes demandés
+  expect.code.toSatisfy(
+    (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+  )
+check Les axes sont nommés
+  axes named /x/i, /y/i
+check La figure contient la grille
+  expect.matplotlib.grid()
+check La figure contient 5 courbes, axes compris
+  expect.matplotlib.lineCount().toBe(5, {
+    mistakes: { 'La droite `h(x) = x` se trace aussi : `plt.plot(x, x)`.': 4 },
+  })
+check L'échelle est la même pour les deux axes
+  expect.matplotlib.sameScale().toBe(true, {
+    mistakes: {
+      'Pour la même échelle sur les deux axes, appelle `plt.axis("equal")`.': false,
+    },
+  })
+check La courbe de x² est tracée
+  plots x**2 on [0, 1]
+check La courbe de x est tracée
+  plots x on [0, 1]
+check La courbe de √x est tracée
+  plots np.sqrt(x) on [0, 1]
+mistake from axesMistakes
+children
+  <Remark>
+
+  Observez que les graphes sont symétriques par rapport à la droite $y = x$. Ceci n'est pas accidentel. Ceci se produit lorsque $f(x)$ et $g(x)$ sont **réciproques**.
+
+  </Remark>
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(0, 1, 100)
+  plt.plot(x, x**2)
+  plt.plot(x, np.sqrt(x))
+  plt.plot(x, x)
+  plt.axhline(0, color="black")
+  plt.axvline(0, color="black")
+  plt.xlabel("x")
+  plt.ylabel("y")
+  plt.grid()
+  plt.axis("equal")
+```
+
+```exercise SineAndTaylor from Matplotlib
+skill python/plotting
+prompt
+  Tracez les graphes de $f(x) = \sin x$ et $g(x) = x - \frac{x^3} 6 + \frac{x^5} {120}$ sur $[-\pi, \pi]$. Assurez-vous que les axes sont correctement nommés et que la grille est affichée. Le titre de la figure doit être `Approximation polynomiale`.
+check La figure contient les axes demandés
+  expect.code.toSatisfy(
+    (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+  )
+check Les axes sont nommés
+  axes named /x/i, /y/i
+check La figure contient la grille
+  expect.matplotlib.grid()
+check La figure contient 4 courbes, axes compris
+  expect.matplotlib.lineCount().toBe(4)
+check Le titre de la figure est Approximation polynomiale
+  expect.matplotlib.title().toMatch(/Approximation polynomiale/i)
+check La courbe de sin x est tracée
+  plots np.sin(x) on [-Math.PI, Math.PI]
+check La courbe de g est tracée
+  plots x - x**3/6 + x**5/120 on [-Math.PI, Math.PI]
+  mistake `x**3 / 6` et `x**5 / 120` sont soustrait et ajouté : vérifie les signes de `g`.
+    x + x**3/6 + x**5/120
+mistake from axesMistakes
+children
+  <Remark>
+
+  Remarquez que les deux graphes sont très proches autour de $0$. Ceci n'est pas une coïncidence, et nous verrons plus tard que $g(x)$ un *développement de Taylor* de $\sin x$.
+
+  En pratique, pour une valeur $x$ proche de $0$, on peut donc utiliser $g(x)$ au lieu de $\sin x$. En pratique, c'est exactement ce que fait l'ordinateur.
+
+  $$
+  \sin x \approx x - \frac{x^3} {3 \cdot 2 \cdot 1}
+  + \frac{x^5} {5 \cdot 4 \cdot 3 \cdot 2 \cdot 1}
+  - \frac{x^7} {7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1}
+  + \frac{x^9} {9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1}
+  $$
+
+  </Remark>
+solution
+  import numpy as np
+  import matplotlib.pyplot as plt
+
+  x = np.linspace(-np.pi, np.pi, 100)
+  plt.plot(x, np.sin(x))
+  plt.plot(x, x - x**3 / 6 + x**5 / 120)
+  plt.axhline(0, color="black")
+  plt.axvline(0, color="black")
+  plt.xlabel("x")
+  plt.ylabel("y")
+  plt.grid()
+  plt.title("Approximation polynomiale")
+```
+
 </Sequence>
 
 ### Dans des graphiques séparés

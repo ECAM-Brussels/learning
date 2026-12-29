@@ -3,12 +3,11 @@ title: 'Séance 6: Intégration'
 release: 2026-11-24 07:00
 ---
 
+import { PythonCode } from '@learning/exercises/python/Code'
 import { tex } from '@learning/core'
 import { Antiderivative } from './_antiderivatives'
 import { NumericalIntegral } from '@learning/exercises/numerical/NumericalIntegral'
-import { dedent } from 'es-toolkit/string'
 import { Interpolation } from './_newton-cotes'
-import { Midpoints, PartitionStep, RightEnds } from './_riemann-sums.step'
 import { Partition, RiemannSum } from './_riemann-sums'
 
 # Introduction
@@ -85,9 +84,71 @@ dont les composantes sont les sommes de chaque composante de `x` avec le scalair
 Pour les questions suivantes, veuillez ne pas utiliser `print` pour afficher les résultats.
 
 <Sequence id="partition">
-  <Midpoints />
-  <RightEnds />
-  <PartitionStep />
+
+```exercise Midpoints from PythonCode
+skill numerical/integration/partition
+prompt
+  Donnez le **vecteur des points milieux** d'une partition de l'intervalle $[-2, 2]$ en $50$ intervalles.
+check Le vecteur donné est correct
+  output equals
+    x = np.linspace(-2, 2, 51)
+    (x[:-1] + x[1:]) / 2
+  given
+    import numpy as np
+  mistake Pour 50 intervalles, il faut 51 points : `np.linspace(-2, 2, 50)` n’en fait que 49.
+    x = np.linspace(-2, 2, 50)
+    (x[:-1] + x[1:]) / 2
+  mistake Tu donnes les bornes des intervalles : le milieu de chacun est la moyenne de ses deux bornes.
+    np.linspace(-2, 2, 51)
+solution
+  import numpy as np
+
+  x = np.linspace(-2, 2, 51)
+  (x[:-1] + x[1:]) / 2
+```
+
+```exercise RightEnds from PythonCode
+skill numerical/integration/partition
+prompt
+  Donnez les **bornes droites** d'une partition de l'intervalle $[-3, 1]$ en $70$ intervalles.
+check Le vecteur donné est correct
+  output equals
+    x = np.linspace(-3, 1, 71)
+    x[1:]
+  given
+    import numpy as np
+  mistake `x[:-1]` donne les bornes gauches : les bornes droites commencent au deuxième point, `x[1:]`.
+    np.linspace(-3, 1, 71)[:-1]
+  mistake Pour 70 intervalles, il faut 71 points : `np.linspace(-3, 1, 70)` n’en fait que 69.
+    np.linspace(-3, 1, 70)[1:]
+  mistake Tu donnes tous les points de la partition : les bornes droites laissent de côté le premier.
+    np.linspace(-3, 1, 71)
+solution
+  import numpy as np
+
+  x = np.linspace(-3, 1, 71)
+  x[1:]
+```
+
+```exercise PartitionStep from PythonCode
+skill numerical/integration/partition
+prompt
+  Donnez le **pas** d'une partition de l'intervalle $[-\pi, \pi]$ en $40$ intervalles.
+check Le pas donné est correct
+  output equals (2 * np.pi) / 40
+  given
+    import numpy as np
+  mistake Avec 40 points, `np.linspace` fait 39 intervalles : pour 40 intervalles, il faut 41 points.
+    2 * np.pi / 39
+  mistake L’intervalle [−π, π] a une longueur de 2π, pas π.
+    np.pi / 40
+solution
+  import numpy as np
+
+  x = np.linspace(-np.pi, np.pi, 41)
+  x[1] - x[0]
+```
+
 </Sequence>
 
 Le rôle des partitions est de pouvoir remplacer un intervalle par un _échantillon fini_ de points,
@@ -220,65 +281,48 @@ np.sum(f(x_m) * dx) / (b - a)
 ```
 
 <Sequence id="average-example">
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez la valeur moyenne de la fonction {tex`f(x) = \sqrt{x}`} sur l'intervalle{' '}
-        {tex`[0, 3]`} en utilisant les <strong>points milieux</strong> d'une partition de{' '}
-        {tex`200`} intervalles.
-      </p>
-    }
-    f="\sqrt{x}"
-    a={0}
-    b={3}
-    n={200}
-    method="midpoint"
-    average
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return np.sqrt(x)
+```exercise RootMeanMidpoints from NumericalIntegral
+prompt
+  Estimez la valeur moyenne de la fonction $f(x) = \sqrt{x}$ sur l'intervalle $[0, 3]$ en utilisant les **points milieux** d'une partition de $200$ intervalles.
+f $\sqrt{x}$
+a 0
+b 3
+n 200
+method 'midpoint'
+average
+solution
+  import numpy as np
 
-        x = np.linspace(0, 3, 200 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
-        aire / (3 - (0))
-      `,
-    }}
+  def f(x):
+      return np.sqrt(x)
 
-/>
+  x = np.linspace(0, 3, 200 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
+  aire / (3 - (0))
+```
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez la valeur moyenne de la fonction {tex`f(x) = \sin(x^2)`} sur l'intervalle{' '}
-        {tex`[0, 2 \pi]`} en utilisant les <strong>points milieux</strong> d'une partition de{' '}
-        {tex`150`} intervalles.
-      </p>
-    }
-    f="\sin(x^2)"
-    a={0}
-    b={2 * Math.PI}
-    n={150}
-    method="midpoint"
-    average
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise SineSquareMeanMidpoints from NumericalIntegral
+prompt
+  Estimez la valeur moyenne de la fonction $f(x) = \sin(x^2)$ sur l'intervalle $[0, 2 \pi]$ en utilisant les **points milieux** d'une partition de $150$ intervalles.
+f $\sin(x^2)$
+a 0
+b 2 * Math.PI
+n 150
+method 'midpoint'
+average
+solution
+  import numpy as np
 
-        def f(x):
-            return np.sin(x**2)
+  def f(x):
+      return np.sin(x**2)
 
-        x = np.linspace(0, 2 * np.pi, 150 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
-        aire / (2 * np.pi - (0))
-      `,
-    }}
-
-/>
+  x = np.linspace(0, 2 * np.pi, 150 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
+  aire / (2 * np.pi - (0))
+```
 
 </Sequence>
 
@@ -363,64 +407,46 @@ np.sum(v(t_m) * dt)
 ```
 
 <Sequence id="kinematics-example">
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez le déplacement net d'un objet dont la vitesse est donnée par{' '}
-        {tex`v(t) = 3t^2 + 2t + 1`} sur l'intervalle {tex`[0, 5]`} en utilisant les{' '}
-        <strong>bornes droites</strong> (et non pas les points milieux) d'une partition de{' '}
-        {tex`100`} intervalles.
-      </p>
-    }
-    f="3x^2 + 2x + 1"
-    a={0}
-    b={5}
-    n={100}
-    method="right"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return 3*x**2 + 2*x + 1
+```exercise PolynomialRightEnds from NumericalIntegral
+prompt
+  Estimez le déplacement net d'un objet dont la vitesse est donnée par $v(t) = 3t^2 + 2t + 1$ sur l'intervalle $[0, 5]$ en utilisant les **bornes droites** (et non pas les points milieux) d'une partition de $100$ intervalles.
+f $3x^2 + 2x + 1$
+a 0
+b 5
+n 100
+method 'right'
+solution
+  import numpy as np
 
-        x = np.linspace(0, 5, 100 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum(f(x[1:]) * dx)
-        aire
-      `,
-    }}
+  def f(x):
+      return 3*x**2 + 2*x + 1
 
-/>
+  x = np.linspace(0, 5, 100 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum(f(x[1:]) * dx)
+  aire
+```
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez le déplacement net d'un objet dont la vitesse est donnée par {tex`v(t) = \sin t`}{' '}
-        sur l'intervalle {tex`[0, \pi]`} en utilisant les <strong>bornes droites</strong> (et non
-        pas les points milieux) d'une partition de {tex`200`} intervalles.
-      </p>
-    }
-    f="\sin(x)"
-    a={0}
-    b={Math.PI}
-    n={200}
-    method="right"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise SineRightEnds from NumericalIntegral
+prompt
+  Estimez le déplacement net d'un objet dont la vitesse est donnée par $v(t) = \sin t$ sur l'intervalle $[0, \pi]$ en utilisant les **bornes droites** (et non pas les points milieux) d'une partition de $200$ intervalles.
+f $\sin(x)$
+a 0
+b Math.PI
+n 200
+method 'right'
+solution
+  import numpy as np
 
-        def f(x):
-            return np.sin(x)
+  def f(x):
+      return np.sin(x)
 
-        x = np.linspace(0, np.pi, 200 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum(f(x[1:]) * dx)
-        aire
-      `,
-    }}
-
-/>
+  x = np.linspace(0, np.pi, 200 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum(f(x[1:]) * dx)
+  aire
+```
 
 </Sequence>
 
@@ -617,91 +643,67 @@ en employant $100$ sous-intervalles.
 :::
 
 <Sequence id="trapezoid">
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez l'aire sous la courbe de la fonction {tex`f(x) = \sin x`} sur l'intervalle{' '}
-        {tex`[0, \pi]`} en utilisant la <strong>règle des trapèzes</strong> avec une partition de{' '}
-        {tex`50`} intervalles.
-      </p>
-    }
-    f="\sin(x)"
-    a={0}
-    b={Math.PI}
-    n={50}
-    method="trapezoid"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return np.sin(x)
+```exercise SineTrapezoids from NumericalIntegral
+prompt
+  Estimez l'aire sous la courbe de la fonction $f(x) = \sin x$ sur l'intervalle $[0, \pi]$ en utilisant la **règle des trapèzes** avec une partition de $50$ intervalles.
+f $\sin(x)$
+a 0
+b Math.PI
+n 50
+method 'trapezoid'
+solution
+  import numpy as np
 
-        x = np.linspace(0, np.pi, 50 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
-        aire
-      `,
-    }}
+  def f(x):
+      return np.sin(x)
 
-/>
+  x = np.linspace(0, np.pi, 50 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+  aire
+```
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Approximez l'intégrale {tex`\displaystyle \int_{-1}^1 e^{-x^2} \, \mathrm d x`} avec la
-        méthode des trapèzes en utilisant 100 intervalles.
-      </p>
-    }
-    f="\exp(-x^2)"
-    a={-1}
-    b={1}
-    n={100}
-    method="trapezoid"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise GaussianTrapezoids from NumericalIntegral
+prompt
+  Approximez l'intégrale $\displaystyle \int_{-1}^1 e^{-x^2} \, \mathrm d x$ avec la méthode des trapèzes en utilisant 100 intervalles.
+f $\exp(-x^2)$
+a -1
+b 1
+n 100
+method 'trapezoid'
+solution
+  import numpy as np
 
-        def f(x):
-            return np.exp(-x**2)
+  def f(x):
+      return np.exp(-x**2)
 
-        x = np.linspace(-1, 1, 100 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
-        aire
-      `,
-    }}
+  x = np.linspace(-1, 1, 100 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+  aire
+```
 
-/>
+```exercise InverseMeanTrapezoids from NumericalIntegral
+prompt
+  Approximez la valeur moyenne de $\frac 1 x$ sur $[2, 5]$ en utilisant la méthode des trapèzes sur $150$ intervalles.
+f $\frac{1}{x}$
+a 2
+b 5
+n 150
+method 'trapezoid'
+average
+solution
+  import numpy as np
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Approximez la valeur moyenne de {tex`\frac 1 x`} sur {tex`[2, 5]`} en utilisant la méthode
-        des trapèzes sur {tex`150`} intervalles.
-      </p>
-    }
-    f="\frac{1}{x}"
-    a={2}
-    b={5}
-    n={150}
-    method="trapezoid"
-    average
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+  def f(x):
+      return 1 / x
 
-        def f(x):
-            return 1 / x
-
-        x = np.linspace(2, 5, 150 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
-        aire / (5 - (2))
-      `,
-    }}
-
-/>
+  x = np.linspace(2, 5, 150 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
+  aire / (5 - (2))
+```
 
 </Sequence>
 
@@ -807,92 +809,67 @@ Employez $n = 100$ sous-intervalles.
 :::
 
 <Sequence id="simpson">
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez l'aire sous la courbe de la fonction {tex`f(x) = e^{-x^2}`} sur l'intervalle{' '}
-        {tex`[-2, 2]`} en utilisant la <strong>méthode de Simpson</strong> avec une partition de{' '}
-        {tex`200`} intervalles.
-      </p>
-    }
-    f="\exp(-x^2)"
-    a={-2}
-    b={2}
-    n={200}
-    method="simpson"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
 
-        def f(x):
-            return np.exp(-x**2)
+```exercise GaussianSimpson from NumericalIntegral
+prompt
+  Estimez l'aire sous la courbe de la fonction $f(x) = e^{-x^2}$ sur l'intervalle $[-2, 2]$ en utilisant la **méthode de Simpson** avec une partition de $200$ intervalles.
+f $\exp(-x^2)$
+a -2
+b 2
+n 200
+method 'simpson'
+solution
+  import numpy as np
 
-        x = np.linspace(-2, 2, 200 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
-        aire
-      `,
-    }}
+  def f(x):
+      return np.exp(-x**2)
 
-/>
+  x = np.linspace(-2, 2, 200 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+  aire
+```
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Estimez le déplacement net d'un mobile dont la vitesse est donnée par{' '}
-        {tex`v(t) = e^{-t^2} \cos(t^3)`} sur l'intervalle {tex`[0, 3]`} en utilisant la{' '}
-        <strong>méthode de Simpson</strong> avec {tex`180`} intervalles.
-      </p>
-    }
-    f="\exp(-x^2) \cos(x^3)"
-    a={0}
-    b={3}
-    n={180}
-    method="simpson"
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+```exercise VelocitySimpson from NumericalIntegral
+prompt
+  Estimez le déplacement net d'un mobile dont la vitesse est donnée par $v(t) = e^{-t^2} \cos(t^3)$ sur l'intervalle $[0, 3]$ en utilisant la **méthode de Simpson** avec $180$ intervalles.
+f $\exp(-x^2) \cos(x^3)$
+a 0
+b 3
+n 180
+method 'simpson'
+solution
+  import numpy as np
 
-        def f(x):
-            return np.exp(-x**2) * np.cos(x**3)
+  def f(x):
+      return np.exp(-x**2) * np.cos(x**3)
 
-        x = np.linspace(0, 3, 180 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
-        aire
-      `,
-    }}
+  x = np.linspace(0, 3, 180 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+  aire
+```
 
-/>
+```exercise SineSquareMeanSimpson from NumericalIntegral
+prompt
+  Approximez la valeur moyenne de $f(x) = \sin(x^2)$ sur $[0, 4]$ en utilisant la **méthode de Simpson** sur $240$ intervalles.
+f $\sin(x^2)$
+a 0
+b 4
+n 240
+method 'simpson'
+average
+solution
+  import numpy as np
 
-  <NumericalIntegral
-    prompt={
-      <p>
-        Approximez la valeur moyenne de {tex`f(x) = \sin(x^2)`} sur {tex`[0, 4]`} en utilisant la{' '}
-        <strong>méthode de Simpson</strong> sur {tex`240`} intervalles.
-      </p>
-    }
-    f="\sin(x^2)"
-    a={0}
-    b={4}
-    n={240}
-    method="simpson"
-    average
-    solution={{
-      code: dedent /* python */ `
-        import numpy as np
+  def f(x):
+      return np.sin(x**2)
 
-        def f(x):
-            return np.sin(x**2)
-
-        x = np.linspace(0, 4, 240 + 1)
-        dx = x[1] - x[0]
-        aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
-        aire / (4 - (0))
-      `,
-    }}
-
-/>
+  x = np.linspace(0, 4, 240 + 1)
+  dx = x[1] - x[0]
+  aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
+  aire / (4 - (0))
+```
 
 </Sequence>
 
