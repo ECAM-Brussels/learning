@@ -1,7 +1,5 @@
 import { Board } from '@learning/components'
 import { tex } from '@learning/core'
-import { NewtonRaphson } from '@learning/exercises/numerical/NewtonRaphson'
-import { dedent } from 'es-toolkit/string'
 import { createMemo, createSignal, Show } from 'solid-js'
 
 export function NewtonRaphsonAnimation(props: { twoIterations?: boolean }) {
@@ -55,50 +53,3 @@ export function NewtonRaphsonAnimation(props: { twoIterations?: boolean }) {
     </>
   )
 }
-
-export const NewtonRaphsonSqrt3 = () => (
-  <NewtonRaphson
-    prompt={
-      <>
-        <p>
-          Déterminez une racine approchée de {tex`f(x) = x^2 - 3`} en utilisant une approximation de{' '}
-          {tex`f(x)`} par sa tangente en {tex`x_0 = 1.5`}.
-        </p>
-      </>
-    }
-    id="newton-raphson-sqrt3"
-    expr="x^2 - 3"
-    x0={1.5}
-    n={1}
-    solution={{
-      code: dedent /* python */ `
-        def f(x):
-            return x**2 - 3
-
-        x0 = 1.5
-        x0 - f(x0) / f(x0 + epsilon).dual
-      `,
-    }}
-  />
-)
-
-export const NewtonRaphsonSqrt3Twice = () => (
-  <NewtonRaphson
-    id="newton-raphson-sqrt3-2"
-    expr="x^2 - 3"
-    x0={1.5}
-    n={2}
-    loop={false}
-    solution={{
-      code: dedent /* python */ `
-        def f(x):
-            return x**2 - 3
-
-        x0 = 1.5
-        x1 = x0 - f(x0) / f(x0 + epsilon).dual
-        x2 = x1 - f(x1) / f(x1 + epsilon).dual
-        x2
-      `,
-    }}
-  />
-)

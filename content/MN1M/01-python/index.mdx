@@ -15,7 +15,6 @@ import {
   VectorProjection,
 } from './_review.step'
 import { dedent } from 'es-toolkit/string'
-import { BinaryRepresentation, HelloWorld, Input } from './_calculator'
 import { LinearCombination, Norm, VectorProduct } from '@learning/exercises/python/Numpy'
 import { Variables } from '@learning/exercises/python/Variables'
 import {
@@ -25,6 +24,8 @@ import {
   VectorizedSqrt,
   VectorizedTan,
 } from './_numpy'
+import { Print } from '@learning/exercises/python/Print'
+import { BinaryRepresentation, Input } from './_calculator'
 
 # Introduction à Python
 
@@ -38,7 +39,19 @@ pour vérifier vos réponses et _sauvegarder votre progrès_.
 Pour votre premier exercice,
 nous allons commencer par afficher un message à l'écran.
 
-<HelloWorld />
+<Print
+  id="hello-world"
+  message="Vive Python"
+  initialCode={/* python */ `print('Hello world')`}
+  solution={{ code: /* python */ `print('Vive Python')` }}
+  prompt={
+    <p>
+      Modifiez le code pour afficher le message <code>Vive Python</code> à la place de{' '}
+      <code>Hello world</code>. Ensuite, cliquez sur le bouton <strong>Soumettre</strong> pour
+      vérifier votre réponse.
+    </p>
+  }
+/>
 
 :::
 
