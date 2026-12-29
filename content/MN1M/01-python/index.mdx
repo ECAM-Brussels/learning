@@ -17,8 +17,14 @@ import {
 import { dedent } from 'es-toolkit/string'
 import { BinaryRepresentation, HelloWorld, Input } from './_calculator'
 import { LinearCombination, Norm, VectorProduct } from '@learning/exercises/python/Numpy'
-import { Vectorizations } from './_numpy'
 import { Variables } from '@learning/exercises/python/Variables'
+import {
+  VectorizedExp,
+  VectorizedLog,
+  VectorizedSin,
+  VectorizedSqrt,
+  VectorizedTan,
+} from './_numpy'
 
 # Introduction à Python
 
@@ -962,7 +968,13 @@ La différence, dès lors, entre `math.sin` et `np.sin` est que la seconde est *
 Calculer l'image de plusieurs points en une commande
 sera très utile pour tracer les graphes des fonctions.
 
-<Vectorizations />
+<Sequence id="vectorization">
+  <VectorizedSqrt />
+  <VectorizedSin />
+  <VectorizedTan />
+  <VectorizedExp />
+  <VectorizedLog />
+</Sequence>
 
 ### Exemples récapitulatifs
 

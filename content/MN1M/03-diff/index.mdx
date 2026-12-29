@@ -4,11 +4,18 @@ release: 2026-10-16 07:00
 ---
 
 import { tex } from '@learning/core'
-import { Secant, Slope } from './_lines'
-import { Derivatives, SecondDerivatives } from './_derivatives'
 import { dedent } from 'es-toolkit/string'
 import { DifferentialQuotient } from '@learning/exercises/numerical/DifferentialQuotient'
-import { Tangents } from './_differences'
+import {
+  CosineSecondDifference,
+  ExpDifferenceQuotients,
+  ExpSecondDifference,
+  RoundingError,
+  SineDifferenceQuotients,
+  SineSecondDifference,
+} from './_derivatives'
+import { ExpTangent, SineTangent } from './_differences'
+import { CosineSecants, ExpSecant, LineFromSlope, SineSecant, Slope } from './_lines'
 
 # Introduction
 
@@ -154,7 +161,12 @@ se rapproche de la tangente à la fonction.
 
 :::exercise[Sécante à un graphe]
 
-<Secant />
+<Sequence id="secant">
+  <LineFromSlope />
+  <SineSecant />
+  <ExpSecant />
+  <CosineSecants />
+</Sequence>
 
 :::
 
@@ -366,7 +378,10 @@ il se rapproche plus vite de la valeur théorique de la dérivée.
 
 Nous privilégierons dès lors l'emploi du **quotient différentiel central**.
 
-<Tangents />
+<Sequence id="tangents">
+  <SineTangent />
+  <ExpTangent />
+</Sequence>
 
 # Fonctions dérivées
 
@@ -421,7 +436,11 @@ pour {tex`h = 10^{-6}`}, mais complètement fausse pour {tex`h = 10^{-20}`}.
 
 :::
 
-<Derivatives />
+<Sequence id="derivatives">
+  <SineDifferenceQuotients />
+  <ExpDifferenceQuotients />
+  <RoundingError />
+</Sequence>
 
 # Dérivées secondes
 
@@ -539,7 +558,11 @@ Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée p
 
 :::
 
-<SecondDerivatives />
+<Sequence id="second-derivatives">
+  <SineSecondDifference />
+  <CosineSecondDifference />
+  <ExpSecondDifference />
+</Sequence>
 
 # Résumé
 

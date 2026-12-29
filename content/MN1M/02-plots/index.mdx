@@ -3,10 +3,33 @@ title: 'Séance 2: Fonctions et graphiques'
 release: 2026-10-02 07:00
 ---
 
-import { FirstFunctions, Functions, Parameters } from './_functions'
-import { MultiplePlots, PiecewiseLinear, Polynomials, PrettyPlots, Vectorization } from './_plots'
 import { tex } from '@learning/core'
 import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step'
+import {
+  DefineThenCall,
+  DoubleFunction,
+  EquilateralTriangleArea,
+  HelloTwice,
+  PointDistance,
+  ProductFunction,
+  SquarePerimeter,
+  VectorAngle,
+} from './_functions'
+import {
+  CosineWithTitle,
+  CubeWithAxes,
+  CubicPlot,
+  LogPlot,
+  PiecewiseLinear1,
+  PiecewiseLinear2,
+  PiecewiseLinear3,
+  QuadraticPlot,
+  RationalPlot,
+  SineAndTaylor,
+  SqrtPlot,
+  SquareWithAxes,
+  ThreeCurvesWithLegend,
+} from './_plots'
 
 # Fonctions
 
@@ -53,7 +76,10 @@ c'est-à-dire qui commencent par un certain nombre d'espaces.
 La convention est d'utiliser **4 espaces**.
 La première ligne non indentée signale la fin de la fonction.
 
-<FirstFunctions />
+<Sequence id="first-functions">
+  <HelloTwice />
+  <DefineThenCall />
+</Sequence>
 
 ## Paramètres
 
@@ -96,7 +122,10 @@ rectangle(5, 3) # longueur = 5, largeur = 3
 rectangle(2, 4) # longueur = 2, largeur = 4
 ```
 
-<Parameters />
+<Sequence id="parameters">
+  <DoubleFunction />
+  <ProductFunction />
+</Sequence>
 
 ## Retour de valeur
 
@@ -141,7 +170,12 @@ avec les valeurs de `rayon` et de `hauteur` que l'on souhaite.
 
 :::
 
-<Functions />
+<Sequence id="functions">
+  <SquarePerimeter />
+  <EquilateralTriangleArea />
+  <VectorAngle />
+  <PointDistance />
+</Sequence>
 
 # Graphe d'une fonction
 
@@ -183,7 +217,11 @@ En réalité, le graphe est toujours constitué de points reliés par des segmen
 Spécifier les points à tracer un par un peut être fastidieux.
 Nous allons voir que `numpy` permet de fortement accélérer le processus grâce à la _vectorisation_.
 
-<PiecewiseLinear />
+<Sequence id="piecewise-linear">
+  <PiecewiseLinear1 />
+  <PiecewiseLinear2 />
+  <PiecewiseLinear3 />
+</Sequence>
 
 ## _"Multiplication"_ de vecteurs et _"addition scalaire"_
 
@@ -345,7 +383,11 @@ plt.plot(x, f(x))
 
 :::
 
-<Polynomials />
+<Sequence id="polynomials">
+  <QuadraticPlot />
+  <RationalPlot />
+  <CubicPlot />
+</Sequence>
 
 ## Vectorisation
 
@@ -393,7 +435,10 @@ x = np.linspace(0, 10, 100)
 plt.plot(x, np.sqrt(x))
 ```
 
-<Vectorization />
+<Sequence id="vectorization">
+  <LogPlot />
+  <SqrtPlot />
+</Sequence>
 
 ## Personnalisation du graphe
 
@@ -440,7 +485,11 @@ plt.plot(x, np.sin(x), label="f(x) = sin(x)", color="magenta")
 
 :::
 
-<PrettyPlots />
+<Sequence id="pretty-plots">
+  <CubeWithAxes />
+  <SquareWithAxes />
+  <CosineWithTitle />
+</Sequence>
 
 ## Plusieurs courbes
 
@@ -480,7 +529,10 @@ En pratique, une approximation polynomiale telle que $g(x)$ est utilisée pour c
 
 :::
 
-<MultiplePlots />
+<Sequence id="multiple-plots">
+  <ThreeCurvesWithLegend />
+  <SineAndTaylor />
+</Sequence>
 
 ### Dans des graphiques séparés
 
