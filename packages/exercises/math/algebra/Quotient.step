@@ -1,4 +1,3 @@
-import { tex } from '@learning/core'
 
 /**
  * Asks to complete the factoring of a polynomial by one of its factors: the other factor, the quotient.
@@ -37,7 +36,7 @@ step Quotient
       example { expr: $x^2 - 5x + 6$, factor: $x - 2$, attempt: $x + 3$ }
       say
         <p>En développant ce produit, on obtient</p>
-        #(tex.steps(factor.multiply(attempt).expand().steps()))
+        $$#(factor.multiply(attempt).expand().steps())$$
         <p>et non $#expr$.</p>
   migration rename quotient to attempt
 

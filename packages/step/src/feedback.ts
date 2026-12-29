@@ -379,9 +379,25 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * with clauses below it, `mistake from distanceMistakes.lengthsAdded` is one of them, with those clauses added,
    * such as its examples for this step.
    */
+  /** The names after `gives`, each where the file writes it. */
+  const listGiven = (line: Line, written: string | undefined) => {
+    if (written === undefined) return []
+    const at = line.restStart + line.rest.lastIndexOf(written)
+    return [...written.matchAll(/\w+/g)].map((name) => ({ name: name[0], start: at + name.index }))
+  }
+
   const feedbackCase = (line: Line, keywords: string[]) => {
-    // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`.
-    const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
+    // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`;
+    // `gives part` names the values it adds, which its texts and steps read.
+    const named =
+      /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)(?:\s+gives\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?$/.exec(
+        line.rest,
+      )
+    if (!named && /^[\w-]+\s+from\s+[A-Za-z_][\w.]*\s+\S/.test(line.rest))
+      fail(
+        'Name the values the helper gives after `gives`: `mistake trig-sign from diagnosis gives part`',
+        line.restStart,
+      )
     if (named) {
       const [, caseName, helper] = named as unknown as [string, string, string]
       const helperAt = line.restStart + line.rest.lastIndexOf(helper)
@@ -438,7 +454,14 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
             start: line.restStart,
             written: true,
           },
-          { line, name: named[1]!, text: named[2]!, start: helperStart, shared: true },
+          {
+            line,
+            name: named[1]!,
+            text: named[2]!,
+            start: helperStart,
+            shared: true,
+            given: listGiven(line, named[3]),
+          },
           ...defined,
         ]
       : defined

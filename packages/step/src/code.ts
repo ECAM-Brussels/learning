@@ -64,6 +64,8 @@ export type Definition = {
   text: string
   start: number
   shared?: boolean
+  /** The values a shared case gives, `gives part`, each where the file names it. */
+  given?: { name: string; start: number }[]
   /** Code the compiler writes for what starts at `start`, rather than copies from it: a case's `name`. */
   written?: boolean
 }

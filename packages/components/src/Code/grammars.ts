@@ -322,15 +322,17 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
   },
   {
-    // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own;
-    // `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
+    // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own,
+    // and `gives part` the values the helper adds; `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
     match:
-      '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+))?\\s*$',
+      '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+)(?:\\s+(gives)\\s+([\\w\\s,]+?))?)?\\s*$',
     captures: {
       1: { name: 'keyword.control.step' },
       2: { name: 'entity.name.function.step' },
       3: { name: 'keyword.control.step' },
       4: { name: 'entity.name.function.step' },
+      5: { name: 'keyword.control.step' },
+      6: { name: 'variable.other.constant.step' },
     },
   },
   // A Python exercise: its code, its checks, and the mistakes read in its code.

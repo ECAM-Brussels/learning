@@ -269,6 +269,19 @@ elle donne son LaTeX tel quel.
       example { attempt: $\cos(3x)$ }
 ```
 
+Dans un texte, une formule seule sur sa ligne, entre `$$`, qui contient une liste de lignes,
+comme les étapes d'un calcul que donne `steps()`, les montre l'une sous l'autre, alignées sur leurs signes `=`.
+Ce que la formule écrit avant la liste précède sa première ligne, et ce qu'elle écrit après suit la dernière :
+
+```step example
+      say
+        <p>En développant ce produit, on obtient</p>
+        $$#(factor.multiply(attempt).expand().steps())$$
+      say
+        <p>En remplaçant $#variable$ par $#root$, on obtient</p>
+        $$#(attempt.subs({ [variable]: root }).steps()) \neq 0$$
+```
+
 ## Un exercice dans la page
 
 Un exercice que la page pose une seule fois s'écrit dans la page même,
@@ -381,7 +394,10 @@ ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…),
 Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
 `mistake quotient-sign from diagnosis` est `diagnosis('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
 La fonction peut aussi donner des valeurs que ses textes et ses étapes lisent :
-`diagnosis` donne `part`, l'endroit de l'erreur, si bien qu'une erreur écrit `hint Regarde le quotient $#written(part)$.`
+la ligne les nomme après `gives`, pour qu'on sache d'où vient chaque nom.
+`mistake quotient-sign from diagnosis gives part` lit `part`, l'endroit de l'erreur, que `diagnosis` donne,
+si bien qu'elle écrit `hint Regarde le quotient $#part$.`
+TypeScript refuse un nom que la fonction ne donne pas, ou une valeur qu'elle donne et que la ligne tait.
 Un `fragment nom` partage une suite d'étapes entre les cas d'un fichier, écrit après ses exercices :
 il lit les noms de l'exercice qui l'utilise (`use nom`),
 et son nom, survolé, montre ceux qu'il peut lire, avec leur type.

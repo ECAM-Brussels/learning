@@ -32,7 +32,7 @@ step PythagorasSquare
   feedback
     guide calculation
       example { a: $3$, b: $4$, attempt: $49$ }
-      say #(tex.steps([`${missingSide}^2`, withNames(squareFormulas[missing], sides), ...square.steps()]))
+      say $$#([`${missingSide}^2`, withNames(squareFormulas[missing], sides), ...square.steps()])$$
       move on
   migration rename square to attempt
 

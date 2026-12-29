@@ -47,7 +47,7 @@ step AxisLength
 
   feedback
     answer { attempt: expected }
-    exampleData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }
+    exampleData { names: 'AC', P: [$1$, $-2$], Q: [$4$, $-2$] }
 
     mistake added
       description J'ai additionné les #axis.coordinates

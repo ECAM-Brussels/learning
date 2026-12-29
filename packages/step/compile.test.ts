@@ -1455,7 +1455,7 @@ describe('the name a step gives its data', () => {
 })
 
 describe('a mistake a helper makes', () => {
-  test('reads the values its helper adds, in its texts and its steps', () => {
+  test('reads the values its helper adds and the case names, in its texts and its steps', () => {
     const code = compileStep(
       [
         'step S',
@@ -1468,7 +1468,7 @@ describe('a mistake a helper makes', () => {
         '    answer { y: 1 }',
         '    scaffold',
         '      use guide',
-        '    mistake sign from diagnosis',
+        '    mistake sign from diagnosis gives part',
         '      description Le signe',
         "      example { y: '-1' }",
         '      hint Regarde $#part$.',
@@ -1476,9 +1476,26 @@ describe('a mistake a helper makes', () => {
       ].join('\n'),
       'S.step',
     ).code
-    expect(code).toContain("$flatScope($caseValues(diagnosis('sign'), scope), scope)")
+    expect(code).toContain("$flatScope($caseValues(diagnosis('sign'), scope, ['part', ]), scope)")
     expect(code).toContain(
-      "g.withValues((scope) => $caseValues(diagnosis('sign'), scope)).use(guide)",
+      "g.withValues((scope) => $caseValues(diagnosis('sign'), scope, ['part', ])).use(guide)",
+    )
+  })
+
+  test('is told to name what its helper gives after `gives`', () => {
+    const source = [
+      'step S',
+      '  prompt',
+      '    Combien\u202f?',
+      '  grade attempt.isEqual(1)',
+      '  feedback',
+      '    answer { attempt: 1 }',
+      '    mistake sign from diagnosis part',
+      '      description Le signe',
+      '',
+    ]
+    expect(() => compileStep(source.join('\n'), 'S.step')).toThrow(
+      'Name the values the helper gives after `gives`',
     )
   })
 })

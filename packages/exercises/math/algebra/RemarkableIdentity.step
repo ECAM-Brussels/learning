@@ -1,4 +1,4 @@
-import { expr as parse, tex, type Expression } from '@learning/core'
+import { expr as parse, type Expression } from '@learning/core'
 import { Show } from 'solid-js'
 import { IdentityFigure, type IdentityKind } from './IdentityFigure'
 
@@ -50,7 +50,7 @@ step RemarkableIdentity
       example { attemptA: $x$, attemptB: $9$ }
       say
         <p>Avec ces valeurs, on obtient</p>
-        #(tex.steps([inLetters, ...identity.subs({ a: attemptA, b: attemptB }).expand().steps()]))
+        $$#([inLetters, ...identity.subs({ a: attemptA, b: attemptB }).expand().steps()])$$
         <p>et non $#expr$.</p>
 
     explain b-wrong

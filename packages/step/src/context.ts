@@ -226,7 +226,13 @@ export function createContext(
   const sharedValues = (value: Definition) => {
     c.out.emit('$caseValues(')
     raw(value.text, value.start)
-    c.out.emit(`('${value.name}'), scope)`)
+    c.out.emit(`('${value.name}'), scope, [`)
+    for (const given of value.given ?? []) {
+      c.out.emit("'")
+      c.out.emit(given.name, given.start, true)
+      c.out.emit("', ")
+    }
+    c.out.emit('])')
   }
 
   const clause = (line: Line) => clauseText(source, line)

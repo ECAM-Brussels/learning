@@ -74,36 +74,36 @@ step VectorNorm
 
   feedback
     answer { attempt: expected }
-    accept { components: ['3', '4'], attempt: $\sqrt{25}$ }
+    accept { components: [$3$, $4$], attempt: $\sqrt{25}$ }
 
     mistake components-added
       description J'ai additionné les composantes au lieu de leurs carrés
       possible if !givenByPoints
       when gives(attempt, addComponents(components), { except: expected })
-      example { components: ['3', '4'], attempt: $7$ }
+      example { components: [$3$, $4$], attempt: $7$ }
       tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
     mistake from distanceMistakes.lengthsAdded
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: $7$ }
+      example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $7$ }
     mistake from distanceMistakes.negativeSquare
-      example { components: ['-3', '4'], attempt: $\sqrt{7}$ }
+      example { components: [$-3$, $4$], attempt: $\sqrt{7}$ }
     mistake from distanceMistakes.coordinatesAdded
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: $\sqrt{41}$ }
+      example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{41}$ }
     mistake from distanceMistakes.rootForgotten
-      example { components: ['3', '4'], attempt: $25$ }
+      example { components: [$3$, $4$], attempt: $25$ }
     mistake from distanceMistakes.originToB
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: $\sqrt{20}$ }
+      example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{20}$ }
     mistake from distanceMistakes.originToA
       possible if givenByPoints
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: $\sqrt{5}$ }
+      example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{5}$ }
     mistake from distanceMistakes.negativeRoot
-      example { components: ['3', '4'], attempt: $-5$ }
+      example { components: [$3$, $4$], attempt: $-5$ }
 
     guide right-triangle
-      example { components: ['3', '4'], attempt: $6$ }
-      example { A: ['1', '-2'], B: ['4', '2'], attempt: $6$ }
+      example { components: [$3$, $4$], attempt: $6$ }
+      example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $6$ }
       if arrow = arrowToDraw(components, figure)
         say Représentons $\vec v$ dans un repère.
         ask VectorArrow { components: arrow }

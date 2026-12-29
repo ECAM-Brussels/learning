@@ -129,6 +129,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the page's imports, and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
   In its code, as in a `.step` file's, a formula is a value: `attempt.isEqual($\cos(3x)$)`, `example { attempt: $\cos(3x)$ }`.
+  A case a helper makes names what the helper adds, `mistake trig-sign from diagnosis gives part`, which its texts read as `$#part$`;
+  the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.
   That `.step.tsx` beside it is for the editor's TypeScript and ESLint only, and git ignores it:

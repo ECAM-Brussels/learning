@@ -1,4 +1,4 @@
-import { tex, type Expression } from '@learning/core'
+import { type Expression } from '@learning/core'
 
 /**
  * Asks for a factor of the first degree in a variable associated with a root:
@@ -42,7 +42,7 @@ step FactorFromRoot
       example { root: $-1$, variable: 'x', attempt: $2x - 1$ }
       say
         <p>Le facteur associé à la racine $#root$ doit s'annuler en $#variable = #root$. Or, en remplaçant $#variable$ par $#root$ dans $#attempt$, on obtient</p>
-        #(tex.steps(attempt.subs({ [variable]: root }).steps(), '\\neq 0'))
+        $$#(attempt.subs({ [variable]: root }).steps()) \neq 0$$
 
     // 0 has degree -Infinity: the general sentence suits it better.
     guide other-degree

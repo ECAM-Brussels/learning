@@ -1,4 +1,4 @@
-import { tex, type Expression } from '@learning/core'
+import { type Expression } from '@learning/core'
 
 /**
  * Asks for a root of an expression in one variable: any value that makes it 0 is right.
@@ -43,7 +43,7 @@ step Root
       example { expr: $2x^2 - 3x + 1$, attempt: $2$ }
       say
         <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
-        #(tex.steps(expr.subs({ [variable]: attempt }).steps(), '\\neq 0'))
+        $$#(expr.subs({ [variable]: attempt }).steps()) \neq 0$$
       if facts.hint === 'zero'
         say Son terme constant est nul : que vaut-elle en $#variable = 0$ ?
       else if facts.hint === 'divisors'

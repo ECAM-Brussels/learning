@@ -210,6 +210,8 @@ These rules hold whatever the task:
   which editors show after the step's name (`listDefaultClauses`).
   In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);
   feedback with `mistake`s gives the right `answer`, which rules out a mistake that gives it.
+  A case a helper makes names the values it adds, `mistake trig-sign from diagnosis gives part` (`caseValues` checks them),
+  and a calculation shows as a list of lines in a displayed formula, `$$#(f.subs({ x: 2 }).steps()) \neq 0$$`, not `tex.steps`.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
   A `Boundary` says what loads with `loading="Chargement du test"`, beside a spinner, never with bare text,

@@ -52,81 +52,81 @@ step Antiderivative
       example { expr: $3x^2 + 2x$, attempt: $x^3 + x^2$ }
       tell Est-ce l'unique primitive ? Ajoute une constante d'intégration.
 
-    mistake inner-not-divided from diagnosis
-      description J'ai oublié de diviser par la dérivée de l'intérieur de $#written(part)$
+    mistake inner-not-divided from diagnosis gives part
+      description J'ai oublié de diviser par la dérivée de l'intérieur de $#part$
       example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$ }
-      hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
+      hint Dérive ta primitive de $#part$ : que donne l'intérieur ?
       tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
 
-    mistake inner-multiplied from diagnosis
-      description J'ai multiplié par la dérivée de l'intérieur de $#written(part)$ au lieu de diviser
+    mistake inner-multiplied from diagnosis gives part
+      description J'ai multiplié par la dérivée de l'intérieur de $#part$ au lieu de diviser
       example { expr: $\cos(3x)$, attempt: $3\sin(3x) + C$ }
-      hint Dérive ta primitive de $#written(part)$ : que donne l'intérieur ?
+      hint Dérive ta primitive de $#part$ : que donne l'intérieur ?
       tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
       use linearInsideOrCheck
 
-    mistake power-not-divided from diagnosis
-      description J'ai augmenté l'exposant de $#written(part)$ sans diviser par le nouvel exposant
+    mistake power-not-divided from diagnosis gives part
+      description J'ai augmenté l'exposant de $#part$ sans diviser par le nouvel exposant
       example { expr: $x^3$, attempt: $x^4 + C$ }
-      hint Dérive ta primitive de $#written(part)$ : retrouves-tu $#written(part)$ ?
+      hint Dérive ta primitive de $#part$ : retrouves-tu $#part$ ?
       tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
 
-    mistake differentiated from diagnosis
+    mistake differentiated from diagnosis gives part
       description J'ai dérivé au lieu d'intégrer
       example { expr: $x^3$, attempt: $3x^2$ }
-      hint On cherche une fonction dont la dérivée est $#written(part)$ : dérive ta réponse pour le vérifier.
+      hint On cherche une fonction dont la dérivée est $#part$ : dérive ta réponse pour le vérifier.
       tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
 
-    mistake trig-sign from diagnosis
-      description Je me suis trompé·e de signe en intégrant $#written(part)$
+    mistake trig-sign from diagnosis gives part
+      description Je me suis trompé·e de signe en intégrant $#part$
       example { expr: $\sin(3x)$, attempt: $\frac{1}{3}\cos(3x) + C$ }
-      hint Vérifie le signe de ta primitive de $#written(part)$ en la dérivant.
+      hint Vérifie le signe de ta primitive de $#part$ en la dérivant.
       tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
 
-    mistake constant-kept from diagnosis
-      description J'ai gardé la constante $#written(part)$ au lieu de l'intégrer
+    mistake constant-kept from diagnosis gives part
+      description J'ai gardé la constante $#part$ au lieu de l'intégrer
       example { expr: $x + 3$, attempt: $\frac{x^2}{2} + 3$ }
-      hint Quelle fonction a pour dérivée $#written(part)$ ?
+      hint Quelle fonction a pour dérivée $#part$ ?
       tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
 
-    mistake reciprocal-power-as-log from diagnosis
-      description J'ai intégré $#written(part)$ avec un logarithme
+    mistake reciprocal-power-as-log from diagnosis gives part
+      description J'ai intégré $#part$ avec un logarithme
       example { expr: $\frac{1}{x^2}$, attempt: $\ln(x^2)$ }
-      hint Écris $#written(part)$ comme une puissance de $#variable$.
+      hint Écris $#part$ comme une puissance de $#variable$.
       tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
 
-    mistake log-of-denominator from diagnosis
-      description J'ai pris le logarithme du dénominateur de $#written(part)$
+    mistake log-of-denominator from diagnosis gives part
+      description J'ai pris le logarithme du dénominateur de $#part$
       example { expr: $\frac{1}{x^2+1}$, attempt: $\ln(x^2+1)$ }
-      hint Dérive le logarithme que tu as écrit pour $#written(part)$ : retrouves-tu $#written(part)$ ?
+      hint Dérive le logarithme que tu as écrit pour $#part$ : retrouves-tu $#part$ ?
       tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
 
-    mistake product-as-product from diagnosis
-      description J'ai intégré le produit $#written(part)$ facteur par facteur
+    mistake product-as-product from diagnosis gives part
+      description J'ai intégré le produit $#part$ facteur par facteur
       example { expr: $x e^x$, attempt: $\frac{x^2}{2} e^x$ }
-      hint $#written(part)$ est un produit : dérive ta réponse pour la vérifier.
+      hint $#part$ est un produit : dérive ta réponse pour la vérifier.
       tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
 
-    mistake quotient-as-quotient from diagnosis
-      description J'ai divisé les primitives du numérateur et du dénominateur de $#written(part)$
+    mistake quotient-as-quotient from diagnosis gives part
+      description J'ai divisé les primitives du numérateur et du dénominateur de $#part$
       example { expr: $\frac{x^2}{e^x}$, attempt: $\frac{x^3}{3e^x} + C$ }
-      hint $#written(part)$ est un quotient : dérive ta réponse pour la vérifier.
+      hint $#part$ est un quotient : dérive ta réponse pour la vérifier.
       tip La primitive d'un quotient n'est pas le quotient des primitives.
 
-    mistake exponential-as-power from diagnosis
-      description J'ai intégré l'exponentielle $#written(part)$ comme une puissance
+    mistake exponential-as-power from diagnosis gives part
+      description J'ai intégré l'exponentielle $#part$ comme une puissance
       example { expr: $e^x$, attempt: $\frac{e^{x+1}}{x+1}$ }
-      hint Dans $#written(part)$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
+      hint Dans $#part$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
       tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
 
-    mistake exponential-no-log from diagnosis
-      description J'ai intégré $#written(part)$ comme si sa base était $e$
+    mistake exponential-no-log from diagnosis gives part
+      description J'ai intégré $#part$ comme si sa base était $e$
       example { expr: $2^x$, attempt: $2^x + C$ }
-      hint Dérive ta primitive de $#written(part)$ : que donne sa base ?
+      hint Dérive ta primitive de $#part$ : que donne sa base ?
       tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
 
-    mistake coefficient from diagnosis
+    mistake coefficient from diagnosis gives part
       description Je me suis trompé·e d'un facteur constant
       example { expr: $x\cos(x^2)$, attempt: $\sin(x^2) + C$ }
       hint Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
@@ -282,7 +282,7 @@ fragment checkByDifferentiating
 /** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
 fragment linearInsideOrCheck: AntiderivativeAnswer
   if inside = findWrongInside(expr, attempt, variable)
-    ask LinearInside { f: formula(inside), variable }
+    ask LinearInside { f: inside, variable }
   else
     use checkByDifferentiating
 
@@ -292,7 +292,7 @@ fragment linearInsideOrCheck: AntiderivativeAnswer
  */
 fragment eachTerm: FunctionTerms
   each term in terms
-    ask Antiderivative { expr: formula(term), variable }
+    ask Antiderivative { expr: term, variable }
 
 helpers
 
@@ -306,13 +306,10 @@ export type Inputs = { attempt: Expression<'output'> }
 export type AntiderivativeAnswer = Data & Inputs
 
 /** The terms of the function to integrate, and its variable: what `eachTerm` reads. */
-export type FunctionTerms = { terms: Json[]; variable: string }
+export type FunctionTerms = { terms: Expression<'output'>[]; variable: string }
 
-/** A part of the function as an expression, to give to an exercise of the guide. */
-export const formula = (json: Json) => parse({ json })
-
-/** A part of the function written as the student sees it in the question, for what the coach says: `$#written(part)$`. */
-export const written = (part: Json) => parse({ json: part }).asWritten()
+/** A part of the function, written as the student sees it in the question: `\frac{1}{x^2}`, not `x^{-2}`. */
+const asPart = (json: Json) => parse({ json }).asWritten()
 
 /**
  * The number by which the student's antiderivative is off, when that is the mistake:
@@ -366,7 +363,7 @@ export const diagnosis = (code: AntiderivativeMistakeCode) => ({
   when: ({ expr: f, variable, attempt }: Data & Inputs) =>
     diagnose(f, attempt, variable).some((m) => m.code === code),
   /** Where the mistake is, `part`, which its texts and its scaffold read. */
-  values: (scope: Data & Inputs) => ({ part: locateMistake(scope, code) }),
+  values: (scope: Data & Inputs) => ({ part: asPart(locateMistake(scope, code)) }),
 })
 
 /** The inside `ax + b`, such as the `3x` of `\cos(3x)`, of the part the student integrated wrong at such an inside; none otherwise. */
@@ -378,7 +375,7 @@ export function findWrongInside(
   const found = diagnose(f, attempt, variable).find(
     (m) => m.code === 'inner-not-divided' || m.code === 'inner-multiplied',
   )
-  return found && findLinearInside({ json: found.at }, variable) ? found.at : null
+  return found && findLinearInside({ json: found.at }, variable) ? asPart(found.at) : null
 }
 
 /** The terms of the function when it is a sum of functions of the table: `x^2` and `\cos x` for `x^2 + \cos x`; none otherwise. */
@@ -387,7 +384,7 @@ export function listTerms(f: Expression<'output'>, variable: string) {
   return found.rule === 'sum' &&
     found.parts.length > 1 &&
     integrateByTable(f, variable) !== undefined
-    ? found.parts
+    ? found.parts.map(asPart)
     : null
 }
 

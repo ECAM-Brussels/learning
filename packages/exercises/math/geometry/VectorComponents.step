@@ -49,7 +49,7 @@ step VectorFromPoints
 
   feedback
     answer { attemptX: expectedX, attemptY: expectedY }
-    exampleData { A: ['1', '-2'], B: ['4', '2'] }
+    exampleData { A: [$1$, $-2$], B: [$4$, $2$] }
 
     ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
@@ -79,7 +79,7 @@ step VectorFromPoints
       show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
 
     guide end-minus-start
-      example { A: ['a', 'b'], B: ['c', 'd'], attemptX: $1$, attemptY: $1$ }
+      example { A: [$a$, $b$], B: [$c$, $d$], attemptX: $1$, attemptY: $1$ }
       say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
   migration rename x to attemptX, y to attemptY
 
@@ -121,7 +121,7 @@ step VectorArrow
   feedback
     abscissaWrong = attempt[0] !== expected[0]
     ordinateWrong = attempt[1] !== expected[1]
-    exampleData { components: ['-2', '5'] }
+    exampleData { components: [$-2$, $5$] }
 
     guide both-wrong
       when abscissaWrong && ordinateWrong

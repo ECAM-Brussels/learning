@@ -26,3 +26,14 @@ test('tex writes vectors between the parentheses MathNotation asks for, and LaTe
     ),
   )
 })
+
+test('a list of lines in a displayed formula is a calculation, aligned on its equals signs, with what the formula writes around it', async () => {
+  render(() => (
+    <p data-testid="calculation">{tex.display`${expr('2 \\cdot 2 + 1').steps()} \neq 0`}</p>
+  ))
+  await waitFor(() =>
+    expect(screen.getByTestId('calculation').textContent).toBe(
+      '\\begin{aligned} 2 \\cdot 2 + 1 &= 4 + 1 \\\\ &= 5 \\neq 0 \\end{aligned}',
+    ),
+  )
+})

@@ -46,6 +46,21 @@ describe('The colours of a .step file', () => {
     const source = 'step S\n  feedback\n    guide from-roots\n      say Cherchons une racine.\n'
     expect(await listUncoloured(source)).toEqual([])
   })
+
+  test("show what a mistake's helper gives as values it names", async () => {
+    const source = 'step S\n  feedback\n    mistake sign from diagnosis gives part\n'
+    const { tokens } = (await loadHighlighter()).codeToTokens(source, {
+      lang: 'step',
+      theme: 'github-light',
+      includeExplanation: true,
+    })
+    const scopesOf = (text: string) =>
+      tokens[2]!
+        .find((t) => t.content.includes(text))
+        ?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
+    expect(scopesOf('gives')).toContain('keyword.control.step')
+    expect(scopesOf('part')).toContain('variable.other.constant.step')
+  })
 })
 
 describe("The colours of a page's step block", () => {
