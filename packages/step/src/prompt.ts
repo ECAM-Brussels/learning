@@ -12,7 +12,7 @@ function isParagraph(line: string) {
 }
 
 export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
-  const { source, fail, expression, clause } = c
+  const { source, fail, expression, raw, clause } = c
   const { prose, conditional } = proseCompiler
 
   /**
@@ -85,8 +85,10 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
   /**
    * A prop's value as a clause writes it: prose below it, unless it opens an expression there
    * (`choices` then `{` on the next line), `true` when it holds nothing (`math`), or else an expression.
+   * In an exercise's prop, `asTyped`, a formula is its LaTeX as typed, `$\sqrt{67}$`,
+   * which a text prop takes as it is and an `'expr'` field reads.
    */
-  const propValue = (line: Line) => {
+  const propValue = (line: Line, asTyped = false) => {
     const below = line.children[0]
     if (line.rest === '' && below && !/^[[{(]/.test(source.slice(below.start, below.start + 1))) {
       c.out.emit('<>\n')
@@ -94,7 +96,8 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
       c.out.emit('</>')
     } else if (line.rest === '' && !below) c.out.emit('true', line.start)
     else {
-      expression(clause(line).text, clause(line).start)
+      if (asTyped) raw(clause(line).text, clause(line).start)
+      else expression(clause(line).text, clause(line).start)
       // A string keeps its literal type, as `'manual'` for a prop that takes `'automatic' | 'manual'`.
       if (/^(['"])[^'"]*\1$/.test(clause(line).text.trim())) c.out.emit(' as const')
     }

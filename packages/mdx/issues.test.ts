@@ -319,6 +319,28 @@ describe('an exercise block', () => {
   })
 })
 
+describe('a sequence block', () => {
+  test('shows the sequence its id names, as its component', () => {
+    expect(readFence('sequence', 'python-as-calculator', 'Square').step).toEqual({
+      name: 'PythonAsCalculatorSequence',
+      id: 'python-as-calculator',
+      sequence: true,
+    })
+    expect(readFence('sequence', 'IA1M-session-1', 'Square').step?.name).toBe(
+      'IA1MSession1Sequence',
+    )
+  })
+
+  test('is refused without its id, or inside a sequence', () => {
+    expect(messages('```sequence\nSquare\n```\n')).toEqual([
+      'A `sequence` block gives its id after the language, ```` ```sequence python-as-calculator ````, its exercises below from the first column',
+    ])
+    expect(messages('<Sequence id="d">\n\n```sequence e\nSquare\n```\n\n</Sequence>\n')).toEqual([
+      'A `sequence` block is a sequence of its own: write it outside the `<Sequence>`, or its exercises inside it',
+    ])
+  })
+})
+
 test("finds the step block, example or not, around a place of the page, for an editor's help there", () => {
   const page = '# A\n\n```step A\nprompt\n  Combien ?\n```\n\nText\n'
   const block = findStepBlock(page, page.indexOf('prompt'))!

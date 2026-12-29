@@ -16,10 +16,11 @@ export type Line = {
 /**
  * The opening line of a page's `step` block, ```` ```step SineDerivative ````, which names the step its lines make
  * (`readPageSteps`): its `name`, with the step it derives from, ```` ```step Quadruple from Double ````;
- * or of an `exercise` block, ```` ```exercise ZeroToTen from PythonCode ````, an exercise written once with its props.
+ * or of an `exercise` block, ```` ```exercise ZeroToTen from PythonCode ````, an exercise written once with its props;
+ * or of a `sequence` block, ```` ```sequence python-as-calculator ````, its id, its exercises the lines below from the first column.
  */
 export const stepFence =
-  /^(?<fence>`{3,}|~{3,})(?<lang>step|exercise)(?<space>[ \t]+)(?<name>[A-Za-z_]\w*(?:[ \t]+from[ \t]+[A-Za-z_][\w.]*)?)/
+  /^(?<fence>`{3,}|~{3,})(?<lang>step|exercise|sequence)(?<space>[ \t]+)(?<name>[A-Za-z_\d][\w/-]*(?:[ \t]+from[ \t]+[A-Za-z_][\w.]*)?)/
 
 /**
  * The lines of a file, each with those indented below it, blank lines and `//` comments left out.

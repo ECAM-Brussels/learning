@@ -1,3 +1,5 @@
+import { nameSequence } from '@learning/mdx/fence'
+import { providedNames, snippets } from '@learning/mdx/snippets'
 import { findDeclarations } from './code'
 import { type Ask, createContext } from './context'
 import { createDataCompiler } from './data'
@@ -24,6 +26,7 @@ const imports = {
     'choice',
     'createDerivedStep',
     'createStep',
+    'Sequence',
     'data',
     'type DataOf',
     'expr',
@@ -48,7 +51,7 @@ const imported = Object.values(imports).flatMap((names) =>
 )
 
 /** The blocks of a `.step` file that the compiler writes, its other lines being TypeScript as it is. */
-const blocks = new Set(['step', 'fragment', 'exercise', 'text', 'data'])
+const blocks = new Set(['step', 'fragment', 'exercise', 'sequence', 'text', 'data'])
 
 /**
  * Refuses, in a page's `step` block, a clause of its step written below what the block declares,
@@ -111,8 +114,20 @@ export function compileStep(
     ].join('\n'),
   )
   for (const line of lines)
-    if (blocks.has(line.keyword)) known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
+    if (line.keyword === 'sequence') known.add(nameSequence(line.rest))
+    else if (blocks.has(line.keyword)) known.add(/^\w+/.exec(line.rest)?.[0] ?? '')
   for (const name of imported) known.add(name)
+  // A page's blocks have the components the site gives every page, as the page has, unless it imports them:
+  // those with a snippet, written as a tag, `<MultipleChoice …>`, an exercise of a sequence or a base.
+  const provided = new RegExp(stepFence.source, 'm').test(source)
+    ? Object.entries(snippets).filter(
+        ([name]) =>
+          (providedNames as readonly string[]).includes(name) &&
+          !known.has(name) &&
+          new RegExp(`(?:<|^|\\bfrom\\s+)${name}\\b`, 'm').test(source),
+      )
+    : []
+  for (const [name] of provided) known.add(name)
 
   out.emit(
     `// Compiled from ${file} by @learning/step, for editors and ESLint: edit that file.\n` +
@@ -120,6 +135,12 @@ export function compileStep(
         .map(
           ([module, names]) =>
             `import { ${names.map((name) => `${name} as $${name.replace(/^type /, '')}`).join(', ')} } from '${module}'\n`,
+        )
+        .join('') +
+      provided
+        .map(
+          ([name, { module, export: exported }]) =>
+            `import { ${exported === name ? name : `${exported} as ${name}`} } from '${module}'\n`,
         )
         .join(''),
   )
@@ -176,7 +197,15 @@ export function compileStep(
     if (line.keyword === 'step') step(line)
     else if (line.keyword === 'fragment') feedbackCompiler.fragment(line)
     else if (line.keyword === 'exercise') exerciseCompiler.exercise(line)
-    else if (line.keyword !== 'text')
+    else if (line.keyword === 'sequence') {
+      // A sequence saves its answers under an id of its page.
+      if (line.indent !== -1)
+        c.fail(
+          "A sequence is its page's: write it there, as a ```` ```sequence ```` block",
+          line.start,
+        )
+      exerciseCompiler.sequence(line)
+    } else if (line.keyword !== 'text')
       c.out.emit(source.slice(line.start, lastLine(line).end), line.start, true).emit('\n')
   }
   feedbackCompiler.refuseUnused()

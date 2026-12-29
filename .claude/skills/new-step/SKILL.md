@@ -84,7 +84,9 @@ Ask the teacher for whatever the request leaves out.
 Never a function component that takes props and passes them to a step (see `AGENTS.md`):
 a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
 An exercise that appears once is the step itself, with all its props, `id` included:
-in its page, short JSX, or an ` ```exercise Name from Base ` block when its props hold code, checks or prose.
+in its page, short JSX, or an ` ```exercise Name from Base ` block when its props hold code, checks or prose,
+and, in a sequence, an exercise of its ` ```sequence ` block, `Calculator` and its props indented below
+(`content/doc/step-files/index.mdx`, "Une séquence dans la page").
 A step of its own that only one page asks may be a ` ```step Name ` block of that page, where it shows (section 5).
 
 ## 3. Choose where it goes

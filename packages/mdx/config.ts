@@ -64,7 +64,12 @@ const code = defineMdastPlugin({
     if (fence.playground) return jsx('Playground', { code: node.value })
     // The page imports it from its own blocks (`writeStepImport`).
     // In a sequence, it saves its answers under the sequence's id, by position, which an id of its own would override.
-    if (fence.step) return jsx(fence.step.name, inSequence(node, ctx) ? {} : { id: fence.step.id })
+    // A `sequence` block's component gives the sequence its id itself.
+    if (fence.step)
+      return jsx(
+        fence.step.name,
+        fence.step.sequence || inSequence(node, ctx) ? {} : { id: fence.step.id },
+      )
     return jsx('Highlight', {
       lang: node.lang === 'mdx' ? 'jsx' : node.lang,
       code: node.value,

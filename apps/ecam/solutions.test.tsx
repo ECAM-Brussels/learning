@@ -40,7 +40,7 @@ function writesSolutions(file: string) {
     return (
       jsx.includes('solution=') ||
       listStepFences(text).some(({ codeStart, codeEnd }) =>
-        /^solution\b/m.test(text.slice(codeStart, codeEnd)),
+        /^\s*solution\b/m.test(text.slice(codeStart, codeEnd)),
       )
     )
   })

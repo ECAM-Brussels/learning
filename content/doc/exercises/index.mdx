@@ -103,21 +103,30 @@ et avec les $a$ et $b$ de l'étudiant·e quand sa réponse est juste.
 
 ## Les séquences
 
-Une séquence regroupe des exercices, avec une pagination et une barre de progression :
+Une séquence regroupe des exercices, avec une pagination et une barre de progression.
+Elle s'écrit dans un bloc `sequence`, son `id` après le mot `sequence`,
+chaque exercice au début d'une ligne, ses attributs en retrait en dessous :
 
-```mdx
+````mdx
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 
-<Sequence id="factorisation">
-  <Factor expr="x^2 - 5x + 6" />
-  <Factor expr="x^2 - 9" />
-  <Factor expr="2x^2 + 4x + 2" />
-</Sequence>
+```sequence factorisation
+Factor
+  expr $x^2 - 5x + 6$
+
+Factor
+  expr $x^2 - 9$
+
+Factor
+  expr $2x^2 + 4x + 2$
 ```
+````
 
 <Demo.Factorisation />
 
 Les réponses sont sauvegardées par séquence et par position dans la séquence.
+[Écrire un exercice en fichier `.step`](/doc/step-files#une-séquence-dans-la-page) détaille ce bloc,
+où un exercice Python s'écrit tel quel.
 Une page écrit `Sequence` sans l'importer,
 comme les composants que tous les cours emploient :
 `MultipleChoice`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
@@ -186,11 +195,14 @@ une explication, ou un exercice qui va plus loin.
 
 ## Les options
 
-L'attribut `options` règle le comportement d'un exercice ou d'une séquence :
+L'attribut `options` règle le comportement d'un exercice,
+et la clause `options`, avant son premier exercice, celui d'une séquence :
 
-```mdx
-<Sequence id="factorisation" options={{ allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }}>
+````mdx
+```sequence factorisation
+options { allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }
 ```
+````
 
 | Option               | Effet                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------- |
@@ -307,32 +319,32 @@ La page montre ce que vous choisissez :
 ses séquences, les exercices qu'elles posent, dans leur ordre, et leurs données quand elles s'écrivent simplement.
 Vous les lisez et les changez dans la page elle-même :
 
-```mdx
-<Sequence id="factorisation">
-  <Factor expr="x^2 - 5x + 6" />
-  <Factor expr="x^2 - 9" />
-</Sequence>
-```
+````mdx
+```sequence factorisation
+Factor
+  expr $x^2 - 5x + 6$
 
-Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit dans un bloc `exercise`,
-nommé d'après ce qu'il demande ([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
+Factor
+  expr $x^2 - 9$
+```
+````
+
+Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit de même,
+nommé d'après ce qu'il demande, dans sa séquence ou, hors d'une séquence, dans un bloc `exercise` ([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
 son énoncé en Markdown, ses vérifications en mots et sa solution en Python tel quel.
 
 ````mdx
 import { Variables } from '@learning/exercises/python/Variables'
 
-<Sequence id="variables">
-
-```exercise SquareArea from Variables
-vars { c: 5 }
-answer 25
-calculate <>l'aire du carré de côté <code>c</code></>
-solution
-  c = 5
-  c**2
+```sequence variables
+SquareArea from Variables
+  vars { c: 5 }
+  answer 25
+  calculate <>l'aire du carré de côté <code>c</code></>
+  solution
+    c = 5
+    c**2
 ```
-
-</Sequence>
 ````
 
 Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,

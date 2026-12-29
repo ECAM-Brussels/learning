@@ -1,6 +1,6 @@
 import { skills, type SkillId } from '@learning/skills'
 import { directives } from './directives.ts'
-import { findCodeSpans, findFencedBlocks } from './fence.ts'
+import { findCodeSpans, findFencedBlocks, listStepFences } from './fence.ts'
 import { providedNames, snippets, type Snippet } from './snippets.ts'
 
 /**
@@ -173,6 +173,25 @@ function* findTags(text: string) {
 }
 
 /**
+ * Each component tag of the prose, `<Factor …>`, and each `sequence` block, as a `Sequence` whose `id` follows its language.
+ */
+function* findExercises(source: string, text: string) {
+  yield* findTags(text)
+  for (const fence of listStepFences(source)) {
+    if (!fence.sequence) continue
+    const opening = source.slice(fence.start, fence.codeStart)
+    const start =
+      fence.start + opening.indexOf(fence.id, opening.indexOf('sequence') + 'sequence'.length)
+    yield {
+      name: 'Sequence',
+      start: fence.start,
+      end: fence.end,
+      id: { value: fence.id, start, end: start + fence.id.length },
+    }
+  }
+}
+
+/**
  * What is wrong in a page that its compiler lets through:
  * a skill that `packages/skills` doesn't define, and two exercises of one page with the same `id`,
  * which would share their answers.
@@ -191,7 +210,8 @@ export function diagnose(source: string): Diagnostic[] {
     })
   }
   const ids = new Map<string, number>()
-  for (const tag of findTags(text)) {
+  const exercises = [...findExercises(source, text)].toSorted((a, b) => a.start - b.start)
+  for (const tag of exercises) {
     if (!tag.id || notAnswers.has(tag.name)) continue
     const first = ids.get(tag.id.value)
     if (first === undefined) {
@@ -256,7 +276,7 @@ export function outline(source: string): PageSymbol[] {
       open.splice(index)
     }
   }
-  for (const tag of findTags(text)) {
+  for (const tag of findExercises(source, text)) {
     if (!tag.id || notAnswers.has(tag.name)) continue
     flat.push({
       name: `${tag.name} #${tag.id.value}`,

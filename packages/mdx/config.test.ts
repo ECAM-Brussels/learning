@@ -96,6 +96,14 @@ describe('what a teacher writes becomes', () => {
     })
   })
 
+  test('a sequence for a sequence block, which gives the sequence its id itself', () => {
+    const blocks = { ...components, CalculsSequence: named('CalculsSequence') }
+    const shown = (source: string) => compile(source, blocks).tree
+    expect(shown('```sequence calculs\nCalculator\n  prompt $1+1$\n```')).toEqual({
+      type: 'CalculsSequence',
+    })
+  })
+
   test('a playground for an MDX block marked playground, whose page shows beside it', () => {
     expect(page('```mdx playground\n# Titre\n```')).toEqual({
       type: 'Playground',

@@ -1,3 +1,4 @@
+import { nameSequence } from '@learning/mdx/fence'
 import { readDefinition, skillId, splitTopLevel } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
@@ -560,16 +561,57 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         block.restStart,
       )
     const [, name, base] = match as unknown as [string, string, string]
-    c.block.unscoped = true
     // A page's `exercise` block takes the id the page gives it (`readFence`), unless it names its own.
     const fenced = block.indent === -1 && !block.children.some((line) => line.keyword === 'id')
+    component(block, block.children, name, base, block.restStart + block.rest.lastIndexOf(base), {
+      exported: true,
+      fenced,
+    })
+  }
+
+  /**
+   * A prop named as a clause of Python exercises, `prop check`, as the clause of that name that gives it:
+   * `check` alone would start a check.
+   */
+  const namedProp = (line: Line): Line => {
+    if (line.keyword !== 'prop') return line
+    const match = /^([A-Za-z_]\w*)(\s*)/.exec(line.rest)
+    if (!match) fail('Write the name of the prop, `prop check`, then its value', line.restStart)
+    const [whole, prop] = match as unknown as [string, string]
+    return {
+      ...line,
+      keyword: prop,
+      rest: line.rest.slice(whole.length),
+      start: line.restStart,
+      restStart: line.restStart + whole.length,
+    }
+  }
+
+  /**
+   * The component of an exercise, `name`, that gives the step `base` with the props its clauses write,
+   * at `baseAt` in the source: `fenced`, it takes the id its page gives it.
+   */
+  const component = (
+    at: Line,
+    clauses: Line[],
+    name: string,
+    base: string,
+    baseAt: number,
+    { exported, fenced }: { exported: boolean; fenced: boolean },
+  ) => {
+    c.block.unscoped = true
     c.out.emit(
-      fenced
-        ? `export const ${name} = (props: { id?: string }) => {\n`
-        : `export const ${name} = () => {\n`,
-      block.start,
+      `${exported ? 'export ' : ''}const ${name} = ${fenced ? '(props: { id?: string })' : '()'} => {\n`,
+      at.start,
     )
-    const definitions = block.children.flatMap((line) => readDefinition(source, line) ?? [])
+    const named = new Set<Line>()
+    const lines = clauses.map((line) => {
+      const prop = namedProp(line)
+      if (prop !== line) named.add(prop)
+      return prop
+    })
+    const isClause = (line: Line) => pythonKeywords.has(line.keyword) && !named.has(line)
+    const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     for (const value of definitions) {
       c.out.emit('const ', value.line.start)
       valueName(value).emit(' = ')
@@ -578,15 +620,15 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
     }
     c.out
       .emit('return (\n<')
-      .emit(base, block.restStart + block.rest.lastIndexOf(base), true)
+      .emit(base, baseAt, true)
       .emit(fenced ? '\nid={props.id}\n' : '\n')
     const prop: Prop = (prop, line, value) => {
       c.out.emit(prop, line.start, prop === line.keyword).emit('={')
       value()
       c.out.emit('}\n')
     }
-    const props = block.children.filter((line) => !definitions.some((d) => d.line === line))
-    for (const line of props.filter((l) => !pythonKeywords.has(l.keyword))) {
+    const props = lines.filter((line) => !definitions.some((d) => d.line === line))
+    for (const line of props.filter((l) => !isClause(l))) {
       if (line.keyword === 'id' || line.keyword === 'skill') {
         if (!skillId.test(line.rest))
           fail(
@@ -594,18 +636,89 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
             line.restStart,
           )
         prop(line.keyword, line, () => c.out.emit(JSON.stringify(line.rest), line.restStart))
-      } else prop(line.keyword, line, () => propValue(line))
+      } else prop(line.keyword, line, () => propValue(line, true))
     }
-    pythonProps(
-      props.filter((l) => pythonKeywords.has(l.keyword)),
-      prop,
-      true,
-    )
+    pythonProps(props.filter(isClause), prop, true)
     c.out.emit('/>\n)\n}\n')
     c.block.unscoped = false
   }
 
-  return { exercise, pythonProps }
+  /**
+   * A page's sequence, ```` ```sequence python-as-calculator ````, as the component its page shows (`nameSequence`):
+   * its `options`, then its exercises in order, each from the first column,
+   * the step it is and its props below it, `Calculator`, or with a name, `LargePlusSmall from Calculator`,
+   * or an exercise the page imports, `Square`, alone on its line.
+   * Its exercises save their answers under its id, by position.
+   */
+  const sequence = (block: Line) => {
+    const id = block.rest
+    const name = nameSequence(id)
+    const options = block.children.filter((line) => /^[a-z]/.test(line.keyword))
+    const entries = block.children.filter((line) => !options.includes(line))
+    for (const line of options) {
+      if (line.keyword !== 'options')
+        fail(
+          `A sequence takes \`options\` and its exercises, each from the step it is, \`Calculator\`: not \`${line.keyword}\``,
+          line.start,
+        )
+      if (entries[0] && entries[0].start < line.start)
+        fail('Write the options of the sequence above its first exercise', line.start)
+    }
+    if (entries.length === 0)
+      fail(
+        'Write the exercises of the sequence below it, each from the first column, `Calculator` and its props indented below',
+        block.start,
+      )
+    const shown = entries.map((entry, index) => {
+      const named = /^from\s+([A-Z][\w.]*)$/.exec(entry.rest)
+      if (!/^[A-Z][\w.]*$/.test(entry.keyword) || (entry.rest !== '' && !named))
+        fail(
+          'Write each exercise of the sequence as the step it is, `Calculator`, or with a name, `LargePlusSmall from Calculator`, its props indented below',
+          entry.start,
+        )
+      // An exercise the page imports, `Square`, is shown as it is.
+      if (!named && entry.children.length === 0) return { tag: entry.keyword, at: entry.start }
+      const own = entry.children.find((line) => line.keyword === 'id')
+      if (own)
+        fail(
+          "A sequence saves the answers of its exercises under its own id, by position: remove the exercise's",
+          own.start,
+        )
+      const entryName = named ? entry.keyword : `$${name}${index + 1}`
+      if (named) declare(entryName, entry.start)
+      c.startBlock()
+      component(
+        entry,
+        entry.children,
+        entryName,
+        named ? named[1]! : entry.keyword,
+        named ? entry.restStart + entry.rest.lastIndexOf(named[1]!) : entry.start,
+        { exported: false, fenced: false },
+      )
+      return { tag: entryName, at: named ? entry.start : undefined }
+    })
+    c.startBlock()
+    c.block.unscoped = true
+    c.out
+      .emit(`export const ${name} = () => (\n<$Sequence id=`, block.start)
+      .emit(JSON.stringify(id), block.restStart)
+    for (const line of options) {
+      c.out.emit(' options={', line.start)
+      propValue(line)
+      c.out.emit('}')
+    }
+    c.out.emit('>\n')
+    for (const { tag, at } of shown) {
+      c.out.emit('<')
+      if (at === undefined) c.out.emit(tag)
+      else c.out.emit(tag, at, true)
+      c.out.emit(' />\n')
+    }
+    c.out.emit('</$Sequence>\n)\n')
+    c.block.unscoped = false
+  }
+
+  return { exercise, sequence, pythonProps }
 }
 
 export type ExerciseCompiler = ReturnType<typeof createExerciseCompiler>

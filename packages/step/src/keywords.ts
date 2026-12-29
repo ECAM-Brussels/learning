@@ -420,6 +420,23 @@ export const keywords: Keyword[] = [
     },
   },
   {
+    name: 'options',
+    in: ['sequence'],
+    example: 'sequence',
+    summary: `\`options\`, above the first exercise of a page's sequence, sets how all its exercises behave: for example, \`options { allowResubmissions: false }\` lets the student answer each only once.`,
+    compiled: {
+      source: `options { allowResubmissions: false }`,
+      code: `<$Sequence id="python-as-calculator" options={{ allowResubmissions: false }}>`,
+    },
+  },
+  {
+    name: 'prop',
+    in: ['exercise'],
+    example: 'sequence',
+    summary: `\`prop\` is followed by the name of a value the exercise takes that is also the name of a clause of Python exercises, such as \`check\`, then its value: for example, \`prop check\` gives the value \`check\`, where \`check\` alone would start a check of the code.`,
+    compiled: { source: `prop check`, code: `check={true}` },
+  },
+  {
     name: 'id',
     in: ['exercise'],
     example: 'python',
@@ -567,6 +584,10 @@ function resolveParent(parents: string[]) {
   return chains.includes(block) ? block : parents.at(-1)!
 }
 
+/** The block a line opens: an exercise of a page's sequence, `Calculator`, is an `exercise`. */
+const findBlock = (parents: string[], line: Line) =>
+  parents.at(-1) === 'sequence' && /^[A-Z]/.test(line.keyword) ? 'exercise' : line.keyword
+
 /** The block a line is written in: its parent's keyword, or `top`. */
 function findParents(
   lines: Line[],
@@ -577,7 +598,7 @@ function findParents(
     const end = line.children.length > 0 ? findLastEnd(line) : line.end
     if (offset < line.start || offset > end) continue
     if (offset <= line.end) return [line, resolveParent(parents)]
-    return findParents(line.children, offset, [...parents, line.keyword])
+    return findParents(line.children, offset, [...parents, findBlock(parents, line)])
   }
   return undefined
 }
@@ -654,7 +675,7 @@ export function listKeywords(source: string, offset: number) {
   for (;;) {
     const last = level.at(-1)
     if (!last || last.indent >= indent) break
-    parents = [...parents, last.keyword]
+    parents = [...parents, findBlock(parents, last)]
     level = last.children
   }
   const parent = resolveParent(parents)
@@ -663,7 +684,9 @@ export function listKeywords(source: string, offset: number) {
     (k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name),
   )
   // In a page's block, a line from the first column is a clause of its step, or declares what the step uses.
-  if (indent > 0 || !before.some((line) => line.indent === -1)) return offered
+  // A sequence's lines from the first column are its options and its exercises.
+  if (indent > 0 || parent === 'sequence' || !before.some((line) => line.indent === -1))
+    return offered
   const declarations = keywords.filter(
     (k, i) =>
       k.in.includes('top') &&

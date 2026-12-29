@@ -13,7 +13,7 @@ const jsLangs: Record<string, string> = {
  * `run` is the word that makes a Python block run; a JavaScript block runs with `framework`.
  */
 const options: Record<
-  'python' | 'js' | 'mdx' | 'step' | 'exercise',
+  'python' | 'js' | 'mdx' | 'step' | 'exercise' | 'sequence',
   Record<string, true | string>
 > = {
   python: { run: true, math: true, highlight: '', manual: true, side: true },
@@ -24,15 +24,35 @@ const options: Record<
   step: { example: true, id: '' },
   // An exercise written once with its props, ```` ```exercise ZeroToTen from PythonCode ````, shown where the block is.
   exercise: { id: '' },
+  // A sequence, ```` ```sequence python-as-calculator ````, its id after the language, and its exercises below.
+  sequence: {},
 }
+
+/**
+ * The component a page's `sequence` block compiles to, named after its id (`python-as-calculator`, `PythonAsCalculatorSequence`):
+ * the page imports it from itself, as it does its `exercise` blocks.
+ */
+export const nameSequence = (id: string) =>
+  id
+    .split(/[^A-Za-z\d]+/)
+    .filter(Boolean)
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join('')
+    .replace(/^(?=\d)/, 'S') + 'Sequence'
+
+/** A sequence's id, as its `sequence` block writes it after the language. */
+export const sequenceId = /^\s*([A-Za-z\d][\w/-]*)(?=\s|$)/
 
 type Fence = {
   /** Whether the block is an editor that runs, rather than highlighted code. */
   runs: boolean
   /** Whether the block, in MDX, is a playground: an editor beside the page it writes. */
   playground?: boolean
-  /** The exercise a `step` or `exercise` block shows, and the id its answers are saved under. */
-  step?: { name: string; id: string }
+  /**
+   * The exercise a `step`, `exercise` or `sequence` block shows, and the id its answers are saved under:
+   * a sequence's own, which its exercises are saved under by position.
+   */
+  step?: { name: string; id: string; sequence?: true }
   /** The props of `Code`, for a block that runs. */
   props: Record<string, unknown>
   /** What is wrong with its options, which the pipeline leaves out and `issues.ts` reports. */
@@ -56,7 +76,9 @@ export function readFence(
       ? /^\s*([A-Z]\w*)(?:\s+from\s+[A-Z]\w*)?(?=\s|$)/.exec(meta ?? '')
       : lang === 'exercise'
         ? /^\s*([A-Z]\w*)\s+from\s+[A-Z][\w.]*(?=\s|$)/.exec(meta ?? '')
-        : null
+        : lang === 'sequence'
+          ? sequenceId.exec(meta ?? '')
+          : null
   // An exercise's name without its step, which the issue below reports, is no option either.
   const unnamed = lang === 'exercise' && !named ? /^\s*[A-Z]\w*(?=\s|$)/.exec(meta ?? '') : null
   const source = (meta ?? '').slice((named ?? unnamed)?.[0].length ?? 0)
@@ -77,7 +99,7 @@ export function readFence(
   const kind =
     lang === 'python'
       ? 'python'
-      : lang === 'mdx' || lang === 'step' || lang === 'exercise'
+      : lang === 'mdx' || lang === 'step' || lang === 'exercise' || lang === 'sequence'
         ? lang
         : lang && lang in jsLangs
           ? 'js'
@@ -147,6 +169,19 @@ export function readFence(
       )
     const id = text('id') ?? name?.replaceAll(/(?<=[a-z\d])(?=[A-Z])/g, '-').toLowerCase()
     return { runs: false, ...(name ? { step: { name, id: id! } } : {}), props: {}, issues }
+  }
+  if (kind === 'sequence') {
+    const id = named?.[1]
+    if (!id)
+      issues.push(
+        'A `sequence` block gives its id after the language, ```` ```sequence python-as-calculator ````, its exercises below from the first column',
+      )
+    return {
+      runs: false,
+      ...(id ? { step: { name: nameSequence(id), id, sequence: true as const } } : {}),
+      props: {},
+      issues,
+    }
   }
   if (kind && kind !== 'mdx' && !runs) {
     const needs = kind === 'python' ? '`run`' : '`framework="…"`'
@@ -294,7 +329,7 @@ export function listStepBlocks(source: string) {
   return findFencedBlocks(source).flatMap(({ start, end }) => {
     const newline = source.indexOf('\n', start)
     const opening = source.slice(start, newline === -1 || newline > end ? end : newline)
-    const match = /^([ \t]*)(`{3,}|~{3,})(step|exercise)(?:[ \t]+(.*))?$/.exec(opening)
+    const match = /^([ \t]*)(`{3,}|~{3,})(step|exercise|sequence)(?:[ \t]+(.*))?$/.exec(opening)
     if (!match) return []
     const codeStart = Math.min(start + opening.length + 1, end)
     const lastLine = source.lastIndexOf('\n', end - 1)
@@ -305,7 +340,7 @@ export function listStepBlocks(source: string) {
         .trim()
         .startsWith(match[2]!)
     const codeEnd = closed ? lastLine : end
-    const lang = match[3] as 'step' | 'exercise'
+    const lang = match[3] as 'step' | 'exercise' | 'sequence'
     return [{ lang, meta: match[4], start, end, codeStart, codeEnd, nested: match[1] !== '' }]
   })
 }

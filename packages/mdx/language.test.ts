@@ -67,6 +67,14 @@ describe('problems in a page', () => {
     expect(source.slice(problem!.start, problem!.end)).toBe('f')
   })
 
+  test('a sequence block whose id another exercise of the page has', () => {
+    const source = '<Factor id="calculs" />\n\n```sequence calculs\nSquare\n```\n'
+    const [problem] = diagnose(source)
+    expect(problem?.message).toContain('ligne 1')
+    expect(source.slice(problem!.start, problem!.end)).toBe('calculs')
+    expect(problem!.start).toBeGreaterThan(source.indexOf('```'))
+  })
+
   test('not in code blocks or inline code, nor the same GeoGebra applet twice', () => {
     const source = [
       '<Factor id="f" />',

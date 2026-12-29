@@ -34,7 +34,12 @@ export function syntaxIssues(tree: Node): Issue[] {
           node,
         )
       // A sequence saves its exercises' answers under its own id, by position.
-      if (fence.step && inSequence && /(?:^|\s)id=/.test(node.meta ?? ''))
+      if (fence.step?.sequence && inSequence)
+        report(
+          'A `sequence` block is a sequence of its own: write it outside the `<Sequence>`, or its exercises inside it',
+          node,
+        )
+      else if (fence.step && inSequence && /(?:^|\s)id=/.test(node.meta ?? ''))
         report(
           "A sequence saves the answers of its exercises under its own `id`, by position: remove the block's",
           node,
