@@ -127,10 +127,10 @@ describe('feedback', () => {
             },
             {
               name: 'late',
-              // @ts-expect-error -- `when` starts the chain.
               steps: (b) =>
                 b
                   .say(() => null)
+                  // @ts-expect-error -- `when` starts the chain.
                   .when('reducible')
                   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- the refused `when` leaves no type to read.
                   .again(),

@@ -250,7 +250,7 @@ type BranchChain<Scope, DataInput, Ex = never> = Chain<Scope, DataInput, Ex> & {
 type Text<Scope> = string | ((scope: Scope) => JSX.Element)
 
 /** The branches the answer before this one took, from the outermost, and whether it closed with `mistake`. */
-export type Previous = {
+type Previous = {
   readonly cases: readonly string[]
   readonly mistake: boolean
   /** Whether the answer before took the branch named `name`: `previous is ratio` in a `.step` file. */
@@ -262,7 +262,7 @@ export type Previous = {
  * such as where it was made (`part`): `undefined` when it comes from none.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Each mistake adds values of its own, which no one type names.
-export type FoundMistake = { readonly name: string; readonly [value: string]: any }
+type FoundMistake = { readonly name: string; readonly [value: string]: any }
 
 /** What a feedback adds to the step's scope: the answer before this one, and the mistake this one comes from. */
 type History = { previous: Previous; mistake: FoundMistake | undefined }
@@ -458,7 +458,7 @@ const listMistakes = (ops: readonly Op[]) =>
 const writeNote = (cases: readonly string[], closing: Closing) => `${cases.join(',')}|${closing}`
 
 /** The answer before this one as `previous` reads it, from its note: none, or one of another feedback, takes no branch. */
-export function readPrevious(note: string | undefined): Previous {
+function readPrevious(note: string | undefined): Previous {
   const [cases = '', closing] = (note ?? '').split('|')
   const names = closing === undefined || cases === '' ? [] : cases.split(',')
   return {
