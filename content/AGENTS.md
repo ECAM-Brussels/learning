@@ -11,7 +11,7 @@ A page shows what the teacher chooses, and its `_` files how it is built:
   A sequence is a ` ```sequence python-as-calculator ` block (`content/doc/step-files/index.mdx`, "Une séquence dans la page"),
   never a directive: its `options`, then each exercise from the first column, the step it is and its props indented below,
   `Calculator`, or `LargePlusSmall from Calculator` when a name says more than its props, or alone, `Square`, for one the page imports.
-  A sequence that draws its exercises (`next`) stays JSX, `<Sequence id="…">`, as do the older pages' until they change.
+  A sequence that draws its exercises (`next`) stays JSX, `<Sequence id="…">`.
   A block's step comes from the page's imports, as `PythonCode` does, or from the steps every page has, as `MultipleChoice`.
   In an exercise's prop, a formula is its LaTeX as typed, `prompt $\sqrt{67}$`, which a text prop takes and an `'expr'` field reads;
   a prop named as a clause of Python exercises is written `prop check`.
