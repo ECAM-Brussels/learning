@@ -106,7 +106,6 @@ et avec les $a$ et $b$ de l'étudiant·e quand sa réponse est juste.
 Une séquence regroupe des exercices, avec une pagination et une barre de progression :
 
 ```mdx
-import { Sequence } from '@learning/core'
 import { Factor } from '@learning/exercises/math/algebra/Factor'
 
 <Sequence id="factorisation">
@@ -119,6 +118,11 @@ import { Factor } from '@learning/exercises/math/algebra/Factor'
 <Demo.Factorisation />
 
 Les réponses sont sauvegardées par séquence et par position dans la séquence.
+Une page écrit `Sequence` sans l'importer,
+comme les composants que tous les cours emploient :
+`MultipleChoice`, `PythonCode`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
+Les autres, comme `Factor`, s'importent en tête de la page,
+où l'éditeur replie les imports.
 
 :::info[Une fois les exercices utilisés par les étudiant·es]
 Ne changez plus l'`id` d'une séquence,
@@ -301,29 +305,59 @@ qui doit rester ouvert jusqu'à la fin de l'aperçu.
 
 ## Ranger les exercices d'une page
 
-Un exercice sur une ligne a sa place dans la page `.mdx`.
-Dès qu'une séquence devient longue,
-rangez-la dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
-comme `limits/_factorisation.tsx` pour la page `limits/index.mdx`,
-où l'éditeur détecte mieux les erreurs :
+La page montre ce que vous choisissez :
+ses séquences, les exercices qu'elles posent, dans leur ordre, et leurs données quand elles s'écrivent simplement.
+Vous les lisez et les changez dans la page elle-même :
+
+```mdx
+<Sequence id="factorisation">
+  <Factor expr="x^2 - 5x + 6" />
+  <Factor expr="x^2 - 9" />
+</Sequence>
+```
+
+Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
+comme `python/_variables.tsx` pour la page `python/index.mdx` :
+un exercice créé avec `createStep`, une figure, des tests,
+et un exercice dont les données contiennent du code,
+comme la solution d'un exercice Python ou un énoncé de plusieurs paragraphes.
+Chacun y devient un composant sans props,
+nommé d'après ce qu'il demande :
 
 ```tsx
-// limits/_factorisation.tsx
-import { Sequence } from '@learning/core'
-import { Factor } from '@learning/exercises/math/algebra/Factor'
+// python/_variables.tsx
+import { Variables } from '@learning/exercises/python/Variables'
+import { dedent } from 'es-toolkit/string'
 
-export const Factorisation = () => (
-  <Sequence id="factorisation">
-    <Factor expr="x^2 - 5x + 6" />
-    <Factor expr="x^2 - 9" />
-  </Sequence>
+export const SquareArea = () => (
+  <Variables
+    vars={{ c: 5 }}
+    answer={25}
+    calculate={
+      <>
+        l'aire du carré de côté <code>c</code>
+      </>
+    }
+    solution={{
+      code: dedent /* python */ `
+        c = 5
+        c**2
+      `,
+    }}
+  />
 )
 ```
 
-La page l'importe alors en une ligne :
+La séquence de la page le pose alors par son nom,
+à sa place parmi les autres :
 
 ```mdx
-import { Factorisation } from './_factorisation'
+import { SquareArea } from './_variables'
 
-<Factorisation />
+<Sequence id="variables">
+  <SquareArea />
+</Sequence>
 ```
+
+Déplacer un exercice entre la page et ses fichiers garde ses réponses,
+tant que ses données, son `id` et sa place dans la séquence ne changent pas.

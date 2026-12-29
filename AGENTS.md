@@ -169,7 +169,7 @@ so that a diff shows the clause that changed; Markdown still joins the lines int
 Never start the new line with what would open a block (`- `, `1. `, `#`, `>`, `<`, `{`).
 Text inside a JSX element is the exception: Prettier fills it up to 100 characters.
 
-MDX pages follow `content/AGENTS.md` ("MDX pages"): prose in MDX, code in `_` files, `tex` for LaTeX with braces, frontmatter, decks.
+MDX pages follow `content/AGENTS.md` ("MDX pages"): prose, sequences and the exercises they list in MDX, what computes in `_` files, `tex` for LaTeX with braces, frontmatter, decks.
 
 ## Course content
 
