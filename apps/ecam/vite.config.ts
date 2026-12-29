@@ -124,7 +124,8 @@ const clientOnlyLoaders = (): Plugin => ({
  */
 const stripSolutions = ({ pages = false } = {}): Plugin => ({
   name: pages ? 'strip-page-solutions' : 'strip-solutions',
-  ...(pages ? {} : { enforce: 'pre' as const }),
+  // Before Solid's compiler, which runs before the other plugins; a page's after `mdx()`, which comes first in the list.
+  enforce: 'pre',
   applyToEnvironment: (environment) => environment.config.consumer === 'client',
   transform: {
     filter: {

@@ -1,0 +1,36 @@
+import { beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
+
+// Through the site's own plugins, in the order they run: a unit test of `stripForBrowser`
+// passed while Solid's compiler had already turned a page's `solution=` into a getter.
+const sources = {
+  'page.mdx':
+    '---\ntitle: Test\n---\n\n<Sequence id="s">\n  <Factor expr="x^2 - 1" solution={{ attempt: \'secret-answer\' }} />\n</Sequence>\n',
+  '_exercises.tsx':
+    'export const F = () => <Factor expr="x^2 - 1" solution={{ attempt: \'secret-answer\' }} />\n',
+}
+let built: Record<keyof typeof sources, { client: string; server: string }>
+
+beforeAll(async () => {
+  const process = Bun.spawn(
+    ['bun', join(import.meta.dir, 'strip.transform.ts'), JSON.stringify(sources)],
+    {
+      stderr: 'inherit',
+    },
+  )
+  const output = await new Response(process.stdout).text()
+  built = JSON.parse(output.slice(output.indexOf('{"'))) as typeof built
+}, 120_000)
+
+describe('a model answer', () => {
+  test("written in a page's JSX reaches the server, never the browser", () => {
+    expect(built['page.mdx'].client).toContain('x^2 - 1')
+    expect(built['page.mdx'].client).not.toContain('secret-answer')
+    expect(built['page.mdx'].server).toContain('secret-answer')
+  })
+
+  test("written in a page's `_` file never reaches the browser", () => {
+    expect(built['_exercises.tsx'].client).toContain('x^2 - 1')
+    expect(built['_exercises.tsx'].client).not.toContain('secret-answer')
+  })
+})

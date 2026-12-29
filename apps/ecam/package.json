@@ -11,7 +11,7 @@
     "dev": "bunx --bun vite",
     "build": "vite build",
     "serve": "vite preview",
-    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:pages",
+    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun test ./strip.vite.test.ts && bun run test:pages",
     "test:pages": "bun test --conditions=browser ./pages.test.tsx",
     "test:solutions": "bun test --conditions=browser ./solutions.test.tsx",
     "test:hydration": "cd e2e && bun test ./hydration.test.ts",
