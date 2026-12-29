@@ -219,8 +219,8 @@ These rules hold whatever the task:
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,
   which editors show after the step's name (`listDefaultClauses`).
   In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);
-  feedback with `mistake`s gives the right `answer`, which rules out a mistake that gives it.
-  A case a helper makes names the values it adds, `mistake trig-sign from diagnosis gives part` (`caseValues` checks them),
+  feedback with branches ending in `mistake` gives the right `answer`, which rules out a mistake that gives it.
+  A branch a helper makes names the values it adds, `if [trig-sign] from diagnosis gives part` (`caseValues` checks them),
   and a calculation shows as a list of lines in a displayed formula, `$$#(f.subs({ x: 2 }).steps()) \neq 0$$`, not `tex.steps`.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
@@ -233,8 +233,9 @@ These rules hold whatever the task:
 - A step reads as what it asks and how it guides, for a human:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
-  and a feedback is written as its cases with `feedback({ … })` from `@learning/core`,
-  each case with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
+  and a feedback is written as its branches with `feedback({ … })` from `@learning/core`,
+  each path ending with where the student goes next (`again`, `moveOn`, `mistake`),
+  each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
   a chain several steps share becomes a `fragment`, other JSX they share a component at module level.

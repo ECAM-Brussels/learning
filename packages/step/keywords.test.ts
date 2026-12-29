@@ -21,13 +21,15 @@ const source = [
   '  prompt',
   '    attempt [y]',
   '  feedback',
-  '    ask D’où venait cette réponse ?',
-  '    mistake sign',
-  '      tell Attention au signe.',
-  '      tell again Toujours le signe.',
-  '    guide g',
+  '    question D’où venait cette réponse ?',
+  '    if [sign] attempt.isEqual(y.negate())',
+  '      say Attention au signe.',
+  '      mistake',
+  '        description Je me suis trompé·e de signe',
+  '    else [g]',
   '      ask Root { expr } as root',
-  '      again { expr: f }',
+  '      again',
+  '        data { expr: f }',
   '',
 ].join('\n')
 
@@ -40,33 +42,38 @@ const describeAt = (line: number) =>
   )
 
 describe('describeKeyword', () => {
-  test('tells what a keyword does where it is written, ask as the final question or as a step asked', () => {
+  test('tells what a keyword does where it is written: the final question, a step asked, a closing command and its clauses', () => {
     expect(describeAt(4)?.text).toContain('writes the final question')
-    expect(describeAt(9)?.text).toContain('asks the student another exercise')
-    expect(describeAt(7)?.text).toContain('when the same mistake comes right back')
-    expect(describeAt(10)?.text).toContain("asks the exercise's own question with other data")
+    expect(describeAt(10)?.text).toContain('asks the student another exercise')
+    expect(describeAt(7)?.text).toContain('ends a path through the feedback')
+    expect(describeAt(8)?.text).toContain('as the student would describe it')
+    expect(describeAt(12)?.text).toContain('the question is first asked with')
   })
 
-  test("tells a guide's if as a choice of steps, and the steps below it as steps of the guide", () => {
-    const guide = [
+  test("tells a feedback's if as a branch, the steps below it as steps of the feedback, and a text's if as a choice of lines", () => {
+    const feedback = [
       'step S',
       '  feedback',
-      '    guide g',
-      '      if names',
-      '        say Écris le théorème.',
-      '      else',
-      '        tell',
+      '    if [names] names',
+      '      say Écris le théorème.',
+      '      again',
+      '    else',
+      '      say',
+      '        if exact',
+      '          Exactement.',
+      '      move on',
       '',
     ].join('\n')
-    const at = (text: string) => describeKeyword(guide, guide.indexOf(text))?.text
-    expect(at('if names')).toContain('`if`, as a step of help')
-    expect(at('say Écris')).toContain('`say`, as a step of help')
-    expect(at('else')).toContain('`else`, as a step of help')
-    expect(at('tell')).toBeUndefined()
+    const at = (text: string) => describeKeyword(feedback, feedback.indexOf(text))?.text
+    expect(at('if [names]')).toContain('the first that holds is played')
+    expect(at('say Écris')).toContain('what the coach says at this step')
+    expect(at('else\n')).toContain('when no condition of the `if` above holds')
+    expect(at('if exact')).toContain('`if`, in a text')
+    expect(at('again')).toContain('ends a path')
   })
 
   test('covers the keyword only, not the text after it', () => {
-    const at = source.indexOf('tell') + 'tell '.length
+    const at = source.indexOf('say') + 'say '.length
     expect(describeKeyword(source, at)).toBeUndefined()
   })
 })
@@ -102,10 +109,15 @@ describe('listKeywords', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
     expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'data', 'exercise'])
-    expect(names(source.indexOf('    mistake'))).toContain('guide')
-    const inMistake = names(source.indexOf('      tell'))
-    for (const name of ['tell', 'hint', 'description', 'when', 'example', 'say', 'ask'])
-      expect(inMistake).toContain(name)
+    for (const name of ['question', 'if', 'else', 'say', 'again', 'mistake'])
+      expect(names(source.indexOf('    if [sign]'))).toContain(name)
+    const inBranch = names(source.indexOf('      say'))
+    for (const name of ['example', 'possible if', 'say', 'ask', 'use', 'again', 'move', 'mistake'])
+      expect(inBranch).toContain(name)
+    // A Python exercise's `mistake` takes `when`, which a closing `mistake` refuses.
+    for (const name of ['description', 'tip'])
+      expect(names(source.indexOf('        description'))).toContain(name)
+    expect(names(source.indexOf('        data'))).toEqual(['data'])
   })
 
   test("offers in a page's block its step's clauses and what it may declare, then the clauses of what it declares", () => {

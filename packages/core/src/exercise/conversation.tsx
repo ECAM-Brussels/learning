@@ -248,7 +248,7 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
     },
     /**
      * The cases of the outermost feedback made by `feedback` that the page shows (`data-cases`),
-     * once it shows them: `explain:…`, `mistake:…` and `guide:…`.
+     * once it shows them: the names of the branches the answer takes, from the outermost.
      */
     async cases() {
       await symapiIdle()

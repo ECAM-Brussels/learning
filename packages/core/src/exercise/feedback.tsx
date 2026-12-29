@@ -1,6 +1,6 @@
 import { Coach } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import { createMemo, For, Match, Show, Switch, useContext, type Component } from 'solid-js'
+import { createMemo, Show, useContext, type Component } from 'solid-js'
 import { FinalQuestion, ScaffoldDepth } from './remediation'
 import type { InferShape } from './shape'
 import type { MaybeAsync, Merge, Nothing, StepFeedback, StepSchema, StepTypes } from './stepProps'
@@ -29,7 +29,7 @@ type FeedbackValues<Scope, Found = Nothing> = {
 }
 
 /**
- * Refuses a step whose data field and input share a name, which its cases read side by side:
+ * Refuses a step whose data field and input share a name, which its branches read side by side:
  * the input would hide the field, whatever their types say.
  */
 type Unshared<T extends StepTypes> = [Shared<T['data'], T['inputs']>] extends [never]
@@ -53,35 +53,42 @@ type AnsweredOf<S extends AnyStep> = Simplify<
 >
 
 /**
- * What follows a case, in order: what the coach says, what is shown, other steps to answer, then the question again.
+ * How a chain ends, which says where the student goes next:
+ * `again`, the question asked again; `moveOn`, what follows the step;
+ * `mistake`, the question asked again, then, once right, which frequent mistake the answer came from.
+ */
+type Closing = 'again' | 'moveOn' | 'mistake'
+
+/** How a branch that is no frequent mistake closes. */
+type Plain = Exclude<Closing, 'mistake'>
+
+/** A chain that ends with `closing`, which nothing follows. */
+type Closed<C extends Closing = Closing> = { readonly closed: C }
+
+/**
+ * What the coach does after a wrong answer, in order: what it says, what is shown, other steps to answer,
+ * and the branches it chooses between, until a closing command says where the student goes next.
  * A step asked with a name binds its inputs and values under that name, for what follows it.
- * The chain ends with the question asked again, which it doesn't write.
  * Its steps are function properties rather than methods, which TypeScript checks strictly:
  * a chain reads only what its scope holds, and `use` takes a fragment only where its scope holds what it reads.
  */
-type Chain<Scope, DataInput> = {
+type Chain<Scope, DataInput, Ex = never> = {
   /** What the coach says. */
-  say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
+  say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput, Ex>
   /** What isn't a step nor the coach's, such as a figure to try. */
-  show: (content: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput>
+  show: (content: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput, Ex>
   /** Another step, about the data it returns; once right, what follows, which reads its inputs and values as `name`. */
   ask: <S extends AnyStep, N extends string = never>(
     step: S,
     data: (scope: Scope) => DataInputOf<S>,
     name?: N & Fresh<N, Scope>,
-  ) => Chain<[N] extends [never] ? Scope : Simplify<Scope & Record<N, AnsweredOf<S>>>, DataInput>
-  /** The question again, about other data, before what follows: the chain still ends with it as it was asked. */
-  again: (data: (scope: Scope) => DataInput) => Chain<Scope, DataInput>
+  ) => Chain<
+    [N] extends [never] ? Scope : Simplify<Scope & Record<N, AnsweredOf<S>>>,
+    DataInput,
+    Ex
+  >
   /** A chain several steps share (`fragment`), then what follows. */
-  use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput>
-  /**
-   * Ends the chain with what follows the step, rather than the question again:
-   * for a correction that the student only reads, such as a calculation shown, or a choice corrected.
-   * No final question follows.
-   */
-  moveOn: () => MovedOn
-  /** The chain of the first branch that holds, as the first guide that holds, then what follows. */
-  choose: (branches: Branch<Scope, DataInput>[]) => Chain<Scope, DataInput>
+  use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput, Ex>
   /**
    * `body` for each item of the list, in order, which it reads as `name`, then what follows:
    * `g.each('term', ({ terms }) => terms, (b) => b.ask(Antiderivative, ({ term }) => ({ expr: term })))`.
@@ -90,24 +97,92 @@ type Chain<Scope, DataInput> = {
   each: <N extends string, I>(
     name: N & Fresh<N, Scope>,
     list: (scope: Scope) => MaybeAsync<readonly I[]>,
-    body: (chain: Chain<Simplify<Scope & Record<N, I>>, DataInput>) => Chain<unknown, DataInput>,
-  ) => Chain<Scope, DataInput>
+    body: (
+      chain: Chain<Simplify<Scope & Record<N, I>>, DataInput, Ex>,
+    ) => Chain<unknown, DataInput, Ex>,
+  ) => Chain<Scope, DataInput, Ex>
+  /**
+   * The steps of the first branch that holds, `if`, `else if`, `else` in a `.step` file, then what follows;
+   * a branch that closes, by `again`, `moveOn` or `mistake`, ends the chain there.
+   */
+  choose: (branches: Branch<Scope, DataInput, Ex>[]) => Chain<Scope, DataInput, Ex>
+  /**
+   * The first branch that holds, each of which closes, the last holding always (`else`):
+   * a chain of branches that says, for every answer, where the student goes next.
+   */
+  cases: (
+    branches: [...Branch<Scope, DataInput, Ex, Closed<Plain>>[], Otherwise<Scope, DataInput, Ex>],
+  ) => Closed<Plain>
+  /**
+   * The question again, then what follows the step once right;
+   * with `data`, first the same question about other data, as a factor of the answer to factor first.
+   */
+  again: (data?: (scope: Scope) => DataInput) => Closed<'again'>
+  /**
+   * What follows the step, rather than the question again:
+   * for a correction that the student only reads, such as a calculation shown, or a choice corrected.
+   */
+  moveOn: () => Closed<'moveOn'>
+  /**
+   * The question again, then, once right, which frequent mistake the answer came from,
+   * its branch's `description` offered among the others', then its `tip`:
+   * the branch is a frequent mistake, which the student learns to recognise.
+   */
+  mistake: () => Closed<'mistake'>
 }
 
-/** A chain ended by `moveOn`, which nothing follows. */
-type MovedOn = { readonly movedOn: true }
+/** What a branch is: a frequent mistake, whose chain ends with `mistake`, or any other. */
+type Branch<Scope, DataInput, Ex, Ends = Chain<unknown, DataInput, Ex> | Closed<Plain>> =
+  MistakeBranch<Scope, DataInput, Ex> | PlainBranch<Scope, DataInput, Ex, Ends>
 
-/** One of the chains `choose` picks from, as a guide without examples, which are its guide's. */
-type Branch<Scope, DataInput> = {
-  /** What the branch is for, to whoever reads the code: the chain never reads it. */
+type BranchBase<Scope, DataInput, Ex, Ends> = {
+  /**
+   * What the branch is, `ratio`, which `previous.is('ratio')` reads after an answer it took,
+   * and its examples' tests name.
+   */
   name?: string
+  /** Whether the branch holds; with neither `when` nor a value its chain waits for, it always does. */
   when?: (scope: Scope) => MaybeAsync<boolean>
-  steps: (chain: GuideChain<Scope, DataInput>) => Chain<unknown, DataInput> | MovedOn
+  steps: (chain: BranchChain<Scope, DataInput, Ex>) => Ends
+  /** Answers that must take this branch, with the data as a page gives it, and `previous`, the branch taken before. */
+  examples?: Ex[]
+}
+
+type PlainBranch<Scope, DataInput, Ex, Ends> = BranchBase<Scope, DataInput, Ex, Ends> & {
+  // Refused as a function that returns `never` rather than as `never`, which loses the type of the `scope`
+  // of a mistake branch that spreads a helper's branch and adds its own `possible`.
+  possible?: (scope: Scope) => never
+  description?: never
+  tip?: never
+}
+
+/**
+ * A frequent mistake: the branch of the answers that come from it, which ends with `mistake`.
+ * Whether an answer comes from it is also checked on the right answer, with the values computed for it:
+ * a mistake that gives the right answer for these data is none here, neither taken nor offered.
+ */
+type MistakeBranch<Scope, DataInput, Ex> = BranchBase<Scope, DataInput, Ex, Closed<'mistake'>> & {
+  name: string
+  when: (scope: Scope) => MaybeAsync<boolean>
+  /** Whether the mistake can happen with these data: by default, always. `when` runs only where it can. */
+  possible?: (scope: Scope) => MaybeAsync<boolean>
+  /**
+   * The mistake described as the student would say what they did, « J'ai oublié la racine carrée »:
+   * once right, the student finds it among the others'.
+   */
+  description: Text<Scope>
+  /** What the coach says once the student has recognised the mistake, when the answer came from it. */
+  tip?: Text<Scope>
+}
+
+/** The last branch of `cases`, which holds whatever the answer: `else` in a `.step` file. */
+type Otherwise<Scope, DataInput, Ex> = PlainBranch<Scope, DataInput, Ex, Closed<Plain>> & {
+  when?: never
 }
 
 /**
  * A chain several steps share, which reads `Scope`, such as a triangle's sides:
- * it can't ask its step again, which differs from one step to another.
+ * it never closes, as what follows it is the step's own, which differs from one step to another.
  *
  * @example
  * export const backToTheorem = fragment<Triangle>((g) => g.choose([…]))
@@ -121,131 +196,98 @@ export function fragment<Scope>(chain: Fragment<Scope>) {
   return chain
 }
 
-/** A case's examples: the data as a page gives it, with an answer as the student types it, which the case must decide. */
-type Example<T extends StepTypes> = Simplify<T['dataInput'] & T['draft']>
-
-/** What the coach says after any wrong answer for which `when` holds, or after any without `when`, before the guide. */
-type Explanation<Scope, T extends StepTypes> = {
-  name: string
-  when?: (scope: Scope) => MaybeAsync<boolean>
-  say: (scope: Scope) => JSX.Element
-  examples: Example<T>[]
-}
+/**
+ * An example of a branch or of the feedback: the data as a page gives it, with an answer as the student types it,
+ * and `previous`, the name of the branch the answer before it took, when the branch reads it.
+ */
+type Example<T extends StepTypes> = Simplify<T['dataInput'] & T['draft'] & { previous?: string }>
 
 /**
- * The values `compute` returns, as the cases read them.
- * TypeScript may also infer a value from a case that reads one the feedback doesn't compute, typed `any`:
- * left out, it is refused there, as `NoInfer` would refuse it, which would also hide the others from the cases.
+ * The values `compute` returns, as the branches read them.
+ * TypeScript may also infer a value from a branch that reads one the feedback doesn't compute, typed `any`:
+ * left out, it is refused there, as `NoInfer` would refuse it, which would also hide the others from the branches.
  */
 type Known<F> = { [K in keyof F as 0 extends 1 & F[K] ? never : K]: F[K] }
 
-/** The names of the values that may not hold, `null`, `undefined` or `false`, which `on` can wait for. */
+/** The names of the values that may not hold, `null`, `undefined` or `false`, which `when` can wait for. */
 type MayFail<Scope> = {
   [K in keyof Scope]: Extract<Scope[K], null | undefined | false> extends never ? never : K
 }[keyof Scope] &
   string
 
-/** A guide's chain, which may start with the values it waits for. */
-type GuideChain<Scope, DataInput> = Chain<Scope, DataInput> & {
+/** The scope where `name` holds, each of its alternatives narrowed apart, as `Omit` would merge them. */
+type Narrowed<Scope, K extends keyof Scope> = Scope extends unknown
+  ? Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>
+  : never
+
+/** A branch's chain, which may start with the values it waits for. */
+type BranchChain<Scope, DataInput, Ex = never> = Chain<Scope, DataInput, Ex> & {
   /**
-   * The guide holds only when this value holds, neither `null`, `undefined` nor `false`,
+   * The branch holds only when this value holds, neither `null`, `undefined` nor `false`,
    * and what follows reads it so narrowed: `g.when('reducible').say(({ reducible }) => …)`.
    * With a function, the value is the one it reads from the scope, named so for what follows:
    * `g.when('found', ({ chosen }) => chosen.found)`; it is computed at once, so it can't wait.
    */
   when: {
-    <K extends MayFail<Scope>>(
-      name: K,
-    ): GuideChain<
-      Simplify<Omit<Scope, K> & Record<K, Exclude<Scope[K], null | undefined | false>>>,
-      DataInput
-    >
+    <K extends MayFail<Scope>>(name: K): BranchChain<Narrowed<Scope, K>, DataInput, Ex>
     <N extends string, V>(
       name: N & Fresh<N, Scope>,
       value: (scope: Scope) => V & (V extends PromiseLike<unknown> ? never : unknown),
-    ): GuideChain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput>
+    ): BranchChain<Simplify<Scope & Record<N, Exclude<V, null | undefined | false>>>, DataInput, Ex>
   }
   /**
-   * Adds the values `values` returns to the scope, for what follows,
-   * such as the place of a mistake that a case shared by several steps finds (`caseValues`).
-   * Unlike `on`, the guide holds whatever they are.
+   * Adds the values `values` returns to the scope, for what follows, whatever they are:
+   * `part = f` at the start of a branch in a `.step` file,
+   * or the place of a mistake that a helper shared by several steps finds (`caseValues`).
+   * Unlike `when`, the branch holds whatever they are.
    */
   withValues: <V extends object>(
     values: (scope: Scope) => V & ([keyof V & keyof Scope] extends [never] ? unknown : never),
-  ) => GuideChain<Simplify<Scope & V>, DataInput>
-}
-
-/**
- * How to lead the student after a wrong answer: the first guide that holds runs its chain.
- * It holds when `when` does, and when the value its chain starts `on` holds;
- * a guide with neither holds always: put it last.
- */
-type Guide<Scope, T extends StepTypes> = {
-  name: string
-  when?: (scope: Scope) => MaybeAsync<boolean>
-  steps: (chain: GuideChain<Scope, T['dataInput']>) => Chain<unknown, T['dataInput']> | MovedOn
-  examples: Example<T>[]
+  ) => BranchChain<Simplify<Scope & V>, DataInput, Ex>
 }
 
 /** What the coach says: a string as it is written, or JSX from the scope, for math or components. */
 type Text<Scope> = string | ((scope: Scope) => JSX.Element)
 
-/**
- * A frequent mistake. Whether the answer comes from it is also checked on the right answer, with the values computed for it,
- * as a mistake offered must not give the right answer.
- */
-type MistakeBase<Scope, AskedScope, T extends StepTypes> = {
-  name: string
-  /** Whether the mistake can happen with these data: by default, always. `when` runs only where it can. */
-  possible?: (scope: AskedScope) => MaybeAsync<boolean>
-  /** Whether these inputs come from it. */
-  when: (scope: Scope) => MaybeAsync<boolean>
-  examples: Example<T>[]
+/** The branches the answer before this one took, from the outermost, and whether it closed with `mistake`. */
+export type Previous = {
+  readonly cases: readonly string[]
+  readonly mistake: boolean
+  /** Whether the answer before took the branch named `name`: `previous is ratio` in a `.step` file. */
+  is: (name: string) => boolean
 }
 
 /**
- * What the coach does after an answer that comes from a mistake:
- * - `tell`: says what is wrong at once, `tellAgain` when it comes back right after, then asks again;
- *   for what students wouldn't see themselves, such as a rounding;
- * - `hint`: points at it without naming it, then asks again; if a near miss comes right after, the scaffold;
- * - neither: the scaffold, its own `steps` or the first guide that holds, then the question again,
- *   and once right, the final question, which offers its `description` among the others'.
+ * The frequent mistake this answer comes from, the first whose branch holds, with the values its branch adds,
+ * such as where it was made (`part`): `undefined` when it comes from none.
  */
-type Mistake<Scope, AskedScope, T extends StepTypes> = MistakeBase<Scope, AskedScope, T> &
-  (
-    | {
-        tell: Text<Scope>
-        /** What the coach says instead when it comes back at once: more concrete, as `tell` didn't help. */
-        tellAgain?: Text<Scope>
-        hint?: never
-        description?: never
-        tip?: never
-        steps?: never
-      }
-    | {
-        tell?: never
-        tellAgain?: never
-        hint?: Text<Scope>
-        /**
-         * The mistake described as the student would say what they did, « J'ai oublié la racine carrée »:
-         * the final question offers it among the others'.
-         */
-        description: Text<Scope>
-        /** What the coach says once the student has recognised the mistake, when the answer came from it. */
-        tip?: Text<Scope>
-        /** The scaffold when the answer comes from it, instead of the first guide that holds. */
-        steps?: (
-          chain: GuideChain<Scope, T['dataInput']>,
-        ) => Chain<unknown, T['dataInput']> | MovedOn
-      }
-  )
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Each mistake adds values of its own, which no one type names.
+export type FoundMistake = { readonly name: string; readonly [value: string]: any }
 
-type Cases<T extends StepTypes, B, A, Found> = {
+/** What a feedback adds to the step's scope: the answer before this one, and the mistake this one comes from. */
+type History = { previous: Previous; mistake: FoundMistake | undefined }
+
+export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
+  /** The values only the feedback needs, after a wrong answer: place it first, as the step's `compute`. */
+  compute?: (
+    values: FeedbackValues<NoInfer<StepScope<T, B, A>>>,
+  ) => FeedbackValues<NoInfer<StepScope<T, B, A>>, Found>
   /** Right answers, written in other ways than the obvious one, which the step must accept. */
   accept?: Example<T>[]
-  explain?: Explanation<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
-  /** The scaffold: after a wrong answer, or one from a mistake without `tell` or `hint`. */
-  guides?: Guide<Simplify<StepScope<T, B, A> & Known<Found>>, T>[]
+  /** Wrong answers that the feedback must take, when no branch of it is named for them. */
+  examples?: Example<T>[]
+  /**
+   * What the coach does after a wrong answer, until a closing command (`again`, `moveOn` or `mistake`)
+   * says where the student goes next, as every path through it must.
+   * Its scope adds the answer before this one (`previous`) and the mistake this one comes from (`mistake`).
+   */
+  steps: (
+    chain: BranchChain<
+      Simplify<StepScope<T, B, A> & Known<Found> & History>,
+      T['dataInput'],
+      Example<T>
+    >,
+  ) => Closed<Plain>
   /**
    * What the coach says after a correct answer, when `when` holds:
    * such as a figure drawn with the student's own values, which only a correct answer can draw.
@@ -254,46 +296,21 @@ type Cases<T extends StepTypes, B, A, Found> = {
     when?: (scope: StepScope<T, B, A>) => MaybeAsync<boolean>
     say: Text<StepScope<T, B, A>>
   }
-}
-
-export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
-  /** The values only the feedback needs, after a wrong answer: place it first, as the step's `compute`. */
-  compute?: (
-    values: FeedbackValues<NoInfer<StepScope<T, B, A>>>,
-  ) => FeedbackValues<NoInfer<StepScope<T, B, A>>, Found>
-} & Cases<T, B, A, Found> &
-  (
-    | { answer?: never; mistakes?: never; ask?: never; scaffold?: never }
-    | {
-        /** The right answer, as the inputs: a mistake that gives it for these data is not one here. */
-        answer: (scope: NoInfer<Simplify<T['data'] & B>>) => T['inputs']
-        /**
-         * The frequent mistakes, the most frequent first: the first the answer comes from decides what follows.
-         * Their scopes don't infer the step's values, which a helper's parameter type would otherwise widen.
-         */
-        mistakes: Mistake<
-          Simplify<NoInfer<StepScope<T, B, A>> & Known<Found>>,
-          NoInfer<Simplify<T['data'] & B>>,
-          T
-        >[]
-        /** The final question: « D'où venait ta première réponse ? » by default. */
-        ask?: (scope: StepScope<T, B, A>) => JSX.Element
-        /**
-         * The scaffold of a mistake without its own `steps`, rather than the first guide that holds,
-         * when most mistakes lead to the same one, such as the answer checked by differentiating it.
-         */
-        scaffold?: (
-          chain: GuideChain<Simplify<NoInfer<StepScope<T, B, A>> & Known<Found>>, T['dataInput']>,
-        ) => Chain<unknown, T['dataInput']> | MovedOn
-      }
-  )
+} & (
+  | { answer?: never; question?: never }
+  | {
+      /** The right answer, as the inputs: a mistake that gives it for these data is none here. */
+      answer: (scope: NoInfer<Simplify<T['data'] & B>>) => T['inputs']
+      /** The final question: « D'où venait ta première réponse ? » by default. */
+      question?: (scope: StepScope<T, B, A>) => JSX.Element
+    }
+)
 
 /** A step of a chain, as `steps` records it. */
 type Op =
   | { kind: 'when'; name: string; value?: (scope: object) => unknown }
   | { kind: 'withValues'; values: (scope: object) => object }
   | { kind: 'say'; text: (scope: object) => JSX.Element }
-  | { kind: 'moveOn' }
   | { kind: 'show'; content: (scope: object) => JSX.Element }
   | {
       kind: 'each'
@@ -301,16 +318,26 @@ type Op =
       list: (scope: object) => MaybeAsync<readonly unknown[]>
       ops: readonly Op[]
     }
-  | {
-      kind: 'choose'
-      branches: {
-        name?: string
-        when?: (scope: object) => MaybeAsync<boolean>
-        ops: readonly Op[]
-      }[]
-    }
+  | { kind: 'choose'; branches: readonly RecordedBranch[] }
   | { kind: 'ask'; step: Component<never>; data: (scope: object) => unknown; name?: string }
-  | { kind: 'again'; data: (scope: object) => unknown }
+  | { kind: 'again'; data?: (scope: object) => unknown }
+  | { kind: 'moveOn' }
+  | { kind: 'mistake' }
+
+type AnyText = string | ((scope: object) => JSX.Element)
+
+/** A branch as its chain records it. */
+type RecordedBranch = {
+  name?: string
+  when?: (scope: object) => MaybeAsync<boolean>
+  possible?: (scope: object) => MaybeAsync<boolean>
+  description?: AnyText
+  tip?: AnyText
+  examples?: object[]
+  ops: readonly Op[]
+}
+
+type AnyBranch = Omit<RecordedBranch, 'ops'> & { steps: (chain: Recorder) => Recorder }
 
 /** A chain as it runs: what `steps` wrote, in order. */
 class Recorder {
@@ -327,9 +354,6 @@ class Recorder {
   say(text: (scope: object) => JSX.Element) {
     return this.add({ kind: 'say', text })
   }
-  moveOn() {
-    return this.add({ kind: 'moveOn' })
-  }
   show(content: (scope: object) => JSX.Element) {
     return this.add({ kind: 'show', content })
   }
@@ -343,119 +367,106 @@ class Recorder {
   ) {
     return this.add({ kind: 'each', name, list, ops: body(new Recorder()).ops })
   }
-  choose(
-    branches: {
-      name?: string
-      when?: (scope: object) => MaybeAsync<boolean>
-      steps: (chain: Recorder) => Recorder
-    }[],
-  ) {
+  choose(branches: AnyBranch[]) {
     return this.add({
       kind: 'choose',
-      branches: branches.map(({ name, when, steps }) => ({
-        name,
-        when,
+      branches: branches.map(({ steps, ...branch }) => ({
+        ...branch,
         ops: steps(new Recorder()).ops,
       })),
     })
   }
+  cases(branches: AnyBranch[]) {
+    return this.choose(branches)
+  }
   ask(step: Component<never>, data: (scope: object) => unknown, name?: string) {
     return this.add({ kind: 'ask', step, data, name })
   }
-  again(data: (scope: object) => unknown) {
+  again(data?: (scope: object) => unknown) {
     return this.add({ kind: 'again', data })
   }
-}
-
-type AnyText = string | ((scope: object) => JSX.Element)
-type AnyChain = (chain: Recorder) => Recorder
-type AnyMistake = {
-  name: string
-  possible?: (scope: object) => MaybeAsync<boolean>
-  when: (scope: object) => MaybeAsync<boolean>
-  tell?: AnyText
-  tellAgain?: AnyText
-  hint?: AnyText
-  description?: AnyText
-  tip?: AnyText
-  steps?: AnyChain
-  examples: object[]
+  moveOn() {
+    return this.add({ kind: 'moveOn' })
+  }
+  mistake() {
+    return this.add({ kind: 'mistake' })
+  }
 }
 
 /** What a spec is once its types are no longer needed. */
 type AnySpec = {
   compute?: (values: ValueChain) => ValueChain
   accept?: object[]
-  explain?: {
-    name: string
-    when?: (scope: object) => MaybeAsync<boolean>
-    say: (scope: object) => JSX.Element
-    examples: object[]
-  }[]
-  guides?: {
-    name: string
-    when?: (scope: object) => MaybeAsync<boolean>
-    steps: AnyChain
-    examples: object[]
-  }[]
+  examples?: object[]
+  steps: (chain: Recorder) => Recorder
   answer?: (scope: object) => Record<string, unknown>
   correct?: { when?: (scope: object) => MaybeAsync<boolean>; say: AnyText }
-  mistakes?: AnyMistake[]
-  ask?: (scope: object) => JSX.Element
-  scaffold?: AnyChain
+  question?: (scope: object) => JSX.Element
 }
 
 const holds = (value: unknown) => value !== null && value !== undefined && value !== false
 
-/** Whether a guide or a branch holds: its `when`, and each value its chain starts `on`, in order. */
-async function branchHolds(
-  when: ((scope: object) => MaybeAsync<boolean>) | undefined,
-  ops: readonly Op[],
-  scope: Record<string, unknown>,
-) {
+const closings = new Set<Op['kind']>(['again', 'moveOn', 'mistake'])
+
+/** How a branch's chain closes, when it does by itself, not in a branch of its own. */
+const findClosing = (ops: readonly Op[]) => {
+  const last = ops.at(-1)
+  return last && closings.has(last.kind) ? (last.kind as Closing) : undefined
+}
+
+/**
+ * The scope a branch's steps read when it holds, with the values its chain starts by waiting for or adding,
+ * or `undefined` when it doesn't: its `when`, and each value its chain waits for, in order.
+ */
+async function bindBranch(branch: RecordedBranch, scope: Record<string, unknown>) {
+  if (branch.possible && !(await branch.possible(scope))) return undefined
   let bound = scope
-  for (const op of ops) {
+  for (const op of branch.ops) {
     if (op.kind === 'withValues') bound = { ...bound, ...op.values(bound) }
     else if (op.kind !== 'when') break
     else {
       const value = op.value ? op.value(bound) : bound[op.name]
-      if (!holds(value)) return false
+      if (!holds(value)) return undefined
       bound = { ...bound, [op.name]: value }
     }
   }
-  return when ? when(scope) : true
+  if (branch.when && !(await branch.when(bound))) return undefined
+  return bound
 }
 
-/** What the coach does after a wrong answer: says it, hints at it, or the scaffold. */
-type Path = 'tell' | 'hint' | 'scaffold'
-
-/** The cases a wrong answer comes under, from which the feedback renders. */
-export type Verdict = {
-  /** The step's data, inputs and values, with those of the feedback. */
-  scope: Record<string, unknown>
-  explanations: string[]
-  /** The mistake the answer comes from, the first that holds, and what follows from it. */
-  mistake?: { name: string; path: Path; repeated: boolean }
-  /** The scaffold's guide, when there is a scaffold and the mistake has none of its own. */
-  guide?: string
-  /** The chain that follows, the scaffold's. */
-  ops: readonly Op[]
-  /** The mistakes the final question offers: those the answer comes from, then the others. */
-  found: string[]
-  others: string[]
+/** The values a branch adds to the scope before its steps, such as where its mistake was made, holding or not. */
+function addedValues(branch: RecordedBranch, scope: Record<string, unknown>) {
+  let added: Record<string, unknown> = {}
+  for (const op of branch.ops) {
+    if (op.kind === 'withValues') added = { ...added, ...op.values({ ...scope, ...added }) }
+    else if (op.kind === 'when' && op.value)
+      added = { ...added, [op.name]: op.value({ ...scope, ...added }) }
+    else if (op.kind !== 'when') break
+  }
+  return added
 }
 
-/** The cases a verdict shows, by kind and name, as its tests read them. */
-export const listCases = (verdict: Verdict) =>
-  [
-    ...verdict.explanations.map((name) => `explain:${name}`),
-    ...(verdict.mistake ? [`mistake:${verdict.mistake.name}`] : []),
-    ...(verdict.guide ? [`guide:${verdict.guide}`] : []),
-  ].join(' ')
+/** The branches of the frequent mistakes: those of the feedback's own choices whose chain closes with `mistake`. */
+const listMistakes = (ops: readonly Op[]) =>
+  ops.flatMap((op) =>
+    op.kind === 'choose'
+      ? op.branches.filter((branch) => findClosing(branch.ops) === 'mistake')
+      : [],
+  )
 
-/** The note an answer is remembered with, for the feedback of the next: a mistake told or hinted at, by name. */
-const noteFor = (path: Path, mistake?: string) =>
-  path === 'scaffold' ? 'scaffold' : `${path}:${mistake}`
+/** The note an answer is remembered with, for the feedback of the next: the branches it took, and how it closed. */
+const writeNote = (cases: readonly string[], closing: Closing) => `${cases.join(',')}|${closing}`
+
+/** The answer before this one as `previous` reads it, from its note: none, or one of another feedback, takes no branch. */
+export function readPrevious(note: string | undefined): Previous {
+  const [cases = '', closing] = (note ?? '').split('|')
+  const names = closing === undefined || cases === '' ? [] : cases.split(',')
+  return {
+    cases: names,
+    mistake: closing === 'mistake',
+    is: (name) => names.includes(name),
+  }
+}
 
 /** The scope of other inputs to the same question: the data, those inputs, and the values computed for them. */
 async function scopeAnswer(
@@ -468,8 +479,64 @@ async function scopeAnswer(
   return { ...answered, ...(await computeEntries(entries, answered)) }
 }
 
+/** What a wrong answer gets, from which the feedback renders. */
+export type Verdict = {
+  /** The step's data, inputs and values, with those of the feedback, `previous` and `mistake`. */
+  scope: Record<string, unknown>
+  /** The whole chain of the feedback. */
+  ops: readonly Op[]
+  /** The named branches the answer takes, from the outermost, as far as they are known before any step is asked. */
+  cases: string[]
+  /** The mistakes that are none for these data, as they give the right answer too: no branch takes them. */
+  excluded: ReadonlySet<RecordedBranch>
+  /** The mistakes the final question offers: those the answer comes from, then the others. */
+  found: RecordedBranch[]
+  others: RecordedBranch[]
+}
+
+/** The branches a verdict shows, as its tests read them. */
+export const listCases = (verdict: Verdict) => verdict.cases.join(' ')
+
+/** The first branch that holds, `excluded` aside, with the scope its steps read. */
+async function chooseBranch(
+  branches: readonly RecordedBranch[],
+  scope: Record<string, unknown>,
+  excluded: ReadonlySet<RecordedBranch>,
+) {
+  for (const branch of branches) {
+    if (excluded.has(branch)) continue
+    const bound = await bindBranch(branch, scope)
+    if (bound) return { branch, bound }
+  }
+  return undefined
+}
+
+/** The named branches a chain takes, until it closes or asks a step, whose answer what follows may read. */
+async function followCases(
+  ops: readonly Op[],
+  scope: Record<string, unknown>,
+  excluded: ReadonlySet<RecordedBranch>,
+): Promise<{ cases: string[]; closed: boolean }> {
+  let bound = scope
+  for (const [i, op] of ops.entries()) {
+    if (closings.has(op.kind)) return { cases: [], closed: true }
+    if (op.kind === 'ask' || op.kind === 'each') return { cases: [], closed: false }
+    if (op.kind === 'withValues') bound = { ...bound, ...op.values(bound) }
+    if (op.kind === 'when' && op.value) bound = { ...bound, [op.name]: op.value(bound) }
+    if (op.kind !== 'choose') continue
+    const chosen = await chooseBranch(op.branches, bound, excluded)
+    if (!chosen) continue
+    const inner = await followCases(chosen.branch.ops, chosen.bound, excluded)
+    const named = [...(chosen.branch.name ? [chosen.branch.name] : []), ...inner.cases]
+    if (inner.closed || findClosing(chosen.branch.ops)) return { cases: named, closed: true }
+    const rest = await followCases(ops.slice(i + 1), bound, excluded)
+    return { cases: [...named, ...rest.cases], closed: rest.closed }
+  }
+  return { cases: [], closed: false }
+}
+
 /**
- * Which cases a wrong answer comes under, from the step's data, inputs and values side by side,
+ * What a wrong answer gets, from the step's data, inputs and values side by side,
  * and the note of the answer before it, without rendering anything: what the feedback shows, and what its tests check.
  */
 export async function classify(
@@ -479,52 +546,43 @@ export async function classify(
   previousNote?: string,
 ): Promise<Verdict> {
   const entries = spec.compute?.(new ValueChain([])).entries ?? []
-  const scope = { ...base, ...(await computeEntries(entries, base)) }
+  const previous = readPrevious(previousNote)
+  const scope = { ...base, ...(await computeEntries(entries, base)), previous }
+  const ops = spec.steps(new Recorder()).ops
+  const mistakes = listMistakes(ops)
   // The right answer with its own values, the step's and the feedback's, to tell which mistakes it would give too.
-  const answer = spec.answer && (await scopeAnswer(spec.answer(base), base, entries, computeFor))
-  const mistakes = spec.mistakes ?? []
-  const guides = (spec.guides ?? []).map((guide) => ({
-    ...guide,
-    ops: guide.steps(new Recorder()).ops,
-  }))
-  // A mistake's `when` runs only where it can happen: it may count on what `possible` checks.
-  const possible = await Promise.all(
-    mistakes.map(async (mistake) => (mistake.possible ? mistake.possible(base) : true)),
-  )
-  const [explained, guiding, gives, givesAnswer] = await Promise.all([
-    Promise.all((spec.explain ?? []).map(async (explanation) => explanation.when?.(scope) ?? true)),
-    Promise.all(guides.map(async ({ when, ops }) => branchHolds(when, ops, scope))),
-    Promise.all(mistakes.map(async (mistake, i) => (possible[i] ? mistake.when(base) : false))),
-    // A told mistake isn't checked: it may be right within a rounding, as the answer is.
+  const answer =
+    spec.answer &&
+    mistakes.length > 0 &&
+    (await scopeAnswer(spec.answer(base), base, entries, computeFor))
+  const [gives, givesAnswer] = await Promise.all([
+    Promise.all(mistakes.map(async (branch) => (await bindBranch(branch, scope)) !== undefined)),
     Promise.all(
-      mistakes.map(async (mistake, i) =>
-        possible[i] && mistake.tell === undefined && answer ? mistake.when(answer) : false,
+      mistakes.map(async (branch) =>
+        answer ? (await bindBranch(branch, { ...answer, previous })) !== undefined : false,
       ),
     ),
   ])
+  // A mistake's `when` runs only where it can happen: it may count on what `possible` checks.
+  const possible = await Promise.all(
+    mistakes.map(async (branch) => (branch.possible ? branch.possible(base) : true)),
+  )
   const counts = (i: number) => possible[i] && !givesAnswer[i]
-  const index = mistakes.findIndex((_, i) => counts(i) && gives[i])
-  const mistake = mistakes[index]
-  const offered = (i: number) => counts(i) && mistakes[i]!.tell === undefined
-  let path: Path = 'scaffold'
-  if (mistake?.tell !== undefined) path = 'tell'
-  else if (mistake?.hint !== undefined) path = 'hint'
-  const repeated = mistake !== undefined && previousNote === noteFor(path, mistake.name)
-  // A near miss right after a hint, the same or another: hints didn't help, the scaffold will.
-  if (path === 'hint' && previousNote?.startsWith('hint:')) path = 'scaffold'
-  const own =
-    path === 'scaffold' && mistake
-      ? (mistake.steps ?? spec.scaffold)?.(new Recorder()).ops
-      : undefined
-  const guide = own ? undefined : guides.find((_, i) => guiding[i])
+  const excluded = new Set(mistakes.filter((_, i) => givesAnswer[i]))
+  const found = mistakes.filter((_, i) => counts(i) && gives[i])
+  const first = found[0]
+  const mistake: FoundMistake | undefined = first && {
+    ...addedValues(first, scope),
+    name: first.name!,
+  }
+  const full = { ...scope, mistake }
   return {
-    scope,
-    explanations: (spec.explain ?? []).filter((_, i) => explained[i]).map(({ name }) => name),
-    mistake: mistake && { name: mistake.name, path, repeated },
-    guide: path === 'scaffold' ? guide?.name : undefined,
-    ops: path === 'scaffold' ? (own ?? guide?.ops ?? []) : [],
-    found: mistakes.filter((_, i) => offered(i) && gives[i]).map(({ name }) => name),
-    others: mistakes.filter((_, i) => offered(i) && !gives[i]).map(({ name }) => name),
+    scope: full,
+    ops,
+    cases: (await followCases(ops, full, excluded)).cases,
+    excluded,
+    found,
+    others: mistakes.filter((_, i) => counts(i) && !gives[i]),
   }
 }
 
@@ -533,45 +591,53 @@ const show = (text: AnyText | undefined, scope: object) =>
 
 type Self = Component<{ data?: unknown; note?: string; children?: JSX.Element }>
 
-/** Where a chain goes back to: its step asked again (`Self`), or what follows the step (`next`), by `moveOn`. */
-type Ends = { Self: Self; next: () => JSX.Element }
+/**
+ * Where a chain goes once it closes: its step asked again (`Self`), what follows the step (`next`),
+ * or, after a mistake, the final question, then what follows (`recognise`).
+ */
+type Ends = {
+  Self: Self
+  next: () => JSX.Element
+  recognise: (branch: RecordedBranch | undefined) => JSX.Element
+}
 
 /**
- * Renders a chain from its `index`th step: each step asked holds what follows,
- * and the question again ends it, followed by `end` once right; `moveOn` ends it with what follows the step instead.
+ * Renders a chain from its `index`th step: each step asked holds what follows, and a closing command ends it.
+ * `cases` are the named branches taken so far, which the note of the question asked again remembers.
  */
 function play(
   ops: readonly Op[],
   index: number,
   scope: Record<string, unknown>,
   to: Ends,
-  end: () => JSX.Element,
+  context: {
+    cases: readonly string[]
+    branch?: RecordedBranch
+    excluded: ReadonlySet<RecordedBranch>
+  },
+  then?: () => JSX.Element,
 ): JSX.Element {
   const op = ops[index]
-  if (!op) return end()
+  if (!op) return then?.()
+  const go = (next: Record<string, unknown> = scope) =>
+    play(ops, index + 1, next, to, context, then)
   switch (op.kind) {
     case 'when':
-      return play(
-        ops,
-        index + 1,
-        op.value ? { ...scope, [op.name]: op.value(scope) } : scope,
-        to,
-        end,
-      )
+      return go(op.value ? { ...scope, [op.name]: op.value(scope) } : scope)
     case 'withValues':
-      return play(ops, index + 1, { ...scope, ...op.values(scope) }, to, end)
+      return go({ ...scope, ...op.values(scope) })
     case 'say':
       return (
         <>
           <Coach>{op.text(scope)}</Coach>
-          {play(ops, index + 1, scope, to, end)}
+          {go()}
         </>
       )
     case 'show':
       return (
         <>
           {op.content(scope)}
-          {play(ops, index + 1, scope, to, end)}
+          {go()}
         </>
       )
     case 'each': {
@@ -580,26 +646,32 @@ function play(
         // Each item's chain ends with the next item's, and the last with what follows the list.
         const from = (i: number): JSX.Element =>
           i === items().length
-            ? play(ops, index + 1, scope, to, end)
-            : play(op.ops, 0, { ...scope, [op.name]: items()[i] }, to, () => from(i + 1))
+            ? go()
+            : play(op.ops, 0, { ...scope, [op.name]: items()[i] }, to, context, () => from(i + 1))
         return <>{from(0)}</>
       }
       return <Items />
     }
     case 'choose': {
-      const rest = ops.slice(index + 1)
       const Chosen = () => {
-        const chosen = createMemo(
-          async () => {
-            const branches = op.branches
-            const holding = await Promise.all(
-              branches.map(async ({ when, ops }) => branchHolds(when, ops, scope)),
-            )
-            return branches.find((_, i) => holding[i])?.ops ?? []
-          },
-          { name: 'feedback-choose' },
-        )
-        return <>{play([...chosen(), ...rest], 0, scope, to, end)}</>
+        const chosen = createMemo(() => chooseBranch(op.branches, scope, context.excluded), {
+          name: 'feedback-choose',
+        })
+        const playChosen = (found: NonNullable<ReturnType<typeof chosen>>) =>
+          play(
+            found.branch.ops,
+            0,
+            found.bound,
+            to,
+            {
+              ...context,
+              cases: [...context.cases, ...(found.branch.name ? [found.branch.name] : [])],
+              branch: found.branch,
+            },
+            // A branch that doesn't close goes on with what follows its choice.
+            () => go(),
+          )
+        return <>{chosen() ? playChosen(chosen()!) : go()}</>
       }
       return <Chosen />
     }
@@ -612,21 +684,28 @@ function play(
       return (
         <Step data={op.data(scope)}>
           {(answered) =>
-            play(
-              ops,
-              index + 1,
-              name ? { ...scope, [name]: { ...answered.computed, ...answered.inputs } } : scope,
-              to,
-              end,
-            )
+            go(name ? { ...scope, [name]: { ...answered.computed, ...answered.inputs } } : scope)
           }
         </Step>
       )
     }
     case 'moveOn':
       return to.next()
-    case 'again':
-      return <to.Self data={op.data(scope)}>{play(ops, index + 1, scope, to, end)}</to.Self>
+    case 'again': {
+      const note = writeNote(context.cases, 'again')
+      // Written in place, the question again is created inside the one about other data, once that is answered.
+      return op.data ? (
+        <to.Self data={op.data(scope)}>
+          <to.Self note={note} />
+        </to.Self>
+      ) : (
+        <to.Self note={note} />
+      )
+    }
+    case 'mistake':
+      return (
+        <to.Self note={writeNote(context.cases, 'mistake')}>{to.recognise(context.branch)}</to.Self>
+      )
   }
 }
 
@@ -637,28 +716,51 @@ const specs = new WeakMap<object, AnySpec>()
 export const findSpec = (feedback: unknown) =>
   typeof feedback === 'function' ? specs.get(feedback) : undefined
 
+/** The branches of a feedback, at every depth of its chain, as its tests read their examples. */
+export function listBranches(spec: AnySpec) {
+  const found: RecordedBranch[] = []
+  const visit = (ops: readonly Op[]) => {
+    for (const op of ops) {
+      if (op.kind === 'each') visit(op.ops)
+      if (op.kind !== 'choose') continue
+      for (const branch of op.branches) {
+        found.push(branch)
+        visit(branch.ops)
+      }
+    }
+  }
+  visit(spec.steps(new Recorder()).ops)
+  return found
+}
+
+/** The note of an answer that took the branch named `name`, for an example that says which branch came before it. */
+export function noteAfter(spec: AnySpec, name: string) {
+  const branch = listBranches(spec).find((b) => b.name === name)
+  if (!branch) throw new Error(`No branch is named ${name}`)
+  return writeNote([name], findClosing(branch.ops) ?? 'again')
+}
+
 /**
- * A step's feedback, written as its cases rather than as JSX.
- * After a wrong answer, each explanation that holds, then:
- * - the first mistake the answer comes from, `tell` or `hint` then the question again;
- * - otherwise the scaffold, the mistake's own `steps`, the feedback's `scaffold` for a mistake, or the first guide that holds,
- *   then the question again,
- *   and once right, when the answer came from a mistake without `tell`, which it came from (`ask`):
- *   only for the exercise itself, not a step of another one's scaffold.
+ * A step's feedback, written as what the coach does after a wrong answer, a chain of steps and branches
+ * that a closing command ends wherever it goes: `again`, the question asked again;
+ * `moveOn`, what follows the step; `mistake`, the question again, then, once right, which frequent mistake
+ * the answer came from, its `description` among the others', and its `tip`:
+ * only for the exercise itself, not a step of another one's remediation, and once per question.
  * Its values (`compute`) are computed after a wrong answer only.
- * Each case's `examples` are answers it must decide, which `listFeedbackTests` checks.
+ * Each branch's `examples` are answers it must take, which `listFeedbackTests` checks.
  *
  * @example
  * feedback: feedback({
  *   compute: (v) => v.answered('reducible', ({ attempt, expr }) => reducibleFactor(attempt, expr)),
- *   explain: [{ name: 'not-equal', when: ({ equal }) => !equal, say: ({ expr }) => <>…</>, examples: […] }],
- *   guides: [
- *     {
- *       name: 'reducible-factor',
- *       steps: (g) => g.when('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
- *       examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
- *     },
- *   ],
+ *   steps: (f) =>
+ *     f.cases([
+ *       {
+ *         name: 'reducible-factor',
+ *         steps: (b) => b.when('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
+ *         examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
+ *       },
+ *       { name: 'show', steps: (b) => b.say(() => <>…</>).again() },
+ *     ]),
  * })
  */
 export function feedback<T extends StepTypes, B, A, Found = Nothing>(
@@ -666,7 +768,7 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
 ): StepFeedback<T, B, A> {
   const run = spec as unknown as AnySpec
   const component: StepFeedback<T, B, A> = (ctx) => {
-    // A step of another one's scaffold leaves the final question to the exercise: one per exercise is enough.
+    // A step of another one's remediation leaves the final question to the exercise: one per exercise is enough.
     const depth = useContext(ScaffoldDepth)
     const scope = () =>
       ({ ...(ctx.data as object), ...ctx.inputs, ...ctx.computed }) as Record<string, unknown>
@@ -690,14 +792,17 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
       },
       { name: 'feedback-correct' },
     )
-    const offer = (names: string[], found: Record<string, unknown>) =>
-      names.map((name) => {
-        const mistake = run.mistakes!.find((m) => m.name === name)!
+    // The question is asked once: after a mistake recognised already, what follows is the final question again.
+    const recognised = () => ctx.attempts.some((attempt) => readPrevious(attempt.note).mistake)
+    const offer = (branches: RecordedBranch[], found: Record<string, unknown>) =>
+      branches.map((branch) => {
+        const at = { ...found, ...addedValues(branch, found) }
         return {
-          label: () => show(mistake.description, found),
-          tip: mistake.tip === undefined ? undefined : () => show(mistake.tip, found),
+          label: () => show(branch.description, at),
+          tip: branch.tip === undefined ? undefined : () => show(branch.tip, at),
         }
       })
+    const back = (content: JSX.Element) => <ScaffoldDepth value={depth}>{content}</ScaffoldDepth>
     return (
       <>
         <Show when={praised()}>
@@ -705,73 +810,44 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
         </Show>
         <Show when={verdict()}>
           {(found) => (
-            // What it shows, named, for its tests: `explain:…`, then `mistake:…` and `guide:…`.
+            // What it shows, named, for its tests: the branches the answer takes.
             <div class="contents" data-cases={listCases(found())}>
-              <For each={found().explanations}>
-                {(name) => (
-                  <Coach>
-                    {run
-                      .explain!.find((explanation) => explanation.name === name)!
-                      .say(found().scope)}
-                  </Coach>
+              <ScaffoldDepth value={depth + 1}>
+                {play(
+                  found().ops,
+                  0,
+                  found().scope,
+                  {
+                    Self: (props) => back(<ctx.Self {...props} />),
+                    // What follows the step isn't part of its remediation: its own steps keep their final question.
+                    next: () => back(ctx.next),
+                    recognise: (branch) => {
+                      const mistakes = found().found.includes(branch!)
+                        ? [branch!, ...found().found.filter((b) => b !== branch)]
+                        : found().found
+                      return (
+                        <Show
+                          when={depth === 0 && !recognised() && mistakes.length > 0}
+                          fallback={ctx.next}
+                        >
+                          <FinalQuestion
+                            ask={
+                              run.question?.(found().scope) ?? (
+                                <p>D'où venait ta première réponse{'\u202f'}?</p>
+                              )
+                            }
+                            found={offer(mistakes, found().scope)}
+                            others={offer(found().others, found().scope)}
+                          >
+                            {ctx.next}
+                          </FinalQuestion>
+                        </Show>
+                      )
+                    },
+                  },
+                  { cases: [], excluded: found().excluded },
                 )}
-              </For>
-              <Switch>
-                <Match when={found().mistake?.path === 'tell' || found().mistake?.path === 'hint'}>
-                  {(() => {
-                    const { name, path, repeated } = found().mistake!
-                    const mistake = run.mistakes!.find((m) => m.name === name)!
-                    const text =
-                      path === 'hint'
-                        ? mistake.hint
-                        : repeated && mistake.tellAgain
-                          ? mistake.tellAgain
-                          : mistake.tell
-                    return (
-                      <>
-                        <Coach>{show(text, found().scope)}</Coach>
-                        <ctx.Self note={noteFor(path, name)} />
-                      </>
-                    )
-                  })()}
-                </Match>
-                <Match when={true}>
-                  <ScaffoldDepth value={depth + 1}>
-                    {play(
-                      found().ops,
-                      0,
-                      found().scope,
-                      {
-                        Self: ctx.Self,
-                        // What follows the step isn't part of its scaffold: its own steps keep their final question.
-                        next: () => <ScaffoldDepth value={depth}>{ctx.next}</ScaffoldDepth>,
-                      },
-                      () => (
-                        <ScaffoldDepth value={depth}>
-                          <ctx.Self note="scaffold">
-                            <Show
-                              when={depth === 0 && found().found.length > 0}
-                              fallback={ctx.next}
-                            >
-                              <FinalQuestion
-                                ask={
-                                  run.ask?.(found().scope) ?? (
-                                    <p>D'où venait ta première réponse{'\u202f'}?</p>
-                                  )
-                                }
-                                found={offer(found().found, found().scope)}
-                                others={offer(found().others, found().scope)}
-                              >
-                                {ctx.next}
-                              </FinalQuestion>
-                            </Show>
-                          </ctx.Self>
-                        </ScaffoldDepth>
-                      ),
-                    )}
-                  </ScaffoldDepth>
-                </Match>
-              </Switch>
+              </ScaffoldDepth>
             </div>
           )}
         </Show>

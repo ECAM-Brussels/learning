@@ -110,3 +110,17 @@ export function checkAlias<Scope>() {
       : Name,
   ) => name
 }
+
+/**
+ * The branch a helper shared by several steps makes for a frequent mistake, `if [quotient-sign] from diagnosis`:
+ * a function of the branch's name, called with it, as `diagnosis('quotient-sign')`,
+ * or a branch written whole, as `distanceMistakes.rootForgotten`.
+ */
+export function branchFrom<Helper extends object>(
+  helper: Helper,
+  name: Helper extends (name: infer Name) => unknown ? Name : string,
+): Helper extends (name: never) => infer Branch ? Branch : Helper {
+  return (
+    typeof helper === 'function' ? (helper as (name: unknown) => unknown)(name) : helper
+  ) as never
+}

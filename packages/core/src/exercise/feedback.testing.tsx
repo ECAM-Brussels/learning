@@ -4,10 +4,10 @@ import * as v from 'valibot'
 import { NewAnswerSchema, safeParseAnswer } from './answer'
 import { StepContext } from './context'
 import { converse } from './conversation'
-import { classify, findSpec, listCases } from './feedback'
+import { classify, findSpec, listBranches, listCases, noteAfter } from './feedback'
 import { computeAnswered, settleVerdicts } from './grade'
 import { ShapeSchema } from './shape'
-import type { StepConfig, StepSchema, TypesOf } from './stepProps'
+import type { FeedbackProps, StepConfig, StepSchema, TypesOf } from './stepProps'
 
 /** What the tests read of a step, whatever its schema and values. */
 type TestedStep<S extends StepSchema, B, A> = {
@@ -21,7 +21,9 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
   const inputNames = Object.keys(schema.inputs)
   const data = v.parse(
     ShapeSchema(schema.data),
-    Object.fromEntries(Object.entries(example).filter(([key]) => !inputNames.includes(key))),
+    Object.fromEntries(
+      Object.entries(example).filter(([key]) => !inputNames.includes(key) && key !== 'previous'),
+    ),
   )
   const state = await safeParseAnswer(
     NewAnswerSchema(schema.inputs),
@@ -46,10 +48,20 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
 async function classifyExample(step: AnyStep, example: Record<string, unknown>) {
   const { correct, data, scope } = await gradeExample(step, example)
   if (correct) throw new Error('It is a right answer, which the feedback does not remediate')
-  return classify(findSpec(step.config.feedback)!, scope, (inputs) =>
-    computeAnswered<TypesOf<StepSchema>, object, object>(step.config, data, inputs),
+  const spec = findSpec(step.config.feedback)!
+  return classify(
+    spec,
+    scope,
+    (inputs) => computeAnswered<TypesOf<StepSchema>, object, object>(step.config, data, inputs),
+    previousNote(step, example),
   )
 }
+
+/** The note of the answer before an example's, when it says which branch that answer took (`previous`). */
+const previousNote = (step: AnyStep, example: Record<string, unknown>) =>
+  typeof example.previous === 'string'
+    ? noteAfter(findSpec(step.config.feedback)!, example.previous)
+    : undefined
 
 /**
  * An example played as a student would: the step asked with its data, answered as typed,
@@ -59,7 +71,7 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
   localStorage.clear()
   const inputNames = Object.keys(step.config.schema.inputs)
   const data = Object.fromEntries(
-    Object.entries(example).filter(([key]) => !inputNames.includes(key)),
+    Object.entries(example).filter(([key]) => !inputNames.includes(key) && key !== 'previous'),
   )
   const answer: Record<string, string> = {}
   for (const name of inputNames) {
@@ -75,9 +87,18 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
   }
   const Step = step as unknown as Component<Record<string, unknown>>
   const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  // The answer before, which only `Self` gives a step: its own feedback, given it as an earlier attempt.
+  const note = previousNote(step, example)
+  const Feedback = step.config.feedback as Component<FeedbackProps<object, object>>
+  const feedback =
+    note === undefined
+      ? undefined
+      : (ctx: FeedbackProps<object, object>) => (
+          <Feedback {...ctx} attempts={[...ctx.attempts, { inputs: {}, correct: false, note }]} />
+        )
   const student = converse(() => (
     <StepContext value={() => ({ url: '/', sequenceId, sequencePosition: 0, position: 0 })}>
-      <Step {...data} />
+      <Step {...data} feedback={feedback} />
     </StepContext>
   ))
   // One input is one field, whatever its name, as a point's, named after the point.
@@ -94,10 +115,9 @@ const show = (example: object) =>
 /**
  * The tests of a step's feedback, made by `feedback`, each a title and what it runs:
  * its right answers (`accept`) must be accepted,
- * and the examples of each of its cases,
- * decided without rendering, then played as a student would, its case shown on the page:
- * an explanation's examples must come under it,
- * a mistake's must come from it rather than from another before it, and a guide's lead by it.
+ * and the examples of each of its named branches, which must take it,
+ * decided without rendering, then played as a student would, the branch shown on the page;
+ * those of the feedback itself must be wrong answers, which it remediates.
  * They ask the SymAPI at SYMAPI_URL, which must be running,
  * and the package's test setup must load `src/exercise/test.mocks` first, as for `conversation`,
  * and `test.setup.ts`, which gives them the time they take.
@@ -121,25 +141,30 @@ export function listFeedbackTests<S extends StepSchema, B, A>(
         expect((await gradeExample(step, example as Record<string, unknown>)).correct).toBe(true)
       },
     ])
-  const cases = [
-    ['explain', spec.explain],
-    ['mistake', spec.mistakes],
-    ['guide', spec.guides],
-  ] as const
-  for (const [kind, list] of cases)
-    for (const { name: caseName, examples } of list ?? [])
-      for (const example of examples) {
-        const title = `${name}: ${kind}:${caseName} after ${show(example)}`
-        tests.push([
-          title,
-          async () => {
-            const verdict = await classifyExample(step, example as Record<string, unknown>)
-            expect(listCases(verdict).split(' ')).toContain(`${kind}:${caseName}`)
-            const shown = await playExample(step, example as Record<string, unknown>, title)
-            expect(shown).toContain(`${kind}:${caseName}`)
-          },
-        ])
-      }
+  for (const example of spec.examples ?? []) {
+    const title = `${name}: feedback after ${show(example)}`
+    tests.push([
+      title,
+      async () => {
+        await classifyExample(step, example as Record<string, unknown>)
+        await playExample(step, example as Record<string, unknown>, title)
+      },
+    ])
+  }
+  for (const branch of listBranches(spec))
+    for (const example of branch.examples ?? []) {
+      if (!branch.name) throw new Error('A branch with examples is named, which they test')
+      const title = `${name}: ${branch.name} after ${show(example)}`
+      tests.push([
+        title,
+        async () => {
+          const verdict = await classifyExample(step, example as Record<string, unknown>)
+          expect(listCases(verdict).split(' ')).toContain(branch.name!)
+          const shown = await playExample(step, example as Record<string, unknown>, title)
+          expect(shown).toContain(branch.name!)
+        },
+      ])
+    }
   return tests
 }
 

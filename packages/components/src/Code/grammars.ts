@@ -353,18 +353,33 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
   },
   {
-    // `mistake trig-sign from diagnosis` names the case that the helper makes, as `guide from-roots` names its own,
-    // and `gives part` the values the helper adds; `mistake from distanceMistakes.lengthsAdded` takes a case as it is.
-    match:
-      '^\\s+(mistake|guide|explain)(?:\\s+(?!from\\s)([\\w-]+))?(?:\\s+(from)\\s+([\\w.]+)(?:\\s+(gives)\\s+([\\w\\s,]+?))?)?\\s*$',
-    captures: {
+    // `if [chain-rule] condition` names its branch; `if [trig-sign] from diagnosis gives part` takes it from a helper,
+    // with the values the helper adds.
+    begin: '^\\s+(if|else if|else)\\s+(\\[)([\\w-]+)(\\])',
+    end: '$',
+    beginCaptures: {
       1: { name: 'keyword.control.step' },
-      2: { name: 'entity.name.function.step' },
-      3: { name: 'keyword.control.step' },
-      4: { name: 'entity.name.function.step' },
-      5: { name: 'keyword.control.step' },
-      6: { name: 'variable.other.constant.step' },
+      2: { name: 'punctuation.definition.tag.begin.step' },
+      3: { name: 'entity.name.function.step' },
+      4: { name: 'punctuation.definition.tag.end.step' },
     },
+    patterns: [
+      {
+        match: '\\G\\s+(from)\\s+([\\w.]+)(?:\\s+(gives)\\s+([\\w\\s,]+?))?\\s*$',
+        captures: {
+          1: { name: 'keyword.control.step' },
+          2: { name: 'entity.name.function.step' },
+          3: { name: 'keyword.control.step' },
+          4: { name: 'variable.other.constant.step' },
+        },
+      },
+      {
+        begin: '(?=\\S)',
+        end: '$',
+        contentName: 'meta.embedded.expression.step',
+        patterns: [{ include: 'source.tsx' }],
+      },
+    ],
   },
   // A Python exercise: its code, its checks, and the mistakes read in its code.
   pythonBlock('initialCode|reference|checker|given|solution'),
@@ -377,7 +392,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
   },
   {
-    match: '^\\s+(prompt|then|feedback|scaffold|correct|move on|math)\\s*$',
+    match: '^\\s+(prompt|then|feedback|correct|again|move on|mistake|math)\\s*$',
     captures: { 1: { name: 'keyword.control.step' } },
   },
   {
@@ -404,8 +419,8 @@ const stepClauses: LanguageRegistration['patterns'] = [
   ),
   // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
   stepCode('prompt(?=\\s+\\S)'),
-  // `ask Root { expr } as root` asks a step; `ask Tu avais…` is the feedback's question.
-  stepCode('ask(?=\\s+[A-Z]\\w*\\s*(?:[{(]|$))'),
+  // `ask Root { expr } as root` asks a step.
+  stepCode('ask(?=\\s+[A-Z])'),
   {
     // The answer's line, whose `[attempt]` is the box of an input.
     begin: '^\\s+(attempt)\\b',
@@ -424,7 +439,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     ],
   },
   {
-    begin: '^\\s+(say|show|tell again|tell|hint|description|tip|ask|mistake)\\b',
+    begin: '^\\s+(say|show|description|tip|question|mistake)\\b',
     end: '$',
     beginCaptures: { 1: { name: 'keyword.control.step' } },
     patterns: [{ include: '#prose' }],
@@ -482,7 +497,7 @@ export const stepFormula: LanguageRegistration = {
 
 /**
  * `.step` files (`packages/step`): TypeScript, with `step` and `fragment` blocks whose clauses are
- * TypeScript (`grade`, `when`, `example`…), names (`mistake`, `guide`) or prose (`say`, a prompt's lines),
+ * TypeScript (`grade`, `if`, `example`…), names (`if [chain-rule]`) or prose (`say`, a prompt's lines),
  * and prose holds formulas, `$…$`, values, `#name`, in them as in the text, and JSX tags.
  */
 export const stepLanguage: LanguageRegistration = {

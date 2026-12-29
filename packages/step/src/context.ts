@@ -17,7 +17,7 @@ function createBlockState() {
     stepValues: [] as { name: string; offset: number; region: [number, number] }[],
     /** The fragments and shared cases the step uses, which read their scope as their types say (`checkRead`). */
     /** What reads the step's values, copied from the source, and called with `call` when the compiler adds a call. */
-    readers: [] as { text: string; start: number; call?: string }[],
+    readers: [] as { text: string; start: number; prefix?: string; call?: string }[],
     /** Where the fragments and texts the step copies are written: what they read, the step reads. */
     copiedRegions: [] as [number, number][],
     /** The name the step gives its data, `data PythagorasData as triangle`, which reads its whole scope, and where. */
@@ -41,9 +41,7 @@ function createBlockState() {
      * only the student's answer; one that writes some writes them all.
      */
     given: undefined as { name: string; text: string; start: number }[] | undefined,
-    /** The `scaffold` of the feedback. */
-    scaffold: undefined as Line | undefined,
-    /** The case whose `when name = …` lines are being bound, which may read the names they bind. */
+    /** The branch whose condition's values are being bound, which may read the names they bind. */
     bindingCase: undefined as Line | undefined,
   }
 }
@@ -117,7 +115,10 @@ export function createContext(
     const distinct = c.block.readers.filter(
       (r, i) => c.block.readers.findIndex((o) => o.text === r.text && o.call === r.call) === i,
     )
-    for (const reader of distinct) raw(reader.text, reader.start).emit(`${reader.call ?? ''}, `)
+    for (const reader of distinct) {
+      c.out.emit(reader.prefix ?? '')
+      raw(reader.text, reader.start).emit(`${reader.call ?? ''}, `)
+    }
     c.out.emit('])\n')
     for (const value of unread)
       c.out.emit('read(').emit(`'${value.name}'`, value.offset).emit(')\n')
@@ -222,11 +223,11 @@ export function createContext(
     }
   }
 
-  /** The values a shared case adds, `$caseValues(helper('name'), scope)`, the case's name its `caseName`. */
+  /** The values a shared branch adds, `$caseValues($branchFrom(helper, 'name'), scope)`, the branch's name its `caseName`. */
   const sharedValues = (value: Definition) => {
-    c.out.emit('$caseValues(')
+    c.out.emit('$caseValues($branchFrom(')
     raw(value.text, value.start)
-    c.out.emit(`('${value.name}'), scope, [`)
+    c.out.emit(`, '${value.name}'), scope, [`)
     for (const given of value.given ?? []) {
       c.out.emit("'")
       c.out.emit(given.name, given.start, true)

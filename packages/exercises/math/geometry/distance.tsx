@@ -14,7 +14,7 @@ import {
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { AxisLength } from './AxisLength.step'
-import { NegativeHint, Pythagoras, sizeCheck, SquareHint } from './Pythagoras.step'
+import { Pythagoras, sizeCheck } from './Pythagoras.step'
 
 /** Whether a point can be drawn: its coordinates are numbers. */
 export const drawable = (p: Vector | undefined) => !p || p.N().every(Number.isFinite)
@@ -326,15 +326,15 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
 
 /**
  * The frequent mistakes in the distance between two points, by name, for `CoordinatePythagoras` and the norm of a vector:
- * `points` reads the two points from the data, `answer` the distance from the inputs, `name` the distance's name.
+ * `points` reads the two points from the data, `answer` the distance from the inputs.
  * Each is offered as the student computed it, « J'ai calculé (−3)² = −9 »,
  * with a tip that has them see the triangle instead.
- * A step lists those it needs, each with its examples: `{ ...distanceMistakes.rootForgotten, examples: […] }`.
+ * A step makes a branch of those it needs, its examples and what the coach says written there:
+ * `if [root] from distanceMistakes.rootForgotten`.
  */
 export function makeDistanceMistakes<Data, Inputs>(
   points: (data: Data) => readonly [Vector, Vector],
   answer: (inputs: Inputs) => Expression<'output'>,
-  { name = () => 'AB', quantity }: { name?: (data: Data) => string; quantity?: string } = {},
 ) {
   const AB = (data: Data) => {
     const [A, B] = points(data)
@@ -404,7 +404,6 @@ export function makeDistanceMistakes<Data, Inputs>(
     rootForgotten: {
       name: 'root',
       when: is((data) => [expr('x^2').subs({ x: AB(data) })]),
-      hint: (data: Data) => <SquareHint name={name(data)} />,
       description: "J'ai oublié la racine carrée",
       tip: sizeCheck,
     },
@@ -413,7 +412,6 @@ export function makeDistanceMistakes<Data, Inputs>(
     negativeRoot: {
       name: 'negative',
       when: is((data) => [AB(data).negate()]),
-      hint: () => <NegativeHint quantity={quantity} />,
       description: "J'ai gardé la racine carrée négative",
       tip: sizeCheck,
     },

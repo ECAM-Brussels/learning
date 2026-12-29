@@ -38,13 +38,12 @@ step OppositeSide from MultipleChoice
   shuffle true
 
   feedback
-    guide not-through-vertex
-      when vertices
+    if [not-through-vertex] vertices
       example { a: $4$, b: $3$, vertices: 'ABC', vertex: 'A', selection: ['c'] }
       say Non : c'est $#opposite.name$, le seul côté qui ne passe pas par $#opposite.vertex$.
       move on
 
-    guide side-of-right-angle
+    else [side-of-right-angle]
       example { a: $3$, b: $4$, names: 'pqr', selection: ['a'] }
       say Non : $#namePicked(opposite.sides, selection)$ est un côté de l'angle droit.
       move on
@@ -78,11 +77,11 @@ step AngleRelation from MultipleChoice
   shuffle true
 
   feedback
-    guide sides-of-angle
-      example { a: $4$, b: $3$, angle: 'A', selection: ['swapped'] }
-      say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
-      use sidesOfAngle
-      say Avec ces côtés, choisis à nouveau l'égalité.
+    example { a: $4$, b: $3$, angle: 'A', selection: ['swapped'] }
+    say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
+    use sidesOfAngle
+    say Avec ces côtés, choisis à nouveau l'égalité.
+    again
 
 /**
  * The sides of a right triangle seen from its acute angle:

@@ -25,13 +25,14 @@ test('the editor checks an English course’s .step file as English, though the 
 
 // The editor colours, describes and renames what a mapping copies as the code it maps to:
 // `mistake trig-sign from diagnosis` once coloured `diag` as a string, and `nosis` as a function.
-test('the editor reads the helper of a case it names, `from diagnosis`, as the helper alone, and the names it gives as themselves', async () => {
+test('the editor reads a branch a helper makes, `from diagnosis`, as its name, the helper alone and the names it gives, each as itself', async () => {
   const path = join(import.meta.dir, '../exercises/math/calculus/Derivative.step')
   const source = await Bun.file(path).text()
   const compiled = compileStep(source, 'Derivative.step', () => {})
-  const cases = [...source.matchAll(/^[ \t]+mistake [\w-]+ from diagnosis gives part$/gm)].map(
-    (match) => [match.index, match.index + match[0].length] as const,
-  )
+  const branches = [
+    ...source.matchAll(/^[ \t]+(?:else )?if \[([\w-]+)\] from diagnosis gives part$/gm),
+  ]
+  const cases = branches.map((match) => [match.index, match.index + match[0].length] as const)
   expect(cases.length).toBeGreaterThan(0)
   const copied = compiled
     .createMappings(source)
@@ -48,7 +49,11 @@ test('the editor reads the helper of a case it names, `from diagnosis`, as the h
     )
     .filter(({ src }) => cases.some(([from, to]) => src >= from && src < to))
   expect(new Set(copied.map(({ text, code }) => `${text} → ${code}`))).toEqual(
-    new Set(['diagnosis → diagnosis', 'part → part']),
+    new Set([
+      'diagnosis → diagnosis',
+      'part → part',
+      ...branches.map(([, name]) => `${name} → ${name}`),
+    ]),
   )
 })
 

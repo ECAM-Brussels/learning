@@ -45,27 +45,34 @@ step AxisLength
   feedback
     answer { attempt: expected }
 
-    mistake added
-      description J'ai additionné les #axis.coordinates
-      when attempt.isEqual(coordinateQ.add(coordinateP).abs())
+    if [added] attempt.isEqual(coordinateQ.add(coordinateP).abs())
       example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
-      tip Compte les carreaux entre les deux points sur la figure.
+      mistake
+        description J'ai additionné les #axis.coordinates
+        tip Compte les carreaux entre les deux points sur la figure.
 
-    guide on-the-axis
+    else [on-the-axis]
       example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
       say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.
+      again
 ```
 
 Chaque clause est celle de `createStep` et de `feedback()`,
 présentés dans [Créer un nouveau type d'exercice](/doc/new-exercise)
-et [Guider l'étudiant·e pas à pas](/doc/remediation) :
-`mistake` est une erreur fréquente,
-`guide` une suite de questions,
-`example` un exemple de réponse qui y mène, que les tests rejouent.
-Sous `feedback`, ce qui vaut pour toute réponse vient avant les cas :
-la bonne réponse (`answer`), celles acceptées aussi (`accept`), les données des exemples (`exampleData`), les valeurs et la question finale (`ask`).
-Un cas dit d'abord ce qu'il est,
-sa description (`description`), quand il est possible (`possible if`), quand il s'applique (`when`) et ses exemples (`example`),
+et [Guider l'étudiant·e pas à pas](/doc/remediation).
+Sous `feedback`, le coach dit (`say`), montre (`show`) et demande (`ask`), dans l'ordre où c'est écrit,
+et `if [nom] condition`, `else if` et `else` choisissent selon la réponse :
+la première branche qui tient est jouée.
+Chaque chemin finit par une commande qui dit où va l'étudiant·e :
+`again`, la question à nouveau ;
+`move on`, la suite de la page, sans la reposer ;
+`mistake`, la question à nouveau après une erreur fréquente,
+que l'étudiant·e reconnaît une fois la réponse juste, parmi les descriptions des autres (`description`), avant son conseil (`tip`).
+`example` est un exemple de réponse qui mène à la branche, que les tests rejouent.
+Sous `feedback`, ce qui vaut pour toute réponse vient d'abord :
+la bonne réponse (`answer`), celles acceptées aussi (`accept`), les données des exemples (`exampleData`), les valeurs et la question finale (`question`).
+Une branche dit ensuite ce qu'elle est,
+si l'erreur peut se produire (`possible if`) et ses exemples (`example`),
 puis ce que fait le coach, dans l'ordre où l'étudiant·e le rencontre :
 le compilateur refuse l'une de ces clauses écrite plus bas.
 
@@ -110,7 +117,7 @@ Le compilateur refuse aussi trois erreurs que TypeScript seul laisserait passer�
   TypeScript perdrait son type ;
   posez-le par un `fragment` qui nomme le type de sa portée, `fragment breakDown: BreakDownScope` ;
 - une valeur que rien ne lit, souvent un reste d'une version précédente :
-  ni le fichier, ni un `fragment` ou un cas partagé qu'il utilise (`use`, `mistake from`),
+  ni le fichier, ni un `fragment` ou une branche partagée qu'il utilise (`use`, `if [nom] from`),
   qui la lisent par son nom, comme `buildRightTriangle` lit `start` et `end` :
   TypeScript vérifie alors, d'après leur type, que l'un d'eux la lit.
   Une valeur que seul l'un d'eux lit mérite un commentaire, `// …`, qui le dise à qui relit le fichier.
@@ -146,10 +153,10 @@ Des lignes peuvent dépendre des données :
 `else if` et `else` donnent les autres.
 TypeScript sait, dans chaque branche, ce que la condition a vérifié :
 sous `if components`, `#components` est défini.
-Une clause de texte (`tell`, `say`…) écrite seule sur sa ligne choisit de même ses mots :
+Une clause de texte (`say`, `description`…) écrite seule sur sa ligne choisit de même ses mots :
 
 ```step example
-      tell
+      say
         if exact
           Il faut sa valeur exacte.
         else
@@ -264,9 +271,12 @@ elle donne son LaTeX tel quel.
   grade attempt.isEqual(expected)
   feedback
     answer { attempt: expected }
-    mistake chain-rule
-      when attempt.isEqual($\cos(3x)$)
+    if [chain-rule] attempt.isEqual($\cos(3x)$)
       example { attempt: $\cos(3x)$ }
+      mistake
+        description J'ai oublié de dériver l'intérieur
+    else
+      again
 ```
 
 Dans un texte, une formule seule sur sa ligne, entre `$$`, qui contient une liste de lignes,
@@ -295,7 +305,7 @@ dont le champ suit l'énoncé, à moins qu'une ligne `attempt` ne le place.
 L'éditeur rappelle ces deux valeurs à côté du nom de l'exercice.
 Chaque valeur va dans la clause qui la nomme :
 `grade` dit ce qui est juste, et `answer`, sous `feedback`, la bonne réponse qui écarte une erreur qui la donnerait,
-nécessaire dès qu'il y a des `mistake`.
+nécessaire dès qu'une branche finit par `mistake`.
 
 ````mdx
 ```step SineDerivative
@@ -306,10 +316,14 @@ grade attempt.isEqual(expected)
 
 feedback
   answer { attempt: expected }
-  mistake chain-rule
-    when attempt.isEqual($\cos(3x)$)
+  if [chain-rule] attempt.isEqual($\cos(3x)$)
     example { attempt: $\cos(3x)$ }
-    tell Tu as oublié de dériver l'intérieur du sinus, $3x$.
+    say Tu as oublié de dériver l'intérieur du sinus, $3x$.
+    mistake
+      description J'ai oublié de dériver l'intérieur du sinus
+      tip Une fonction composée se dérive de l'extérieur vers l'intérieur.
+  else
+    again
 ```
 ````
 
@@ -323,10 +337,14 @@ grade attempt.isEqual(expected)
 
 feedback
   answer { attempt: expected }
-  mistake chain-rule
-    when attempt.isEqual($\cos(3x)$)
+  if [chain-rule] attempt.isEqual($\cos(3x)$)
     example { attempt: $\cos(3x)$ }
-    tell Tu as oublié de dériver l'intérieur du sinus, $3x$.
+    say Tu as oublié de dériver l'intérieur du sinus, $3x$.
+    mistake
+      description J'ai oublié de dériver l'intérieur du sinus
+      tip Une fonction composée se dérive de l'extérieur vers l'intérieur.
+  else
+    again
 ```
 
 Les réponses s'enregistrent sous l'id de l'exercice,
@@ -384,8 +402,8 @@ prompt
   Dérive $\sin(3x)$.
 grade attempt.isEqual($3\cos(3x)$)
 feedback
-  guide inside
-    ask InnerDerivative { u: $3x$ }
+  ask InnerDerivative { u: $3x$ }
+  again
 
 step InnerDerivative
   data
@@ -439,55 +457,58 @@ Une séquence qui tire ses exercices au fur et à mesure (`next`) reste en JSX, 
 
 ## Les clauses
 
-| Clause                                                                             | Où                  | Ce qu'elle donne                                         |
-| ---------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------- |
-| `name`, `skill`                                                                    | `step`              | son nom permanent et sa compétence                       |
-| `data`, `data … as x`, `inputs`                                                    | `step`              | ses données et le schéma de ses réponses                 |
-| `require`, `complete`, `default`                                                   | `data`              | une vérification, un complément, une valeur par défaut   |
-| `require`                                                                          | `inputs`            | une forme exigée de la réponse, avec son message         |
-| `data Name`                                                                        | le fichier          | des données que plusieurs exercices partagent            |
-| `x = …`                                                                            | `step`              | une valeur calculée, avant ou après la réponse           |
-| `prompt`, `attempt`                                                                | `step`              | l'énoncé et la ligne de réponse                          |
-| `grade`                                                                            | `step`              | la correction                                            |
-| `options`                                                                          | `step`              | les options par défaut, `video`…                         |
-| `migration`, `migration rename a to b`                                             | `step`              | une migration des réponses enregistrées                  |
-| `then`                                                                             | `step T from …`     | ce que l'exercice dérivé affiche une fois répondu        |
-| `x = …`                                                                            | `feedback`          | une valeur que seuls les cas lisent                      |
-| `answer`, `accept`, `ask`                                                          | `feedback`          | la bonne réponse, d'autres justes, la question finale    |
-| `exampleData`                                                                      | `feedback`          | les données des exemples qui n'écrivent que la réponse   |
-| `explain`, `mistake`, `guide`                                                      | `feedback`          | un cas, nommé                                            |
-| `correct`                                                                          | `feedback`          | ce que dit le coach après une réponse juste              |
-| `when`, `example`                                                                  | un cas              | quand il s'applique, et une réponse qui y mène           |
-| `possible if`                                                                      | `mistake`           | si l'erreur peut se produire avec ces données            |
-| `when x = …`, `when x`                                                             | `guide`             | une valeur qui doit exister, que la suite lit            |
-| `tell`, `tell again`, `hint`, `description`, `tip`                                 | `mistake`           | ce que dit le coach, et l'erreur décrite                 |
-| `say`, `show`, `ask Step {…} as x`, `again`, `use`, `each x in …`, `if`, `move on` | `guide`, `fragment` | les étapes d'un guidage                                  |
-| `fragment nom`, `text nom(valeur)`                                                 | le fichier          | une suite d'étapes, un texte que plusieurs cas partagent |
-| `helpers`                                                                          | le fichier          | la fin de l'exercice : ses fonctions, en dessous         |
+| Clause                                                   | Où                                  | Ce qu'elle donne                                              |
+| -------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
+| `name`, `skill`                                          | `step`                              | son nom permanent et sa compétence                            |
+| `data`, `data … as x`, `inputs`                          | `step`                              | ses données et le schéma de ses réponses                      |
+| `require`, `complete`, `default`                         | `data`                              | une vérification, un complément, une valeur par défaut        |
+| `require`                                                | `inputs`                            | une forme exigée de la réponse, avec son message              |
+| `data Name`                                              | le fichier                          | des données que plusieurs exercices partagent                 |
+| `x = …`                                                  | `step`                              | une valeur calculée, avant ou après la réponse                |
+| `prompt`, `attempt`                                      | `step`                              | l'énoncé et la ligne de réponse                               |
+| `grade`                                                  | `step`                              | la correction                                                 |
+| `options`                                                | `step`                              | les options par défaut, `video`…                              |
+| `migration`, `migration rename a to b`                   | `step`                              | une migration des réponses enregistrées                       |
+| `then`                                                   | `step T from …`                     | ce que l'exercice dérivé affiche une fois répondu             |
+| `x = …`                                                  | `feedback`                          | une valeur que seules les branches lisent                     |
+| `answer`, `accept`, `question`                           | `feedback`                          | la bonne réponse, d'autres justes, la question finale         |
+| `exampleData`, `example`                                 | `feedback`                          | les données des exemples, une réponse fausse à jouer          |
+| `correct`                                                | `feedback`                          | ce que dit le coach après une réponse juste                   |
+| `say`, `show`, `ask Step {…} as x`, `use`, `each x in …` | `feedback`, une branche, `fragment` | les étapes d'un guidage                                       |
+| `if [nom] condition`, `else if`, `else [nom]`            | `feedback`, une branche, `fragment` | des branches : la première qui tient est jouée                |
+| `example`, `possible if`                                 | une branche                         | une réponse qui y mène, si l'erreur peut se produire          |
+| `x = …`                                                  | en tête d'une branche               | une valeur que la branche lit                                 |
+| `again`, `move on`, `mistake`                            | `feedback`, une branche             | la fin d'un chemin : où va l'étudiant·e                       |
+| `data { … }`                                             | `again`                             | d'autres données, posées d'abord                              |
+| `description`, `tip`                                     | `mistake`                           | l'erreur décrite, et le conseil                               |
+| `previous is x`, `mistake is x`                          | une condition                       | la branche d'avant, l'erreur de cette réponse                 |
+| `fragment nom`, `text nom(valeur)`                       | le fichier                          | une suite d'étapes, un texte que plusieurs branches partagent |
+| `helpers`                                                | le fichier                          | la fin de l'exercice : ses fonctions, en dessous              |
 
-Des erreurs communes à plusieurs exercices s'ajoutent par `mistake from distanceMistakes(…)`,
-ou une seule, avec ses clauses à elle en dessous (`possible if`, `example`…), par `mistake from distanceMistakes.lengthsAdded`.
-Une fonction qui fait une erreur d'après son nom la nomme une seule fois :
-`mistake quotient-sign from diagnosis` est `diagnosis('quotient-sign')`, et ses valeurs lisent ce nom, `name`.
+Une branche qu'une fonction partagée par plusieurs exercices fait s'écrit `if [lengths] from distanceMistakes.lengthsAdded` :
+la fonction donne sa condition, et pour une erreur fréquente sa description et son conseil ;
+la branche écrit ses exemples, ce que dit le coach et sa fin, et peut y ajouter `possible if`.
+Une fonction qui fait une branche d'après son nom la reçoit :
+`if [quotient-sign] from diagnosis` est `diagnosis('quotient-sign')`, et ses textes lisent ce nom, `name`.
 La fonction peut aussi donner des valeurs que ses textes et ses étapes lisent :
 la ligne les nomme après `gives`, pour qu'on sache d'où vient chaque nom.
-`mistake quotient-sign from diagnosis gives part` lit `part`, l'endroit de l'erreur, que `diagnosis` donne,
-si bien qu'elle écrit `hint Regarde le quotient $#part$.`
+`if [quotient-sign] from diagnosis gives part` lit `part`, l'endroit de l'erreur, que `diagnosis` donne,
+si bien qu'elle écrit `say Regarde le quotient $#part$.`
 TypeScript refuse un nom que la fonction ne donne pas, ou une valeur qu'elle donne et que la ligne tait.
-Un `fragment nom` partage une suite d'étapes entre les cas d'un fichier, écrit après ses exercices :
+Un `fragment nom` partage une suite d'étapes entre les branches d'un fichier, écrit après ses exercices :
 il lit les noms de l'exercice qui l'utilise (`use nom`),
 et son nom, survolé, montre ceux qu'il peut lire, avec leur type.
 Seul un fragment qu'un autre fichier utilise, ou qui pose un exercice qui l'utilise, nomme le type de sa portée :
 `fragment sidesOfAngle: AngleTriangleData`, un type écrit parmi les fonctions, sous `helpers`.
 Un `text nom` partage ce que dit le coach, en prose, écrit lui aussi après les exercices :
-un cas le dit par `#nom`, seul sur sa ligne, `tip #markHypotenuse`,
+une branche le dit par `#nom`, seul sur sa ligne, `tip #markHypotenuse`,
 et son nom, survolé, montre ce qu'il dit.
-Il peut prendre des valeurs, `text squareHint(side)`, que le cas donne, `hint #squareHint(missingSide)`.
+Il peut prendre des valeurs, `text squareHint(side)`, que la branche donne, `say #squareHint(missingSide)`.
 Ce qu'un autre fichier dit aussi reste un composant sous `helpers`, comme `<NegativeHint />`.
 `data PythagorasData as triangle`, ou `fragment backToTheorem: Triangle as triangle`, nomme la portée tout entière,
 pour la donner d'un coup à une fonction ou à un composant : `computeSquare(triangle)`, `<TriangleOf triangle={triangle} />`.
-Une vérification peut attendre SymAPI : `grade`, `when`, `possible if` et les valeurs l'attendent seuls,
-`when !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
+Une vérification peut attendre SymAPI : `grade`, les conditions, `possible if` et les valeurs l'attendent seuls,
+`if [lower-forgotten] !atLow.isEqual(0) && attempt.isEqual(atHigh)`, sans `await`.
 Une correction qui demande plusieurs vérifications les joint par `&&`, jamais en liste :
 `grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)`.
 Une correction qui dépend des données ou de la réponse s'écrit par `if`, `else if` et `else`, chaque verdict en dessous, et finit par `else` :
@@ -500,42 +521,66 @@ Une correction qui dépend des données ou de la réponse s'écrit par `if`, `el
       attempt.isRoundingOf(expected, decimals)
 ```
 
-Ce que dit un cas (le `tell again` d'une erreur, le `say` d'une explication) n'en est jamais une étape.
-Une explication sans `when` se dit après toute réponse fausse.
-`correct`, sous `feedback`, dit un texte après une réponse juste, quand son `when` tient,
+Une branche qui ne finit pas, `if condition` et ce que dit le coach en dessous, est une étape facultative :
+la suite continue après elle.
+`Factor` montre ainsi, avant tout, le développement d'une réponse qui n'est pas égale à l'expression.
+`correct`, sous `feedback`, dit un texte après une réponse juste, `say` en dessous, ou `if condition` et son `say`,
 comme la figure d'une identité remarquable dessinée avec les valeurs de l'étudiant·e :
 
 ```step example
     correct
-      when figureOfAnswer !== null
-      say D'où vient cette identité : <DrawIdentity figure={figureOfAnswer} />
+      if figureOfAnswer !== null
+        say D'où vient cette identité : <DrawIdentity figure={figureOfAnswer} />
 ```
 
 Il ne lit que les données, les réponses et les valeurs de l'exercice :
 celles de `feedback` ne se calculent qu'après une réponse fausse.
-Dans un guidage, `if condition` déroule les étapes écrites en dessous si elle tient,
-`else if` et `else` donnent les autres, puis le guidage continue ;
-un `if` sans `else` est une étape facultative.
-Ses conditions se joignent par `&&`,
-et `if arrow = arrowToDraw(components, figure)` ou `if names` ne s'applique que si la valeur existe,
-que ses étapes lisent alors :
+Les conditions d'un `if` se joignent par `&&`,
+et `if arrow = arrowToDraw(components, figure)` ou `if names` ne tient que si la valeur existe,
+que ses étapes lisent alors ;
+un `if` sans `else` dans une branche est une étape facultative :
 
 ```step example
-    guide right-triangle
+    else [right-triangle]
       if arrow = arrowToDraw(components, figure)
         say Représentons $\vec v$ dans un repère.
         ask VectorArrow { components: arrow }
       if A === undefined
         say Appelons A l'origine et B l'extrémité de la flèche.
       use buildRightTriangle
+      again
 ```
 
-Une valeur d'une erreur, `side = findSide(name)`, se lit dans ses textes comme dans ses étapes.
-Quand la plupart des erreurs mènent à la même construction,
-`scaffold` l'écrit une fois, sous `feedback` : elle devient celle de chaque erreur qui n'a pas d'étapes à elle,
-sauf celles qui le disent (`tell`), et lit ses valeurs.
-Après une erreur, la question finale demande d'où venait la première réponse ;
-sans `ask`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
+Une valeur écrite en tête d'une branche, `part = mistake.part`, se lit dans ses étapes comme dans les textes de son erreur.
+`again`, suivi en dessous de `data { expr: reducibleFactor, variable }`, pose d'abord la question sur ces données,
+comme le facteur d'une réponse qui reste à factoriser, puis la question elle-même.
+
+Une condition lit aussi la branche de la réponse précédente :
+`previous is ratio` tient quand la réponse d'avant a pris la branche `ratio`,
+`previous is mistake` quand cette branche finissait par `mistake`,
+et `mistake` est l'erreur fréquente dont vient cette réponse,
+la première dont la condition tient, avec ses valeurs (`mistake.part`), que `mistake is quotient-sign` teste.
+Une erreur qui revient reçoit ainsi une remarque plus concrète,
+et une deuxième réponse presque juste mène à la construction, écrite en première branche :
+
+```step example
+    if [stuck] previous is mistake && mistake
+      part = mistake.part
+      use breakDown
+      again
+
+    else if [ratio] gives(attempt, [ratio.value], { error: tolerance, except: expected })
+      if previous is ratio
+        use findTheAngle
+      else
+        say Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
+      mistake
+        description J'ai donné #ratio.the au lieu de l'angle
+```
+
+Un exemple donne la branche de la réponse d'avant par `previous`, `example { attempt: '25', previous: 'square' }`.
+Après une erreur fréquente, une fois la réponse juste, la question finale demande d'où venait la première réponse ;
+sans `question`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
 `attempt $AB =$ [attempt]` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
 
 Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
@@ -648,41 +693,45 @@ Un fichier `.step` se compile en appels de `@learning/core`, ceux qu'écrit un e
 sous les mêmes noms autant que TypeScript le permet :
 un exercice se lit de la même façon dans l'une ou l'autre forme.
 
-| `.step`                                    | TypeScript                                             |
-| ------------------------------------------ | ------------------------------------------------------ |
-| `step S`                                   | `export const S = createStep({ … })`                   |
-| `data` et ses champs, `data Points`        | `data({ … })`                                          |
-| `x?: kind`, `x: kind = 1`                  | `field(kind, { optional: true })`, `{ default: 1 }`    |
-| `x: kind = …` qui lit d'autres champs      | `.default('x', (data) => …)`                           |
-| `default x = …`, `...Points`               | `.default('x', …)`, `Points.extend({ … })`             |
-| `variable: variable of f`                  | `variableOf('f')`                                      |
-| `unsaved x: jsx`                           | `unsaved('jsx')`                                       |
-| `require …` et son message                 | `.require((data) => …, 'message')`                     |
-| `complete nameSides`                       | `.complete(nameSides)`                                 |
-| `inputs` et ses champs                     | `inputs: { … }`                                        |
-| `require …` sous `inputs`                  | `field(kind).require(…)`, ou `.requireAsync(…)`        |
-| `technique: choice` et ses options         | `choice({ … })`                                        |
-| `code: string = initialCode` sous `inputs` | `initialState: (data) => ({ code: data.initialCode })` |
-| `bind="attempt"`                           | `{...ctx.bind('attempt')}`                             |
-| `name`, `skill`, `options`                 | `name`, `skill`, `options`                             |
-| `prompt`, `grade`, `feedback`              | `prompt`, `grade`, `feedback: feedback({ … })`         |
-| `answer`, `accept`, `ask`, `scaffold`      | `answer`, `accept`, `ask`, `scaffold`                  |
-| `explain`, `correct`                       | `explain`, `correct`                                   |
-| `mistake`, `guide`, `example`, `migration` | `mistakes`, `guides`, `examples`, `migrations`         |
-| `tell`, `tell again`, `hint`, `tip`        | `tell`, `tellAgain`, `hint`, `tip`                     |
-| `description`, `possible if`, `when`       | `description`, `possible`, `when`                      |
-| `say`, `show`, `ask`, `again`, `use`       | `.say`, `.show`, `.ask`, `.again`, `.use`              |
-| `each`, `move on`, `when x = …`            | `.each`, `.moveOn()`, `.when('x', …)`                  |
+| `.step`                                    | TypeScript                                                |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `step S`                                   | `export const S = createStep({ … })`                      |
+| `data` et ses champs, `data Points`        | `data({ … })`                                             |
+| `x?: kind`, `x: kind = 1`                  | `field(kind, { optional: true })`, `{ default: 1 }`       |
+| `x: kind = …` qui lit d'autres champs      | `.default('x', (data) => …)`                              |
+| `default x = …`, `...Points`               | `.default('x', …)`, `Points.extend({ … })`                |
+| `variable: variable of f`                  | `variableOf('f')`                                         |
+| `unsaved x: jsx`                           | `unsaved('jsx')`                                          |
+| `require …` et son message                 | `.require((data) => …, 'message')`                        |
+| `complete nameSides`                       | `.complete(nameSides)`                                    |
+| `inputs` et ses champs                     | `inputs: { … }`                                           |
+| `require …` sous `inputs`                  | `field(kind).require(…)`, ou `.requireAsync(…)`           |
+| `technique: choice` et ses options         | `choice({ … })`                                           |
+| `code: string = initialCode` sous `inputs` | `initialState: (data) => ({ code: data.initialCode })`    |
+| `bind="attempt"`                           | `{...ctx.bind('attempt')}`                                |
+| `name`, `skill`, `options`                 | `name`, `skill`, `options`                                |
+| `prompt`, `grade`, `feedback`              | `prompt`, `grade`, `feedback: feedback({ … })`            |
+| `answer`, `accept`, `question`             | `answer`, `accept`, `question`                            |
+| `correct`, `example` sous `feedback`       | `correct`, `examples`                                     |
+| `if [x] …`, `else if`, `else`              | `.cases([{ name: 'x', when, steps }, …])`, `.choose([…])` |
+| `example`, `migration`                     | `examples`, `migrations`                                  |
+| `description`, `tip`, `possible if`        | `description`, `tip`, `possible`                          |
+| `say`, `show`, `ask`, `use`, `each`        | `.say`, `.show`, `.ask`, `.use`, `.each`                  |
+| `again`, `move on`, `mistake`              | `.again()`, `.moveOn()`, `.mistake()`                     |
+| `again` et `data { … }`                    | `.again((scope) => ({ … }))`                              |
+| `if x = …`, `if x`, `x = …` en tête        | `.when('x', …)`, `.when('x')`, `.withValues(…)`           |
+| `previous is x`, `mistake is x`            | `previous.is('x')`, `mistake?.name === 'x'`               |
 
 Ce qui diffère encore, et pourquoi :
 
-- Une liste se nomme au pluriel en TypeScript (`mistakes`, `guides`, `examples`, `migrations`),
-  qui la donne d'un coup, et le fichier `.step` en écrit chaque élément par son mot (`mistake`).
-- Un nom de deux mots s'écrit d'un seul (`tellAgain`, `moveOn`), et `possible if` perd son `if`, comme `when`.
+- Une liste se nomme au pluriel en TypeScript (`examples`, `migrations`),
+  qui la donne d'un coup, et le fichier `.step` en écrit chaque élément par son mot (`example`).
+- Un nom de deux mots s'écrit d'un seul (`moveOn`), et `possible if` perd son `if`.
 - Une valeur, `x = …`, est en TypeScript un `asked` ou un `answered` de `compute` :
   le compilateur sait si elle lit la réponse, TypeScript doit se le faire dire.
-- `if` et `else` choisissent des lignes ;
-  en TypeScript, `.choose([…])` et `Show` les choisissent, une instruction `if` ne donnant pas de valeur.
+- `if` et `else` choisissent des branches ou des lignes ;
+  en TypeScript, `.cases([…])` quand chaque branche finit par une commande, `.choose([…])` sinon, et `Show` dans un texte,
+  une instruction `if` ne donnant pas de valeur.
 - `then`, ce qu'affiche un exercice dérivé, est `children`, le nom que Solid donne à ce qu'un composant contient.
 - `exampleData` n'a pas d'équivalent : le compilateur l'écrit dans chaque exemple, que TypeScript doit alors écrire en entier.
 - Les vérifications d'un exercice Python (`shows`, `prints`, `f(2) returns 4`) sont `expect.toShow`, `toPrint`, `.with(2).toReturn(4)`.

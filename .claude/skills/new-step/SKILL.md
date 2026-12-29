@@ -127,15 +127,23 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Name values for a teacher who reads the file, not a programmer:
   a helper that needs the whole scope takes the name the step gives it, `data PythagorasData as triangle`, then `computeSquare(triangle)`,
   or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
-  A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
-  `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
+  A feedback is code read in order: `say`, `show`, `ask Step {…} as x`, `use fragment`, `each x in …`,
+  and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
+  `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
+  Every path ends with one closing command, which nothing follows:
+  `again` (the question again; with `data { … }` below it, first on other data), `move on` (what follows the step),
+  or `mistake`, with `description` and `tip` below it, in a named branch: a frequent mistake, recognised in the final question once right.
+  A branch reads the one the previous answer took, `previous is name`, `previous is mistake`,
+  and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:
+  a slip that comes back gets a `say` under `if previous is name`, and a second near miss the construction, in a first branch,
+  `if [stuck] previous is mistake && mistake`.
   A step only its page asks may be written in the page, as a ` ```step SineDerivative ` block where it shows,
   its clauses from the first column, saved under its name in kebab case or the block's `id="…"`, or, in a `<Sequence>`, under the sequence's;
   it reads the page's imports, declares below its clauses the steps, fragments and texts its step uses (`step Inner` from the first column),
   and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
   In its code, as in a `.step` file's, a formula is a value: `attempt.isEqual($\cos(3x)$)`, `example { attempt: $\cos(3x)$ }`.
-  A case a helper makes names what the helper adds, `mistake trig-sign from diagnosis gives part`, which its texts read as `$#part$`;
+  A branch a helper makes names what the helper adds, `if [trig-sign] from diagnosis gives part`, which its texts and steps read as `$#part$`;
   the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.
@@ -161,13 +169,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
-  `correct` under `feedback` says something after a right answer, when its `when` holds; an `explain` without `when` follows any wrong one.
-  A feedback writes `answer`, `accept`, `exampleData`, its values and the final question `ask` above its cases, which the compiler checks.
-  A case says first what it is, `description`, `possible if`, `when` and `example`, then what the coach does, in the order the student meets it (`tell` or `hint`, the steps, `tip`): the compiler refuses the first ones written lower.
+  `correct` under `feedback` says something after a right answer, a `say`, or `if condition` and its `say`.
+  A feedback writes `answer`, `accept`, `exampleData`, `example`, its values and the final question `question` above what the coach does, which the compiler checks.
+  A branch says first what it is, `possible if` and `example`, then its values (`part = f`), then what the coach does, in the order the student meets it: the compiler refuses the first ones written lower.
   A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
   Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
   A `grade` joins its checks with `&&`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
-  What several cases say goes in a `text` after the steps, `text squareHint(side)`, said by `hint #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
+  What several branches say goes in a `text` after the steps, `text squareHint(side)`, said by `say #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
   and as the characters themselves in strings; not inside `tex` or code.
@@ -235,36 +243,29 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - Highlight that part of a formula with `\underbrace{…}`, without a label under it, never with a colour:
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
-  A step writes its feedback as its cases with `feedback({ answer, mistakes, guides })`
-  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do.
-  Most need no more than these two lists and four steps of a chain (`say`, `ask`, `use`, `on`):
-  reach for the rest only when a case needs it, and read it in the same way.
+  A step writes its feedback with `feedback({ answer, steps: (f) => … })`
+  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do,
+  or, better, in a `.step` file, whose `feedback` compiles to it.
   A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
-  Every function of a case reads one flat scope, the data, the inputs and the step's values by name.
-  - `mistakes`, from the most frequent, with the right answer in `answer`, as the step's inputs:
-    each tells with `when` whether inputs come from it, reading only the data, the `asked` values and the inputs,
+  Every function of a branch reads one flat scope, the data, the inputs and the step's values by name,
+  with `previous` (the branch the previous answer took) and `mistake` (the frequent mistake this answer comes from).
+  - The chain says (`.say`), shows (`.show`), asks (`.ask(Step, data, 'name')`, `'name'` binding its inputs and values for what follows),
+    uses a fragment (`.use`), repeats (`.each('item', list, body)`) and chooses (`.choose([…])`, then what follows);
+    `.cases([…])` is a last choice whose branches all close, the last without `when`.
+  - Every path closes, which TypeScript checks: `.again()`, `.again((scope) => data)`, `.moveOn()` for a correction only read,
+    or `.mistake()` in a named branch with `when`, `description` and `tip`: a frequent mistake.
+    Those need the right answer in `answer`, as the step's inputs: each `when` reads only the data, the `asked` values and the inputs,
     since it also runs on the right answer, which a mistake offered must not give.
-    What the coach does follows from the text it gives:
-    `tell`, said at once before the question comes back,
-    `hint`, a pointer before the question comes back, the scaffold if a near miss comes right after,
-    or neither, the scaffold; all but `tell` give a `description` of the mistake, as the student would say it, which the final question offers, and a `tip`,
-    and may bring their own scaffold, `steps`.
-    The first mistake the answer comes from decides the path, so a mistake of form that other mistakes also give comes first.
-  - `guides`, the scaffold: the first that holds (`when`, or `g.when('value')` at the start of its chain) runs its chain,
-    `g.say(…).ask(Step, data, 'name').use(fragment)`, which ends with the question again;
-    `'name'` binds the step's inputs and values for what follows, as `common.factor`.
-    A guide without condition comes last.
-  - `ask` asks the final question about the first answer, after a scaffold, once per exercise.
-  - Rarer, when a case needs it:
+    The first mistake the answer comes from is `mistake`, so a mistake of form that other mistakes also give comes first.
+  - `question` writes the final question about the first answer, once per exercise; it has a default.
+  - A branch starts with what it waits for, `b.when('value')` or `b.when('found', ({ chosen }) => chosen.found)`,
+    and what it computes, `b.withValues((scope) => ({ part }))`.
+  - Rarer, when a branch needs it:
     `compute`, the values only the feedback needs, computed after a wrong answer only
     (a mistake's `when` reads them too: on the right answer, which it is also tried on, they are computed for it);
-    a mistake's `possible`, whether it can happen with these data, and `tellAgain`, what `tell` becomes when it comes back at once;
-    `explain`, said after any wrong answer for which its `when` holds, before the mistake or guide that follows;
-    in a chain, `.show(…)`, `.again(data)` (the question on other data), `.choose([…])`, `.each('item', list, body)`,
-    `on('found', ({ chosen }) => chosen.found)`, first in a branch, naming a value read from an earlier answer,
-    and `.moveOn()`, ending on what follows the step, for a correction only read.
-  - Every case gives `examples`, the data and the answer as typed, which must lead to it:
-    `listFeedbackTests(Step)` checks each without rendering, then plays it and checks the page shows that case.
+    a mistake's `possible`, whether it can happen with these data.
+  - Every named branch gives `examples`, the data and the answer as typed, which must lead to it, and `previous` when it reads it:
+    `listFeedbackTests(Step)` checks each without rendering, then plays it and checks the page shows that branch.
     `accept` are right answers written otherwise than the expected one, which the step must accept.
     They stay out of the browser's build.
     Everything the coach says is a string, shown as it is, or a function of the scope returning JSX.
@@ -278,14 +279,14 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
     - A near miss (the square root forgotten or negative, a subtraction the wrong way, the ratio for the angle):
       a hint that points at the slip without naming it
       (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
-      then one free try, without the final question: the hint has already told.
-      A second near miss in a row goes to the scaffold rather than to the same hint.
+      then one more try, and once right the final question.
+      A second near miss in a row goes to the scaffold rather than to the same hint (`if [stuck] previous is mistake && mistake`).
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.
       Skip only what the data already show (a triangle drawn, its sides labelled).
       Once the question is answered right, the final question asks which frequent mistake the first answer came from,
-      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`ask`), when one gives it.
+      « Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? » (`question`), when one gives it.
       A wrong pick is corrected in one line, which quotes the right label;
       after either pick, the coach gives the `tip` of the mistake the answer came from, and the exercise ends.
       Only the exercise asks it: a step of another one's scaffold, such as `AxisLength` in `CoordinatePythagoras`'s,

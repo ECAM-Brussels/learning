@@ -1,11 +1,11 @@
 import { examples, type ExampleName } from './keywordExamples'
 import { findHelpers, parseLines, type Line } from './parse'
 
-/** The blocks a chain of steps holds, after which `say`, `ask` and `again` are steps of it. */
-const chains = ['guide', 'each', 'fragment', 'mistake', 'scaffold']
+/** The blocks a chain of steps holds, after which `say`, `ask` and `if` are steps of it. */
+const chains = ['feedback', 'each', 'fragment']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
-export const texts = ['tell', 'tell again', 'hint', 'description', 'tip', 'say', 'show', 'ask']
+export const texts = ['description', 'tip', 'question', 'say', 'show', 'ask']
 
 /** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch; in a chain, steps. */
 const choosing = ['prompt', ...texts, 'if', 'else', 'text']
@@ -173,13 +173,13 @@ export const keywords: Keyword[] = [
     name: 'feedback',
     in: ['step'],
     example: 'length',
-    summary: `\`feedback\` describes, on the lines below, what the coach does after a wrong answer: it recognises frequent mistakes (\`mistake\`), and otherwise helps (\`guide\`).`,
+    summary: `\`feedback\` describes, on the lines below, what the coach does after a wrong answer: what it says (\`say\`), shows (\`show\`) and asks (\`ask\`), chosen by \`if\`, until a closing command says where the student goes next: the question again (\`again\`), the rest of the page (\`move on\`), or the question again after a frequent mistake (\`mistake\`). Every path through the feedback ends with one of them. Above them, clauses about the feedback as a whole: the right answer (\`answer\`), other ways of writing it (\`accept\`), examples (\`example\`, \`exampleData\`), the final question (\`question\`) and what a right answer gets (\`correct\`).`,
   },
   {
     name: 'answer',
     in: ['feedback'],
     example: 'length',
-    summary: `\`answer\` gives the right answer, written as the student's: for example, \`answer { attempt: expected }\`. The coach then ignores a \`mistake\` that the right answer would also match.`,
+    summary: `\`answer\` gives the right answer, written as the student's: for example, \`answer { attempt: expected }\`. The coach then ignores a branch ending with \`mistake\` that the right answer would also take.`,
     compiled: {
       source: `answer { attempt: expected }`,
       code: `answer: (scope) => ({ attempt: scope.expected }),`,
@@ -196,16 +196,16 @@ export const keywords: Keyword[] = [
     },
   },
   {
-    name: 'ask',
+    name: 'question',
     in: ['feedback'],
     example: 'length',
-    summary: `\`ask\`, directly under \`feedback\`, writes the final question: once the student finds the right answer after some help, the coach asks what led to their first answer, and offers the \`description\` of each mistake. Without it, the coach writes this question from the \`attempt\` line of the question.`,
+    summary: `\`question\` writes the final question: once the student finds the right answer after a branch that ends with \`mistake\`, the coach asks what led to their first answer, and offers the \`description\` of each mistake. Without it, the coach writes this question from the \`attempt\` line of the question.`,
   },
   {
     name: 'ask',
     in: chains,
     example: 'length',
-    summary: `\`ask\`, as a step of help, asks the student another exercise before going on: for example, \`ask Difference { from: a, to: b }\` asks the exercise \`Difference\` with this data. \`as\` followed by a name lets the next steps read the student's answer to it: after \`ask Difference { from: a, to: b } as difference\`, \`#difference.attempt\` is that answer.`,
+    summary: `\`ask\` asks the student another exercise before going on: for example, \`ask Difference { from: a, to: b }\` asks the exercise \`Difference\` with this data. \`as\` followed by a name lets the next steps read the student's answer to it: after \`ask Difference { from: a, to: b } as difference\`, \`#difference.attempt\` is that answer.`,
     compiled: {
       source: `ask Difference { from: a, to: b } as difference`,
       code: `.ask(Difference, (scope) => ({ from: scope.a, to: scope.b }), 'difference')`,
@@ -222,40 +222,10 @@ export const keywords: Keyword[] = [
     },
   },
   {
-    name: 'scaffold',
-    in: ['feedback'],
-    example: 'chains',
-    summary: `\`scaffold\` is followed, on the lines below, by the help given after a recognised \`mistake\` that has no help of its own.`,
-  },
-  {
-    name: 'explain',
-    in: ['feedback'],
-    example: 'rounding',
-    summary: `\`explain\` is followed by a name and, on the lines below, by what the coach says after a wrong answer when its \`when\` is true, before anything else. Students never see the name: the tests use it to check which cases an answer leads to. For example, \`explain too-large\`.`,
-    compiled: { source: `explain too-large`, code: `explain: [ { name: 'too-large', … }, ],` },
-  },
-  {
     name: 'correct',
     in: ['feedback'],
     example: 'length',
-    summary: `\`correct\` is followed, on the lines below, by what the coach says after a right answer.`,
-  },
-  {
-    name: 'mistake',
-    in: ['feedback'],
-    example: 'length',
-    summary: `\`mistake\` describes a frequent mistake, and is followed by a name that students never see: the tests use it to check which mistake an answer leads to. For example, \`mistake reversed\`. On the lines below, \`when\` says how to recognise an answer that comes from this mistake, then the coach names the mistake (\`tell\`), hints at it (\`hint\`), or, without either, helps the student. Write the most frequent mistakes first: the first that matches is used.`,
-    compiled: { source: `mistake reversed`, code: `mistakes: [ { name: 'reversed', … }, ],` },
-  },
-  {
-    name: 'guide',
-    in: ['feedback'],
-    example: 'length',
-    summary: `\`guide\` describes how the coach helps after a wrong answer that no \`mistake\` recognises. The lines below are the steps of this help, such as \`say\` to speak and \`ask\` to ask a smaller exercise; then the question is asked again. When there are several guides, the first whose \`when\` is true is used. \`guide\` is followed by a name that students never see: the tests use it to check which guide an answer leads to. For example, \`guide on-the-line\`.`,
-    compiled: {
-      source: `guide on-the-line`,
-      code: `guides: [ { name: 'on-the-line', steps: … }, ],`,
-    },
+    summary: `\`correct\` is followed, on the line below, by what the coach says after a right answer (\`say\`), or by \`if\` and a condition, with what the coach says when it holds below it.`,
   },
   {
     name: 'if',
@@ -282,59 +252,68 @@ export const keywords: Keyword[] = [
     summary: `\`else\`, in a text, is followed by the lines written when the condition of the \`if\` above is false.`,
   },
   {
-    name: 'possible if',
-    in: ['mistake'],
-    example: 'rounding',
-    summary: `\`possible if\` is followed by a condition on the data: the coach looks for the mistake only when it is true. For example, \`possible if !exact\` looks for a mistake of rounding only when a rounded value is asked.`,
-    compiled: { source: `possible if !exact`, code: `possible: (scope) => (!scope.exact),` },
-  },
-  {
-    name: 'when',
-    in: ['mistake', 'explain', 'guide', 'correct'],
+    name: 'if',
+    in: chains,
     example: 'length',
-    summary: `\`when\` is followed by a condition: the case applies only when it is true. For example, \`when attempt.isEqual(a - b)\` recognises an answer equal to \`a - b\`.`,
+    summary: `\`if\` is followed by a condition, and by the steps played below it when it holds; \`else if\` and \`else\` follow with the others, and the first that holds is played. A name between brackets, which students never see, names the branch: \`if [reversed] attempt.isEqual(a - b)\`. Its examples are checked to take it, and the next answer's feedback reads it: \`previous is reversed\` holds when the answer before took it. \`mistake\` is the frequent mistake this answer comes from, if any, and \`mistake is reversed\` tests which.`,
     compiled: {
-      source: `when attempt.isEqual(a - b)`,
-      code: `when: (scope) => (scope.attempt.isEqual(scope.a - scope.b)),`,
+      source: `if [reversed] attempt.isEqual(a - b)`,
+      code: `{ name: 'reversed', when: (scope) => (scope.attempt.isEqual(scope.a - scope.b)), …`,
     },
   },
   {
-    name: 'example',
-    in: ['mistake', 'explain', 'guide'],
+    name: 'else',
+    in: chains,
     example: 'length',
-    summary: `\`example\` gives an answer that must lead to this case, as a student would type it, and the tests check that it does: for example, \`example { attempt: '-3' }\`.`,
+    summary: `\`else\` is followed by the steps played when no condition of the \`if\` above holds, and \`else if\` by another condition. A branch may be named as \`if\`'s are: \`else [on-the-line]\`.`,
+  },
+  {
+    name: 'possible if',
+    in: ['feedback'],
+    example: 'rounding',
+    summary: `\`possible if\`, first under a branch that ends with \`mistake\`, is followed by a condition on the data: the coach looks for the mistake only when it is true. For example, \`possible if !exact\` looks for a mistake of rounding only when a rounded value is asked.`,
+    compiled: { source: `possible if !exact`, code: `possible: (scope) => (!scope.exact),` },
+  },
+  {
+    name: 'example',
+    in: ['feedback'],
+    example: 'length',
+    summary: `\`example\` gives an answer as a student would type it, and the tests check that the feedback handles it: under a branch, an answer that must take this branch, for example \`example { attempt: '-3' }\`. \`previous\` gives the branch the answer before it took: \`example { attempt: '-3', previous: 'reversed' }\`.`,
     compiled: {
       source: `example { attempt: '-3' }`,
       code: `examples: [{ a: 1, b: 4, attempt: '-3', }, ]`,
     },
   },
   {
-    name: 'tell',
-    in: ['mistake'],
-    example: 'rounding',
-    summary: `\`tell\` is followed by what the coach says to name the mistake; then the question is asked again.`,
-  },
-  {
-    name: 'tell again',
-    in: ['mistake'],
-    example: 'rounding',
-    summary: `\`tell again\` is followed by what the coach says when the same mistake comes right back after \`tell\`.`,
-  },
-  {
     name: 'again',
-    in: ['guide', 'each', 'fragment'],
+    in: ['feedback'],
     example: 'chains',
-    summary: `\`again\`, as a step of help, asks the exercise's own question with other data before going on: for example, \`again { f: term, variable }\`.`,
+    summary: `\`again\` ends a path through the feedback: the question is asked again. With \`data\` below it, the coach first asks the question with other data, such as a part of the expression, then the question itself.`,
+    compiled: { source: `again`, code: `.again()` },
+  },
+  {
+    name: 'data',
+    in: ['again'],
+    example: 'chains',
+    summary: `\`data\`, below \`again\`, gives the other data the question is first asked with: for example, \`data { f: terms[0], variable }\`.`,
     compiled: {
-      source: `again { f: term, variable }`,
-      code: `.again((scope) => ({ f: scope.term, variable: scope.variable }))`,
+      source: `data { f: terms[0], variable }`,
+      code: `.again((scope) => ({ f: scope.terms[0], variable: scope.variable }))`,
     },
   },
   {
-    name: 'hint',
-    in: ['mistake'],
+    name: 'move',
+    in: ['feedback'],
+    example: 'chains',
+    summary: `\`move on\` ends a path through the feedback and goes on with the page, without asking the question again.`,
+    compiled: { source: `move on`, code: `.moveOn()` },
+  },
+  {
+    name: 'mistake',
+    in: ['feedback'],
     example: 'length',
-    summary: `\`hint\` is followed by a hint that the coach gives without naming the mistake; then the question is asked again.`,
+    summary: `\`mistake\` ends a path through the feedback, in a named branch that recognises a frequent mistake: the question is asked again, and once the student finds the right answer, the final question offers the \`description\` below it among those of the other mistakes; then the coach gives its \`tip\`. Write the most frequent mistakes first: the first branch that holds is played.`,
+    compiled: { source: `mistake`, code: `.mistake()` },
   },
   {
     name: 'description',
@@ -349,8 +328,14 @@ export const keywords: Keyword[] = [
     summary: `\`tip\` is followed by advice that the coach gives when the student recognises this mistake in the final question.`,
   },
   {
+    name: 'if',
+    in: ['correct'],
+    example: 'rounding',
+    summary: `\`if\`, below \`correct\`, is followed by a condition: the coach says what is written below it only when it holds. For example, \`if !exact\`.`,
+  },
+  {
     name: 'say',
-    in: ['explain', 'correct'],
+    in: ['correct'],
     example: 'length',
     summary: `\`say\` is followed by what the coach says.`,
   },
@@ -358,13 +343,13 @@ export const keywords: Keyword[] = [
     name: 'say',
     in: chains,
     example: 'length',
-    summary: `\`say\`, as a step of help, is followed by what the coach says at this step.`,
+    summary: `\`say\` is followed by what the coach says at this step.`,
   },
   {
     name: 'show',
     in: chains,
     example: 'chains',
-    summary: `\`show\`, as a step of help, shows what isn't text, such as a figure: for example, \`show <AreaFigure f={f} />\`.`,
+    summary: `\`show\` shows what isn't text, such as a figure: for example, \`show <AreaFigure f={f} />\`.`,
     compiled: {
       source: `show <AreaFigure f={f} />`,
       code: `.show((scope) => <><AreaFigure f={scope.f} /></>)`,
@@ -374,7 +359,7 @@ export const keywords: Keyword[] = [
     name: 'use',
     in: chains,
     example: 'chains',
-    summary: `\`use\`, as a step of help, is followed by the name of a \`fragment\`: it plays the steps of that fragment, then goes on. For example, \`use checkByDifferentiating\`.`,
+    summary: `\`use\` is followed by the name of a \`fragment\`: it plays the steps of that fragment, then goes on. For example, \`use checkByDifferentiating\`.`,
     compiled: {
       source: `use checkByDifferentiating`,
       code: `.use((checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
@@ -384,30 +369,11 @@ export const keywords: Keyword[] = [
     name: 'each',
     in: chains,
     example: 'chains',
-    summary: `\`each\`, as a step of help, plays the steps below once for each item of a list, under the name given: for example, \`each term in terms\` plays them for each item of \`terms\`, which they read as \`term\`.`,
+    summary: `\`each\` plays the steps below once for each item of a list, under the name given: for example, \`each term in terms\` plays them for each item of \`terms\`, which they read as \`term\`.`,
     compiled: {
       source: `each term in terms`,
-      code: `.each('term', (scope) => (scope.terms), (b) => b.again(…))`,
+      code: `.each('term', (scope) => (scope.terms), (b) => b.ask(…))`,
     },
-  },
-  {
-    name: 'if',
-    in: chains,
-    example: 'chains',
-    summary: `\`if\`, as a step of help, is followed by a condition: the steps below are played only when it is true, and those below \`else\` otherwise. For example, \`if figure\`.`,
-  },
-  {
-    name: 'else',
-    in: chains,
-    example: 'chains',
-    summary: `\`else\`, as a step of help, is followed by the steps played when the condition of the \`if\` above is false.`,
-  },
-  {
-    name: 'move',
-    in: chains,
-    example: 'chains',
-    summary: `\`move on\` ends the help and goes on with the page, without asking the question again.`,
-    compiled: { source: `move on`, code: `.moveOn()` },
   },
   {
     name: 'exercise',
@@ -545,6 +511,12 @@ export const keywords: Keyword[] = [
     compiled: { source: `when code doesn't use for`, code: `code.not.toUse(\`for\`)` },
   },
   {
+    name: 'when',
+    in: ['mistake'],
+    example: 'python',
+    summary: `\`when\`, below a \`mistake\` of a Python exercise, says how to see the mistake in the student's code: for example, \`when code doesn't use for\`.`,
+  },
+  {
     name: 'solution',
     in: ['exercise'],
     example: 'python',
@@ -577,11 +549,11 @@ export const keywords: Keyword[] = [
 
 /**
  * The block whose keywords a line may start with, from the blocks it is written in:
- * in a chain's `if` or `else`, the steps of the chain, and elsewhere, the lines that `if` chooses.
+ * in a chain's `if` or `else`, the steps of the chain, as in `correct`'s, and elsewhere, the lines that `if` chooses.
  */
 function resolveParent(parents: string[]) {
   const block = parents.findLast((parent) => parent !== 'if' && parent !== 'else')!
-  return chains.includes(block) ? block : parents.at(-1)!
+  return chains.includes(block) || block === 'correct' ? block : parents.at(-1)!
 }
 
 /** The block a line opens: an exercise of a page's sequence, `Calculator`, is an `exercise`. */

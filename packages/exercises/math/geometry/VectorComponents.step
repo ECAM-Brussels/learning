@@ -51,36 +51,37 @@ step VectorFromPoints
     answer { attemptX: expectedX, attemptY: expectedY }
     exampleData { A: [$1$, $-2$], B: [$4$, $2$] }
 
-    ask Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
+    question Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
-    mistake reversed
-      description J'ai soustrait les coordonnées de $B$ de celles de $A$
-      when gaveVector({ attemptX, attemptY }, A.subtract(B))
+    if [reversed] gaveVector({ attemptX, attemptY }, A.subtract(B))
       example { attemptX: $-3$, attemptY: $-4$ }
-      hint Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
-      tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
+      if previous is reversed
+        use followTheArrow
+      else
+        say Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
+      mistake
+        description J'ai soustrait les coordonnées de $B$ de celles de $A$
+        tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
 
-    mistake added
-      description J'ai additionné les coordonnées de $A$ et de $B$
-      when gaveVector({ attemptX, attemptY }, A.add(B))
+    else if [added] gaveVector({ attemptX, attemptY }, A.add(B))
       example { attemptX: $5$, attemptY: $0$ }
-      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      use followTheArrow
+      mistake
+        description J'ai additionné les coordonnées de $A$ et de $B$
+        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
-    mistake copied
-      description J'ai recopié les coordonnées de $B$
-      when gaveVector({ attemptX, attemptY }, B)
+    else if [copied] gaveVector({ attemptX, attemptY }, B)
       example { attemptX: $4$, attemptY: $2$ }
-      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      use followTheArrow
+      mistake
+        description J'ai recopié les coordonnées de $B$
+        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
-    guide follow-the-arrow
-      when drawable(A) && drawable(B)
+    else [follow-the-arrow]
       example { attemptX: $1$, attemptY: $1$ }
-      say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
-      show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
-
-    guide end-minus-start
       example { A: [$a$, $b$], B: [$c$, $d$], attemptX: $1$, attemptY: $1$ }
-      say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
+      use followTheArrow
+      again
   migration rename x to attemptX, y to attemptY
 
 /**
@@ -123,20 +124,29 @@ step VectorArrow
     ordinateWrong = attempt[1] !== expected[1]
     exampleData { components: [$-2$, $5$] }
 
-    guide both-wrong
-      when abscissaWrong && ordinateWrong
+    if [both-wrong] abscissaWrong && ordinateWrong
       example { attempt: [1, 1] }
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
+      again
 
-    guide abscissa-wrong
-      when abscissaWrong
+    else if [abscissa-wrong] abscissaWrong
       example { attempt: [1, 5] }
       say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
+      again
 
-    guide ordinate-wrong
+    else [ordinate-wrong]
       example { attempt: [-2, 1] }
       say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
+      again
   migration rename tip to attempt
+
+/** Where the arrow goes, on the figure when the points can be drawn, otherwise as the coordinates of its end minus those of its start. */
+fragment followTheArrow
+  if drawable(A) && drawable(B)
+    say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
+    show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+  else
+    say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
 
 helpers
 
