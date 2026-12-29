@@ -324,120 +324,9 @@
       }
     },
     "state": {
-      "attempt": "\\arcsin(\\frac{1}{2})"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "1",
-      "c": "2",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": true,
-      "missing": "b",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\sin",
-        "inverse": "\\arcsin",
-        "its": "son sinus",
-        "the": "le sinus",
-        "num": "a",
-        "den": "c",
-        "value": {
-          "json": ["Divide", 1, 2]
-        }
-      }
-    },
-    "state": {
       "attempt": "30.0"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "1",
-      "c": "2",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": true,
-      "missing": "b",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\sin",
-        "inverse": "\\arcsin",
-        "its": "son sinus",
-        "the": "le sinus",
-        "num": "a",
-        "den": "c",
-        "value": {
-          "json": ["Divide", 1, 2]
-        }
-      }
-    },
-    "state": {
-      "attempt": "30.0"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "1",
-      "c": "2",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": true,
-      "missing": "b",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\sin",
-        "inverse": "\\arcsin",
-        "its": "son sinus",
-        "the": "le sinus",
-        "num": "a",
-        "den": "c",
-        "value": {
-          "json": ["Divide", 1, 2]
-        }
-      }
-    },
-    "state": {
-      "attempt": "30"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/RightTriangleAngle",
@@ -609,45 +498,6 @@
   },
   {
     "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "2",
-      "b": "3",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "\\sqrt{13}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "2",
-      "b": "3",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "length": "\\sqrt{13}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
     "data": {
       "a": "2",
       "b": "3",
@@ -682,45 +532,6 @@
     },
     "state": {
       "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "2",
-      "b": "5",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "2",
-      "b": "5",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "length": "\\sqrt{29}"
     },
     "correct": true
   },
@@ -779,46 +590,6 @@
       }
     },
     "state": {
-      "attempt": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "attempt": "\\sqrt{7}"
     },
     "correct": false
@@ -842,46 +613,6 @@
       "attempt": "25"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "25"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras/PythagorasSquare",
@@ -922,46 +653,6 @@
       "attempt": "3^2+4^2=c^2"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "3^2+4^2=c^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "49"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/Pythagoras/PythagorasSquare",
@@ -1019,67 +710,7 @@
       }
     },
     "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "7"
     },
     "correct": false
   },
@@ -1139,46 +770,6 @@
       }
     },
     "state": {
-      "attempt": "a^2+c^2=b^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "a+b=c"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "attempt": "a+b=c"
     },
     "correct": false
@@ -1200,45 +791,6 @@
     },
     "state": {
       "attempt": "c^2=a^2+b^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "attempt": "c^2=a^2+b^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "equation": "3^2+4^2=c^2"
     },
     "correct": true
   },
@@ -1295,66 +847,9 @@
       }
     },
     "state": {
-      "equation": "a^2+c^2=b^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "equation": "a+b=c"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "equation": "a+b=c"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "equation": "c^2=a^2+b^2"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras/PythagorasEquation",
@@ -1391,44 +886,6 @@
     },
     "state": {
       "length": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "length": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "length": "\\sqrt{7}"
     },
     "correct": false
   },
@@ -1485,44 +942,6 @@
       }
     },
     "state": {
-      "length": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "length": "5"
     },
     "correct": true
@@ -1561,64 +980,7 @@
       }
     },
     "state": {
-      "length": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "length": "7"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "length": "7"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasTheorem",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "selection": ["lengths"]
     },
     "correct": false
   },
@@ -1675,44 +1037,6 @@
       }
     },
     "state": {
-      "square": "25"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
-      "square": "49"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc",
-      "missing": "c",
-      "sides": {
-        "a": "a",
-        "b": "b",
-        "c": "c"
-      }
-    },
-    "state": {
       "square": "49"
     },
     "correct": false
@@ -1734,46 +1058,6 @@
     },
     "state": {
       "attempt": "p^2 = q^2 + r^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "c",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "attempt": "p^2 = q^2 + r^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "c",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "attempt": "r = p + q"
     },
     "correct": false
   },
@@ -1831,67 +1115,9 @@
       }
     },
     "state": {
-      "equation": "p^2 = q^2 + r^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "c",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
       "equation": "r = p + q"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "c",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "equation": "r = p + q"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/Pythagoras",
@@ -1933,57 +1159,12 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
     "step": "math/geometry/TrigonometricRatios/OppositeSide",
     "data": {
       "a": "3",
       "b": "4",
       "rotation": 0,
       "names": "abc"
-    },
-    "state": {
-      "selection": ["a"]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "abc"
-    },
-    "state": {
-      "selection": ["a"]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "3",
-      "b": "4",
-      "rotation": 0,
-      "names": "pqr"
     },
     "state": {
       "selection": ["a"]
@@ -2967,118 +2148,7 @@
       }
     },
     "state": {
-      "attempt": "0.9"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
       "attempt": "0.93"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "0.93"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "1.33"
     },
     "correct": false
   },
@@ -3189,118 +2259,7 @@
       }
     },
     "state": {
-      "attempt": "36.9"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
       "attempt": "40"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "40"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "48.6"
     },
     "correct": false
   },
@@ -3411,120 +2370,9 @@
       }
     },
     "state": {
-      "attempt": "52.4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
       "attempt": "53.0"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "53.0"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "53.1"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/RightTriangleAngle",
@@ -3633,118 +2481,7 @@
       }
     },
     "state": {
-      "attempt": "53.13"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
       "attempt": "53.2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "53.2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "attempt": "53"
     },
     "correct": false
   },
@@ -4291,72 +3028,6 @@
       }
     },
     "state": {
-      "selection": ["right"]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/AngleRelation",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
-      "selection": ["swapped"]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/AngleRelation",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "A",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "A",
-      "other": "B",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "a",
-        "den": "b",
-        "value": {
-          "json": ["Divide", 4, 3]
-        }
-      }
-    },
-    "state": {
       "selection": ["swapped"]
     },
     "correct": false
@@ -4378,45 +3049,6 @@
     },
     "state": {
       "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "length": "5"
     },
     "correct": true
   },
@@ -4463,34 +3095,6 @@
       "vertex": "A"
     },
     "state": {
-      "selection": ["a"]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "vertex": "A"
-    },
-    "state": {
-      "selection": ["b"]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "vertex": "A"
-    },
-    "state": {
       "selection": ["b"]
     },
     "correct": false
@@ -4508,34 +3112,6 @@
       "selection": ["c"]
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "vertex": "A"
-    },
-    "state": {
-      "selection": ["c"]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "4",
-      "b": "3",
-      "rotation": 0,
-      "vertices": "ABC",
-      "vertex": "C"
-    },
-    "state": {
-      "selection": ["c"]
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/TrigonometricRatios/OppositeSide",
@@ -4791,80 +3367,6 @@
       }
     },
     "state": {
-      "attempt": "22.6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "5",
-      "b": "12",
-      "rotation": 200,
-      "vertices": "KLM",
-      "angle": "L",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "LM",
-        "b": "KM",
-        "c": "KL"
-      },
-      "at": "B",
-      "other": "K",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "b",
-        "den": "a",
-        "value": {
-          "json": ["Divide", 12, 5]
-        }
-      }
-    },
-    "state": {
-      "attempt": "67.4"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "a": "5",
-      "b": "12",
-      "rotation": 200,
-      "vertices": "KLM",
-      "angle": "L",
-      "unit": "degrees",
-      "decimals": 1,
-      "exact": false,
-      "missing": "c",
-      "sides": {
-        "a": "LM",
-        "b": "KM",
-        "c": "KL"
-      },
-      "at": "B",
-      "other": "K",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "b",
-        "den": "a",
-        "value": {
-          "json": ["Divide", 12, 5]
-        }
-      }
-    },
-    "state": {
       "attempt": "67.4"
     },
     "correct": true
@@ -4977,39 +3479,6 @@
     "correct": true
   },
   {
-    "step": "math/geometry/TrigonometricRatios/AngleRelation",
-    "data": {
-      "a": "5",
-      "b": "12",
-      "rotation": 200,
-      "vertices": "KLM",
-      "angle": "L",
-      "missing": "c",
-      "sides": {
-        "a": "LM",
-        "b": "KM",
-        "c": "KL"
-      },
-      "at": "B",
-      "other": "K",
-      "ratio": {
-        "fn": "\\tan",
-        "inverse": "\\arctan",
-        "its": "sa tangente",
-        "the": "la tangente",
-        "num": "b",
-        "den": "a",
-        "value": {
-          "json": ["Divide", 12, 5]
-        }
-      }
-    },
-    "state": {
-      "selection": ["right"]
-    },
-    "correct": true
-  },
-  {
     "step": "math/geometry/TrigonometricRatios/OppositeSide",
     "data": {
       "a": "5",
@@ -5020,34 +3489,6 @@
     },
     "state": {
       "selection": ["b"]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "5",
-      "b": "12",
-      "rotation": 200,
-      "vertices": "KLM",
-      "vertex": "L"
-    },
-    "state": {
-      "selection": ["b"]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/TrigonometricRatios/OppositeSide",
-    "data": {
-      "a": "5",
-      "b": "12",
-      "rotation": 200,
-      "vertices": "KLM",
-      "vertex": "M"
-    },
-    "state": {
-      "selection": ["c"]
     },
     "correct": true
   },
@@ -5082,45 +3523,6 @@
     },
     "state": {
       "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "5",
-      "b": "2",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "5",
-      "b": "2",
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "length": "\\sqrt{29}"
     },
     "correct": true
   },
@@ -5179,67 +3581,7 @@
       }
     },
     "state": {
-      "attempt": "\\sqrt{194}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
       "attempt": "12"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "attempt": "12"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "version": 2,
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "attempt": "144"
     },
     "correct": true
   },
@@ -5280,45 +3622,6 @@
     },
     "state": {
       "attempt": "q^2=r^2-p^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "version": 2,
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "attempt": "q^2=r^2-p^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasEquation",
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "equation": "q^2=r^2-p^2"
     },
     "correct": true
   },
@@ -5375,64 +3678,7 @@
       }
     },
     "state": {
-      "length": "\\sqrt{194}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
       "length": "12"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "length": "12"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "data": {
-      "a": "5",
-      "c": "13",
-      "rotation": 0,
-      "names": "pqr",
-      "missing": "b",
-      "sides": {
-        "a": "p",
-        "b": "q",
-        "c": "r"
-      }
-    },
-    "state": {
-      "square": "144"
     },
     "correct": true
   },
@@ -5476,26 +3722,6 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "attempt": "15"
-    },
-    "correct": true
-  },
-  {
     "step": "math/geometry/Pythagoras/PythagorasSquare",
     "version": 2,
     "data": {
@@ -5514,46 +3740,6 @@
       "attempt": "225"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "version": 2,
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "attempt": "225"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "attempt": "9"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/Pythagoras",
@@ -5609,64 +3795,7 @@
       }
     },
     "state": {
-      "length": "15"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
       "length": "9"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "length": "9"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/Pythagoras/PythagorasTheorem",
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "selection": ["hypotenuseA"]
     },
     "correct": false
   },
@@ -5709,25 +3838,6 @@
     "correct": true
   },
   {
-    "step": "math/geometry/Pythagoras/PythagorasSquare",
-    "data": {
-      "a": "8",
-      "c": "17",
-      "rotation": 135,
-      "vertices": "PQR",
-      "missing": "b",
-      "sides": {
-        "a": "QR",
-        "b": "PR",
-        "c": "PQ"
-      }
-    },
-    "state": {
-      "square": "225"
-    },
-    "correct": true
-  },
-  {
     "step": "math/geometry/CoordinatePythagoras",
     "data": {
       "A": ["-1", "2"],
@@ -5746,46 +3856,6 @@
       "length": "5"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": false,
-      "triangle": false,
-      "legs": false,
-      "C": ["2", "2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": false,
-      "triangle": false,
-      "legs": false,
-      "C": ["2", "2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "6"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -5868,46 +3938,6 @@
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"],
-      "triangle": true,
-      "legs": false,
-      "figure": true,
-      "from": ["-1", "2"],
-      "to": ["2", "6"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
-      "norm": "\\sqrt{40}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": true,
-      "triangle": true,
-      "legs": false,
-      "from": ["-1", "2"],
-      "to": ["2", "6"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
-      "norm": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
       "figure": true,
       "triangle": true,
       "legs": false,
@@ -5937,36 +3967,6 @@
       "attempt": "5"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": false,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": false,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -6108,36 +4108,6 @@
     "data": {
       "A": ["-1", "2"],
       "B": ["2", "6"],
-      "triangle": true,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{40}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
-      "figure": true,
-      "triangle": true,
-      "legs": false
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"],
       "figure": true,
       "triangle": true,
       "legs": false
@@ -6193,40 +4163,7 @@
       "B": ["2", "6"]
     },
     "state": {
-      "C": [-1, 6]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"]
-    },
-    "state": {
       "C": [0, 0]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"]
-    },
-    "state": {
-      "C": [0, 0]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"]
-    },
-    "state": {
-      "C": [2, 0]
     },
     "correct": false
   },
@@ -6255,44 +4192,11 @@
   {
     "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
     "data": {
-      "A": ["-1", "2"],
-      "B": ["2", "6"]
-    },
-    "state": {
-      "C": [2, 6]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
       "A": ["0", "0"],
       "B": ["-2", "5"]
     },
     "state": {
       "C": [-2, 0]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["0", "0"],
-      "B": ["-2", "5"]
-    },
-    "state": {
-      "C": [-2, 0]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["0", "0"],
-      "B": ["-2", "5"]
-    },
-    "state": {
-      "C": [0, 5]
     },
     "correct": true
   },
@@ -6490,67 +4394,7 @@
       }
     },
     "state": {
-      "length": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
       "length": "\\sqrt{20}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "\\sqrt{20}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "\\sqrt{41}"
     },
     "correct": false
   },
@@ -6610,67 +4454,7 @@
       }
     },
     "state": {
-      "length": "\\sqrt{5}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
       "length": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "3"
     },
     "correct": false
   },
@@ -6719,26 +4503,6 @@
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
-      "figure": true,
-      "triangle": false,
-      "legs": false,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
       "triangle": false,
       "legs": false,
       "figure": true,
@@ -6751,46 +4515,6 @@
     },
     "state": {
       "length": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["4", "-2"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "7"
     },
     "correct": false
   },
@@ -6886,67 +4610,7 @@
       "name": "\\overrightarrow{AB}"
     },
     "state": {
-      "norm": "\\sqrt{20}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["1", "-2"],
-      "to": ["4", "2"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
       "norm": "\\sqrt{41}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["1", "-2"],
-      "to": ["4", "2"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
-      "norm": "\\sqrt{41}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["1", "-2"],
-      "to": ["4", "2"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
-      "norm": "\\sqrt{5}"
     },
     "correct": false
   },
@@ -7006,46 +4670,6 @@
       "name": "\\overrightarrow{AB}"
     },
     "state": {
-      "norm": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["1", "-2"],
-      "to": ["4", "2"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
-      "norm": "7"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["1", "-2"],
-      "to": ["4", "2"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\overrightarrow{AB}"
-    },
-    "state": {
       "norm": "7"
     },
     "correct": false
@@ -7061,34 +4685,6 @@
     "state": {
       "attemptX": "-3",
       "attemptY": "-4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "-3",
-      "attemptY": "-4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "1",
-      "attemptY": "1"
     },
     "correct": false
   },
@@ -7130,34 +4726,6 @@
     },
     "state": {
       "attemptX": "3",
-      "attemptY": "3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "3",
-      "attemptY": "4"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "3",
       "attemptY": "4"
     },
     "correct": true
@@ -7173,34 +4741,6 @@
     "state": {
       "attemptX": "4",
       "attemptY": "2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "4",
-      "attemptY": "2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "5",
-      "attemptY": "0"
     },
     "correct": false
   },
@@ -7322,51 +4862,6 @@
       "figure": true
     },
     "state": {
-      "attempt": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{20}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{20}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
       "attempt": "\\sqrt{20}"
     },
     "correct": false
@@ -7402,36 +4897,6 @@
     "correct": false
   },
   {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{41}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{41}"
-    },
-    "correct": false
-  },
-  {
     "step": "math/geometry/VectorNorm",
     "version": 2,
     "data": {
@@ -7448,36 +4913,6 @@
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{5}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{5}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -7532,36 +4967,6 @@
       "figure": true
     },
     "state": {
-      "attempt": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
       "attempt": "3"
     },
     "correct": false
@@ -7587,51 +4992,6 @@
     "data": {
       "A": ["1", "-2"],
       "B": ["4", "2"],
-      "figure": true,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
       "triangle": false,
       "legs": false,
       "figure": true
@@ -7658,36 +5018,6 @@
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "7"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "7"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
     "version": 2,
     "data": {
       "A": ["1", "-2"],
@@ -7924,17 +5254,6 @@
     "correct": true
   },
   {
-    "step": "math/geometry/CoordinatePythagoras/RightAngleVertex",
-    "data": {
-      "A": ["1", "-2"],
-      "B": ["4", "2"]
-    },
-    "state": {
-      "C": [4, -2]
-    },
-    "correct": true
-  },
-  {
     "step": "math/geometry/CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
@@ -7951,46 +5270,6 @@
     },
     "state": {
       "length": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "1"],
-      "B": ["-2", "5"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "C": ["-2", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "triangle": true,
-      "legs": true,
-      "figure": true,
-      "C": ["4", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "-5"
     },
     "correct": false
   },
@@ -8050,69 +5329,9 @@
       }
     },
     "state": {
-      "length": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": true,
-      "C": ["4", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
       "length": "5"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": true,
-      "C": ["4", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "triangle": true,
-      "legs": true,
-      "figure": true,
-      "C": ["4", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "7"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -8223,21 +5442,6 @@
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "1"],
-      "B": ["-2", "5"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
     "data": {
       "A": ["1", "1"],
       "B": ["-2", "5"],
@@ -8271,36 +5475,6 @@
     "data": {
       "A": ["1", "1"],
       "B": ["4", "5"],
-      "triangle": true,
-      "legs": true,
-      "figure": true
-    },
-    "state": {
-      "attempt": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": true
-    },
-    "state": {
-      "attempt": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
       "figure": true,
       "triangle": true,
       "legs": true
@@ -8324,36 +5498,6 @@
       "attempt": "5"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": true
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["1", "1"],
-      "B": ["4", "5"],
-      "triangle": true,
-      "legs": true,
-      "figure": true
-    },
-    "state": {
-      "attempt": "7"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -8451,46 +5595,6 @@
     "data": {
       "A": ["4", "1"],
       "B": ["1", "5"],
-      "triangle": true,
-      "legs": false,
-      "figure": true,
-      "C": ["1", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["4", "1"],
-      "B": ["1", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": false,
-      "C": ["1", "1"],
-      "AC": 3,
-      "BC": 4,
-      "AB": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      }
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["4", "1"],
-      "B": ["1", "5"],
       "figure": true,
       "triangle": true,
       "legs": false,
@@ -8556,36 +5660,6 @@
       "attempt": "\\sqrt{7}"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["4", "1"],
-      "B": ["1", "5"],
-      "triangle": true,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["4", "1"],
-      "B": ["1", "5"],
-      "figure": true,
-      "triangle": true,
-      "legs": false
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -8708,68 +5782,6 @@
     "data": {
       "A": ["a", "b"],
       "B": ["c", "d"],
-      "figure": false,
-      "triangle": false,
-      "legs": false,
-      "C": ["c", "b"],
-      "AC": {
-        "json": ["Add", ["Negate", "a"], "c"]
-      },
-      "BC": {
-        "json": ["Add", ["Negate", "b"], "d"]
-      },
-      "AB": {
-        "json": [
-          "Sqrt",
-          [
-            "Add",
-            ["Power", ["Add", ["Negate", "a"], "c"], 2],
-            ["Power", ["Add", ["Negate", "b"], "d"], 2]
-          ]
-        ]
-      }
-    },
-    "state": {
-      "length": "\\sqrt{(a-c)^2 + (b-d)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
-      "triangle": false,
-      "legs": false,
-      "figure": false,
-      "C": ["c", "b"],
-      "AC": {
-        "json": ["Add", ["Negate", "a"], "c"]
-      },
-      "BC": {
-        "json": ["Add", ["Negate", "b"], "d"]
-      },
-      "AB": {
-        "json": [
-          "Sqrt",
-          [
-            "Add",
-            ["Power", ["Add", ["Negate", "a"], "c"], 2],
-            ["Power", ["Add", ["Negate", "b"], "d"], 2]
-          ]
-        ]
-      }
-    },
-    "state": {
-      "length": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
       "triangle": false,
       "legs": false,
       "figure": false,
@@ -8810,36 +5822,6 @@
       "attempt": "\\sqrt{(a-c)^2 + (b-d)^2}"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
-      "figure": false,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "\\sqrt{(a-c)^2 + (b-d)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras",
-    "version": 2,
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
-      "triangle": false,
-      "legs": false,
-      "figure": false
-    },
-    "state": {
-      "attempt": "1"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras",
@@ -8897,34 +5879,6 @@
       "attemptY": "1"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "1",
-      "attemptY": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorFromPoints",
-    "version": 2,
-    "data": {
-      "A": ["a", "b"],
-      "B": ["c", "d"],
-      "figure": false
-    },
-    "state": {
-      "attemptX": "c-a",
-      "attemptY": "d-b"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/VectorComponents/VectorFromPoints",
@@ -8987,53 +5941,6 @@
     },
     "state": {
       "attempt": "\\sqrt{(c-a)^2 + (d-b)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "version": 2,
-    "data": {
-      "a": {
-        "json": ["Add", ["Negate", "b"], "d"]
-      },
-      "b": {
-        "json": ["Add", ["Negate", "a"], "c"]
-      },
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "attempt": "\\sqrt{(c-a)^2 + (d-b)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/Pythagoras",
-    "data": {
-      "a": {
-        "json": ["Add", ["Negate", "b"], "d"]
-      },
-      "b": {
-        "json": ["Add", ["Negate", "a"], "c"]
-      },
-      "rotation": 0,
-      "vertices": "ABC",
-      "missing": "c",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      }
-    },
-    "state": {
-      "length": "\\sqrt{(c-a)^2 + (d-b)^2}"
     },
     "correct": true
   },
@@ -9300,80 +6207,6 @@
       }
     },
     "state": {
-      "attempt": "0.39"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "b": "5",
-      "c": "13",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "B",
-      "unit": "radians",
-      "decimals": 2,
-      "exact": false,
-      "missing": "a",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "B",
-      "other": "A",
-      "ratio": {
-        "fn": "\\sin",
-        "inverse": "\\arcsin",
-        "its": "son sinus",
-        "the": "le sinus",
-        "num": "b",
-        "den": "c",
-        "value": {
-          "json": ["Divide", 5, 13]
-        }
-      }
-    },
-    "state": {
-      "attempt": "22.62"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/RightTriangleAngle",
-    "version": 3,
-    "data": {
-      "b": "5",
-      "c": "13",
-      "rotation": 0,
-      "vertices": "ABC",
-      "angle": "B",
-      "unit": "radians",
-      "decimals": 2,
-      "exact": false,
-      "missing": "a",
-      "sides": {
-        "a": "BC",
-        "b": "AC",
-        "c": "AB"
-      },
-      "at": "B",
-      "other": "A",
-      "ratio": {
-        "fn": "\\sin",
-        "inverse": "\\arcsin",
-        "its": "son sinus",
-        "the": "le sinus",
-        "num": "b",
-        "den": "c",
-        "value": {
-          "json": ["Divide", 5, 13]
-        }
-      }
-    },
-    "state": {
       "attempt": "22.62"
     },
     "correct": false
@@ -9486,44 +6319,6 @@
       "name": "\\vec v"
     },
     "state": {
-      "norm": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-2", "5"],
-      "figure": false,
-      "triangle": false,
-      "legs": false,
-      "from": ["0", "0"],
-      "to": ["-2", "5"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-2", "5"],
-      "figure": false,
-      "triangle": false,
-      "legs": false,
-      "from": ["0", "0"],
-      "to": ["-2", "5"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
       "norm": "6"
     },
     "correct": false
@@ -9546,44 +6341,6 @@
       "norm": "\\sqrt{29}"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-2", "5"],
-      "figure": true,
-      "triangle": false,
-      "legs": false,
-      "from": ["0", "0"],
-      "to": ["-2", "5"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-2", "5"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["-2", "5"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -2, 2], ["Power", 5, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "3"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/VectorNorm",
@@ -9693,34 +6450,6 @@
       "attempt": "\\sqrt{29}"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"],
-      "figure": false,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"],
-      "figure": false,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/VectorNorm",
@@ -9857,34 +6586,6 @@
     "version": 2,
     "data": {
       "components": ["-2", "5"],
-      "figure": true,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "\\sqrt{29}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"],
       "triangle": false,
       "legs": false,
       "figure": true
@@ -9938,42 +6639,9 @@
       "components": ["-2", "5"]
     },
     "state": {
-      "attempt": [-2, 1]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
       "attempt": [-2, 5]
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
-      "attempt": [-2, 5]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
-      "attempt": [1, 1]
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/VectorComponents/VectorArrow",
@@ -10004,28 +6672,6 @@
       "components": ["-2", "5"]
     },
     "state": {
-      "attempt": [1, 5]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
-      "attempt": [5, -2]
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "version": 2,
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
       "attempt": [5, -2]
     },
     "correct": false
@@ -10039,26 +6685,6 @@
       "tip": [-2, 5]
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
-      "tip": [-2, 5]
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/VectorComponents/VectorArrow",
-    "data": {
-      "components": ["-2", "5"]
-    },
-    "state": {
-      "tip": [5, -2]
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/VectorComponents/VectorArrow",
@@ -10104,66 +6730,9 @@
       "name": "\\vec v"
     },
     "state": {
-      "norm": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["-3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
       "norm": "\\sqrt{7}"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["-3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["-3", "4"],
-      "figure": true,
-      "triangle": false,
-      "legs": false,
-      "from": ["0", "0"],
-      "to": ["-3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", -3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "5"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/VectorNorm",
@@ -10280,51 +6849,9 @@
       "figure": true
     },
     "state": {
-      "attempt": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
       "attempt": "\\sqrt{7}"
     },
     "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "\\sqrt{7}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["-3", "4"],
-      "figure": true,
-      "triangle": false,
-      "legs": false
-    },
-    "state": {
-      "attempt": "5"
-    },
-    "correct": true
   },
   {
     "step": "math/geometry/VectorNorm",
@@ -10413,44 +6940,6 @@
       "name": "\\vec v"
     },
     "state": {
-      "norm": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
       "norm": "25"
     },
     "correct": false
@@ -10471,44 +6960,6 @@
     },
     "state": {
       "norm": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true,
-      "from": ["0", "0"],
-      "to": ["3", "4"],
-      "expected": {
-        "json": ["Sqrt", ["Add", ["Power", 3, 2], ["Power", 4, 2]]]
-      },
-      "name": "\\vec v"
-    },
-    "state": {
-      "norm": "7"
     },
     "correct": false
   },
@@ -10555,34 +7006,6 @@
       "figure": true
     },
     "state": {
-      "attempt": "-5"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "25"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
       "attempt": "25"
     },
     "correct": false
@@ -10598,34 +7021,6 @@
     },
     "state": {
       "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "6"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/VectorNorm",
-    "version": 2,
-    "data": {
-      "components": ["3", "4"],
-      "triangle": false,
-      "legs": false,
-      "figure": true
-    },
-    "state": {
-      "attempt": "7"
     },
     "correct": false
   },
@@ -10788,40 +7183,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{1}{3}\\sin(3x) + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\sin(3x) + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\sin(3x) + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3\\sin(3x) + C"
     },
     "correct": false
   },
@@ -10949,42 +7311,9 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "-\\frac{1}{x} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\frac{1}{x^2}",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\ln(x^2)"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\frac{1}{x^2}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\ln(x^2)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\frac{1}{x^2+1}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\arctan(x) + C"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11011,17 +7340,6 @@
   {
     "step": "math/calculus/Integrate/Antiderivative",
     "data": {
-      "expr": "\\frac{1}{x^2+1}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\ln(x^2+1)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
       "expr": "\\frac{x^2}{e^x}",
       "variable": "x"
     },
@@ -11029,28 +7347,6 @@
       "attempt": "-(x^2 + 2x + 2)e^{-x} + C"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\frac{x^2}{e^x}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "-(x^2 + 2x + 2)e^{-x} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\frac{x^2}{e^x}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{x^3}{3e^x} + C"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11082,17 +7378,6 @@
     },
     "state": {
       "attempt": "\\cos x + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sin(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{1}{3}\\cos(3x) + C"
     },
     "correct": false
   },
@@ -11178,28 +7463,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{\\arcsin x + x\\sqrt{1 - x^2}}{2} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{1 - x^2}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{2}{3}(1 - x^2)^{3/2} + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{1 - x^2}",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\frac{2}{3}(1 - x^2)^{3/2} + C"
     },
     "correct": false
@@ -11255,28 +7518,6 @@
       "attempt": "\\frac{x\\sqrt{1 + x^2} + \\ln(x + \\sqrt{1 + x^2})}{2} + C"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{1 + x^2}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{x\\sqrt{1 + x^2} + \\ln(x + \\sqrt{1 + x^2})}{2} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{1 + x^2}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x + C"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11410,28 +7651,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{x\\sqrt{x^2 - 1} - \\ln(x + \\sqrt{x^2 - 1})}{2} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{x^2 - 1}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "\\sqrt{x^2 - 1}",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "x + C"
     },
     "correct": false
@@ -11465,29 +7684,19 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{2^x}{\\ln 2} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "2^x",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "2^x + C"
     },
     "correct": false
   },
   {
-    "step": "math/calculus/Integrate/Antiderivative",
+    "step": "math/algebra/Root",
+    "version": 2,
     "data": {
-      "expr": "2^x",
+      "expr": "2x^2 - 3x + 1",
       "variable": "x"
     },
     "state": {
-      "attempt": "2^x + C"
+      "attempt": "2"
     },
     "correct": false
   },
@@ -11514,13 +7723,24 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/CompleteSquare",
     "data": {
-      "expr": "2x^2 + 4x",
+      "expr": "2x^2 + 4x + 5",
       "variable": "x"
     },
     "state": {
-      "attempt": "2x(x + 4)"
+      "attempt": "(x + 2)^2 + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "2x^2 + 4x + 5",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2(x + 2)^2"
     },
     "correct": false
   },
@@ -11545,28 +7765,6 @@
       "attempt": "x^3 - \\cos x + C"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "3x^2 + \\sin x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^3 - \\cos x + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "3x^2 + \\sin x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^3 + \\cos x + C"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11601,48 +7799,9 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "-12"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "low": "0",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "10"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "low": "0",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "10"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "low": "0",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "12"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Integrate",
@@ -11711,42 +7870,9 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "x^2 + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "x^3 + x^2 + C"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^3 + x^2 + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "3x^2 + 2x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^3 + x^2"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11821,46 +7947,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "7"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2",
-      "low": "1",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "8"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2",
-      "low": "1",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "8"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "3x^2",
-      "low": "1",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "9"
     },
     "correct": false
   },
@@ -11938,15 +8025,30 @@
     "correct": false
   },
   {
-    "step": "math/calculus/Integrate/Antiderivative",
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
     "data": {
-      "expr": "5",
-      "variable": "t"
+      "expr": "4x^2 - 9",
+      "identity": "a^2 - b^2"
     },
     "state": {
-      "attempt": "5t + C"
+      "attemptA": "3",
+      "attemptB": "2x"
     },
-    "correct": true
+    "correct": false
+  },
+  {
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
+    "data": {
+      "expr": "4x^2 - 9",
+      "identity": "a^2 - b^2"
+    },
+    "state": {
+      "attemptA": "x",
+      "attemptB": "3"
+    },
+    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -11982,13 +8084,35 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
     "data": {
-      "expr": "6x^2 + 4x",
-      "variable": "x"
+      "expr": "6x^2 + 4x"
     },
     "state": {
-      "attempt": "2x(3x+4)"
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
+    "data": {
+      "expr": "6x^2 + 4x"
+    },
+    "state": {
+      "attempt": "2x^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CommonFactor",
+    "version": 2,
+    "data": {
+      "expr": "6x^2 + 4x"
+    },
+    "state": {
+      "attempt": "x + 1"
     },
     "correct": false
   },
@@ -12066,32 +8190,10 @@
   {
     "step": "math/calculus/Integrate/Antiderivative",
     "data": {
-      "expr": "e^{x}",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "e^x + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
       "expr": "e^{x}"
     },
     "state": {
       "attempt": "e^x + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "e^x \\sin x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{e^x(\\sin x - \\cos x)}{2} + C"
     },
     "correct": true
   },
@@ -12116,17 +8218,6 @@
       "attempt": "\\frac{e^x(\\sin x - \\cos x)}{2}"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "e^x \\sin x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "e^x \\sin x + C"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -12255,28 +8346,6 @@
       "attempt": "\\frac{e^{x+1}}{x+1}"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "e^x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{e^{x+1}}{x+1}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "e^x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "e^x + C"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -12343,28 +8412,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{x^2}{2} + 3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x + 3",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{x^2}{2} + 3x + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x + 3",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\frac{x^2}{2} + 3x + C"
     },
     "correct": true
@@ -12410,40 +8457,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "(x - 1)e^x + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x e^x",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\frac{x^2}{2} e^x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x e^x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{x^2}{2} e^x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x e^x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 e^x + C"
     },
     "correct": false
   },
@@ -12601,32 +8615,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "-2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "x",
-      "low": "0",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "x",
-      "low": "0",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "1"
     },
     "correct": false
@@ -12641,32 +8629,6 @@
     },
     "state": {
       "attempt": "\\frac{5}{2}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "x",
-      "low": "1",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{5}{2}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate",
-    "data": {
-      "expr": "x",
-      "low": "1",
-      "high": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2"
     },
     "correct": false
   },
@@ -12720,28 +8682,6 @@
       "attempt": "\\frac{1}{2}\\sin(x^2) + C"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x\\cos(x^2)",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{1}{2}\\sin(x^2) + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x\\cos(x^2)",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\sin(x^2) + C"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/Antiderivative",
@@ -12921,13 +8861,14 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/Root",
+    "version": 2,
     "data": {
-      "expr": "x^2 - 1",
+      "expr": "x^2 - 3x",
       "variable": "x"
     },
     "state": {
-      "attempt": "(x - 1)^2"
+      "attempt": "1"
     },
     "correct": false
   },
@@ -12950,6 +8891,18 @@
     },
     "state": {
       "root": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/Quotient",
+    "version": 2,
+    "data": {
+      "expr": "x^2 - 5x + 6",
+      "factor": "x - 2"
+    },
+    "state": {
+      "attempt": "x + 3"
     },
     "correct": false
   },
@@ -13004,28 +8957,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "(x + 2)(x + 3)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Factor",
-    "data": {
-      "expr": "x^2 - 5x + 6",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x-2)(x-3)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/algebra/Factor",
-    "data": {
-      "expr": "x^2 - 5x + 6",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "(x-2)(x-3)"
     },
     "correct": true
@@ -13042,13 +8973,14 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/Root",
+    "version": 2,
     "data": {
       "expr": "x^2 - 5x + 6",
       "variable": "x"
     },
     "state": {
-      "attempt": "(x+2)(x+3)"
+      "attempt": "1"
     },
     "correct": false
   },
@@ -13111,13 +9043,15 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
     "data": {
       "expr": "x^2 - 6x + 9",
-      "variable": "x"
+      "identity": "a^2 + 2ab + b^2"
     },
     "state": {
-      "attempt": "(x-3)(x+3)"
+      "attemptA": "x",
+      "attemptB": "3"
     },
     "correct": false
   },
@@ -13131,17 +9065,6 @@
       "attempt": "(x-3)(x+3)"
     },
     "correct": false
-  },
-  {
-    "step": "math/algebra/Factor",
-    "data": {
-      "expr": "x^2 - 6x + 9",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x-3)^2"
-    },
-    "correct": true
   },
   {
     "step": "math/algebra/Factor",
@@ -13179,13 +9102,15 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/RemarkableIdentity",
+    "version": 2,
     "data": {
       "expr": "x^2 - 9",
-      "variable": "x"
+      "identity": "a^2 - b^2"
     },
     "state": {
-      "attempt": "(x - 3)^2"
+      "attemptA": "x",
+      "attemptB": "9"
     },
     "correct": false
   },
@@ -13212,13 +9137,90 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/CompleteSquare",
     "data": {
-      "expr": "x^2 - 9",
+      "expr": "x^2 + 6x + 1",
       "variable": "x"
     },
     "state": {
-      "attempt": "(x-9)(x+1)"
+      "attempt": "(x - 3)^2 - 8"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 1)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 3)^2 + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 6)^2 - 35"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "10"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/SquareRemainder",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare",
+    "data": {
+      "expr": "x^2 + 6x + 1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x(x + 6) + 1"
     },
     "correct": false
   },
@@ -13234,13 +9236,35 @@
     "correct": false
   },
   {
-    "step": "math/algebra/Factor",
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
     "data": {
-      "expr": "x^2 + 6x + 9",
+      "expr": "x^2 + 6x",
       "variable": "x"
     },
     "state": {
-      "attempt": "(x + 3)(x - 3)"
+      "attempt": "(x - 3)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
+    "data": {
+      "expr": "x^2 + 6x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 1)^2"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/CompleteSquare/CompletedSquare",
+    "data": {
+      "expr": "x^2 + 6x",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "(x + 6)^2"
     },
     "correct": false
   },
@@ -13252,28 +9276,6 @@
     },
     "state": {
       "attempt": "x(x^2 - 1)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Factor",
-    "data": {
-      "expr": "x^3 - x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x(x^2 - 1)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Factor",
-    "data": {
-      "expr": "x^3 - x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x(x^2-1)"
     },
     "correct": false
   },
@@ -13306,28 +9308,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{x^4}{4} + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x^3",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x^3",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "3x^2"
     },
     "correct": false
@@ -13340,28 +9320,6 @@
     },
     "state": {
       "attempt": "x^2 + x + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x^3",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 + x + C"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": "x^3",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^4 + C"
     },
     "correct": false
   },
@@ -13424,19 +9382,6 @@
     "step": "math/calculus/Integrate/Antiderivative",
     "data": {
       "expr": {
-        "json": ["Cos", "x"]
-      },
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\sin(x) + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": {
         "json": ["Divide", ["InvisibleOperator", "x", ["Power", "ExponentialE", "x"]], "x"]
       }
     },
@@ -13463,36 +9408,10 @@
     "data": {
       "expr": {
         "json": ["InvisibleOperator", 2, "x"]
-      },
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": {
-        "json": ["InvisibleOperator", 2, "x"]
       }
     },
     "state": {
       "attempt": "x^2 + C"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/Antiderivative",
-    "data": {
-      "expr": {
-        "json": ["InvisibleOperator", 3, ["Power", "x", 2]]
-      },
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^3 + C"
     },
     "correct": true
   },
@@ -13849,48 +9768,6 @@
     },
     "state": {
       "factor": "\\frac{1}{3}",
-      "primitive": "-\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x",
-      "inside": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "slope": {
-        "json": ["Multiply", 3, 1]
-      },
-      "outer": {
-        "json": ["Cos", "x"]
-      }
-    },
-    "state": {
-      "factor": "\\frac{1}{3}",
-      "primitive": "\\sin(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x",
-      "inside": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "slope": {
-        "json": ["Multiply", 3, 1]
-      },
-      "outer": {
-        "json": ["Cos", "x"]
-      }
-    },
-    "state": {
-      "factor": "\\frac{1}{3}",
       "primitive": "\\sin(3x)"
     },
     "correct": true
@@ -13915,48 +9792,6 @@
       "primitive": "\\frac{1}{3}"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x",
-      "inside": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "slope": {
-        "json": ["Multiply", 3, 1]
-      },
-      "outer": {
-        "json": ["Cos", "x"]
-      }
-    },
-    "state": {
-      "factor": "\\sin(3x)",
-      "primitive": "\\frac{1}{3}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x",
-      "inside": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "slope": {
-        "json": ["Multiply", 3, 1]
-      },
-      "outer": {
-        "json": ["Cos", "x"]
-      }
-    },
-    "state": {
-      "factor": "3",
-      "primitive": "\\sin(3x)"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Integrate/LinearInside",
@@ -14061,46 +9896,7 @@
     },
     "state": {
       "attemptFactor": "\\frac{1}{3}",
-      "attemptPrimitive": "-\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "\\frac{1}{3}",
       "attemptPrimitive": "\\sin(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "\\frac{1}{3}",
-      "attemptPrimitive": "\\sin(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
-      "f": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "\\sin(3x)",
-      "attemptPrimitive": "\\frac{1}{3}"
     },
     "correct": true
   },
@@ -14134,50 +9930,12 @@
     "step": "math/calculus/Integrate/LinearInside",
     "version": 2,
     "data": {
-      "f": "\\cos(3x)",
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "3",
-      "attemptPrimitive": "\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
       "f": "\\frac{1}{2x+1}",
       "variable": "x"
     },
     "state": {
       "attemptFactor": "\\frac{1}{2}",
       "attemptPrimitive": "\\ln(x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
-      "f": "\\frac{1}{2x+1}",
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "\\frac{1}{2}",
-      "attemptPrimitive": "\\ln(x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{e^{2x}}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}"
     },
     "correct": false
   },
@@ -14213,43 +9971,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{1}{(x+1)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{x}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\frac{1}{x+1}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{x}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{1}{x+1}"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{x}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{x - (x+1)}{(x+1)^2}"
     },
     "correct": false
   },
@@ -14344,30 +10066,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{x^2 + 2x}{(x+1)^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{x^2}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\frac{x^2}{x+1}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "2x"
     },
     "correct": false
@@ -14383,30 +10081,6 @@
       "attempt": "\\frac{1}{x \\ln 10}"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\log(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{1}{x \\ln 10}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\log(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{1}{x}"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Derivative",
@@ -14832,30 +10506,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\frac{\\cos x}{2\\sqrt{x}} - \\sqrt{x}\\sin x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\sqrt{x}\\cos(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\frac{\\cos x}{2\\sqrt{x}} + \\sqrt{x}\\sin x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "\\sqrt{x}\\cos(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "\\frac{\\cos x}{2\\sqrt{x}} + \\sqrt{x}\\sin x"
     },
     "correct": false
@@ -14871,30 +10521,6 @@
       "attempt": "2^x \\ln 2"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "2^x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2^x \\ln 2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "2^x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2^x"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Derivative",
@@ -14928,45 +10554,9 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "5\\cos(x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "5\\sin(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "x"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "5\\sin(x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "a t^2",
-      "notation": "leibniz",
-      "variable": "t"
-    },
-    "state": {
-      "attempt": "2at"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Derivative",
@@ -15000,30 +10590,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "2x e^{x^2}"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "e^{x^2}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 e^{x^2 - 1} \\cdot 2x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "e^{x^2}",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "x^2 e^{x^2 - 1} \\cdot 2x"
     },
     "correct": false
@@ -15039,30 +10605,6 @@
       "attempt": "2t\\sin(3t) + 3t^2\\cos(3t)"
     },
     "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "t^2\\sin(3t)",
-      "notation": "prime",
-      "variable": "t"
-    },
-    "state": {
-      "attempt": "2t\\sin(3t) + 3t^2\\cos(3t)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "t^2\\sin(3t)",
-      "notation": "prime",
-      "variable": "t"
-    },
-    "state": {
-      "attempt": "2t\\sin(3t) + t^2\\cos(3t)"
-    },
-    "correct": false
   },
   {
     "step": "math/calculus/Derivative",
@@ -15096,43 +10638,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "2x + 3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2 + 3",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "2x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2 + 3",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2 + x + C",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x + 1"
     },
     "correct": true
   },
@@ -15253,45 +10759,9 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "2x \\cdot 3\\cos(3x)"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x \\cdot 3\\cos(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x\\sin(3x) + 3x^2\\cos(3x)"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Derivative",
@@ -15325,43 +10795,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "2x\\sin(3x) + x^2\\cos(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "2x\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x\\sin(3x)"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^2\\sin(3x)",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "6x\\cos(3x)"
     },
     "correct": false
   },
@@ -15420,18 +10854,6 @@
       "attempt": "6x\\cos(3x)"
     },
     "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "leibniz",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^2 - 2"
-    },
-    "correct": true
   },
   {
     "step": "math/calculus/Derivative",
@@ -15476,30 +10898,6 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "3x^2 - 2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^3 - 2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "3x^3 - 2"
     },
     "correct": false
@@ -15524,43 +10922,7 @@
       "variable": "x"
     },
     "state": {
-      "attempt": "x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
       "attempt": "x^2 - 2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 - 2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 - 2x",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2"
     },
     "correct": false
   },
@@ -15607,30 +10969,6 @@
     },
     "state": {
       "attempt": "3x^2 - \\sin x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3 + \\cos x + C",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^2 - \\sin x"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": "x^3",
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^2"
     },
     "correct": true
   },
@@ -15766,7 +11104,6 @@
       "f": {
         "json": ["Cos", ["InvisibleOperator", 3, "x"]]
       },
-      "variable": "x",
       "inside": {
         "json": ["InvisibleOperator", 3, "x"]
       },
@@ -15780,43 +11117,6 @@
     "state": {
       "factor": "\\frac{1}{3}",
       "primitive": "\\sin(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "data": {
-      "f": {
-        "json": ["Cos", ["InvisibleOperator", 3, "x"]]
-      },
-      "inside": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "slope": {
-        "json": ["Multiply", 3, 1]
-      },
-      "outer": {
-        "json": ["Cos", "x"]
-      }
-    },
-    "state": {
-      "factor": "\\frac{1}{3}",
-      "primitive": "\\sin(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Integrate/LinearInside",
-    "version": 2,
-    "data": {
-      "f": {
-        "json": ["Cos", ["InvisibleOperator", 3, "x"]]
-      },
-      "variable": "x"
-    },
-    "state": {
-      "attemptFactor": "\\frac{1}{3}",
-      "attemptPrimitive": "\\sin(3x)"
     },
     "correct": true
   },
@@ -15945,34 +11245,6 @@
     "step": "math/calculus/Derivative",
     "data": {
       "f": {
-        "json": ["InvisibleOperator", 2, "x"]
-      },
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": {
-        "json": ["InvisibleOperator", 3, "x"]
-      },
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": {
         "json": ["InvisibleOperator", 3, "x"]
       },
       "notation": "prime",
@@ -16007,34 +11279,6 @@
     },
     "state": {
       "attempt": "3x^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": {
-        "json": ["Power", "x", 3]
-      },
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3x^2"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": {
-        "json": ["Sin", "x"]
-      },
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "\\cos(x)"
     },
     "correct": true
   },
@@ -16189,20 +11433,6 @@
       "f": {
         "json": ["Sin", ["InvisibleOperator", 3, "x"]]
       },
-      "notation": "prime",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "3\\cos(3x)"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/calculus/Derivative",
-    "data": {
-      "f": {
-        "json": ["Sin", ["InvisibleOperator", 3, "x"]]
-      },
       "notation": "prime"
     },
     "state": {
@@ -16238,57 +11468,9 @@
       "expected": 4
     },
     "state": {
-      "length": "-4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["-1", "2"],
-      "Q": ["-1", "6"],
-      "axis": 1,
-      "from": "2",
-      "to": "6",
-      "expected": 4
-    },
-    "state": {
       "length": "4"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["-1", "2"],
-      "Q": ["-1", "6"],
-      "axis": 1,
-      "from": "2",
-      "to": "6",
-      "expected": 4
-    },
-    "state": {
-      "length": "4"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["-1", "2"],
-      "Q": ["-1", "6"],
-      "axis": 1,
-      "from": "2",
-      "to": "6",
-      "expected": 4
-    },
-    "state": {
-      "length": "8"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras/AxisLength",
@@ -16511,22 +11693,6 @@
       "axis": 0,
       "from": "-1",
       "to": "2",
-      "expected": 3
-    },
-    "state": {
-      "length": "3"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "CB",
-      "P": ["-1", "6"],
-      "Q": ["2", "6"],
-      "axis": 0,
-      "from": "-1",
-      "to": "2",
       "length": 3
     },
     "state": {
@@ -16815,38 +11981,6 @@
       "expected": 3
     },
     "state": {
-      "length": "-3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["1", "-2"],
-      "Q": ["4", "-2"],
-      "axis": 0,
-      "from": "1",
-      "to": "4",
-      "expected": 3
-    },
-    "state": {
-      "length": "3"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["1", "-2"],
-      "Q": ["4", "-2"],
-      "axis": 0,
-      "from": "1",
-      "to": "4",
-      "expected": 3
-    },
-    "state": {
       "length": "3"
     },
     "correct": true
@@ -16864,38 +11998,6 @@
     },
     "state": {
       "length": "4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["1", "-2"],
-      "Q": ["4", "-2"],
-      "axis": 0,
-      "from": "1",
-      "to": "4",
-      "expected": 3
-    },
-    "state": {
-      "length": "4"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["1", "-2"],
-      "Q": ["4", "-2"],
-      "axis": 0,
-      "from": "1",
-      "to": "4",
-      "expected": 3
-    },
-    "state": {
-      "length": "5"
     },
     "correct": false
   },
@@ -17072,22 +12174,6 @@
       "axis": 1,
       "from": "1",
       "to": "5",
-      "expected": 4
-    },
-    "state": {
-      "length": "4"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "CB",
-      "P": ["1", "1"],
-      "Q": ["1", "5"],
-      "axis": 1,
-      "from": "1",
-      "to": "5",
       "length": 4
     },
     "state": {
@@ -17202,22 +12288,6 @@
       "axis": 1,
       "from": "-2",
       "to": "2",
-      "expected": 4
-    },
-    "state": {
-      "length": "4"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "CB",
-      "P": ["4", "-2"],
-      "Q": ["4", "2"],
-      "axis": 1,
-      "from": "-2",
-      "to": "2",
       "length": 4
     },
     "state": {
@@ -17265,38 +12335,6 @@
       "length": "3"
     },
     "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["4", "1"],
-      "Q": ["1", "1"],
-      "axis": 0,
-      "from": "4",
-      "to": "1",
-      "expected": 3
-    },
-    "state": {
-      "length": "3"
-    },
-    "correct": true
-  },
-  {
-    "step": "math/geometry/CoordinatePythagoras/AxisLength",
-    "data": {
-      "names": "AC",
-      "P": ["4", "1"],
-      "Q": ["1", "1"],
-      "axis": 0,
-      "from": "4",
-      "to": "1",
-      "expected": 3
-    },
-    "state": {
-      "length": "5"
-    },
-    "correct": false
   },
   {
     "step": "math/geometry/CoordinatePythagoras/AxisLength",
@@ -17398,6 +12436,18 @@
   },
   {
     "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "-1",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x - 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
     "data": {
       "root": "-1",
       "variable": "x"
@@ -17417,6 +12467,42 @@
       "factor": "2x+2"
     },
     "correct": true
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "0"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "2x + 1"
+    },
+    "correct": false
+  },
+  {
+    "step": "math/algebra/FactorFromRoot",
+    "version": 2,
+    "data": {
+      "root": "2",
+      "variable": "x"
+    },
+    "state": {
+      "attempt": "x^2 - 4"
+    },
+    "correct": false
   },
   {
     "step": "math/algebra/FactorFromRoot",
@@ -17500,329 +12586,5 @@
       "selection": ["true"]
     },
     "correct": true
-  },
-  {
-    "step": "math/algebra/Root",
-    "version": 2,
-    "data": {
-      "expr": "2x^2 - 3x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "2x^2 + 4x + 5",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 2)^2 + 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "2x^2 + 4x + 5",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2(x + 2)^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/RemarkableIdentity",
-    "version": 2,
-    "data": {
-      "expr": "4x^2 - 9",
-      "identity": "a^2 - b^2"
-    },
-    "state": {
-      "attemptA": "3",
-      "attemptB": "2x"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/RemarkableIdentity",
-    "version": 2,
-    "data": {
-      "expr": "4x^2 - 9",
-      "identity": "a^2 - b^2"
-    },
-    "state": {
-      "attemptA": "x",
-      "attemptB": "3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CommonFactor",
-    "version": 2,
-    "data": {
-      "expr": "6x^2 + 4x"
-    },
-    "state": {
-      "attempt": "2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CommonFactor",
-    "version": 2,
-    "data": {
-      "expr": "6x^2 + 4x"
-    },
-    "state": {
-      "attempt": "2x^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CommonFactor",
-    "version": 2,
-    "data": {
-      "expr": "6x^2 + 4x"
-    },
-    "state": {
-      "attempt": "x + 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Root",
-    "version": 2,
-    "data": {
-      "expr": "x^2 - 3x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Quotient",
-    "version": 2,
-    "data": {
-      "expr": "x^2 - 5x + 6",
-      "factor": "x - 2"
-    },
-    "state": {
-      "attempt": "x + 3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/Root",
-    "version": 2,
-    "data": {
-      "expr": "x^2 - 5x + 6",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/RemarkableIdentity",
-    "version": 2,
-    "data": {
-      "expr": "x^2 - 6x + 9",
-      "identity": "a^2 + 2ab + b^2"
-    },
-    "state": {
-      "attemptA": "x",
-      "attemptB": "3"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/RemarkableIdentity",
-    "version": 2,
-    "data": {
-      "expr": "x^2 - 9",
-      "identity": "a^2 - b^2"
-    },
-    "state": {
-      "attemptA": "x",
-      "attemptB": "9"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x - 3)^2 - 8"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 1)^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 3)^2 + 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 6)^2 - 35"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/SquareRemainder",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/SquareRemainder",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "10"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/SquareRemainder",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare",
-    "data": {
-      "expr": "x^2 + 6x + 1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x(x + 6) + 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/CompletedSquare",
-    "data": {
-      "expr": "x^2 + 6x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x - 3)^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/CompletedSquare",
-    "data": {
-      "expr": "x^2 + 6x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 1)^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/CompleteSquare/CompletedSquare",
-    "data": {
-      "expr": "x^2 + 6x",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "(x + 6)^2"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/FactorFromRoot",
-    "version": 2,
-    "data": {
-      "root": "-1",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x - 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/FactorFromRoot",
-    "version": 2,
-    "data": {
-      "root": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "0"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/FactorFromRoot",
-    "version": 2,
-    "data": {
-      "root": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "2x + 1"
-    },
-    "correct": false
-  },
-  {
-    "step": "math/algebra/FactorFromRoot",
-    "version": 2,
-    "data": {
-      "root": "2",
-      "variable": "x"
-    },
-    "state": {
-      "attempt": "x^2 - 4"
-    },
-    "correct": false
   }
 ]
