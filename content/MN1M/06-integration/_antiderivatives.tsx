@@ -1,9 +1,9 @@
-import { createDerivedStep, Sequence, tex } from '@learning/core'
+import { createDerivedStep, tex } from '@learning/core'
 import { PythonCode } from '@learning/exercises/python/Code'
 import { plotMistakes } from '@learning/exercises/python/mistakes'
 import * as v from 'valibot'
 
-const Antiderivative = createDerivedStep(PythonCode, {
+export const Antiderivative = createDerivedStep(PythonCode, {
   schema: {
     f: 'expr',
     domain: v.tuple([v.number(), v.number()]),
@@ -33,10 +33,3 @@ const Antiderivative = createDerivedStep(PythonCode, {
   }),
   skill: 'numerical/integration/antiderivative',
 })
-
-export const FundamentalTheorem = () => (
-  <Sequence id="fundamental-theorem">
-    <Antiderivative f="\exp(-x^2)" domain={[-1, 1]} />
-    <Antiderivative f="\sin(\exp(x))" domain={[-1, 1]} />
-  </Sequence>
-)

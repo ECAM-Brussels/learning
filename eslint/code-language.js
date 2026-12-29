@@ -148,7 +148,11 @@ export default {
 
     const getComment = (template) => {
       const before = sourceCode.getTokenBefore(template, { includeComments: true })
-      return before?.type === 'Block' ? before : null
+      if (before?.type === 'Block') return before
+      // MDX's parser keeps no comment among the tokens of a page's JSX: the comment is read from its text.
+      const text = sourceCode.text.slice(0, template.range[0])
+      const match = /\/\*([^*]*)\*\/\s*$/.exec(text)
+      return match ? { value: match[1], range: [match.index, match.index + match[0].length] } : null
     }
     const isNamed = (template, language) => {
       const comment = getComment(template)

@@ -1,7 +1,6 @@
 import { Boundary, Scope } from '@learning/components'
 import { expr, Sequence, tex } from '@learning/core'
 import { Simple } from '@learning/exercises/math/Simple'
-import { DiffAtPoint } from '@learning/exercises/numerical/AutomaticDifferentiation'
 import { PythonCode } from '@learning/exercises/python/Code'
 import {
   dualMistakes,
@@ -43,53 +42,6 @@ export const SinSquaredDerivative = () => (
     grade={(attempt) => attempt.isEqual(1.0806046117362795)}
   />
 )
-
-export function AutomaticDifferentiation() {
-  return (
-    <Sequence id="automatic-differentiation-with-python">
-      <DiffAtPoint
-        expr="\cos(x^3)"
-        a={2}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            def f(x):
-                return np.cos(x**3)
-
-            f(2 + epsilon).dual
-          `,
-        }}
-      />
-      <DiffAtPoint
-        expr="e^{-x^2}"
-        a={1}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            def f(x):
-                return np.exp(-x**2)
-
-            f(1 + epsilon).dual
-          `,
-        }}
-      />
-      <DiffAtPoint
-        expr="\frac{x^2 + 1}{x - 1}"
-        a={3}
-        solution={{
-          code: dedent /* python */ `
-            def f(x):
-                return (x**2 + 1) / (x - 1)
-
-            f(3 + epsilon).dual
-          `,
-        }}
-      />
-    </Sequence>
-  )
-}
 
 export function DerivativeSequence() {
   const schema = v.object({

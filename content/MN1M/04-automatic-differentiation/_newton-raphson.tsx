@@ -1,5 +1,5 @@
 import { Board } from '@learning/components'
-import { Sequence, tex } from '@learning/core'
+import { tex } from '@learning/core'
 import { NewtonRaphson } from '@learning/exercises/numerical/NewtonRaphson'
 import { dedent } from 'es-toolkit/string'
 import { createMemo, createSignal, Show } from 'solid-js'
@@ -102,67 +102,3 @@ export const NewtonRaphsonSqrt3Twice = () => (
     }}
   />
 )
-
-export function NewtonRaphsonSequence() {
-  return (
-    <Sequence id="newton-raphson-sequence">
-      <NewtonRaphson
-        expr="\ln{x}"
-        x0={2}
-        n={5}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            def f(x):
-                return np.log(x)
-
-            x = 2
-            for i in range(5):
-                x = x - f(x) / f(x + epsilon).dual
-
-            x
-          `,
-        }}
-      />
-      <NewtonRaphson
-        expr="\sin{x}"
-        x0={3}
-        n={5}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            def f(x):
-                return np.sin(x)
-
-            x = 3
-            for i in range(5):
-                x = x - f(x) / f(x + epsilon).dual
-
-            x
-          `,
-        }}
-      />
-      <NewtonRaphson
-        expr="x^3 - 5x - 2"
-        x0={2}
-        n={10}
-        solution={{
-          code: dedent /* python */ `
-            import numpy as np
-
-            def f(x):
-                return x**3 - 5*x - 2
-
-            x = 2
-            for i in range(10):
-                x = x - f(x) / f(x + epsilon).dual
-
-            x
-          `,
-        }}
-      />
-    </Sequence>
-  )
-}

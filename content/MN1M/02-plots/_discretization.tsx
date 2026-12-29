@@ -1,6 +1,4 @@
-import { Sequence } from '@learning/core'
 import { dedent } from 'es-toolkit/string'
-import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step'
 
 /** Whether the points of `x` are evenly spaced. */
 export const uniform = dedent /* python */ `
@@ -24,11 +22,3 @@ export const orderMistake = (n: number) => ({
   'Les arguments de `np.linspace` sont, dans l’ordre, le début, la fin, puis le nombre de points.':
     n,
 })
-
-export const Discretization = () => (
-  <Sequence id="discretization">
-    <ZeroToTen />
-    <MinusPiToPi />
-    <GeometricSequence />
-  </Sequence>
-)

@@ -2,20 +2,23 @@
 title: 'Séance 1: Introduction à Python'
 ---
 
-import { getRep } from '@learning/exercises/numerical/Calculator'
+import { Calculator, getRep } from '@learning/exercises/numerical/Calculator'
 import { createMemo, createSignal } from 'solid-js'
 import { tex } from '@learning/core'
-import { HasBinaryRepresentation, Integer } from './_binary'
+import { Representable } from '@learning/exercises/numerical/Representable'
+import { Integer } from './_binary'
 import {
-  BinaryRepresentation,
-  HelloWorld,
-  Input,
-  MathLibrary,
-  PythonAsCalculator,
-} from './_calculator'
-import { LinearCombinations, NormSequence, VectorProducts, Vectorizations } from './_numpy'
-import { Review } from './_review'
-import { VariablesExercises } from './_variables'
+  AngleInDegrees,
+  NormWithoutLinalg,
+  ParallelepipedVolume,
+  PointDistance,
+  VectorProjection,
+} from './_review.step'
+import { dedent } from 'es-toolkit/string'
+import { BinaryRepresentation, HelloWorld, Input } from './_calculator'
+import { LinearCombination, Norm, VectorProduct } from '@learning/exercises/python/Numpy'
+import { Vectorizations } from './_numpy'
+import { Variables } from '@learning/exercises/python/Variables'
 
 # Introduction à Python
 
@@ -75,7 +78,44 @@ vous pouvez ignorer ces exercices et les faire plus tard.
 
 :::exercise[Opérations arithmétiques]
 
-<PythonAsCalculator />
+<Sequence id="python-as-calculator">
+  <Calculator prompt="4^3" answer={4 ** 3} solution={{ code: /* python */ `4**3` }} />
+  <Calculator
+    prompt="10^{15} + 0.01"
+    answer={10 ** 15 + 0.01}
+    rounded
+    solution={{ code: /* python */ `10**15 + 0.01` }}
+  />
+  <Calculator
+    prompt="0.1 \cdot 0.1"
+    answer={0.1 * 0.1}
+    inexact={['0.1']}
+    solution={{ code: /* python */ `0.1 * 0.1` }}
+  />
+  <Calculator
+    prompt="1.1 + 2.2"
+    answer={1.1 + 2.2}
+    inexact={['1.1', '2.2']}
+    solution={{ code: /* python */ `1.1 + 2.2` }}
+  />
+  <Calculator
+    prompt="0.1 + 0.1 + 0.1 - 0.3"
+    answer={0.1 + 0.1 + 0.1 - 0.3}
+    inexact={['0.1', '0.3']}
+    solution={{ code: /* python */ `0.1 + 0.1 + 0.1 - 0.3` }}
+  />
+  <Calculator prompt="i^2" answer="(-1+0j)" solution={{ code: /* python */ `1j**2` }} />
+  <Calculator
+    prompt="\sqrt[3]{5}"
+    answer={5 ** (1 / 3)}
+    solution={{ code: /* python */ `5 ** (1 / 3)` }}
+  />
+  <Calculator
+    prompt="(3 + 2i)^5"
+    answer="(-597+122j)"
+    solution={{ code: /* python */ `(3 + 2j)**5` }}
+  />
+</Sequence>
 
 :::
 
@@ -224,7 +264,71 @@ math.sin(theta)
 
 :::exercise[Bibliothèque math]
 
-<MathLibrary />
+<Sequence id="math-library">
+  <Calculator
+    prompt="\sqrt{67}"
+    answer={Math.sqrt(67)}
+    solution={{
+      code: dedent /* python */ `
+        import math
+        math.sqrt(67)
+      `,
+    }}
+  />
+  <Calculator
+    prompt="\cos {1}"
+    answer={Math.cos(1)}
+    mistakes={{
+      'L’angle est en radians\u00a0: `math.cos(1)` le prend tel quel, sans conversion.': Math.cos(
+        Math.PI / 180,
+      ),
+    }}
+    solution={{
+      code: dedent /* python */ `
+        import math
+        math.cos(1)
+      `,
+    }}
+  />
+  <Calculator
+    prompt="\sin{\frac \pi 4}"
+    answer={Math.sin(Math.PI / 4)}
+    mistakes={{
+      '`math.sin` attend un angle en radians\u00a0: π/4 s’écrit `math.pi / 4`, pas 45.':
+        Math.sin(45),
+    }}
+    solution={{
+      code: dedent /* python */ `
+        import math
+        math.sin(math.pi / 4)
+      `,
+    }}
+  />
+  <Calculator
+    prompt={`\\log_{10}(85)`}
+    answer={
+      // What Python in the browser (Pyodide) gives, compared exactly: JavaScript's Math.log10(85) ends in 9, not 6.
+      1.9294189257142926
+    }
+    solution={{
+      code: dedent /* python */ `
+        import math
+        math.log10(85)
+      `,
+    }}
+  />
+  <Calculator
+    prompt="-\log_{10} (1.05 \cdot 10^{-5})"
+    answer={-Math.log10(1.05 * 10 ** -5)}
+    mistakes={{ 'Il manque le signe `-` devant le logarithme.': Math.log10(1.05e-5) }}
+    solution={{
+      code: dedent /* python */ `
+        import math
+        -math.log10(1.05 * 10**-5)
+      `,
+    }}
+  />
+</Sequence>
 
 :::
 
@@ -283,7 +387,88 @@ Les avantages des variables sont les suivants :
 
 :::
 
-<VariablesExercises />
+<Sequence id="variables">
+  <Variables
+    vars={{ c: 5 }}
+    answer={5 * 5}
+    mistakes={{
+      'Tu as calculé le périmètre du carré\u00a0: son aire est le côté multiplié par lui-même.':
+        4 * 5,
+      '`c * 2` double le côté\u00a0: le carré s’écrit `c**2`, ou `c * c`.': 5 * 2,
+    }}
+    calculate={
+      <>
+        l'aire du carré de côté <code>c</code>
+      </>
+    }
+    solution={{
+      code: dedent /* python */ `
+        c = 5
+        c**2
+      `,
+    }}
+  />
+  <Variables
+    vars={{ rayon: 7 }}
+    answer={Math.PI * 7 ** 2}
+    mistakes={{
+      'Tu as calculé le périmètre du cercle, 2πr\u00a0: l’aire du disque est πr².': 2 * Math.PI * 7,
+      '`rayon * 2` double le rayon\u00a0: le carré s’écrit `rayon**2`.': Math.PI * 7 * 2,
+    }}
+    calculate={
+      <>
+        l'aire du disque de rayon <code>rayon</code>
+      </>
+    }
+    solution={{
+      code: dedent /* python */ `
+        import math
+        rayon = 7
+        math.pi * rayon**2
+      `,
+    }}
+  />
+  <Variables
+    vars={{ rayon: 4, hauteur: 10 }}
+    answer={Math.PI * 4 ** 2 * 10}
+    mistakes={{
+      '`rayon * 2` double le rayon\u00a0: le carré s’écrit `rayon**2`.': Math.PI * 4 * 2 * 10,
+      'Tu as calculé l’aire de la base\u00a0: le volume du cylindre la multiplie par la hauteur.':
+        Math.PI * 4 ** 2,
+    }}
+    calculate={
+      <>
+        le volume du cylindre de rayon <code>rayon</code> et de hauteur <code>hauteur</code>
+      </>
+    }
+    solution={{
+      code: dedent /* python */ `
+        import math
+        rayon = 4
+        hauteur = 10
+        math.pi * rayon**2 * hauteur
+      `,
+    }}
+  />
+  <Variables
+    vars={{ x: 3, y: 4, z: 5 }}
+    answer={3 * 4 * 5}
+    calculate={
+      <>
+        le volume du parallélépipède rectangle de côtés <code>x</code>, <code>y</code> et{' '}
+        <code>z</code>
+      </>
+    }
+    solution={{
+      code: dedent /* python */ `
+        x = 3
+        y = 4
+        z = 5
+        x * y * z
+      `,
+    }}
+  />
+</Sequence>
 
 ## Le calcul vectoriel avec `numpy`
 
@@ -452,7 +637,98 @@ w = np.array([4, 5, 6])
 
 :::
 
-<LinearCombinations />
+<Sequence id="linear-combination">
+  <LinearCombination
+    c={[-2, 7]}
+    v={[
+      [1, -1, 0],
+      [4, 3, 12],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        u = np.array([1, -1, 0])
+        v = np.array([4, 3, 12])
+        -2 * u + 7 * v
+      `,
+    }}
+
+/>
+
+  <LinearCombination
+    c={[1, -1]}
+    v={[
+      [1, 2],
+      [3, 4],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        u = np.array([1, 2])
+        v = np.array([3, 4])
+        u - v
+      `,
+    }}
+
+/>
+
+  <LinearCombination
+    c={[0.5, 0.5]}
+    v={[
+      [1, 0],
+      [0, 1],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        u = np.array([1, 0])
+        v = np.array([0, 1])
+        0.5 * u + 0.5 * v
+      `,
+    }}
+
+/>
+
+  <LinearCombination
+    c={[1, 2]}
+    v={[
+      [1, 2, 3],
+      [4, 5, 6],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        u = np.array([1, 2, 3])
+        v = np.array([4, 5, 6])
+        u + 2 * v
+      `,
+    }}
+
+/>
+
+  <LinearCombination
+    c={[3, -2]}
+    v={[
+      [1, 0, 0],
+      [0, 1, 0],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        u = np.array([1, 0, 0])
+        v = np.array([0, 1, 0])
+        3 * u - 2 * v
+      `,
+    }}
+
+/>
+
+</Sequence>
 
 ### Produits scalaires et vectoriels
 
@@ -517,7 +793,72 @@ np.cross([1, 2, 3], [4, 5, 6])
 
 :::
 
-<VectorProducts />
+<Sequence id="vector-products">
+  <VectorProduct
+    type="dot"
+    v={[
+      [3, -1, 2],
+      [0, -5, -3],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        np.array([3, -1, 2]) @ np.array([0, -5, -3])
+      `,
+    }}
+
+/>
+
+  <VectorProduct
+    type="cross"
+    v={[
+      [3, -1, 2],
+      [0, -5, -3],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        np.cross([3, -1, 2], [0, -5, -3])
+      `,
+    }}
+
+/>
+
+  <VectorProduct
+    type="dot"
+    v={[
+      [5, 3, 2],
+      [7, 8, -2],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        np.dot([5, 3, 2], [7, 8, -2])
+      `,
+    }}
+
+/>
+
+  <VectorProduct
+    type="cross"
+    v={[
+      [5, 3, 2],
+      [7, 8, -2],
+    ]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+
+        np.cross([5, 3, 2], [7, 8, -2])
+      `,
+    }}
+
+/>
+
+</Sequence>
 
 ### Norme d'un vecteur
 
@@ -552,7 +893,44 @@ np.linalg.norm([1, 2, 3])
 
 :::
 
-<NormSequence />
+<Sequence id="norm">
+  <Norm
+    x={[-14, -13, 35]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+        np.linalg.norm([-14, -13, 35])
+      `,
+    }}
+  />
+  <Norm
+    x={[-3, -7, 8]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+        np.linalg.norm([-3, -7, 8])
+      `,
+    }}
+  />
+  <Norm
+    x={[-13, 23, 7, -15, 12]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+        np.linalg.norm([-13, 23, 7, -15, 12])
+      `,
+    }}
+  />
+  <Norm
+    x={[-13, 3, -27, -18, 24, 0.5]}
+    solution={{
+      code: dedent /* python */ `
+        import numpy as np
+        np.linalg.norm([-13, 3, -27, -18, 24, 0.5])
+      `,
+    }}
+  />
+</Sequence>
 
 ### Vectorisation
 
@@ -612,7 +990,13 @@ theta
 
 :::
 
-<Review />
+<Sequence id="final-exercises">
+  <ParallelepipedVolume />
+  <PointDistance />
+  <AngleInDegrees />
+  <NormWithoutLinalg />
+  <VectorProjection />
+</Sequence>
 
 # Le binaire
 
@@ -735,7 +1119,14 @@ est représentable exactement en binaire,
 puisque sa forme fractionnelle simplifiée a pour dénominateur une puissance de $2$.
 :::
 
-<HasBinaryRepresentation />
+<Sequence id="has-binary-representation">
+  <Representable x="\frac{1}{3}" />
+  <Representable x="\frac{3}{4}" />
+  <Representable x="\frac{5}{10}" />
+  <Representable x="\frac{3}{10}" />
+  <Representable x="\frac{1}{14}" />
+  <Representable x="\frac{3}{5}" />
+</Sequence>
 
 # Résumé
 

@@ -3,10 +3,10 @@ title: 'Séance 2: Fonctions et graphiques'
 release: 2026-10-02 07:00
 ---
 
-import { Discretization } from './_discretization'
 import { FirstFunctions, Functions, Parameters } from './_functions'
 import { MultiplePlots, PiecewiseLinear, Polynomials, PrettyPlots, Vectorization } from './_plots'
 import { tex } from '@learning/core'
+import { GeometricSequence, MinusPiToPi, ZeroToTen } from './_discretization.step'
 
 # Fonctions
 
@@ -317,7 +317,11 @@ x = np.linspace(0, 1, 11)
 x
 ```
 
-<Discretization />
+<Sequence id="discretization">
+  <ZeroToTen />
+  <MinusPiToPi />
+  <GeometricSequence />
+</Sequence>
 
 ## Graphe de polynômes
 
