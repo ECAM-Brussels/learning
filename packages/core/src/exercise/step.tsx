@@ -114,8 +114,8 @@ export function StepWithInternals<S extends StepSchema, B = Nothing, A = Nothing
 
 const stateClass = {
   awaiting: tw`border-l-sky-500 bg-white shadow-md ring-sky-200`,
-  correct: tw`border-l-emerald-500 bg-emerald-50/40 shadow-sm ring-emerald-200`,
-  wrong: tw`border-l-rose-400 bg-rose-50/40 shadow-sm ring-rose-200`,
+  correct: tw`border-l-emerald-500 bg-white shadow-sm ring-slate-200`,
+  wrong: tw`border-l-rose-400 bg-white shadow-sm ring-slate-200`,
   answered: tw`border-l-slate-300 bg-slate-50 shadow-sm ring-slate-200`,
 }
 
@@ -237,7 +237,8 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
             class={[
               'relative mb-4 rounded-2xl border-l-4 p-5 pl-6 ring-1 transition-shadow',
               // The step awaiting an answer stands out from those answered above it,
-              // and an answered one says by its colour whether it was right.
+              // and an answered one says by its border and its icon whether it was right:
+              // green and red mean that alone, never the coach's messages nor the button to submit.
               stateClass[stepState()],
               {
                 'ml-6': options().depth === 1,
