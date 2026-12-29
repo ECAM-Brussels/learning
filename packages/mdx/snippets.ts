@@ -23,7 +23,6 @@ export type Snippet = {
 export const providedNames = [
   'Sequence',
   'MultipleChoice',
-  'PythonCode',
   'Board',
   'Figure',
   'Coach',

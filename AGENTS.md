@@ -196,7 +196,9 @@ These rules hold whatever the task:
   An exercise that appears once is a step with fixed props, `id` included:
   write it in place, or in a component **without props** that returns it,
   `export const Knapsack = () => <PythonCode id="knapsack" … />`, to use as `<Knapsack />`,
-  or, for a step of its own that only its page asks, as a ` ```step ` block of the page, where it shows.
+  or, in its page, as a ` ```exercise Knapsack from PythonCode ` block where it shows, its props as the clauses of a `.step` file's `exercise`
+  (Python ones above all, whose code, checks and model answer read there as written),
+  and, for a step of its own that only its page asks, as a ` ```step ` block of the page.
 - Declare steps at module level, never inside a component.
 - A step written as a `.step` file (`packages/step`) is imported as itself (`./X.step`): Vite and the tests compile it as they load it.
   The `.step.tsx` beside it, which git ignores, is for the editor's TypeScript and ESLint only,
@@ -205,6 +207,7 @@ These rules hold whatever the task:
   and saved under the block's `id="…"` or the name in kebab case,
   which the page imports from itself, `./page.mdx?step` (`listStepFences` in `packages/mdx/fence.ts`, `readPageSteps` in `packages/step`);
   it reads the page's imports (`listPageImports`), and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
+  A ` ```exercise Name from Base ` block is an exercise written once, as a `.step` file's `exercise`, saved as a `step` block is.
   A block from the first column may be an exercise of a `<Sequence>`, beside imported ones, saved under the sequence's `id` by position.
   Below its step's clauses, a block declares what that step uses, as a `.step` file does: `step`, `fragment` and `text` from the first column,
   their clauses indented below; the page shows only the step the fence names.

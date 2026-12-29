@@ -21,7 +21,7 @@ import type { Components } from '@learning/mdx'
 import { environments } from '@learning/mdx/directives'
 import type { ProvidedName } from '@learning/mdx/snippets'
 import { clientOnly } from '@solidjs/web'
-import { lazy, Show } from 'solid-js'
+import { Show } from 'solid-js'
 import { paths } from './router'
 
 // Monaco and the page it writes need a browser: the server shows the example's code.
@@ -31,14 +31,12 @@ const PlaygroundExample = clientOnly(() => import('@learning/playground/Example'
  * The components that pages of every course use, which a page writes without importing them (`providedNames`):
  * `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`) takes their types from here.
  * A component used by a few pages, or that names a topic, such as `Factor`, stays imported.
- * Each is in the bundle of every page, so a heavy one is loaded when a page shows it (`lazy`);
- * one with parts (`Board.Point`, `Figure.Polygon`) can't be, as `lazy` keeps only the component.
+ * Each is in the bundle of every page: a heavy one is loaded when a page shows it (`lazy` from `solid-js`),
+ * unless it has parts (`Board.Point`, `Figure.Polygon`), which `lazy` doesn't keep.
  */
 export const providedComponents = {
   Sequence,
   MultipleChoice,
-  // Its runner, `@learning/repl`, is loaded by the pages that ask Python.
-  PythonCode: lazy(() => import('@learning/exercises/python/Code'), { export: 'PythonCode' }),
   // It loads JSXGraph itself, once a board comes near the screen.
   Board,
   Figure,

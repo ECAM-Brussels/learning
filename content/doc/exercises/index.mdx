@@ -120,7 +120,7 @@ import { Factor } from '@learning/exercises/math/algebra/Factor'
 Les réponses sont sauvegardées par séquence et par position dans la séquence.
 Une page écrit `Sequence` sans l'importer,
 comme les composants que tous les cours emploient :
-`MultipleChoice`, `PythonCode`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
+`MultipleChoice`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
 Les autres, comme `Factor`, s'importent en tête de la page,
 où l'éditeur replie les imports.
 
@@ -233,7 +233,7 @@ connecté·e comme étudiant·e, vous le voyez corrigé et fermé.
 
 ## Tester avec une solution
 
-L'attribut `solution` donne à un exercice une réponse juste,
+La clause `solution` d'un bloc `exercise`, ou l'attribut du même nom, donne à un exercice une réponse juste,
 que les tests du site corrigent à chaque changement de la plateforme,
 pour vérifier que l'exercice l'accepte toujours :
 une mise à jour de la plateforme ou de SymAPI ne peut plus refuser les bonnes réponses sans qu'on le voie.
@@ -241,26 +241,24 @@ Les étudiant·es ne la voient jamais :
 elle n'est pas enregistrée,
 et le site la retire de ce qu'il envoie au navigateur.
 
-```tsx
-<PythonCode
-  id="carre"
-  …
-  solution={{
-    code: dedent /* python */ `
-      def carre(x):
-          return x * x
-    `,
-  }}
-/>
+````mdx
+```exercise Square from PythonCode id="carre"
+…
+solution
+  def carre(x):
+      return x * x
 ```
+````
+
+Dans un exercice écrit en JSX, elle est un attribut : ``solution={{ code: dedent /* python */ `…` }}``.
 
 La solution a la forme de la réponse de l'étudiant·e :
 `code` pour un exercice Python,
 et pour les autres les champs qu'il ou elle remplit, que l'éditeur propose.
 Écrivez-la comme un·e étudiant·e, sans reprendre la réponse attendue ni le modèle des tests :
 elle ne vérifierait alors que l'accord de la correction avec elle-même.
-Écrivez-la directement dans l'attribut, et non dans une constante :
-seul l'attribut est retiré du navigateur.
+Écrivez-la directement dans le bloc ou l'attribut, et non dans une constante :
+seuls eux sont retirés du navigateur.
 
 `bun run test:solutions`, dans `apps/ecam`, affiche chaque page qui donne des solutions,
 répond à ses séquences dans l'ordre, une bonne réponse après l'autre,
@@ -316,48 +314,32 @@ Vous les lisez et les changez dans la page elle-même :
 </Sequence>
 ```
 
-Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
-comme `python/_variables.tsx` pour la page `python/index.mdx` :
-un exercice créé avec `createStep`, une figure, des tests,
-et un exercice dont les données contiennent du code,
-comme la solution d'un exercice Python ou un énoncé de plusieurs paragraphes.
-Chacun y devient un composant sans props,
-nommé d'après ce qu'il demande :
+Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit dans un bloc `exercise`,
+nommé d'après ce qu'il demande ([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
+son énoncé en Markdown, ses vérifications en mots et sa solution en Python tel quel.
 
-```tsx
-// python/_variables.tsx
+````mdx
 import { Variables } from '@learning/exercises/python/Variables'
-import { dedent } from 'es-toolkit/string'
-
-export const SquareArea = () => (
-  <Variables
-    vars={{ c: 5 }}
-    answer={25}
-    calculate={
-      <>
-        l'aire du carré de côté <code>c</code>
-      </>
-    }
-    solution={{
-      code: dedent /* python */ `
-        c = 5
-        c**2
-      `,
-    }}
-  />
-)
-```
-
-La séquence de la page le pose alors par son nom,
-à sa place parmi les autres :
-
-```mdx
-import { SquareArea } from './_variables'
 
 <Sequence id="variables">
-  <SquareArea />
-</Sequence>
+
+```exercise SquareArea from Variables
+vars { c: 5 }
+answer 25
+calculate <>l'aire du carré de côté <code>c</code></>
+solution
+  c = 5
+  c**2
 ```
 
-Déplacer un exercice entre la page et ses fichiers garde ses réponses,
+</Sequence>
+````
+
+Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
+comme `python/_variables.tsx` pour la page `python/index.mdx` :
+un exercice créé avec `createStep`, une figure, des erreurs que plusieurs exercices partagent,
+ou des exercices construits à partir d'une liste de données.
+La page importe ce qu'elle en emploie.
+
+Déplacer un exercice entre la page et ses fichiers, ou l'écrire en bloc, garde ses réponses,
 tant que ses données, son `id` et sa place dans la séquence ne changent pas.

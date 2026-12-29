@@ -29,7 +29,6 @@ describe('the check lets through', () => {
       '<Sequence id="limits">',
       '  <Factor expr="x^2 - 1" />',
       '  <MultipleChoice choices={{ a: <>Oui</>, b: <>Non</> }} answer="a" />',
-      '  <PythonCode prompt={<p>Affichez 42.</p>} />',
       '</Sequence>\n',
       '<Figure />',
     ].join('\n')

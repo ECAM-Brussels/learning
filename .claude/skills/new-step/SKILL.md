@@ -42,8 +42,11 @@ Ask the teacher for whatever the request leaves out.
    Example: `content/MN1M/exam/_integration.tsx`.
    `generate` draws only from the `random` it receives; `render` is pure;
    with `MultipleChoice`, return `answer` rather than `grade`.
-4. **Python**: a `PythonCode` step, or one derived from it,
-   tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
+4. **Python**: a `PythonCode` step, or one derived from it.
+   A Python exercise that a page asks once is a ` ```exercise Name from PythonCode ` block of that page,
+   its checks written in words (`f(2) returns 4`, `plots np.sin(x) on [0, 2]`, `code calls np.arange`) and its model answer as plain Python
+   (`content/doc/step-files/index.mdx`, "Un exercice dans la page" and "Un exercice Python").
+   In TypeScript, it is tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
    Write Python, `initialCode` and models included, as ``dedent /* python */ `…` `` from `es-toolkit/string`,
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
    A backslash of the Python is written twice (`print("a\\nb")`): `dedent` processes escapes.
@@ -74,14 +77,14 @@ Ask the teacher for whatever the request leaves out.
    A cause several exercises share goes into `packages/exercises/python/mistakes.ts` (`printsInsteadOfReturning`, `plotMistakes`…).
    A check several exercises need goes into `packages/repl/python/expect.ts`,
    with its Python side in `checks.py`.
-   Give it a model answer, `solution={{ code: dedent /* python */ `…` }}`, written in the attribute,
+   Give it a model answer, a `solution` clause of its block or `solution={{ code: dedent /* python */ `…` }}`, written in place,
    as a student would and apart from the tests' model:
    `PAGES_ONLY=<page> bun run test:solutions` in `apps/ecam` grades it (see `AGENTS.md`).
 
 Never a function component that takes props and passes them to a step (see `AGENTS.md`):
 a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
-An exercise that appears once is the step itself, with all its props, `id` included,
-in a component without props when the MDX should stay short.
+An exercise that appears once is the step itself, with all its props, `id` included:
+in its page, short JSX, or an ` ```exercise Name from Base ` block when its props hold code, checks or prose.
 A step of its own that only one page asks may be a ` ```step Name ` block of that page, where it shows (section 5).
 
 ## 3. Choose where it goes

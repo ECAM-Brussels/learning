@@ -6,26 +6,32 @@ These rules add to the root `AGENTS.md`, for work in this folder.
 
 A page shows what the teacher chooses, and its `_` files how it is built:
 
-- In the page: its sequences, written in JSX, `<Sequence id="…">`, never as a directive,
-  and the exercises they list, with their data when it is literal, such as `<Factor expr="x^2 - 9" />` or `generate={randomVectorSum}`,
-  so that a teacher reads and changes a page's exercises, their order and their data in the page itself.
+- In the page: its sequences, written in JSX, `<Sequence id="…">`, never as a directive, and the exercises they list,
+  so that a teacher reads and changes a page's exercises, their order and their data in the page itself:
+  - an exercise of a step asked with literal data, in JSX, such as `<Factor expr="x^2 - 9" />` or `generate={randomVectorSum}`;
+  - an exercise written once with props of its own, a Python exercise above all, as an `exercise` block where it shows,
+    ` ```exercise ZeroToTen from PythonCode `, named for what it asks (`content/doc/step-files/index.mdx`, "Un exercice dans la page"):
+    its prompt in Markdown, its checks and mistakes as clauses, its model answer in plain Python,
+    where JSX would need `dedent`, doubled backslashes and functions of `expect`;
+  - an exercise of a step of its own that only this page asks, as a ` ```step SineDerivative ` block.
+    A block's step comes from the page's imports, as `PythonCode` does; in a sequence, it saves its answers under the sequence's `id`, by position.
+- Short JSX that a block would only lengthen stays JSX, such as ``<Calculator prompt="4^3" answer={4 ** 3} solution={{ code: /* python */ `4**3` }} />``,
+  as does an exercise that a block can't write:
+  a string of LaTeX with backslashes, which a clause would write `'\\sqrt{67}'`,
+  or a prop named as a clause of Python exercises, such as `DiffAtPoint`'s `check`.
 - In its `_` files: what computes or builds,
-  a step with `createStep`, a generator, a figure, tests, a feedback,
-  and an exercise whose props hold code, such as a Python `solution`, `tests` or a mistakes map, or a prompt of several paragraphs of JSX:
-  each such exercise is a component without props, named for what it asks (`export const SquareArea = () => <Variables … />`),
-  that the page lists in its sequence (`<SquareArea />`), where a teacher sees which it asks and in what order.
+  a step with `createStep`, a generator, a figure, a helper that several exercises' checks or mistakes share (`mistake from axesMistakes`),
+  and exercises made from a list of data.
 - A sequence the page shows twice, as SA4T's in their deck and again below it, stays a component of its `_` file,
   so that both show the same exercises.
 - An exercise written out several times with other data is a step with that data, written once, that the page asks with each:
   a new step saves its answers under its own name, so this waits for a page whose answers needn't be kept, such as next year's.
 
-An exercise of its own that only this page asks, once, may instead be a ` ```step SineDerivative ` block where the page shows it
-(`content/doc/step-files/index.mdx`, "Un exercice dans la page"): the `.step` language reads as prose, and the page shows the exercise in its place.
-It moves to a `_*.step` file as soon as another page asks it, or the page asks it with other data.
+An exercise that another page asks too moves to a `_*.step` file, or to `packages/exercises` for several courses.
 A page writes the components that every course uses without importing them
-(`providedNames` in `packages/mdx/snippets.ts`: `Sequence`, `MultipleChoice`, `PythonCode`, `Board`, `Figure`, `Coach`, the embeds),
+(`providedNames` in `packages/mdx/snippets.ts`: `Sequence`, `MultipleChoice`, `Board`, `Figure`, `Coach`, the embeds),
 and imports the others, such as `Factor`; editors fold its imports.
-Moving an exercise between a page and its `_` files keeps its saved answers when its props, its `id` and its place in its sequence stay:
+Moving an exercise between a page and its `_` files, or from JSX to a block, keeps its saved answers when its props, its `id` and its place in its sequence stay:
 `apps/ecam/src/pages.json` then doesn't change.
 Files whose name starts with `_` (besides `_layout`) or has an extra dot, such as `*.content.mdx`, are not turned into routes.
 `bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
