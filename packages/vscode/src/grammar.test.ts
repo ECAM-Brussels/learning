@@ -64,7 +64,6 @@ describe("The colours of a page's step block", () => {
 
   const page = [
     '```step SineDerivative id="derivee"',
-    "import { a } from 'b'",
     'expected = $3\\cos(3x)$',
     'prompt',
     '  Dérive $f(x)$.',
@@ -84,7 +83,6 @@ describe("The colours of a page's step block", () => {
     expect(await scopesOf(page, 'tell')).toContain('keyword.control.step')
     expect(await scopesOf(page, 'chain-rule')).toContain('entity.name.function.step')
     expect(await scopesOf(page, 'expected')).toContain('variable.other.constant.step')
-    expect(await scopesOf(page, 'import')).toContain('meta.embedded.block.tsx')
     expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
   })
 

@@ -250,7 +250,7 @@ describe('a step block', () => {
     expect(readFence('step', 'example', 'step Shown').step).toBeUndefined()
   })
 
-  test('is refused without a name on its fence, with a step line of its own, or inside a list or a directive', () => {
+  test('is refused without a name on its fence, with a step line of its own, or indented in a list', () => {
     expect(messages('```step\nprompt\n```\n')).toEqual([
       'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
     ])
@@ -259,7 +259,23 @@ describe('a step block', () => {
     ])
     expect(issues('- Item\n\n  ```step A\n  prompt\n  ```\n')).toEqual([
       {
-        message: 'Write a `step` block at the top level of the page, outside lists and directives',
+        message:
+          "Write a `step` block from the first column, outside lists: indented, its lines no longer read as a step's",
+        line: 3,
+      },
+    ])
+  })
+
+  test('is an exercise of a sequence, or of a box, written from the first column', () => {
+    expect(messages('<Sequence id="d">\n\n```step A\nprompt\n```\n\n</Sequence>\n')).toEqual([])
+    expect(messages(':::exercise\n```step A\nprompt\n```\n:::\n')).toEqual([])
+  })
+
+  test("is told that a sequence saves its answers under the sequence's id, not the block's", () => {
+    expect(issues('<Sequence id="d">\n\n```step A id="a"\nprompt\n```\n\n</Sequence>\n')).toEqual([
+      {
+        message:
+          "A sequence saves the answers of its exercises under its own `id`, by position: remove the block's",
         line: 3,
       },
     ])

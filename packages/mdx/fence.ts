@@ -216,6 +216,22 @@ export function findFencedBlocks(source: string) {
   return blocks
 }
 
+/**
+ * The page's own imports, MDX's `import` statements, each from its first column to the end of its line of `from '…'`,
+ * outside code blocks: what its `step` blocks read too (`readPageSteps`).
+ */
+export function listPageImports(source: string) {
+  const code = findFencedBlocks(source)
+  const imports: { start: number; end: number }[] = []
+  const statement = /^import\b\s*(?:[^'"]*?\bfrom\s*)?(['"])[^'"\n]*\1[^\n]*/gm
+  for (const match of source.matchAll(statement)) {
+    const start = match.index
+    if (code.some((block) => block.start <= start && start < block.end)) continue
+    imports.push({ start, end: start + match[0].length })
+  }
+  return imports
+}
+
 /** The inline code of a text, `` `…` `` and ``` `` … `` ```, each closed on its line by as many backticks. */
 export function findCodeSpans(text: string) {
   const spans: { start: number; end: number }[] = []

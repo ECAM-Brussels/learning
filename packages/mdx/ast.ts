@@ -18,7 +18,7 @@ export type Node = {
     hProperties?: Record<string, unknown>
   }
   position?: {
-    start: { offset?: number; line?: number }
+    start: { offset?: number; line?: number; column?: number }
     end: { offset?: number; line?: number }
   }
   children?: Node[]

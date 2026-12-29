@@ -253,11 +253,11 @@ describe("A page's step block", () => {
     expect(sent.filter((message) => message.type === 'error')).toEqual([])
   })
 
-  test('may use a step of a .step file of the page', async () => {
+  test('may use a step of a .step file that the page imports', async () => {
     const page = [
-      '```step Quadruple from Double',
       "import { Double } from './Double.step'",
       '',
+      '```step Quadruple from Double',
       'data',
       '  n: number = 2',
       'n 2 * n',

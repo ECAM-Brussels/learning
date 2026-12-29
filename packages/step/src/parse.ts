@@ -22,8 +22,7 @@ export const stepFence =
 
 /**
  * The lines of a file, each with those indented below it, blank lines and `//` comments left out.
- * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses,
- * but for its imports, which stay the module's.
+ * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses.
  */
 export function parseLines(source: string): Line[] {
   const roots: Line[] = []
@@ -75,19 +74,17 @@ export function parseLines(source: string): Line[] {
       end: start + text.length,
       children: [],
     }
-    if (fence) {
-      // The block's imports, one written on several lines up to its `} from …`, are the module's.
-      if (indent === 0 && keyword === 'import') {
-        roots.push(line)
-        openImport = /\bfrom\b|^import\s+['"]/.test(trimmed) ? undefined : line
-        stack.length = 1
-        continue
-      }
-      if (openImport) {
-        openImport.children.push(line)
-        if (indent === 0) openImport = undefined
-        continue
-      }
+    // An import outside a page's step blocks, one written on several lines up to its `} from …`, is the module's (`readPageSteps`).
+    if (!fence && indent === 0 && keyword === 'import') {
+      roots.push(line)
+      openImport = /\bfrom\b|^import\s+['"]/.test(trimmed) ? undefined : line
+      stack.length = 0
+      continue
+    }
+    if (openImport) {
+      openImport.children.push(line)
+      if (indent === 0) openImport = undefined
+      continue
     }
     while (stack.length > 0 && stack.at(-1)!.indent >= indent) stack.pop()
     const parent = stack.at(-1)

@@ -71,7 +71,7 @@ export function compileStep(
   const helpers = findHelpers(source)
   if (helpers && new RegExp(stepFence.source, 'm').test(source))
     throw new StepError(
-      "A page's `step` block has no `helpers`: write them in a `.step` file beside the page, which the block imports",
+      "A page's `step` block has no `helpers`: write them in a `.step` file beside the page, which the page imports",
       helpers.marker,
     )
   const lines = parseLines(source.slice(0, helpers?.marker ?? source.length))

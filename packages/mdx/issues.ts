@@ -15,19 +15,28 @@ const directiveTypes = new Set(['containerDirective', 'leafDirective', 'textDire
 export function syntaxIssues(tree: Node): Issue[] {
   const issues: Issue[] = []
   const deckIds = new Map<string, Node>()
-  const topLevel = new Set(tree.children)
   const report = (message: string, node: Node) =>
     issues.push({ message, node, rule: node.type === 'code' ? 'code' : 'directive' })
 
-  /** Visits `node`, `around` naming the directives around it and `parent` the one it is directly in. */
-  const visit = (node: Node, around: string[], parent: string | undefined) => {
+  /**
+   * Visits `node`, `around` naming the directives around it and `parent` the one it is directly in,
+   * `inSequence` whether a `Sequence` holds it.
+   */
+  const visit = (node: Node, around: string[], parent: string | undefined, inSequence = false) => {
     if (node.type === 'code') {
       const fence = readFence(node.lang, node.meta, node.value ?? '')
       for (const message of fence.issues) report(message, node)
-      // Its lines are compiled as they are written (`listStepFences`), where a list's indentation would shift them.
-      if (fence.step && !topLevel.has(node))
+      // Its lines are compiled as they are written (`listStepFences`), where indentation would shift them;
+      // in an element or a box, a block starts at the first column, its lines unchanged.
+      if (fence.step && node.position?.start.column !== 1)
         report(
-          'Write a `step` block at the top level of the page, outside lists and directives',
+          "Write a `step` block from the first column, outside lists: indented, its lines no longer read as a step's",
+          node,
+        )
+      // A sequence saves its exercises' answers under its own id, by position.
+      if (fence.step && inSequence && /(?:^|\s)id=/.test(node.meta ?? ''))
+        report(
+          "A sequence saves the answers of its exercises under its own `id`, by position: remove the block's",
           node,
         )
     }
@@ -36,8 +45,10 @@ export function syntaxIssues(tree: Node): Issue[] {
     const inside = isContainer ? [...around, node.name ?? ''] : around
     // A div's brackets hold classes, whose colons are no directives.
     const label = isContainer && node.name === 'div' ? readLabel(node).label : undefined
+    const sequence = inSequence || (node.type === 'mdxJsxFlowElement' && node.name === 'Sequence')
     for (const child of node.children ?? []) {
-      if (child !== label) visit(child, inside, isContainer ? (node.name ?? undefined) : undefined)
+      if (child !== label)
+        visit(child, inside, isContainer ? (node.name ?? undefined) : undefined, sequence)
     }
   }
 

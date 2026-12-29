@@ -288,16 +288,7 @@ export const mdxStep: LanguageRegistration = {
           begin: '(^|\\G)(\\s*)(.*)',
           while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)',
           contentName: 'meta.embedded.block.step',
-          patterns: [
-            { include: 'source.step#comment' },
-            {
-              begin: '^(?=import\\b)',
-              end: '$',
-              contentName: 'meta.embedded.block.tsx',
-              patterns: [{ include: 'source.tsx' }],
-            },
-            { include: 'source.step#pageBody' },
-          ],
+          patterns: [{ include: 'source.step#comment' }, { include: 'source.step#pageBody' }],
         },
       ],
     },

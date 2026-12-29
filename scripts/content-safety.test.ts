@@ -181,13 +181,12 @@ describe('a .step file', () => {
 describe("a page's step blocks", () => {
   const page = 'content/MA1M/limits/index.mdx'
 
-  test("are refused at their line in the page when their code does what lessons don't", async () => {
+  // Their free names read the exercise's data and answers: what lessons don't use reaches them through the page's imports.
+  test('are refused at the line of what the page imports for them, reported once', async () => {
     const text = [
-      '# Limites',
-      '',
-      '```step A',
       "import { env } from 'node:process'",
       '',
+      '```step A',
       'prompt',
       '  Combien',
       'grade attempt.isEqual(env.A)',
@@ -196,7 +195,7 @@ describe("a page's step blocks", () => {
     expect(await listSafetyIssues(page, text)).toEqual([
       {
         file: page,
-        line: 4,
+        line: 1,
         message: "imports node:process, which isn't among the packages courses use",
       },
     ])

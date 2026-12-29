@@ -230,11 +230,19 @@ export async function listSafetyIssues(file: string, text: string): Promise<Issu
         })),
     )
   }
+  // A page's imports are its step blocks' too: each is reported once.
+  const reported = new Set<string>()
+  const once = issues.filter(({ line, message }) => {
+    const key = `${line}:${message}`
+    if (reported.has(key)) return false
+    reported.add(key)
+    return true
+  })
   text.split('\n').forEach((content, index) => {
     if (/\]\((?:\s*<\s*|\s*)javascript:/i.test(content))
-      issues.push({ file, line: index + 1, message: 'has a javascript: address' })
+      once.push({ file, line: index + 1, message: 'has a javascript: address' })
   })
-  return issues
+  return once
 }
 
 function isInCourse(file: string, teachers: Teachers) {

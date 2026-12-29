@@ -159,6 +159,14 @@ export function createStepCompiler(
     c.block.moduleReads = new Map()
     c.block.currentStep = name
     const lines = block.children
+    // A page's step block, its fence a line of its own.
+    if (block.indent === -1)
+      for (const line of lines)
+        if (line.indent === 0 && line.keyword === 'import')
+          fail(
+            "A page's `step` block reads the page's imports: write this one at the top of the page",
+            line.start,
+          )
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     c.block.stepValues = definitions.map((value) => ({
       name: value.name,

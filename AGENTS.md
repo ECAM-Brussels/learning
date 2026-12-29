@@ -204,7 +204,8 @@ These rules hold whatever the task:
   A page's ` ```step SineDerivative ` block is the step its fence names, its clauses from the first column, shown where it is
   and saved under the block's `id="…"` or the name in kebab case,
   which the page imports from itself, `./page.mdx?step` (`listStepFences` in `packages/mdx/fence.ts`, `readPageSteps` in `packages/step`);
-  it may start with imports, and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
+  it reads the page's imports (`listPageImports`), and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
+  A block from the first column may be an exercise of a `<Sequence>`, beside imported ones, saved under the sequence's `id` by position.
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,
   which editors show after the step's name (`listDefaultClauses`).
   In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);

@@ -125,7 +125,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A guide chooses its steps with `if`, `else if` and `else`, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` applies only when the value exists, which its steps then read.
   A step only its page asks may be written in the page, as a ` ```step SineDerivative ` block where it shows,
-  its clauses from the first column, saved under its name in kebab case or the block's `id="…"`; it leaves out `data` when it has none,
+  its clauses from the first column, saved under its name in kebab case or the block's `id="…"`, or, in a `<Sequence>`, under the sequence's;
+  it reads the page's imports, and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
   In its code, as in a `.step` file's, a formula is a value: `attempt.isEqual($\cos(3x)$)`, `example { attempt: $\cos(3x)$ }`.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it

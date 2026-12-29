@@ -91,7 +91,7 @@ and the file this browser kept there becomes a page too (`adoptStepPlayground`).
 - A page's ` ```step Name ` blocks are exercises, as on the site:
   the server compiles them as the `.step` file they make, every other character blank (`readPageSteps`),
   the module `./index.mdx?step`, which the page imports them from (`PAGE_STEPS`), and their mistakes are the page's, at their line.
-  The page's model is at `/playground/<page>/index.mdx`, beside its files, which its blocks may import:
+  The page's model is at `/playground/<page>/index.mdx`, beside its files, which the page and so its blocks may import:
   once it has a block, its editor starts the same worker (`stepServer.ts`), which reads the page as its blocks (`createPageStepsLanguagePlugin`).
   Inside a block, the page's editor helps as a `.step` tab does, as VS Code does (`stepServer.ts`):
   keywords on hover and in completion, without the page's own completions, and Enter indents after a clause that opens a block,
