@@ -99,6 +99,7 @@ describe('the technique an integral calls for', () => {
     expect(await parts?.dv?.isEqual('e^x')).toBe(true)
   })
 
+  // Three changes of variable, each several requests to SymAPI in turn: 3 to 4 s in CI, past 5 s in the merge queue.
   test("a student's change of variable: the integral in the new variable when it fits, null when the old remains", async () => {
     expect(
       await (await expr('x\\cos(x^2)').changeVariable({ u: 'x^2' }))?.isEqual('\\frac{\\cos u}{2}'),
@@ -107,7 +108,7 @@ describe('the technique an integral calls for', () => {
       await (await expr('t\\cos(t^2)').changeVariable({ v: 't^2' }))?.isEqual('\\frac{\\cos v}{2}'),
     ).toBe(true)
     expect(await expr('x\\cos(x^2)').changeVariable({ u: 'x + \\sin x' })).toBeNull()
-  })
+  }, 15_000)
 
   test('a trigonometric substitution in the angle its expression names', async () => {
     const found = await expr('\\sqrt{4 - t^2}').findIntegrationTechnique('t', 'phi')
