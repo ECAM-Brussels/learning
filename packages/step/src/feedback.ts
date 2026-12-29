@@ -5,12 +5,13 @@ import {
   listProperties,
   readDefinition,
   splitConditions,
+  writeFormulas,
   writeStringsAsWritten,
 } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
-import { readScope } from './scope'
+import { readScope, readWrittenScope } from './scope'
 import { proseToJsx } from './text'
 const chainKeywords = new Set([
   'say',
@@ -70,10 +71,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
   const emitWritten = (text: string, start: number) => {
-    const written = writeStringsAsWritten(text)
+    const formulas = writeFormulas(text, true)
+    const written = writeStringsAsWritten(formulas.code)
     c.out.emitMapped(written.code, (offset) => {
       const input = written.toInput(offset)
-      return input === undefined ? undefined : start + input
+      const at = input === undefined ? undefined : formulas.toInput(input)
+      return at === undefined ? undefined : start + at
     })
   }
 
@@ -376,9 +379,25 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * with clauses below it, `mistake from distanceMistakes.lengthsAdded` is one of them, with those clauses added,
    * such as its examples for this step.
    */
+  /** The names after `gives`, each where the file writes it. */
+  const listGiven = (line: Line, written: string | undefined) => {
+    if (written === undefined) return []
+    const at = line.restStart + line.rest.lastIndexOf(written)
+    return [...written.matchAll(/\w+/g)].map((name) => ({ name: name[0], start: at + name.index }))
+  }
+
   const feedbackCase = (line: Line, keywords: string[]) => {
-    // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`.
-    const named = /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)$/.exec(line.rest)
+    // `mistake trig-sign from comesFrom`: the helper makes the case its name names, which its values read as `name`;
+    // `gives part` names the values it adds, which its texts and steps read.
+    const named =
+      /^([\w-]+)\s+from\s+([A-Za-z_][\w.]*)(?:\s+gives\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?$/.exec(
+        line.rest,
+      )
+    if (!named && /^[\w-]+\s+from\s+[A-Za-z_][\w.]*\s+\S/.test(line.rest))
+      fail(
+        'Name the values the helper gives after `gives`: `mistake trig-sign from diagnosis gives part`',
+        line.restStart,
+      )
     if (named) {
       const [, caseName, helper] = named as unknown as [string, string, string]
       const helperAt = line.restStart + line.rest.lastIndexOf(helper)
@@ -435,7 +454,14 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
             start: line.restStart,
             written: true,
           },
-          { line, name: named[1]!, text: named[2]!, start: helperStart, shared: true },
+          {
+            line,
+            name: named[1]!,
+            text: named[2]!,
+            start: helperStart,
+            shared: true,
+            given: listGiven(line, named[3]),
+          },
           ...defined,
         ]
       : defined
@@ -518,7 +544,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       const value = inherited.find((d) => d.name === name)
       if (!value || needed.has(name)) return
       needed.add(name)
-      for (const read of readScope(value.text, known).names) need(read)
+      for (const read of readWrittenScope(value.text, known).names) need(read)
     }
     for (const value of inherited)
       if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
@@ -529,6 +555,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       c.out.emit(',\n')
     }
     const answer = lines.find((l) => l.keyword === 'answer')
+    const firstMistake = lines.find((l) => l.keyword === 'mistake')
+    if (firstMistake && !answer)
+      fail(
+        'Mistakes need the right answer, which rules out one that gives it: write `answer { attempt: … }` under `feedback`',
+        firstMistake.start,
+      )
     if (answer) {
       c.out.emit('answer: ', answer.start)
       scopeFunction(clause(answer).text, clause(answer).start)

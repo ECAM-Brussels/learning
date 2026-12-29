@@ -10,6 +10,7 @@ import type { Expression, Vector } from '../expr'
 await import('./test.mocks')
 const { createStep } = await import('./createStep')
 const { createDerivedStep } = await import('./createDerivedStep')
+const { caseValues } = await import('./flatScope')
 const { grade } = await import('./grade')
 const { schemas } = await import('./schemas')
 const { withVariable } = await import('./shape')
@@ -263,5 +264,22 @@ describe('Step', () => {
         <Step schema={schema} data={{ a: 1 }} grade={grade} prompt={prompt} attempts={[]} />
       ))
     }).not.toThrow()
+  })
+})
+
+describe("A mistake's helper, `mistake sign from diagnosis gives part`", () => {
+  const diagnosis = (name: string) => ({
+    name,
+    values: (scope: { attempt: number }) => ({ part: scope.attempt }),
+  })
+  test('gives the values its line names, and the file is refused when it names others or leaves one out', () => {
+    expectTypeOf(caseValues(diagnosis('sign'), { attempt: 1 }, ['part'])).toEqualTypeOf<{
+      part: number
+    }>()
+    // @ts-expect-error The helper gives no parts
+    caseValues(diagnosis('sign'), { attempt: 1 }, ['parts'])
+    // @ts-expect-error The helper also gives part
+    caseValues(diagnosis('sign'), { attempt: 1 }, [])
+    expect(caseValues(diagnosis('sign'), { attempt: 2 }, ['part'])).toEqual({ part: 2 })
   })
 })

@@ -125,10 +125,14 @@ const stripSolutions = (): Plugin => ({
   enforce: 'pre',
   applyToEnvironment: (environment) => environment.config.consumer === 'client',
   transform: {
-    filter: { id: /\.(tsx?|step)$/, code: /solution=|examples:/ },
+    filter: { id: [/\.(tsx?|step)$/, /\.mdx\?step$/], code: /solution=|examples:/ },
     handler(code, id) {
-      // The code of a `.step` file, compiled by now, is TypeScript and JSX: the parser reads it by its extension.
-      const stripped = stripForBrowser(code, id.endsWith('.step') ? `${id}.tsx` : id)
+      // The code of a `.step` file or of a page's `step` blocks (`page.mdx?step`), compiled by now, is TypeScript and JSX:
+      // the parser reads it by its extension.
+      const stripped = stripForBrowser(
+        code,
+        /\.(?:step|mdx\?step)$/.test(id) ? `${id.split('?')[0]}.tsx` : id,
+      )
       return stripped === null ? null : { code: stripped, map: null }
     },
   },

@@ -473,9 +473,12 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                   />
                   <div class={['min-h-0 flex-1', active() === PAGE ? 'block' : 'hidden']}>
                     <Editor
+                      path={`/playground/${id}/index.mdx`}
                       value={untrack(() => playground.current().source)}
                       onChange={(source) => playground.edit(source)}
-                      issues={page.issues().filter((issue) => issue.file === undefined)}
+                      issues={page
+                        .issues()
+                        .filter((issue) => issue.file === undefined && !issue.inEditor)}
                       declarations={page.declarations()}
                       ref={(handle) => (editor = handle)}
                       onTopLine={setTopLine}

@@ -12,11 +12,13 @@ const jsLangs: Record<string, string> = {
  * The options a code block takes after its language, `true` for a word and `string` for `name="value"`.
  * `run` is the word that makes a Python block run; a JavaScript block runs with `framework`.
  */
-const options: Record<'python' | 'js' | 'mdx', Record<string, true | string>> = {
+const options: Record<'python' | 'js' | 'mdx' | 'step', Record<string, true | string>> = {
   python: { run: true, math: true, highlight: '', manual: true, side: true },
   js: { framework: '', root: '', highlight: '', manual: true, side: true },
   // An example that the reader edits, and sees as a page beside it (`@learning/playground`).
   mdx: { playground: true },
+  // An exercise, which the page shows where the block is (`listStepFences`), unless it is an `example` of the language.
+  step: { example: true, id: '' },
 }
 
 type Fence = {
@@ -24,6 +26,8 @@ type Fence = {
   runs: boolean
   /** Whether the block, in MDX, is a playground: an editor beside the page it writes. */
   playground?: boolean
+  /** The exercise a `step` block shows, and the id its answers are saved under. */
+  step?: { name: string; id: string }
   /** The props of `Code`, for a block that runs. */
   props: Record<string, unknown>
   /** What is wrong with its options, which the pipeline leaves out and `issues.ts` reports. */
@@ -39,7 +43,11 @@ export function readFence(
   const issues: string[] = []
   const given = new Map<string, string | true>()
   const pair = /\s*([A-Za-z][\w-]*)(?:="([^"]*)")?\s*/y
-  const source = meta ?? ''
+  // A `step` block names its step first, ```` ```step SineDerivative ````, with the one it derives from:
+  // ```` ```step Quadruple from Double ````. A step's name starts with a capital.
+  const named =
+    lang === 'step' ? /^\s*([A-Z]\w*)(?:\s+from\s+[A-Z]\w*)?(?=\s|$)/.exec(meta ?? '') : null
+  const source = named ? (meta ?? '').slice(named[0].length) : (meta ?? '')
   while (pair.lastIndex < source.length) {
     const start = pair.lastIndex
     const match = pair.exec(source)
@@ -57,8 +65,8 @@ export function readFence(
   const kind =
     lang === 'python'
       ? 'python'
-      : lang === 'mdx'
-        ? 'mdx'
+      : lang === 'mdx' || lang === 'step'
+        ? lang
         : lang && lang in jsLangs
           ? 'js'
           : undefined
@@ -100,6 +108,21 @@ export function readFence(
     kind === 'python'
       ? flag('run')
       : kind === 'js' && (framework === 'solid' || framework === 'react')
+  if (kind === 'step') {
+    if (flag('example')) return { runs: false, props: {}, issues }
+    const name = named?.[1]
+    if (!name)
+      issues.push(
+        'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
+      )
+    // Below its clauses, the block may declare the steps it uses, as a `.step` file does: only a first line is one too many.
+    else if (/^(?:step|exercise)\s/.test(value.replace(/^(?:[ \t]*(?:\/\/.*)?\n)+/, '')))
+      issues.push(
+        `The fence names the step: write its clauses from the first column, without a \`step ${name}\` line`,
+      )
+    const id = text('id') ?? name?.replaceAll(/(?<=[a-z\d])(?=[A-Z])/g, '-').toLowerCase()
+    return { runs: false, ...(name ? { step: { name, id: id! } } : {}), props: {}, issues }
+  }
   if (kind && kind !== 'mdx' && !runs) {
     const needs = kind === 'python' ? '`run`' : '`framework="…"`'
     for (const name of ['math', 'root', 'highlight', 'manual', 'side'].filter((n) =>
@@ -194,6 +217,22 @@ export function findFencedBlocks(source: string) {
   return blocks
 }
 
+/**
+ * The page's own imports, MDX's `import` statements, each from its first column to the end of its line of `from '…'`,
+ * outside code blocks: what its `step` blocks read too (`readPageSteps`).
+ */
+export function listPageImports(source: string) {
+  const code = findFencedBlocks(source)
+  const imports: { start: number; end: number }[] = []
+  const statement = /^import\b\s*(?:[^'"]*?\bfrom\s*)?(['"])[^'"\n]*\1[^\n]*/gm
+  for (const match of source.matchAll(statement)) {
+    const start = match.index
+    if (code.some((block) => block.start <= start && start < block.end)) continue
+    imports.push({ start, end: start + match[0].length })
+  }
+  return imports
+}
+
 /** The inline code of a text, `` `…` `` and ``` `` … `` ```, each closed on its line by as many backticks. */
 export function findCodeSpans(text: string) {
   const spans: { start: number; end: number }[] = []
@@ -220,4 +259,65 @@ export function findCodeSpans(text: string) {
     } else i++
   }
   return spans
+}
+
+/**
+ * The `step` blocks of a page, `step example` included, each with where its code is,
+ * and whether a list or a directive holds it, indented (`nested`).
+ */
+export function listStepBlocks(source: string) {
+  return findFencedBlocks(source).flatMap(({ start, end }) => {
+    const newline = source.indexOf('\n', start)
+    const opening = source.slice(start, newline === -1 || newline > end ? end : newline)
+    const match = /^([ \t]*)(`{3,}|~{3,})step(?:[ \t]+(.*))?$/.exec(opening)
+    if (!match) return []
+    const codeStart = Math.min(start + opening.length + 1, end)
+    const lastLine = source.lastIndexOf('\n', end - 1)
+    const closed =
+      lastLine >= codeStart &&
+      source
+        .slice(lastLine + 1, end)
+        .trim()
+        .startsWith(match[2]!)
+    const codeEnd = closed ? lastLine : end
+    return [{ meta: match[3], start, end, codeStart, codeEnd, nested: match[1] !== '' }]
+  })
+}
+
+/** The code of the `step` block at `offset` of a page, if any, an empty line of it included. */
+export const findStepBlock = (source: string, offset: number) =>
+  listStepBlocks(source).find((block) => block.codeStart <= offset && offset <= block.codeEnd)
+
+/**
+ * The `step` block at `offset` of a page as a `.step` file, for an editor's help there:
+ * the rest of the page blank, so that its offsets stay the page's.
+ */
+export function readStepBlock(source: string, offset: number) {
+  const block = findStepBlock(source, offset)
+  if (!block) return undefined
+  const blank = (part: string) => part.replaceAll(/[^\n]/g, ' ')
+  return (
+    blank(source.slice(0, block.start)) +
+    source.slice(block.start, block.end) +
+    blank(source.slice(block.end))
+  )
+}
+
+/**
+ * The `step` blocks a page shows as exercises, as `readFence` reads them, with where their code is:
+ * the page imports what they define from itself, `./page.mdx?step` (`writeStepImport`),
+ * which compiles them with the page's other lines blank, so that its errors keep their lines.
+ * A block written in a list or a directive, indented, is `nested`: its lines would no longer read as a step's.
+ */
+export function listStepFences(source: string) {
+  return listStepBlocks(source).flatMap(({ meta, start, end, codeStart, codeEnd, nested }) => {
+    const fence = readFence('step', meta, source.slice(codeStart, codeEnd))
+    return fence.step ? [{ ...fence.step, start, end, codeStart, codeEnd, nested }] : []
+  })
+}
+
+/** The import of the exercises a page's `step` blocks define, from the page itself, `from` (`./page.mdx?step`). */
+export function writeStepImport(source: string, from: string) {
+  const names = [...new Set(listStepFences(source).map((fence) => fence.name))]
+  return names.length ? `import { ${names.join(', ')} } from ${JSON.stringify(from)}` : ''
 }

@@ -34,18 +34,18 @@ step CommonFactor
 
   feedback
     bracket = expr.divide(attempt).expand()
-    exampleData { expr: '6x^2 + 4x' }
+    exampleData { expr: $6x^2 + 4x$ }
 
     guide too-small
       when keepsCommonFactor(bracket)
-      example { attempt: '2' }
+      example { attempt: $2$ }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         Les termes entre parenthèses ont-ils encore un facteur commun ?
 
     guide not-a-factor
-      example { attempt: '2x^2' }
-      example { attempt: 'x + 1' }
+      example { attempt: $2x^2$ }
+      example { attempt: $x + 1$ }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         $#attempt$ est-il un facteur de chacun des termes ?

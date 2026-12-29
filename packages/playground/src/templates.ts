@@ -90,6 +90,34 @@ si cette limite existe.
 `,
   },
   {
+    name: 'Un exercice dans la page',
+    source: `# Un exercice dans la page
+
+Un bloc \`step\` est l'exercice qu'il nomme,
+que la page montre à sa place.
+Sans \`data\`, il pose toujours la même question ;
+sans \`inputs\`, il demande une expression,
+dont le champ suit l'énoncé.
+Une formule entre \`$\` y est une valeur.
+
+\`\`\`step SineDerivative
+expected = $3\\cos(3x)$
+prompt
+  Dérive $f(x) = \\sin(3x)$.
+grade attempt.isEqual(expected)
+
+feedback
+  answer { attempt: expected }
+  mistake chain-rule
+    when attempt.isEqual($\\cos(3x)$)
+    example { attempt: $\\cos(3x)$ }
+    tell Tu as oublié de dériver l'intérieur du sinus, $3x$.
+\`\`\`
+
+Répondez $\\cos(3x)$ pour voir le coach.
+`,
+  },
+  {
     name: 'Un exercice en fichier .step',
     source: `import { FactorQuadratic } from './FactorQuadratic.step'
 

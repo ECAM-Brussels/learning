@@ -18,11 +18,14 @@
     "./service": "./src/service.ts",
     "./examples": "./src/examples.ts",
     "./parse": "./src/parse.ts",
+    "./page": "./src/page.ts",
     "./keywords": "./src/keywords.ts",
+    "./language": "./src/language.ts",
     "./vite": "./vite.ts",
     "./bun": "./bun.ts"
   },
   "dependencies": {
+    "@learning/mdx": "workspace:*",
     "@learning/playground": "workspace:*",
     "@solidjs/compiler": "catalog:",
     "@volar/language-core": "2.4.33",

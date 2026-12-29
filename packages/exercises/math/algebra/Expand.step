@@ -39,15 +39,15 @@ step Expand
   grade equal && expanded
 
   feedback
-    exampleData { expr: '(x + 2)^2' }
+    exampleData { expr: $(x + 2)^2$ }
 
     guide not-equal
       when !equal
-      example { attempt: 'x^2 + 4' }
+      example { attempt: $x^2 + 4$ }
       say Ta réponse n'est pas égale à $#expr$ : vérifie chaque produit.
 
     guide not-expanded
-      example { attempt: '(x+2)(x+2)' }
+      example { attempt: $(x+2)(x+2)$ }
       say Ta réponse est bien égale à $#expr$, mais il reste des parenthèses : développe-la complètement.
 
 helpers

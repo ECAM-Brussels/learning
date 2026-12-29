@@ -74,13 +74,26 @@ export function checkRead<const Readers extends readonly unknown[]>(_readers: Re
 type CaseValues<Case> = Case extends { values: (scope: never) => infer V } ? V : object
 
 /**
+ * The names a `.step` file says a shared case gives, `mistake part-wrong from diagnosis gives part`, checked against its `values`:
+ * each must be one, and none left out, so that the file says where each name its texts read comes from.
+ */
+type CheckGiven<Values, Given extends readonly string[]> = [
+  Exclude<Given[number], keyof Values>,
+] extends [never]
+  ? [Exclude<keyof Values & string, Given[number]>] extends [never]
+    ? unknown
+    : `The helper also gives ${Exclude<keyof Values & string, Given[number]>}: name it after \`gives\``
+  : `The helper gives no ${Exclude<Given[number], keyof Values>}: \`gives\` names only what it gives`
+
+/**
  * The values a case shared by several steps adds to its scope, such as where the mistake is,
- * which `mistake name from helper` in a `.step` file reads as its own: `{}` for a case without them.
+ * which `mistake name from helper gives part` in a `.step` file names and reads as its own: `{}` for a case without them.
  * The code `.step` files compile to gives them to the case's texts and its steps (`withValues`).
  */
-export function caseValues<Case extends object>(
+export function caseValues<Case extends object, const Given extends readonly string[]>(
   shared: Case,
   scope: Case extends { values: (scope: infer Scope) => unknown } ? Scope : unknown,
+  _given: Given & CheckGiven<CaseValues<Case>, Given>,
 ): CaseValues<Case> {
   const values = (shared as { values?: (scope: unknown) => unknown }).values
   return (values ? values(scope) : {}) as CaseValues<Case>

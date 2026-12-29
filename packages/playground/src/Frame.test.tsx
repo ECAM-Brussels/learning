@@ -243,6 +243,64 @@ describe('A .step file of a page', () => {
   })
 })
 
+describe("A page's step block", () => {
+  const block = (grade = 'grade') =>
+    `# Titre\n\n\`\`\`step Sum\nprompt\n  Combien vaut $2 + 2$\u202f?\n${grade} attempt.isEqual(4)\n\`\`\`\n`
+
+  test('shows its exercise where it is, its box below the question', async () => {
+    const { sent } = await show(block())
+    expect(await screen.findByText(/Combien vaut/)).toBeInTheDocument()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test("shows only its step, not those it declares for its step's feedback", async () => {
+    const page = [
+      '```step Sum',
+      'prompt',
+      '  Combien vaut $2 + 2$\u202f?',
+      'grade attempt.isEqual(4)',
+      'feedback',
+      '  guide one-more',
+      '    ask Successor { n: 3 }',
+      '',
+      'step Successor',
+      '  data',
+      '    n: number',
+      '  prompt',
+      '    Quel nombre suit $#n$\u202f?',
+      '  grade attempt.isEqual(n + 1)',
+      '```',
+    ].join('\n')
+    const { sent } = await show(page)
+    expect(await screen.findByText(/Combien vaut/)).toBeInTheDocument()
+    expect(screen.queryByText(/Quel nombre suit/)).toBeNull()
+    expect(sent.filter((message) => message.type === 'error')).toEqual([])
+  })
+
+  test('may use a step of a .step file that the page imports', async () => {
+    const page = [
+      "import { Double } from './Double.step'",
+      '',
+      '```step Quadruple from Double',
+      'data',
+      '  n: number = 2',
+      'n 2 * n',
+      '```',
+    ].join('\n')
+    await show(page, [{ name: 'Double.step', source: double() }])
+    expect(await screen.findByText(/Que vaut le double de/)).toBeInTheDocument()
+  })
+
+  test('keeps the page from running while it has a mistake, said at its line in the page', () => {
+    const { page, issues } = compileOnServer(block('grad'))
+    expect(page).toBeNull()
+    expect(issues).toMatchObject([
+      { message: "A step doesn't know `grad`", position: { line: 6, column: 1 } },
+    ])
+    expect(issues[0]!.file).toBeUndefined()
+  })
+})
+
 describe('The frame', () => {
   test('has every module that the code of a .step file imports, as the compiler writes it', async () => {
     const page = { body: '"use strict";\nreturn {}', imports: compiledImports }

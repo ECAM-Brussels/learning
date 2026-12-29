@@ -6,6 +6,7 @@ import {
   readDefinition,
   readInputNames,
   skillId,
+  writeFormulas,
 } from './code'
 import type { Context } from './context'
 import type { DataCompiler } from './data'
@@ -15,7 +16,7 @@ import type { InputsCompiler } from './inputs'
 import { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
-import { readScope } from './scope'
+import { readWrittenScope } from './scope'
 import { readValue } from './text'
 
 /** Writes a step, `createStep` or `createDerivedStep`: its schema, values, prompt, grade, feedback and migrations. */
@@ -109,6 +110,47 @@ export function createStepCompiler(
     }
   }
 
+  /** A step's `data` line: its own fields below it, or a type, and the name it may read it under (`as`). */
+  const readData = (dataLine: Line) => {
+    const name = c.block.currentStep
+    // A data of its own, its fields below it: written before the step, exported as `FactorData`.
+    const ownData = dataLine.rest === '' || /^as\s/.test(dataLine.rest)
+    // Written with the file's other data (`ownData`).
+    if (ownData && dataLine.children.length === 0)
+      fail(
+        "Write the data's fields below it, or leave `data` out for a step without data",
+        dataLine.start,
+      )
+    // `data PythagorasData as triangle`: the step reads its scope as `triangle`, where it passes it whole.
+    const aliased = ownData
+      ? /^()as\s+([a-z_]\w*)\s*$/.exec(dataLine.rest)
+      : /(?<=\s)(as)\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
+    c.block.alias = aliased && aliased[2] !== 'const' ? aliased[2] : undefined
+    const aliasStart = c.block.alias
+      ? clause(dataLine).start + aliased!.index + aliased![0].indexOf(c.block.alias, 2)
+      : 0
+    c.block.aliasAt = aliasStart
+    if (c.block.alias) {
+      declare(c.block.alias, aliasStart)
+      // TypeScript refuses it where the scope holds a field, an input or a value of that name.
+      noteModuleRead(c.block.alias, aliasStart)
+    }
+    return ownData
+      ? { own: true, text: `${name}Data`, start: dataLine.start }
+      : {
+          own: false,
+          text: c.block.alias
+            ? clause(dataLine).text.slice(0, aliased!.index).trimEnd()
+            : clause(dataLine).text,
+          start: clause(dataLine).start,
+        }
+  }
+
+  const emitData = (data: ReturnType<typeof readData>) => {
+    if (data.own) c.out.emit(data.text, data.start)
+    else raw(data.text, data.start)
+  }
+
   const step = (block: Line) => {
     const match = /^(\w+)(?:\s+from\s+(\w+))?$/.exec(block.rest)
     if (!match)
@@ -117,6 +159,14 @@ export function createStepCompiler(
     c.block.moduleReads = new Map()
     c.block.currentStep = name
     const lines = block.children
+    // A page's step block, its fence a line of its own.
+    if (block.indent === -1)
+      for (const line of lines)
+        if (line.indent === 0 && line.keyword === 'import')
+          fail(
+            "A page's `step` block reads the page's imports: write this one at the top of the page",
+            line.start,
+          )
     const definitions = lines.flatMap((line) => readDefinition(source, line) ?? [])
     c.block.stepValues = definitions.map((value) => ({
       name: value.name,
@@ -133,55 +183,38 @@ export function createStepCompiler(
         if (!own.includes(line.keyword) && !isDefinition(line))
           fail(`A step doesn't know \`${line.keyword}\``, line.start)
     const find = (keyword: string) => lines.find((l) => l.keyword === keyword && !isDefinition(l))
-    const dataLine = find('data') ?? fail('A step has `data`', block.start)
-    // A data of its own, its fields below it: written before the step, exported as `FactorData`.
-    const ownData = dataLine.rest === '' || /^as\s/.test(dataLine.rest)
-    // Written with the file's other data (`ownData`).
-    if (ownData && dataLine.children.length === 0)
-      fail("Write the data's fields below it", dataLine.start)
-    // `data PythagorasData as triangle`: the step reads its scope as `triangle`, where it passes it whole.
-    const aliased = ownData
-      ? /^()as\s+([a-z_]\w*)\s*$/.exec(dataLine.rest)
-      : /(?<=\s)(as)\s+([a-z_]\w*)\s*$/.exec(clause(dataLine).text)
-    c.block.alias = aliased && aliased[2] !== 'const' ? aliased[2] : undefined
-    const aliasStart = c.block.alias
-      ? clause(dataLine).start + aliased!.index + aliased![0].indexOf(c.block.alias, 2)
-      : 0
-    c.block.aliasAt = aliasStart
-    if (c.block.alias) {
-      declare(c.block.alias, aliasStart)
-      // TypeScript refuses it where the scope holds a field, an input or a value of that name.
-      noteModuleRead(c.block.alias, aliasStart)
+    const dataLine = find('data')
+    // A step without `data` asks the same question every time: its data is `{}`.
+    // A derived step's data is what it gives its base, which it must say.
+    if (!dataLine && base) fail('A derived step has `data`', block.start)
+    c.block.alias = undefined
+    c.block.aliasAt = 0
+    const read = dataLine ? readData(dataLine) : undefined
+    const listInputNames = () => {
+      const inputs = find('inputs')
+      if (!inputs) return ['attempt']
+      return inputsCompiler.isBlock(inputs)
+        ? inputsCompiler.listNames(inputs)
+        : (listProperties(clause(inputs).text)?.map((p) => p.name) ?? [])
     }
-    const data = ownData
-      ? { text: `${name}Data`, start: dataLine.start, line: dataLine }
-      : {
-          text: c.block.alias
-            ? clause(dataLine).text.slice(0, aliased!.index).trimEnd()
-            : clause(dataLine).text,
-          start: clause(dataLine).start,
-          line: dataLine,
-        }
     if (base) {
       c.out.emit(`export const ${name} = $createDerivedStep(`, block.start)
       c.out.emit(base, block.restStart + block.rest.lastIndexOf(base), true).emit(', {\n')
-      c.out.emit('schema: ', data.line.start)
-      if (ownData) c.out.emit(data.text, data.start)
-      else raw(data.text, data.start)
+      c.out.emit('schema: ', dataLine!.start)
+      emitData(read!)
       c.out.emit(',\n')
     } else {
-      const inputs = find('inputs') ?? fail('A step has `inputs`', block.start)
-      c.block.inputNames = new Set(
-        inputsCompiler.isBlock(inputs)
-          ? inputsCompiler.listNames(inputs)
-          : listProperties(clause(inputs).text)?.map((p) => p.name),
-      )
+      c.block.inputNames = new Set(listInputNames())
       c.out.emit(`export const ${name} = $createStep({\n`, block.start)
-      c.out.emit('schema: { data: ', data.line.start)
-      if (ownData) c.out.emit(data.text, data.start)
-      else raw(data.text, data.start)
-      c.out.emit(', inputs: ', inputs.start)
-      if (inputsCompiler.isBlock(inputs)) inputsCompiler.block(inputs)
+      c.out.emit('schema: { data: ', dataLine?.start ?? block.start)
+      if (read) emitData(read)
+      else c.out.emit('{}')
+      const inputs = find('inputs')
+      // A step without `inputs` asks for one expression, `attempt: expr`, as most do.
+      // It is saved with every answer: this default never changes.
+      c.out.emit(', inputs: ', inputs?.start ?? block.start)
+      if (!inputs) c.out.emit(`{ attempt: 'expr' }`)
+      else if (inputsCompiler.isBlock(inputs)) inputsCompiler.block(inputs)
       else raw(clause(inputs).text, clause(inputs).start)
       c.out.emit(' },\n')
     }
@@ -210,16 +243,18 @@ export function createStepCompiler(
     else {
       if (definitions.length > 0) {
         // A value that reads the answer, or a value that does, is computed once it is given.
-        const inputs = find('inputs')!
+        const inputs = find('inputs')
         const answered = new Set(
-          inputsCompiler.isBlock(inputs)
-            ? inputsCompiler.listNames(inputs)
-            : readInputNames(clause(inputs).text, clause(inputs).start, fail),
+          !inputs
+            ? ['attempt']
+            : inputsCompiler.isBlock(inputs)
+              ? inputsCompiler.listNames(inputs)
+              : readInputNames(clause(inputs).text, clause(inputs).start, fail),
         )
         c.out.emit('compute: (v) => v')
         for (const value of definitions) {
           declare(value.name, value.line.start)
-          const read = readScope(value.text, known).names
+          const read = readWrittenScope(value.text, known).names
           const moment = read.some((name) => answered.has(name)) ? 'answered' : 'asked'
           if (moment === 'answered') answered.add(value.name)
           computed(value, moment)
@@ -232,8 +267,10 @@ export function createStepCompiler(
         raw(clause(options).text, clause(options).start)
         c.out.emit(',\n')
       }
-      inputsCompiler.initialState(find('inputs')!)
-      prompt(find('prompt') ?? fail('A step has a `prompt`', block.start))
+      const inputs = find('inputs')
+      if (inputs) inputsCompiler.initialState(inputs)
+      // The default input has its answer line, unless the prompt places it.
+      prompt(find('prompt') ?? fail('A step has a `prompt`', block.start), !inputs)
     }
     const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))
     const feedbackBlock = find('feedback')
@@ -261,10 +298,11 @@ export function createStepCompiler(
             ),
           )
         // Last, once every name the step reads from its module is known, to check them against its whole scope.
-        for (const read of readScope(part.text, known).reads)
+        for (const read of readWrittenScope(part.text, known).reads)
           if (read.module) noteModuleRead(read.name, part.start + read.at)
       }
-      const async = chosen || parts.some((part) => awaits(awaitOperands(part.text).code))
+      const async =
+        chosen || parts.some((part) => awaits(awaitOperands(writeFormulas(part.text).code).code))
       c.out.emit(
         `grade: ${async ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,

@@ -6,7 +6,7 @@ import { createFeedbackCompiler } from './feedback'
 import { createFieldCompiler } from './fields'
 import { createInputsCompiler } from './inputs'
 import { Builder } from './map'
-import { findHelpers, lastLine, type Line, parseLines, StepError } from './parse'
+import { findHelpers, lastLine, type Line, parseLines, StepError, stepFence } from './parse'
 import { createPromptCompiler } from './prompt'
 import { createProseCompiler } from './prose'
 import { createStepCompiler } from './step'
@@ -26,6 +26,7 @@ const imports = {
     'createStep',
     'data',
     'type DataOf',
+    'expr',
     'feedback',
     'field',
     'schemas',
@@ -50,6 +51,32 @@ const imported = Object.values(imports).flatMap((names) =>
 const blocks = new Set(['step', 'fragment', 'exercise', 'text', 'data'])
 
 /**
+ * Refuses, in a page's `step` block, a clause of its step written below what the block declares,
+ * and a block whose first line declares a step rather than give its step's clauses.
+ */
+function checkBlockOrder(lines: Line[]) {
+  lines.forEach((block, i) => {
+    if (block.indent !== -1) return
+    const declared = lines
+      .slice(i + 1)
+      .find((line) => line.indent === 0 && blocks.has(line.keyword))
+    const nextBlock = lines.slice(i + 1).find((line) => line.indent === -1)
+    if (!declared || (nextBlock && nextBlock.start < declared.start)) return
+    if (block.children.length === 0)
+      throw new StepError(
+        `The fence names the step: write its clauses from the first column, without a \`step ${block.rest}\` line`,
+        declared.start,
+      )
+    const late = block.children.find((line) => line.start > declared.start)
+    if (late)
+      throw new StepError(
+        `The block's own clauses come before what it declares: write \`${late.keyword}\` above \`${declared.keyword} ${/^\S+/.exec(declared.rest)?.[0] ?? ''}\``,
+        late.start,
+      )
+  })
+}
+
+/**
  * Compiles a `.step` file to TypeScript, which Vite and the tests load in its place (`load.ts`),
  * and which editors read in the `.step.tsx` beside it (`bun run steps`):
  * its TypeScript as it is, and each `step` and `fragment` block as the `createStep` or `fragment` it stands for.
@@ -68,7 +95,13 @@ export function compileStep(
   lang = 'fr',
 ): Builder {
   const helpers = findHelpers(source)
+  if (helpers && new RegExp(stepFence.source, 'm').test(source))
+    throw new StepError(
+      "A page's `step` block has no `helpers`: write them in a `.step` file beside the page, which the page imports",
+      helpers.marker,
+    )
   const lines = parseLines(source.slice(0, helpers?.marker ?? source.length))
+  checkBlockOrder(lines)
   const out = new Builder()
   const verbatim = lines.filter((line) => !blocks.has(line.keyword))
   const known = findDeclarations(

@@ -2,6 +2,7 @@ import { markdownToMdast, mdxToMdast } from 'satteri'
 import type { Plugin } from 'vite'
 import satteri from 'vite-plugin-satteri'
 import config, { sourceLines } from './config'
+import { writeStepImport } from './fence.ts'
 import { readFrontmatter } from './frontmatter.ts'
 import { syntaxIssues } from './issues.ts'
 
@@ -39,6 +40,7 @@ function findIssues(code: string, id: string) {
  * What the site would ignore or refuse in a page (`issues.ts`) is a warning, with its page and line:
  * ESLint reports it as an error, which CI refuses.
  * The development server marks each block of Markdown with its line (`sourceLines`), the build doesn't.
+ * A page imports the exercises of its `step` blocks from itself, `./page.mdx?step` (`listStepFences`).
  */
 export function mdx(): Plugin {
   const plugin = satteri(config)
@@ -55,7 +57,8 @@ export function mdx(): Plugin {
     },
     async transform(code, id, options) {
       const transform = (serving ? withLines : plugin).transform as Hook<'transform'>
-      if (/[?&]raw(?:&|$)/.test(id)) return null
+      // `?step` is the page's `step` blocks, which `@learning/step/vite` compiles.
+      if (/[?&](?:raw|step)(?:&|$)/.test(id)) return null
       if (!/\.mdx?(?:\?|$)/.test(id)) return null
       const issues = findIssues(code, id.split('?')[0]!)
       // Outside Vite, as the tests compile pages (`apps/ecam/mdx.compile.ts`), there is no `this`.
@@ -64,7 +67,12 @@ export function mdx(): Plugin {
         if (context) context.warn(issue)
         else console.warn(issue)
       }
-      if (/\.mdx(?:\?|$)/.test(id)) code = frontmatterLayout(code, id)
+      if (/\.mdx(?:\?|$)/.test(id)) {
+        code = frontmatterLayout(code, id)
+        // At the end, so that the page's lines stay where they are.
+        const steps = writeStepImport(code, `./${id.split('?')[0]!.split('/').at(-1)!}?step`)
+        if (steps) code = `${code}\n\n${steps}\n`
+      }
       const result = (await transform.call(this, code, id, options)) as
         { code: string; map: null } | null | undefined
       // solid-refresh re-renders a component whose source changed, and registers only those with a capitalised name.

@@ -5,9 +5,12 @@ import { createMemo, Errored, Loading } from 'solid-js'
 import { withDecimalComma } from './form'
 import { writeLatex, type Substitution } from './substitution'
 
+/** A value of a displayed formula: a list of lines is a calculation (`tex.display`). */
+type DisplayedSubstitution = Substitution | readonly Substitution[]
+
 function Tex(props: {
   strings: TemplateStringsArray
-  values: Substitution[]
+  values: DisplayedSubstitution[]
   displayMode?: boolean
 }) {
   const lang = useLang()
@@ -17,13 +20,31 @@ function Tex(props: {
     // Read before the await, after which nothing is tracked.
     const french = lang() === 'fr'
     const { matrixDelimiters } = notation()
-    const values = await mapAsync(props.values, (value) =>
-      writeLatex(value, { lang: french ? 'fr' : 'en', matrixDelimiters }),
+    const write = async (value: Substitution) => {
+      const latex = await writeLatex(value, { lang: french ? 'fr' : 'en', matrixDelimiters })
+      return french ? withDecimalComma(String(latex)) : latex
+    }
+    return mapAsync(
+      props.values,
+      (value): Promise<Awaited<ReturnType<typeof write>> | Awaited<ReturnType<typeof write>>[]> =>
+        isLines(value) ? mapAsync(value, write) : write(value),
     )
-    return french ? values.map((latex) => withDecimalComma(String(latex))) : values
   })
   const latex = createMemo(() => {
-    return String.raw(props.strings, ...parsed())
+    const values = parsed()
+    const calculations = values.filter((value) => Array.isArray(value))
+    if (calculations.length === 0) return String.raw(props.strings, ...values)
+    if (calculations.length > 1 || !props.displayMode)
+      throw new Error(
+        'A formula shows one list of lines, as a calculation, and only on its own line: `$$#(lines)$$`',
+      )
+    // Aligned on their equals signs, the first line after what the formula writes before the list, the last before what follows.
+    const aligned = values.map((value) =>
+      Array.isArray(value)
+        ? value.map((line, i) => (['', ' &= '][i] ?? ' \\\\ &= ') + String(line)).join('')
+        : value,
+    )
+    return `\\begin{aligned} ${String.raw(props.strings, ...aligned)} \\end{aligned}`
   })
   const displayMode = createMemo(() => isDisplayedTex(latex(), props.displayMode))
   return (
@@ -71,13 +92,21 @@ function Tex(props: {
  * // In a prompt, with the step's data:
  * <p>Calculez la dérivée de {tex`f(x) = ${ctx.data.f}`}.</p>
  */
+const isLines = (value: DisplayedSubstitution): value is readonly Substitution[] =>
+  Array.isArray(value)
+
 export const tex = Object.assign(
   (strings: TemplateStringsArray, ...values: Substitution[]) => {
     return <Tex strings={strings} values={values} />
   },
   {
-    /** The formula on its own line, centred: `` {tex.display`\sum_{k=1}^n k`} ``. */
-    display: (strings: TemplateStringsArray, ...values: Substitution[]) => {
+    /**
+     * The formula on its own line, centred: `` {tex.display`\sum_{k=1}^n k`} ``.
+     * A list of lines, such as an expression's `steps()`, is a calculation, its lines aligned on their equals signs:
+     * `` tex.display`${f.subs({ x: 2 }).steps()} \neq 0` `` displays `2 \cdot 2 + 1`, `= 4 + 1`, `= 5 \neq 0`,
+     * as `$$#(f.subs({ x: 2 }).steps()) \neq 0$$` does in a `.step` file.
+     */
+    display: (strings: TemplateStringsArray, ...values: DisplayedSubstitution[]) => {
       return <Tex strings={strings} values={values} displayMode />
     },
     /** The formula within the text, even written on several lines. */
@@ -91,9 +120,8 @@ export const tex = Object.assign(
      * `2 \cdot 2 + 1`, `= 4 + 1`, `= 5 \neq 0`.
      */
     steps: (lines: Substitution[], after = '') => {
-      const separators = lines.slice(1).map((_, i) => (i === 0 ? ' &= ' : ' \\\\ &= '))
-      const strings = ['\\begin{aligned} ', ...separators, ` ${after} \\end{aligned}`]
-      return <Tex strings={Object.assign(strings, { raw: strings })} values={lines} displayMode />
+      const strings = ['', ` ${after}`]
+      return <Tex strings={Object.assign(strings, { raw: strings })} values={[lines]} displayMode />
     },
     /** The LaTeX as text, backslashes kept, to build it before displaying it. */
     raw: String.raw,

@@ -197,3 +197,45 @@ test('runs the lines after #| hidden in a Python fence without showing them', as
   expect(code).toContain('children={"def f(a):\\n    print(a)"}')
   expect(code).toContain('hidden={"interact(f, a=(0, 3))"}')
 })
+
+test('shows each step block of a page as an exercise, saved under its name in kebab case, and only shows a step example', async () => {
+  const page = [
+    '# Dérivées',
+    '',
+    '```step SineDerivative',
+    'prompt',
+    '  Dérive $\\sin(3x)$.',
+    '```',
+    '',
+    '```step example',
+    'step Shown',
+    '```',
+  ].join('\n')
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const { code } = await transform(page, '/content/A/page.mdx')
+  expect(code).toContain('import { SineDerivative } from "./page.mdx?step"')
+  expect(code).toContain('<SineDerivative id={"sine-derivative"} />')
+  expect(code).not.toContain('import { Shown')
+})
+
+test('gives a sequence the step blocks written in it as its exercises, beside imported ones', async () => {
+  const page = [
+    "import { Factor } from '@learning/exercises/math/algebra/Factor'",
+    '',
+    '<Sequence id="derivees">',
+    '',
+    '```step SineDerivative',
+    'prompt',
+    '  Dérive $\\sin(3x)$.',
+    '```',
+    '',
+    '<Factor expr="x^2 - 9" />',
+    '',
+    '</Sequence>',
+  ].join('\n')
+  const transform = mdx().transform as (code: string, id: string) => Promise<{ code: string }>
+  const { code } = await transform(page, '/content/A/page.mdx')
+  expect(code).toMatch(
+    /<Sequence id="derivees"><SineDerivative[^>]*\/><Factor expr="x\^2 - 9" \/><\/Sequence>/,
+  )
+})

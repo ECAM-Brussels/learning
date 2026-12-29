@@ -1,4 +1,5 @@
 import ts from 'typescript'
+import { writeFormulas } from './code'
 
 /** The globals an expression may read, which the scope never holds. */
 const globals = new Set([
@@ -173,4 +174,14 @@ function isReference(node: ts.Identifier) {
   if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) return false
   if (ts.isTypeReferenceNode(parent) || ts.isExpressionWithTypeArguments(parent)) return false
   return !isDeclaration(node)
+}
+
+/** The names an expression written in a `.step` file reads, its formulas values (`writeFormulas`), each at its offset there. */
+export function readWrittenScope(code: string, known: ReadonlySet<string>) {
+  const formulas = writeFormulas(code)
+  const scoped = readScope(formulas.code, known)
+  return {
+    names: scoped.names,
+    reads: scoped.reads.map((read) => ({ ...read, at: formulas.toInput(read.at) ?? 0 })),
+  }
 }

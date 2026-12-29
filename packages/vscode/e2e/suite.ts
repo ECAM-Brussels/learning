@@ -90,6 +90,27 @@ async function whileTyped(
 }
 
 const tests: Record<string, () => Promise<void>> = {
+  // First, while no `.step` file has started the language server.
+  async 'starts the step language server once an open page gets its first step block'() {
+    const { document } = await open('content/demo/index.mdx')
+    await whileTyped(
+      document,
+      document.getText().length,
+      '\n\n```step A\ngrad attempt.isEqual(4)\n```\n',
+      async () => {
+        const found = await until(
+          () =>
+            vscode.languages
+              .getDiagnostics(document.uri)
+              .filter((d) => d.message.includes('grad`')),
+          (diagnostics) => diagnostics.length > 0,
+          60,
+        )
+        assert.equal(document.getText(found[0]!.range), 'grad')
+      },
+    )
+  },
+
   async 'colours formulas as LaTeX and directives as tags'() {
     const { document } = await open('content/demo/index.mdx')
     const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
@@ -435,6 +456,105 @@ const tests: Record<string, () => Promise<void>> = {
     await vscode.commands.executeCommand('learning.preview')
     const tab = await until(findPreviewTab, Boolean)
     assert.equal(tab?.label, 'Aperçu /demo')
+  },
+
+  async "reads a page's step block as a step: a name's type on hover, a mistake underlined as it is typed"() {
+    const document = await openInRepository('content/doc/step-files/index.mdx')
+    // The page shows the block's code, then the block itself, which the page asks.
+    const grade =
+      document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + '\ngrade '.length
+    const hover = async () =>
+      (
+        await vscode.commands.executeCommand<vscode.Hover[]>(
+          'vscode.executeHoverProvider',
+          document.uri,
+          document.positionAt(grade),
+        )
+      )
+        .flatMap((each) => each.contents.map(readContent))
+        .join('\n')
+    assert.match(await until(hover, (shown) => shown.includes('Expr'), 60), /attempt: Expr/)
+    const at = grade + 'attempt.'.length
+    const edit = new vscode.WorkspaceEdit()
+    edit.replace(
+      document.uri,
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 'isEqual'.length)),
+      'isEqul',
+    )
+    await vscode.workspace.applyEdit(edit)
+    try {
+      const found = await until(
+        () =>
+          vscode.languages.getDiagnostics(document.uri).filter((d) => d.message.includes('isEqul')),
+        (diagnostics) => diagnostics.length > 0,
+        60,
+      )
+      assert.equal(document.getText(found[0]!.range), 'isEqul')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
+
+  async "describes a page step block's keywords and offers them there, without the page's own completions"() {
+    const document = await openInRepository('content/doc/step-files/index.mdx')
+    const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
+      '_workbench.captureSyntaxTokens',
+      document.uri,
+    )
+    // As in a `.step` file: the block's clauses as keywords, its code as TypeScript.
+    assert.ok(
+      tokens.some(
+        (token) => token.c.trim() === 'grade' && token.t.includes('keyword.control.step'),
+      ),
+    )
+    assert.ok(
+      tokens.some(
+        (token) =>
+          token.c === 'isEqual' &&
+          /meta\.embedded\.expression\.step.*entity\.name\.function/.test(token.t),
+      ),
+    )
+    // The block the page shows, not the samples of its code.
+    const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n') + 16
+    const grade = document.getText().indexOf('\ngrade attempt.isEqual(expected)', fence) + 1
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      document.uri,
+      document.positionAt(grade + 2),
+    )
+    const shown = hovers.flatMap((hover) => hover.contents.map(readContent)).join('\n')
+    assert.match(shown, /`grade`/)
+    // What the step leaves out, after its name on the fence.
+    const hints = await vscode.commands.executeCommand<vscode.InlayHint[]>(
+      'vscode.executeInlayHintProvider',
+      document.uri,
+      new vscode.Range(document.positionAt(fence), document.positionAt(grade)),
+    )
+    assert.deepEqual(
+      hints.map((hint) => hint.label),
+      ['data {} · inputs attempt: expr'],
+    )
+    const end = document.getText().indexOf('\n```', grade)
+    await whileTyped(document, end, '\n\nmigr', async () => {
+      const labels = await completeAt(document, end + '\n\nmigr'.length, 'migration')
+      assert.ok(labels.includes('migration'))
+      assert.ok(!labels.some((name) => name.startsWith(':::')))
+    })
+  },
+
+  async "indents the line that Enter opens after a keyword, in a page's step block"() {
+    const document = await openInRepository('content/doc/step-files/index.mdx')
+    const editor = vscode.window.activeTextEditor!
+    const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n')
+    const prompt = document.getText().indexOf('\nprompt\n', fence) + 1
+    const line = document.positionAt(prompt).line
+    editor.selection = new vscode.Selection(line, 6, line, 6)
+    await vscode.commands.executeCommand('type', { text: '\n' })
+    try {
+      assert.equal(document.lineAt(line + 1).text, '  ')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
   },
 }
 

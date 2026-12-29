@@ -64,6 +64,8 @@ export type Definition = {
   text: string
   start: number
   shared?: boolean
+  /** The values a shared case gives, `gives part`, each where the file names it. */
+  given?: { name: string; start: number }[]
   /** Code the compiler writes for what starts at `start`, rather than copies from it: a case's `name`. */
   written?: boolean
 }
@@ -217,8 +219,23 @@ export function findDeclarations(code: string) {
 
 export type Property = { name: string; text: string; start: number }
 
-/** The properties of an object literal, `{ names: 'AC', attempt: '5' }`, each at its offset in `code`, or `undefined`. */
+/**
+ * The properties of an object literal, `{ names: 'AC', attempt: $5$ }`, each as `code` writes it, at its offset there,
+ * or `undefined`. Its formulas are read as values (`writeFormulas`), and kept as written.
+ */
 export function listProperties(code: string): Property[] | undefined {
+  const formulas = writeFormulas(code, true)
+  const properties = listWrittenProperties(formulas.code)
+  if (formulas.code === code || !properties) return properties
+  return properties.map((property) => {
+    const start = formulas.toInput(property.start)!
+    // A formula's last character, its closing `$`, stands for the backtick that ends what it is read as.
+    const end = formulas.toInput(property.start + property.text.length - 1)! + 1
+    return { ...property, start, text: code.slice(start, end) }
+  })
+}
+
+function listWrittenProperties(code: string): Property[] | undefined {
   const file = ts.createSourceFile('object.ts', `(${code})`, ts.ScriptTarget.Latest, true)
   const statement = file.statements[0]
   const expression =
@@ -266,6 +283,90 @@ export function writeStringsAsWritten(code: string) {
       if (offset > at) before++
     }
     return offset - before
+  }
+  return { code: result, toInput }
+}
+
+/**
+ * Code whose formulas, `$3\cos(3x)$`, are values, their LaTeX as it is written:
+ * an expression (`expr`), or, where values are written as a student types them (`asTyped`: examples, defaults),
+ * the LaTeX itself.
+ * A `$` starts a formula where it can't continue a name, and the next `$` of its line ends it;
+ * strings, template literals and comments keep theirs.
+ */
+export function writeFormulas(code: string, asTyped = false) {
+  const formulas: { open: number; close: number }[] = []
+  let i = 0
+  const skipQuoted = (quote: string) => {
+    for (i++; i < code.length && code[i] !== quote && code[i] !== '\n'; i++)
+      if (code[i] === '\\') i++
+  }
+  const skipTemplate = () => {
+    let depth = 0
+    for (i++; i < code.length; i++) {
+      const char = code[i]
+      if (char === '\\') i++
+      else if (depth === 0 && char === '`') return
+      else if (char === '$' && code[i + 1] === '{') {
+        depth++
+        i++
+      } else if (char === '}' && depth > 0) depth--
+    }
+  }
+  while (i < code.length) {
+    const char = code[i]!
+    if (char === "'" || char === '"') skipQuoted(char)
+    else if (char === '`') skipTemplate()
+    else if (code.startsWith('//', i))
+      i = !code.includes('\n', i) ? code.length : code.indexOf('\n', i)
+    else if (code.startsWith('/*', i))
+      i = !code.includes('*/', i) ? code.length : code.indexOf('*/', i) + 1
+    else if (char === '$' && !/[\w$]/.test(code[i - 1] ?? '')) {
+      const close = code.indexOf('$', i + 1)
+      const newline = code.indexOf('\n', i + 1)
+      const formula = code.slice(i + 1, close)
+      if (
+        close > i + 1 &&
+        (newline === -1 || close < newline) &&
+        !/[`\s]/.test(formula[0]!) &&
+        !formula.includes('`')
+      ) {
+        formulas.push({ open: i, close })
+        i = close
+      }
+    }
+    i++
+  }
+  if (formulas.length === 0)
+    return { code, toInput: (offset: number) => offset as number | undefined }
+  const [before, after] = asTyped ? ['$tex.raw`', '`'] : ['$expr($tex.raw`', '`)']
+  let result = ''
+  // Each piece of the result and where it starts in the code: `undefined` for what is written in place of a `$`.
+  const pieces: { gen: number; length: number; at: number | undefined }[] = []
+  let last = 0
+  const copy = (from: number, to: number) => {
+    pieces.push({ gen: result.length, length: to - from, at: from })
+    result += code.slice(from, to)
+  }
+  const write = (text: string, at: number) => {
+    // Its first character stands for the `$`, so that a mistake about the whole formula is reported there.
+    pieces.push({ gen: result.length, length: 1, at })
+    pieces.push({ gen: result.length + 1, length: text.length - 1, at: undefined })
+    result += text
+  }
+  for (const { open, close } of formulas) {
+    copy(last, open)
+    write(before, open)
+    copy(open + 1, close)
+    write(after, close)
+    last = close + 1
+  }
+  copy(last, code.length)
+  const toInput = (offset: number) => {
+    const piece = pieces.findLast((p) => p.gen <= offset)
+    if (!piece) return offset
+    if (piece.at === undefined) return undefined
+    return piece.at + (offset - piece.gen)
   }
   return { code: result, toInput }
 }

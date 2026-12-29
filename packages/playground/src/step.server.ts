@@ -31,9 +31,10 @@ export type CompiledStep = {
  * into the body of a function that the playground's frame runs, and what is wrong in it.
  * It may import the page's other files as the page does, `./Factor.step`,
  * and the modules the frame has, which the playground checks (`checkStepFile`).
+ * A page's `step` blocks (`page`, `readPageSteps`) are compiled so too, their mistakes the page's.
  * It runs nothing: the frame runs it, sandboxed (`Frame.tsx`).
  */
-export function compileStepFile(file: StepFile): CompiledStep {
+export function compileStepFile(file: StepFile, page = false): CompiledStep {
   const { name, source } = file
   const issues: Issue[] = []
   const report = (error: StepError) =>
@@ -41,7 +42,7 @@ export function compileStepFile(file: StepFile): CompiledStep {
       message: error.message,
       position: toPosition(source, error.offset),
       severity: 'error',
-      file: name,
+      ...(page ? {} : { file: name }),
       inEditor: true,
     })
   let code: string
@@ -70,7 +71,7 @@ export function compileStepFile(file: StepFile): CompiledStep {
       message: `Le fichier ne peut pas être compilé\u00a0: ${error instanceof Error ? error.message : String(error)}`,
       position: toPosition(source, 0),
       severity: 'error',
-      file: name,
+      ...(page ? {} : { file: name }),
     })
     return { module: null, declaration: code, issues }
   }

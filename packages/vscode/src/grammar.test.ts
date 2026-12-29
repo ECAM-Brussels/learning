@@ -46,4 +46,84 @@ describe('The colours of a .step file', () => {
     const source = 'step S\n  feedback\n    guide from-roots\n      say Cherchons une racine.\n'
     expect(await listUncoloured(source)).toEqual([])
   })
+
+  test("show what a mistake's helper gives as values it names", async () => {
+    const source = 'step S\n  feedback\n    mistake sign from diagnosis gives part\n'
+    const { tokens } = (await loadHighlighter()).codeToTokens(source, {
+      lang: 'step',
+      theme: 'github-light',
+      includeExplanation: true,
+    })
+    const scopesOf = (text: string) =>
+      tokens[2]!
+        .find((t) => t.content.includes(text))
+        ?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
+    expect(scopesOf('gives')).toContain('keyword.control.step')
+    expect(scopesOf('part')).toContain('variable.other.constant.step')
+  })
+})
+
+describe("The colours of a page's step block", () => {
+  /** The scopes of the first token holding `token`, `text` by default, on the first line that holds `text`. */
+  async function scopesOf(source: string, text: string, token = text) {
+    await loadLanguage('mdx')
+    const { tokens } = (await loadHighlighter()).codeToTokens(source, {
+      lang: 'mdx',
+      theme: 'github-light',
+      includeExplanation: true,
+    })
+    const line = source.split('\n').findIndex((l) => l.includes(text))
+    const found = tokens[line]!.find((t) => t.content.includes(token))
+    return found?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
+  }
+
+  const page = [
+    '```step SineDerivative id="derivee"',
+    'expected = $3\\cos(3x)$',
+    'prompt',
+    '  Dérive $f(x)$.',
+    'grade attempt.isEqual(expected)',
+    'feedback',
+    '  mistake chain-rule',
+    '    tell Non.',
+    '```',
+    '',
+    'Then $y$ in prose',
+  ].join('\n')
+
+  test('show the step its fence names, and its clauses from the first column as those of a .step file', async () => {
+    expect(await scopesOf(page, 'SineDerivative')).toContain('entity.name.type.step')
+    expect(await scopesOf(page, 'grade')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'feedback')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'tell')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'chain-rule')).toContain('entity.name.function.step')
+    expect(await scopesOf(page, 'expected')).toContain('variable.other.constant.step')
+    expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
+  })
+
+  test('show what it declares below its clauses as a .step file shows it, up to its closing fence', async () => {
+    const declaring = [
+      '```step SineDerivative',
+      'prompt',
+      '  Dérive.',
+      '',
+      'step InnerDerivative',
+      '  data',
+      '    u: expr',
+      '  prompt',
+      '    Dérive $#u$.',
+      '  grade attempt.isEqual(u)',
+      '```',
+      '',
+      'Then $y$ in prose',
+    ].join('\n')
+    expect(await scopesOf(declaring, 'step Inner', 'step')).toContain('storage.type.step')
+    expect(await scopesOf(declaring, 'InnerDerivative')).toContain('entity.name.type.step')
+    expect(await scopesOf(declaring, '  grade', 'grade')).toContain('keyword.control.step')
+    expect(await scopesOf(declaring, 'y')).toContain('markup.math.inline.mdx')
+  })
+
+  test('end at its closing fence', async () => {
+    expect(await scopesOf(page, 'y')).toContain('markup.math.inline.mdx')
+  })
 })

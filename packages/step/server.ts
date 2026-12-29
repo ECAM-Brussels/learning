@@ -1,4 +1,4 @@
-// The language server of `.step` files, which the VS Code extension starts (packages/vscode, `dist/server.js`):
+// The language server of `.step` files and of MDX pages' `step` blocks, which the VS Code extension starts (packages/vscode, `dist/server.js`):
 // the workspace's TypeScript, through Volar, reads each as the code it compiles to (`src/volar.ts`),
 // beside the editor's own TypeScript server, which may be the native one, that loads no plugin.
 import {
@@ -9,7 +9,7 @@ import {
 } from '@volar/language-server/node'
 import { findScriptLang } from './src/lang'
 import { createStepServices } from './src/service'
-import { createStepLanguagePlugin } from './src/volar'
+import { createPageStepsLanguagePlugin, createStepLanguagePlugin } from './src/volar'
 
 const connection = createConnection()
 const server = createServer(connection)
@@ -22,7 +22,10 @@ connection.onInitialize((params) => {
   return server.initialize(
     params,
     createTypeScriptProject(typescript, diagnosticMessages, () => ({
-      languagePlugins: [createStepLanguagePlugin(findScriptLang)],
+      languagePlugins: [
+        createStepLanguagePlugin(findScriptLang),
+        createPageStepsLanguagePlugin(findScriptLang),
+      ],
     })),
     createStepServices(typescript),
   )

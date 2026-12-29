@@ -20,8 +20,13 @@ const grammars = await import('@learning/components/src/Code/grammars')
 const files = {
   'mdx-math': grammars.mdxMath,
   'mdx-directives': grammars.mdxDirectives,
+  'mdx-step': grammars.mdxStep,
   'tex-template': grammars.texTemplate,
   step: grammars.stepLanguage,
+  'step-formula': grammars.stepFormula,
 }
 for (const [file, { name, injectTo, ...grammar }] of Object.entries(files))
   await Bun.write(`./syntaxes/${file}.json`, JSON.stringify(grammar, null, 2))
+// How a `.step` file is edited, which the playground's Monaco takes too.
+const { stepLanguageConfiguration } = await import('@learning/step/language')
+await Bun.write('./syntaxes/step-language.json', JSON.stringify(stepLanguageConfiguration, null, 2))

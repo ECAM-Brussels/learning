@@ -1,6 +1,6 @@
 import { StepError } from '@learning/step/parse'
 import { createStepServices } from '@learning/step/service'
-import { createStepLanguagePlugin } from '@learning/step/volar'
+import { createPageStepsLanguagePlugin, createStepLanguagePlugin } from '@learning/step/volar'
 import {
   createTypeScriptWorkerLanguageService,
   type FileStat,
@@ -17,7 +17,7 @@ import type { PlaygroundTypes } from '../types.vite'
 import { checkExamples } from './stepExamples'
 
 /**
- * The language server of `.step` files that VS Code runs (`packages/step/server.ts`), in Monaco's worker:
+ * The language server of `.step` files and pages' `step` blocks that VS Code runs (`packages/step/server.ts`), in Monaco's worker:
  * the same Volar plugins read each file as the TypeScript it compiles to,
  * with the platform's types, which the editor sends as it starts it (`StepEditor.tsx`),
  * and TypeScript's lib files, which the worker holds, as Monaco's own TypeScript worker does.
@@ -127,6 +127,8 @@ self.onmessage = () => {
             (source) =>
               checkExamples(source).map(({ message, offset }) => new StepError(message, offset)),
           ),
+          // A page's `step` blocks, as the `.step` file they make.
+          createPageStepsLanguagePlugin(() => 'fr'),
         ],
         languageServicePlugins: createStepServices(ts),
       }))

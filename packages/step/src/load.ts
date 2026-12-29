@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs'
 import { compileStep } from './compile'
 import { findLang } from './lang'
 import { locate, type Builder } from './map'
+import { readPageSteps } from './page'
 import { StepError } from './parse'
 
 /**
  * A `.step` file as Vite and the tests load it: the TypeScript it compiles to, with a source map to its lines,
  * or an error that names the file, line and column of its first mistake.
+ * An MDX page's path gives its `step` blocks (`readPageSteps`), mapped to the page's lines.
  */
-export function loadStep(path: string, source = readFileSync(path, 'utf8')) {
+export function loadStep(path: string, page = readFileSync(path, 'utf8')) {
+  const source = path.endsWith('.mdx') ? readPageSteps(page) : page
   let compiled: Builder
   try {
     compiled = compileStep(source, path.split('/').at(-1)!, undefined, findLang(path))
@@ -17,7 +20,7 @@ export function loadStep(path: string, source = readFileSync(path, 'utf8')) {
     const { line, column } = locate(source, error.offset)
     throw new Error(`${path}:${line + 1}:${column + 1}: ${error.message}`, { cause: error })
   }
-  return { code: compiled.code, map: createSourceMap(compiled, source, path) }
+  return { code: compiled.code, map: createSourceMap(compiled, source, path, page) }
 }
 
 const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
@@ -54,7 +57,7 @@ function createLocator(text: string) {
  * A source map of the compiled code: each piece maps to where it comes from,
  * a piece copied from the source at the start of each of its lines too.
  */
-function createSourceMap(compiled: Builder, source: string, path: string) {
+function createSourceMap(compiled: Builder, source: string, path: string, content = source) {
   const inCode = createLocator(compiled.code)
   const inSource = createLocator(source)
   const lines: string[][] = compiled.code.split('\n').map(() => [])
@@ -82,7 +85,7 @@ function createSourceMap(compiled: Builder, source: string, path: string) {
   return {
     version: 3,
     sources: [path],
-    sourcesContent: [source],
+    sourcesContent: [content],
     names: [],
     mappings: lines.map((segments) => segments.join(',')).join(';'),
   }

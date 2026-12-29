@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mdxToMdast } from 'satteri'
 import config from './config'
 import { readClasses } from './directives.ts'
-import { readFence } from './fence.ts'
+import { findStepBlock, readFence, readStepBlock } from './fence.ts'
 import { syntaxIssues } from './issues.ts'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
@@ -231,4 +231,71 @@ describe('syntaxIssues', () => {
       'Another deck of this page has the id "a"',
     ])
   })
+})
+
+describe('a step block', () => {
+  test('shows the step its fence names, saved under its id, or its name in kebab case', () => {
+    expect(readFence('step', 'SineDerivative', 'prompt\n  Dérive.').step).toEqual({
+      name: 'SineDerivative',
+      id: 'sine-derivative',
+    })
+    expect(readFence('step', 'Sine id="derivee"', 'prompt').step).toEqual({
+      name: 'Sine',
+      id: 'derivee',
+    })
+    expect(readFence('step', 'Quadruple from Double', 'data\n  n: number').step).toEqual({
+      name: 'Quadruple',
+      id: 'quadruple',
+    })
+    expect(readFence('step', 'example', 'step Shown').step).toBeUndefined()
+  })
+
+  test('is refused without a name on its fence, with a step line of its own, or indented in a list', () => {
+    expect(messages('```step\nprompt\n```\n')).toEqual([
+      'A `step` block names the step the page shows there, ```` ```step SineDerivative ````, its clauses below from the first column: write `step example` to show code instead',
+    ])
+    expect(messages('```step A\nstep A\n  prompt\n```\n')).toEqual([
+      'The fence names the step: write its clauses from the first column, without a `step A` line',
+    ])
+    expect(issues('- Item\n\n  ```step A\n  prompt\n  ```\n')).toEqual([
+      {
+        message:
+          "Write a `step` block from the first column, outside lists: indented, its lines no longer read as a step's",
+        line: 3,
+      },
+    ])
+  })
+
+  test('declares below its clauses the steps its step asks, as a .step file does', () => {
+    expect(
+      messages(
+        '```step A\nprompt\n  Combien\u202f?\n\nstep Inner\n  prompt\n    Et ici\u202f?\n```\n',
+      ),
+    ).toEqual([])
+  })
+
+  test('is an exercise of a sequence, or of a box, written from the first column', () => {
+    expect(messages('<Sequence id="d">\n\n```step A\nprompt\n```\n\n</Sequence>\n')).toEqual([])
+    expect(messages(':::exercise\n```step A\nprompt\n```\n:::\n')).toEqual([])
+  })
+
+  test("is told that a sequence saves its answers under the sequence's id, not the block's", () => {
+    expect(issues('<Sequence id="d">\n\n```step A id="a"\nprompt\n```\n\n</Sequence>\n')).toEqual([
+      {
+        message:
+          "A sequence saves the answers of its exercises under its own `id`, by position: remove the block's",
+        line: 3,
+      },
+    ])
+  })
+})
+
+test("finds the step block, example or not, around a place of the page, for an editor's help there", () => {
+  const page = '# A\n\n```step A\nprompt\n  Combien ?\n```\n\nText\n'
+  const block = findStepBlock(page, page.indexOf('prompt'))!
+  expect(page.slice(block.codeStart, block.codeEnd)).toBe('prompt\n  Combien ?')
+  expect(findStepBlock(page, page.indexOf('Text'))).toBeUndefined()
+  const read = readStepBlock(page, page.indexOf('prompt'))!
+  expect(read).toHaveLength(page.length)
+  expect(read.trim()).toBe('```step A\nprompt\n  Combien ?\n```')
 })

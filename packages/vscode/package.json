@@ -40,7 +40,7 @@
         "extensions": [
           ".step"
         ],
-        "configuration": "./step-language.json"
+        "configuration": "./syntaxes/step-language.json"
       }
     ],
     "grammars": [
@@ -60,6 +60,24 @@
         "injectTo": [
           "source.mdx"
         ]
+      },
+      {
+        "scopeName": "text.step.formula",
+        "path": "./syntaxes/step-formula.json",
+        "injectTo": [
+          "source.step",
+          "source.mdx"
+        ]
+      },
+      {
+        "scopeName": "text.mdx.step",
+        "path": "./syntaxes/mdx-step.json",
+        "injectTo": [
+          "source.mdx"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.step": "step"
+        }
       },
       {
         "scopeName": "text.tex.template",

@@ -177,3 +177,33 @@ describe('a .step file', () => {
     ])
   })
 })
+
+describe("a page's step blocks", () => {
+  const page = 'content/MA1M/limits/index.mdx'
+
+  // Their free names read the exercise's data and answers: what lessons don't use reaches them through the page's imports.
+  test('are refused at the line of what the page imports for them, reported once', async () => {
+    const text = [
+      "import { env } from 'node:process'",
+      '',
+      '```step A',
+      'prompt',
+      '  Combien',
+      'grade attempt.isEqual(env.A)',
+      '```',
+    ].join('\n')
+    expect(await listSafetyIssues(page, text)).toEqual([
+      {
+        file: page,
+        line: 1,
+        message: "imports node:process, which isn't among the packages courses use",
+      },
+    ])
+  })
+
+  test("are refused when they don't compile, since the site couldn't run them", async () => {
+    expect(await listMessages(page, '```step A\nbogus\n```\n')).toEqual([
+      expect.stringContaining("doesn't compile"),
+    ])
+  })
+})

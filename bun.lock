@@ -321,6 +321,7 @@
     "packages/step": {
       "name": "@learning/step",
       "dependencies": {
+        "@learning/mdx": "workspace:*",
         "@learning/playground": "workspace:*",
         "@solidjs/compiler": "catalog:",
         "@volar/language-core": "2.4.33",

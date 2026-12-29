@@ -1,3 +1,4 @@
+import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
 import { findFormula } from '@learning/mdx/formulas'
 import { findLatexError } from '@learning/mdx/katex'
 import {
@@ -10,7 +11,14 @@ import {
   type PageSymbol,
   type Span,
 } from '@learning/mdx/language'
-import { describeKeyword, describeText, listKeywords, listTexts } from '@learning/step/keywords'
+import {
+  describeKeyword,
+  describeText,
+  listDefaultClauses,
+  listKeywords,
+  listTexts,
+} from '@learning/step/keywords'
+import { readPageSteps } from '@learning/step/page'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createConnection } from 'node:net'
@@ -75,6 +83,8 @@ const completionKinds = {
 const completion: vscode.CompletionItemProvider = {
   provideCompletionItems(document, position) {
     const source = document.getText()
+    // In a `step` block, the step's keywords and names (`stepKeywordCompletion`, the language server).
+    if (findStepBlock(source, document.offsetAt(position))) return undefined
     return complete(source, document.offsetAt(position))?.map((offered) => {
       const item = new vscode.CompletionItem(offered.label, completionKinds[offered.kind])
       item.detail = offered.detail
@@ -240,19 +250,28 @@ function findTsdk() {
   return join(vscode.env.appRoot, 'extensions', 'node_modules', 'typescript', 'lib')
 }
 
+/** Whether a document is a `.step` file, or a page with `step` blocks, which the language server reads. */
+const readsSteps = (document: vscode.TextDocument) =>
+  document.languageId === 'step' ||
+  (document.languageId === 'mdx' && /^(`{3,}|~{3,})step\b/m.test(document.getText()))
+
 /**
- * The language server of `.step` files (`packages/step/server.ts`), with TypeScript's errors as they are edited,
- * types on hover, completion, go-to-definition and rename.
+ * The language server of `.step` files and pages' `step` blocks (`packages/step/server.ts`),
+ * with TypeScript's errors as they are edited, types on hover, completion, go-to-definition and rename.
  */
 function startStepServer(context: vscode.ExtensionContext) {
-  // Once a `.step` file is open: the extension starts for MDX and TypeScript files too.
-  if (!vscode.workspace.textDocuments.some((document) => document.languageId === 'step')) {
-    const opened = vscode.workspace.onDidOpenTextDocument((document) => {
-      if (document.languageId !== 'step') return
+  // Once a `.step` file or a page with `step` blocks is open, or a page gets its first block:
+  // the extension starts for MDX and TypeScript files too.
+  if (!vscode.workspace.textDocuments.some(readsSteps)) {
+    const start = (document: vscode.TextDocument) => {
+      if (!readsSteps(document)) return
       opened.dispose()
+      changed.dispose()
       startStepServer(context)
-    })
-    context.subscriptions.push(opened)
+    }
+    const opened = vscode.workspace.onDidOpenTextDocument(start)
+    const changed = vscode.workspace.onDidChangeTextDocument(({ document }) => start(document))
+    context.subscriptions.push(opened, changed)
     return
   }
   const module = context.asAbsolutePath(join('dist', 'server.js'))
@@ -264,7 +283,7 @@ function startStepServer(context: vscode.ExtensionContext) {
       debug: { module, transport: TransportKind.ipc },
     },
     {
-      documentSelector: [{ language: 'step' }],
+      documentSelector: [{ language: 'step' }, { language: 'mdx' }],
       initializationOptions: { typescript: { tsdk: findTsdk() } },
     },
   )
@@ -272,24 +291,48 @@ function startStepServer(context: vscode.ExtensionContext) {
   void client.start()
 }
 
-/** What a keyword of a `.step` file does (`@learning/step/keywords`). */
+/** The `.step` source around a place of a document: a `.step` file whole, or the `step` block of a page that holds it. */
+const readStepSource = (document: vscode.TextDocument, offset: number) =>
+  document.languageId === 'step' ? document.getText() : readStepBlock(document.getText(), offset)
+
+/** What a step leaves out is, after its name: `data {} · inputs attempt: expr` (`listDefaultClauses`). */
+const stepDefaults: vscode.InlayHintsProvider = {
+  provideInlayHints(document) {
+    const text = document.getText()
+    const source = document.languageId === 'step' ? text : readPageSteps(text)
+    return listDefaultClauses(source).map((clause) => {
+      const hint = new vscode.InlayHint(document.positionAt(clause.offset), clause.text)
+      hint.paddingLeft = true
+      hint.tooltip = 'Ce que l’exercice a sans le dire\u00a0: écrivez la clause pour le changer.'
+      return hint
+    })
+  },
+}
+
+/** What a keyword of a `.step` file or a page's `step` block does (`@learning/step/keywords`). */
 const stepKeywordHover: vscode.HoverProvider = {
   provideHover(document, position) {
-    const source = document.getText()
     const offset = document.offsetAt(position)
+    const source = readStepSource(document, offset)
+    if (source === undefined) return undefined
     const described = describeKeyword(source, offset) ?? describeText(source, offset)
     if (!described) return undefined
     return new vscode.Hover(new vscode.MarkdownString(described.text), toRange(document, described))
   },
 }
 
-/** The keywords a line of a `.step` file may start with, in the block its indentation puts it in, and its texts after `#`. */
+/**
+ * The keywords a line of a `.step` file or a page's `step` block may start with, in the block its indentation puts it in,
+ * and its texts after `#`.
+ */
 const stepKeywordCompletion: vscode.CompletionItemProvider = {
   provideCompletionItems(document, position) {
+    const source = readStepSource(document, document.offsetAt(position))
+    if (source === undefined) return undefined
     const line = document.lineAt(position.line).text.slice(0, position.character)
     // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
     if (/(?:^|[^\\])#\w*$/.test(line))
-      return listTexts(document.getText()).map((text) => {
+      return listTexts(source).map((text) => {
         const item = new vscode.CompletionItem(text.signature, vscode.CompletionItemKind.Text)
         // `squareHint(side)` with a placeholder for each value it takes.
         item.insertText = new vscode.SnippetString(
@@ -306,7 +349,7 @@ const stepKeywordCompletion: vscode.CompletionItemProvider = {
         return item
       })
     if (!/^\s*[a-z]*$/.test(line)) return undefined
-    return listKeywords(document.getText(), document.offsetAt(position)).map((keyword) => {
+    return listKeywords(source, document.offsetAt(position)).map((keyword) => {
       const item = new vscode.CompletionItem(keyword.name, vscode.CompletionItemKind.Keyword)
       item.documentation = new vscode.MarkdownString(keyword.summary)
       return item
@@ -694,8 +737,9 @@ export function activate(context: vscode.ExtensionContext) {
   startStepServer(context)
   context.subscriptions.push(
     vscode.languages.registerHoverProvider(languages, formulaHover),
-    vscode.languages.registerHoverProvider('step', stepKeywordHover),
-    vscode.languages.registerCompletionItemProvider('step', stepKeywordCompletion, '#'),
+    vscode.languages.registerHoverProvider(['step', 'mdx'], stepKeywordHover),
+    vscode.languages.registerInlayHintsProvider(['step', 'mdx'], stepDefaults),
+    vscode.languages.registerCompletionItemProvider(['step', 'mdx'], stepKeywordCompletion, '#'),
     vscode.languages.registerHoverProvider('mdx', skillHover),
     vscode.languages.registerCompletionItemProvider('mdx', completion, '<', ':', '"', '/'),
     vscode.languages.registerDocumentSymbolProvider('mdx', symbols),

@@ -8,6 +8,9 @@ Keep MDX files mostly prose:
 TypeScript tooling (type errors, autocompletion, refactoring) works poorly inside MDX.
 Put exercises, sequences and any non-trivial JSX in the page's `_` files ("Where code goes" below)
 and use them as one-line components, e.g. `import { Practice } from './_derivatives'` then `<Practice id="..." />`.
+An exercise of its own that only this page asks, once, may instead be a ` ```step SineDerivative ` block where the page shows it
+(`content/doc/step-files/index.mdx`, "Un exercice dans la page"): the `.step` language reads as prose, and the page shows the exercise in its place.
+It moves to a `_*.step` file as soon as another page asks it, or the page asks it with other data.
 Files whose name starts with `_` (besides `_layout`) or has an extra dot, such as `*.content.mdx`, are not turned into routes.
 `bun run typecheck` also type-checks MDX files (`scripts/typecheck.mjs`).
 Components the layout passes to MDX without an import must be declared in `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`),

@@ -1,4 +1,4 @@
-import { awaitOperands, awaits, type Definition } from './code'
+import { awaitOperands, awaits, type Definition, writeFormulas } from './code'
 import { Builder } from './map'
 import { clauseText, lastLine, type Line, StepError } from './parse'
 import { readScope } from './scope'
@@ -135,8 +135,18 @@ export function createContext(
       )
   }
 
-  /** An expression as it is written, its free names reading nothing: a schema, an example. */
-  const raw = (text: string, start: number) => c.out.emit(text, start, true)
+  /**
+   * An expression as it is written, its free names reading nothing: a schema, an example.
+   * Its formulas are values as a student types them, their LaTeX.
+   */
+  const raw = (text: string, start: number) => {
+    const formulas = writeFormulas(text, true)
+    if (formulas.code === text) return c.out.emit(text, start, true)
+    return c.out.emitMapped(formulas.code, (offset) => {
+      const at = formulas.toInput(offset)
+      return at === undefined ? undefined : start + at
+    })
+  }
 
   const readScopeOf = (code: string) =>
     readScope(
@@ -157,11 +167,13 @@ export function createContext(
     test = false,
     toText: (offset: number) => number | undefined = (offset) => offset,
   ) => {
+    const formulas = writeFormulas(text)
     const awaited = test
-      ? awaitOperands(text)
-      : { code: text, toOriginal: (offset: number) => offset }
+      ? awaitOperands(formulas.code)
+      : { code: formulas.code, toOriginal: (offset: number) => offset }
     const toSource = (offset: number) => {
-      const at = toText(awaited.toOriginal(offset))
+      const formula = formulas.toInput(awaited.toOriginal(offset))
+      const at = formula === undefined ? undefined : toText(formula)
       return at === undefined ? undefined : start + at
     }
     if (c.block.unscoped) {
@@ -214,7 +226,13 @@ export function createContext(
   const sharedValues = (value: Definition) => {
     c.out.emit('$caseValues(')
     raw(value.text, value.start)
-    c.out.emit(`('${value.name}'), scope)`)
+    c.out.emit(`('${value.name}'), scope, [`)
+    for (const given of value.given ?? []) {
+      c.out.emit("'")
+      c.out.emit(given.name, given.start, true)
+      c.out.emit("', ")
+    }
+    c.out.emit('])')
   }
 
   const clause = (line: Line) => clauseText(source, line)

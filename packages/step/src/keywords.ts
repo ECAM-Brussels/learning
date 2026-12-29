@@ -80,7 +80,7 @@ export const keywords: Keyword[] = [
     name: 'data',
     in: ['step', 'top'],
     example: 'length',
-    summary: `\`data\` lists, one per line below, what a page gives the exercise: a name, then a kind of value. For example, with \`a: number\`, a page writes \`<Length a={1} … />\`, and the exercise reads this number as \`a\`. \`?\` after the name makes the value optional, and \`= …\` after the kind gives the value used when the page leaves it out. Written outside an exercise, \`data\` is followed by a name, and exercises take back its lines by writing \`...\` and this name.`,
+    summary: `\`data\` lists, one per line below, what a page gives the exercise: a name, then a kind of value. For example, with \`a: number\`, a page writes \`<Length a={1} … />\`, and the exercise reads this number as \`a\`. \`?\` after the name makes the value optional, and \`= …\` after the kind gives the value used when the page leaves it out. An exercise that asks the same question every time leaves \`data\` out. Written outside an exercise, \`data\` is followed by a name, and exercises take back its lines by writing \`...\` and this name.`,
     compiled: { source: `a: number`, code: `a: 'number',` },
   },
   {
@@ -114,7 +114,7 @@ export const keywords: Keyword[] = [
     name: 'inputs',
     in: ['step'],
     example: 'length',
-    summary: `\`inputs\` lists, one per line below, what the student answers: a name, then the kind of answer. For example, \`attempt: exact\` asks for an exact value, which the exercise reads as \`attempt\`. Name an answer as what the student gave, which may be wrong: \`attempt\` rather than \`length\`.`,
+    summary: `\`inputs\` lists, one per line below, what the student answers: a name, then the kind of answer. For example, \`attempt: exact\` asks for an exact value, which the exercise reads as \`attempt\`. Name an answer as what the student gave, which may be wrong: \`attempt\` rather than \`length\`. An exercise without \`inputs\` asks for one expression, \`attempt: expr\`, its box below the question unless the prompt places it.`,
     compiled: { source: `attempt: exact`, code: `attempt: $field('exact')` },
   },
   {
@@ -659,8 +659,22 @@ export function listKeywords(source: string, offset: number) {
   }
   const parent = resolveParent(parents)
   const seen = new Set<string>()
-  return keywords.filter((k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name))
+  const offered = keywords.filter(
+    (k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name),
+  )
+  // In a page's block, a line from the first column is a clause of its step, or declares what the step uses.
+  if (indent > 0 || !before.some((line) => line.indent === -1)) return offered
+  const declarations = keywords.filter(
+    (k, i) =>
+      k.in.includes('top') &&
+      pageDeclarations.has(k.name) &&
+      keywords.findIndex((other) => other.name === k.name && other.in.includes('top')) === i,
+  )
+  return parent === 'top' ? declarations : [...offered, ...declarations]
 }
+
+/** What a page's `step` block declares below its step's clauses, as a `.step` file does (`parseLines`). */
+const pageDeclarations = new Set(['step', 'fragment', 'text'])
 
 /** The texts a `.step` file shares, `text squareHint(side)`, with what they say and the doc comment above them. */
 export function listTexts(source: string) {
@@ -695,4 +709,26 @@ export function describeText(source: string, offset: number) {
     end: at + 1 + name.length,
     text: `${text.doc ? `${text.doc}\n\n` : ''}\`\`\`step\ntext ${text.signature}\n${text.said.replace(/^/gm, '  ')}\n\`\`\``,
   }
+}
+
+/**
+ * What a step's clauses are when it leaves them out, `data {}` and `inputs attempt: expr`,
+ * each at the end of its step's line, for an editor to show there (an inlay hint): a step says them without writing them.
+ * A derived step, whose data and inputs are its base's, has none.
+ */
+export function listDefaultClauses(source: string) {
+  const helpers = findHelpers(source)
+  return parseLines(source.slice(0, helpers?.marker))
+    .filter((line) => line.keyword === 'step' && !/\sfrom\s/.test(` ${line.rest} `))
+    .flatMap((line) => {
+      const left = [
+        ...(line.children.some((child) => child.keyword === 'data') ? [] : ['data {}']),
+        ...(line.children.some((child) => child.keyword === 'inputs')
+          ? []
+          : ['inputs attempt: expr']),
+      ]
+      if (left.length === 0) return []
+      const lineEnd = source.indexOf('\n', line.start)
+      return [{ offset: lineEnd === -1 ? source.length : lineEnd, text: left.join(' · ') }]
+    })
 }

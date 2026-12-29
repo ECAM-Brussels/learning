@@ -55,6 +55,8 @@ const code = defineMdastPlugin({
     const fence = readFence(node.lang, node.meta, node.value)
     if (fence.runs) return jsx('Code', fence.props as never)
     if (fence.playground) return jsx('Playground', { code: node.value })
+    // The page imports it from its own blocks (`writeStepImport`).
+    if (fence.step) return jsx(fence.step.name, { id: fence.step.id })
     return jsx('Highlight', {
       lang: node.lang === 'mdx' ? 'jsx' : node.lang,
       code: node.value,

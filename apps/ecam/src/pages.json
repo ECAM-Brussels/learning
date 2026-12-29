@@ -1264,6 +1264,16 @@
       }
     ]
   },
+  "/doc/step-files": {
+    "title": "Écrire un exercice en fichier .step",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "sine-derivative",
+        "exercises": 1
+      }
+    ]
+  },
   "/skills/algebra/factoring": {
     "title": "Factoriser un polynôme",
     "course": "Compétences",

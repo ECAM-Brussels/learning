@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { compileStep } from './src/compile'
 import { findScriptLang } from './src/lang'
-import { compileErrors, createStepLanguagePlugin } from './src/volar'
+import { addPageSteps, compileErrors, createStepLanguagePlugin } from './src/volar'
 
 test('the editor checks an English course’s .step file as English, though the server names it by URI', async () => {
   const path = join(import.meta.dir, '../../content/SA4T/05-weighted-graphs/_prim.step')
@@ -25,11 +25,11 @@ test('the editor checks an English course’s .step file as English, though the 
 
 // The editor colours, describes and renames what a mapping copies as the code it maps to:
 // `mistake trig-sign from diagnosis` once coloured `diag` as a string, and `nosis` as a function.
-test('the editor reads the helper of a case it names, `from diagnosis`, as the helper alone', async () => {
+test('the editor reads the helper of a case it names, `from diagnosis`, as the helper alone, and the names it gives as themselves', async () => {
   const path = join(import.meta.dir, '../exercises/math/calculus/Derivative.step')
   const source = await Bun.file(path).text()
   const compiled = compileStep(source, 'Derivative.step', () => {})
-  const cases = [...source.matchAll(/^[ \t]+mistake [\w-]+ from diagnosis$/gm)].map(
+  const cases = [...source.matchAll(/^[ \t]+mistake [\w-]+ from diagnosis gives part$/gm)].map(
     (match) => [match.index, match.index + match[0].length] as const,
   )
   expect(cases.length).toBeGreaterThan(0)
@@ -48,6 +48,24 @@ test('the editor reads the helper of a case it names, `from diagnosis`, as the h
     )
     .filter(({ src }) => cases.some(([from, to]) => src >= from && src < to))
   expect(new Set(copied.map(({ text, code }) => `${text} → ${code}`))).toEqual(
-    new Set(['diagnosis → diagnosis']),
+    new Set(['diagnosis → diagnosis', 'part → part']),
   )
+})
+
+test("the type check reads a page's step blocks as a .step file beside it, each at its place in the page", () => {
+  const page = '# Une page\n\n```step A\nprompt\n  Combien\ngrade attempt.isEqul(4)\n```\n'
+  const path = '/content/A/index.mdx'
+  const host = ts.createCompilerHost({})
+  const options: ts.CreateProgramOptions = {
+    rootNames: [path, '/content/A/other.mdx'],
+    options: {},
+    host: { ...host, readFile: (name) => (name === path ? page : '# Other') },
+  }
+  addPageSteps(options)
+  expect(options.rootNames).toEqual([path, '/content/A/other.mdx', `${path}.step`])
+  const steps = options.host!.readFile(`${path}.step`)!
+  expect(steps).toHaveLength(page.length)
+  expect(steps.indexOf('isEqul')).toBe(page.indexOf('isEqul'))
+  expect(steps.trim().startsWith('```step A')).toBe(true)
+  expect(options.host!.getSourceFile(`${path}.step`, ts.ScriptTarget.Latest)?.text).toBe(steps)
 })

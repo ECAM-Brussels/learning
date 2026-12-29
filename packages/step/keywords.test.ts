@@ -8,10 +8,12 @@ import {
   describeText,
   findExamplePath,
   keywords,
+  listDefaultClauses,
   listKeywords,
   listTexts,
   texts,
 } from './src/keywords'
+import { indentsAfter, stepLanguageConfiguration } from './src/language'
 import { parseLines, type Line, type StepError } from './src/parse'
 
 const source = [
@@ -106,6 +108,33 @@ describe('listKeywords', () => {
       expect(inMistake).toContain(name)
   })
 
+  test("offers in a page's block its step's clauses and what it may declare, then the clauses of what it declares", () => {
+    const page = [
+      '```step Sine',
+      'prompt',
+      '  Dérive.',
+      '',
+      'step Inner',
+      '  prompt',
+      '    Combien\u202f?',
+      '  ',
+      '',
+      '```',
+    ].join('\n')
+    const names = (at: number) => listKeywords(page, at).map((k) => k.name)
+    const clause = names(page.indexOf('\n\nstep Inner') + 1)
+    for (const name of ['grade', 'feedback', 'step', 'fragment', 'text'])
+      expect(clause).toContain(name)
+    expect(clause).not.toContain('helpers')
+    expect(names(page.indexOf('  \n\n```') + 2)).toContain('grade')
+    expect(names(page.lastIndexOf('\n```'))).toEqual(['step', 'fragment', 'text'])
+    expect(describeKeyword(page, page.indexOf('step Inner'))?.text).toBeDefined()
+    expect(listDefaultClauses(page)).toEqual([
+      { offset: page.indexOf('\nprompt'), text: 'data {} · inputs attempt: expr' },
+      { offset: page.indexOf('\n  prompt'), text: 'data {} · inputs attempt: expr' },
+    ])
+  })
+
   test('offers no keyword below helpers, where TypeScript completes the code', () => {
     const withHelpers = `${source}\nhelpers\n\nexport const half = (n: number) => n / 2\n  `
     expect(listKeywords(withHelpers, withHelpers.length)).toEqual([])
@@ -115,13 +144,8 @@ describe('listKeywords', () => {
   })
 })
 
-test('VS Code indents the line after a keyword that opens a block, or after a text clause written alone', async () => {
-  const language = (await Bun.file(
-    join(import.meta.dir, '../vscode/step-language.json'),
-  ).json()) as {
-    onEnterRules: { beforeText: string }[]
-  }
-  const [always, alone] = language.onEnterRules.map((rule) =>
+test('VS Code and the playground indent the line after a keyword that opens a block, or after a text clause written alone', () => {
+  const [always, alone] = stepLanguageConfiguration.onEnterRules.map((rule) =>
     /\(([^()]*)\)/.exec(rule.beforeText)![1]!.split('|'),
   )
   const blocks = new Set(
@@ -133,6 +157,8 @@ test('VS Code indents the line after a keyword that opens a block, or after a te
   expect(always!.toSorted()).toEqual(
     [...blocks].filter((block) => !aloneBlocks.includes(block)).toSorted(),
   )
+  expect(indentsAfter('  prompt')).toBe(true)
+  expect(indentsAfter('  grade attempt.isEqual(1)')).toBe(false)
 })
 
 const root = join(import.meta.dir, '../..')
@@ -208,4 +234,27 @@ describe('a shared text', () => {
   test('is offered after #, by its name and the values it takes', () => {
     expect(listTexts(source).map((text) => text.signature)).toEqual(['squareHint(side)'])
   })
+})
+
+test('an editor shows, after a step that leaves them out, the data and inputs it has', () => {
+  const source = [
+    'step A',
+    '  prompt',
+    '    Combien\u202f?',
+    '',
+    'step B',
+    '  data',
+    '    n: number',
+    '  prompt',
+    '    Combien\u202f?',
+  ].join('\n')
+  expect(listDefaultClauses(source)).toEqual([
+    { offset: 'step A'.length, text: 'data {} · inputs attempt: expr' },
+    { offset: source.indexOf('\n  data'), text: 'inputs attempt: expr' },
+  ])
+  const page = '# P\n\n```step Sine id="sinus"\nprompt\n  Dérive.\n```\n'
+  expect(listDefaultClauses(page)).toEqual([
+    { offset: page.indexOf('\nprompt'), text: 'data {} · inputs attempt: expr' },
+  ])
+  expect(listDefaultClauses('step C from Root\n  data { f: x }\n')).toEqual([])
 })

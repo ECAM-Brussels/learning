@@ -104,13 +104,14 @@ export function createStepValues(typescript: typeof ts): LanguageServicePlugin {
   }
 }
 
-/** The `.step` file of a virtual document, its map to it, and the checker of its program. */
+/** The `.step` file of a virtual document, or the page of its `step` blocks, its map to it, and the checker of its program. */
 function readGenerated(context: LanguageServiceContext, uri: string) {
   const decoded = context.decodeEmbeddedDocumentUri(URI.parse(uri))
   if (!decoded) return undefined
   const script = context.language.scripts.get(decoded[0])
   const code = script?.generated?.embeddedCodes.get(decoded[1])
-  if (script?.languageId !== 'step' || !code) return undefined
+  // A page's `step` blocks too (`createPageStepsLanguagePlugin`).
+  if ((script?.languageId !== 'step' && script?.languageId !== 'mdx') || !code) return undefined
   const fileName = context.inject<Provide, 'typescript/documentFileName'>(
     'typescript/documentFileName',
     URI.parse(uri),

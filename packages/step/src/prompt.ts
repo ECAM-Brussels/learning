@@ -15,12 +15,19 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
   const { source, fail, expression, clause } = c
   const { prose, conditional } = proseCompiler
 
-  const prompt = (block: Line) => {
+  /**
+   * A step's prompt; `answerLine`, for a step that asks for the default input,
+   * ends it with the answer's line, `attempt [attempt]`, unless it places that field itself.
+   */
+  const prompt = (block: Line, answerLine = false) => {
     c.out.emit(
       `prompt: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.computed, { fields: ctx.fields, draft: ctx.draft, bind: ctx.bind })\nreturn (<>\n`,
       block.start,
     )
     promptLines(block.children)
+    const text = source.slice(block.start, lastLine(block).end)
+    if (answerLine && !/\[attempt\]|["'{]attempt\b/.test(text))
+      c.out.emit('<$Attempt>{scope.fields.attempt}</$Attempt>\n', block.start)
     c.out.emit('</>)\n},\n')
   }
 

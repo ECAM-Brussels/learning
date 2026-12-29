@@ -1,7 +1,9 @@
+import { listStepFences } from '@learning/mdx/fence'
 import type { IScriptSnapshot, LanguagePlugin, VirtualCode } from '@volar/language-core'
 import type {} from '@volar/typescript'
 import ts from 'typescript'
 import { compileStep } from './compile'
+import { readPageSteps } from './page'
 import { StepError } from './parse'
 
 /** A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses. */
@@ -29,43 +31,7 @@ export function createStepLanguagePlugin<T>(
     createVirtualCode(scriptId, languageId, snapshot): VirtualCode | undefined {
       if (languageId !== 'step') return undefined
       const path = String(scriptId)
-      const source = snapshot.getText(0, snapshot.getLength())
-      const errors: StepError[] = []
-      let compiled: ReturnType<typeof compileStep> | undefined
-      try {
-        compiled = compileStep(
-          source,
-          path.split('/').at(-1)!,
-          (error) => errors.push(error),
-          readLang(path),
-        )
-      } catch (error) {
-        if (!(error instanceof StepError)) throw error
-        errors.push(error)
-      }
-      if (compiled) errors.push(...(check?.(source) ?? []))
-      let header = ''
-      const found: CompileError[] = []
-      for (const error of errors) {
-        const length = findWordLength(source, error.offset)
-        found.push({ error, generated: header.length, length })
-        header += `${' '.repeat(length)} `
-      }
-      header += '\n'
-      compileErrors.set(path, found)
-      const mappings: VirtualCode['mappings'] = found.map(({ error, generated, length }) => ({
-        sourceOffsets: [error.offset],
-        generatedOffsets: [generated],
-        lengths: [length],
-        data: { verification: true },
-      }))
-      if (!compiled) return createCode(`${header}export {}\n`, mappings)
-      for (const mapping of compiled.createMappings(source))
-        mappings.push({
-          ...mapping,
-          generatedOffsets: mapping.generatedOffsets.map((offset) => offset + header.length),
-        })
-      return createCode(header + compiled.code, mappings)
+      return createStepCode(snapshot.getText(0, snapshot.getLength()), path, readLang(path), check)
     },
     typescript: {
       extraFileExtensions: [
@@ -76,6 +42,108 @@ export function createStepLanguagePlugin<T>(
         extension: '.tsx',
         scriptKind: ts.ScriptKind.TSX,
       }),
+    },
+  }
+}
+
+/**
+ * The TypeScript a `.step` file compiles to, mapped to it, after blanks for each mistake the compiler finds,
+ * or for a page, the TypeScript its `step` blocks compile to (`readPageSteps`), mapped to the page.
+ */
+function createStepCode(
+  source: string,
+  path: string,
+  lang: string,
+  check?: (source: string) => StepError[],
+): VirtualCode {
+  const errors: StepError[] = []
+  let compiled: ReturnType<typeof compileStep> | undefined
+  try {
+    compiled = compileStep(source, path.split('/').at(-1)!, (error) => errors.push(error), lang)
+  } catch (error) {
+    if (!(error instanceof StepError)) throw error
+    errors.push(error)
+  }
+  if (compiled) errors.push(...(check?.(source) ?? []))
+  let header = ''
+  const found: CompileError[] = []
+  for (const error of errors) {
+    const length = findWordLength(source, error.offset)
+    found.push({ error, generated: header.length, length })
+    header += `${' '.repeat(length)} `
+  }
+  header += '\n'
+  compileErrors.set(path, found)
+  const mappings: VirtualCode['mappings'] = found.map(({ error, generated, length }) => ({
+    sourceOffsets: [error.offset],
+    generatedOffsets: [generated],
+    lengths: [length],
+    data: { verification: true },
+  }))
+  if (!compiled) return createCode(`${header}export {}\n`, mappings)
+  for (const mapping of compiled.createMappings(source))
+    mappings.push({
+      ...mapping,
+      generatedOffsets: mapping.generatedOffsets.map((offset) => offset + header.length),
+    })
+  return createCode(header + compiled.code, mappings)
+}
+
+/**
+ * MDX pages for the `.step` language server, each read as the `.step` file its `step` blocks make (`readPageSteps`):
+ * hover, completion, go-to-definition and TypeScript's errors in a block, at its place in the page.
+ * The rest of the page is blank, which the MDX extension's own server reads.
+ */
+export function createPageStepsLanguagePlugin<T>(
+  readLang: (path: string) => string,
+): LanguagePlugin<T> {
+  return {
+    getLanguageId: (scriptId) => (String(scriptId).endsWith('.mdx') ? 'mdx' : undefined),
+    createVirtualCode(scriptId, languageId, snapshot): VirtualCode | undefined {
+      if (languageId !== 'mdx') return undefined
+      const path = String(scriptId)
+      const page = snapshot.getText(0, snapshot.getLength())
+      return createStepCode(readPageSteps(page), path, readLang(path))
+    },
+    typescript: {
+      extraFileExtensions: [
+        { extension: 'mdx', isMixedContent: true, scriptKind: ts.ScriptKind.Deferred },
+      ],
+      getServiceScript: (root) => ({
+        code: root,
+        extension: '.tsx',
+        scriptKind: ts.ScriptKind.TSX,
+      }),
+    },
+  }
+}
+
+/**
+ * Adds to a program, as `bun run typecheck` creates it, a `page.mdx.step` beside each MDX page that has `step` blocks:
+ * the `.step` file they make (`readPageSteps`), which `createStepLanguagePlugin` reads,
+ * its offsets those of the page, so that a mistake is reported at its line and column in the page.
+ * Volar's \`tsc\` takes a single script of each file, the page's own, and no extra ones.
+ */
+export function addPageSteps(options: ts.CreateProgramOptions) {
+  const pages = new Map<string, string>()
+  for (const name of options.rootNames.filter((name) => name.endsWith('.mdx'))) {
+    const page = options.host?.readFile(name)
+    if (page && listStepFences(page).length > 0) pages.set(`${name}.step`, readPageSteps(page))
+  }
+  if (pages.size === 0 || !options.host) return
+  const host = options.host
+  options.rootNames = [...options.rootNames, ...pages.keys()]
+  options.host = {
+    ...host,
+    fileExists: (name) => pages.has(name) || host.fileExists(name),
+    readFile: (name) => pages.get(name) ?? host.readFile(name),
+    getSourceFile: (name, version, ...rest) => {
+      const steps = pages.get(name)
+      if (steps === undefined) return host.getSourceFile(name, version, ...rest)
+      const file = ts.createSourceFile(name, steps, version)
+      // An incremental build tells a file's versions apart, as it does those of the files it reads.
+      ;(file as { version?: string }).version = ts.sys.createHash?.(steps) ?? steps
+      return file
     },
   }
 }
