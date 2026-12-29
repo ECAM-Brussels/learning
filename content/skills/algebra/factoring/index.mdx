@@ -1,5 +1,5 @@
 import { tex } from '@learning/core'
-import { Practice } from './_practice'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
 
 Factoriser un polynôme,
 c'est l'écrire comme un produit de facteurs plus simples.
@@ -31,4 +31,13 @@ ou une racine et le facteur qui lui correspond.
 Si votre réponse contient un facteur qui peut encore être factorisé,
 il vous le fait factoriser d'abord.
 
-<Practice />
+{/* One polynomial for each technique, in the order the page gives them, then two that combine them. */}
+
+<Sequence id="factoring-practice">
+  <Factor expr="6x^2 + 4x" />
+  <Factor expr="x^2 - 9" />
+  <Factor expr="x^2 - 6x + 9" />
+  <Factor expr="x^2 - 5x + 6" />
+  <Factor expr="2x^2 - 8" />
+  <Factor expr="x^3 - 6x^2 + 11x - 6" />
+</Sequence>
