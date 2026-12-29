@@ -29,12 +29,12 @@ const PlaygroundExample = clientOnly(() => import('@learning/playground/Example'
 
 /**
  * The components that pages of every course use, which a page writes without importing them (`providedNames`):
- * `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`) takes their types from here.
+ * `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`) takes their types from here (`ProvidedComponents`).
  * A component used by a few pages, or that names a topic, such as `Factor`, stays imported.
  * Each is in the bundle of every page: a heavy one is loaded when a page shows it (`lazy` from `solid-js`),
  * unless it has parts (`Board.Point`, `Figure.Polygon`), which `lazy` doesn't keep.
  */
-export const providedComponents = {
+const providedComponents = {
   Sequence,
   MultipleChoice,
   // It loads JSXGraph itself, once a board comes near the screen.
@@ -48,6 +48,9 @@ export const providedComponents = {
   Fact,
   Facts,
 } satisfies Record<ProvidedName, unknown>
+
+/** Their types, which `MDXProvidedComponents` (`apps/ecam/mdx.d.ts`) gives MDX pages. */
+export type ProvidedComponents = typeof providedComponents
 
 const findEnvironment = (type?: string) => environments.find((name) => name === type)
 

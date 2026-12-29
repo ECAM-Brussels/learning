@@ -18,4 +18,4 @@ interface MDXProvidedComponents extends ProvidedComponents {
   Steps: typeof import('@learning/components').Steps
 }
 
-type ProvidedComponents = (typeof import('./src/mdxComponents'))['providedComponents']
+type ProvidedComponents = import('./src/mdxComponents').ProvidedComponents
