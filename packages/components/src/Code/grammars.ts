@@ -257,7 +257,7 @@ const pythonCheck: Rule = {
 }
 
 /**
- * A page's `step` blocks, `step` and `step example`, read as a `.step` file.
+ * A page's `step` blocks, `step` and `step example`, and its `exercise` blocks, read as a `.step` file.
  * As Markdown's own fenced blocks, the code is a `while` rule, which the closing fence ends whatever is open:
  * the step's `helpers` run to the end of the file.
  */
@@ -269,9 +269,10 @@ export const mdxStep: LanguageRegistration = {
   repository: {},
   patterns: [
     {
-      // ```` ```step SineDerivative id="derivee" ````: the block is the step it names, its clauses from the first column.
+      // ```` ```step SineDerivative id="derivee" ````: the block is the step it names, its clauses from the first column;
+      // ```` ```exercise ZeroToTen from PythonCode ````, the exercise it names, its props from the first column.
       begin:
-        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step)\\b(?:[ \\t]+([A-Z]\\w*)(?:[ \\t]+(from)[ \\t]+([A-Z]\\w*))?)?([^`\\n]*)$',
+        '(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(step|exercise)\\b(?:[ \\t]+([A-Z]\\w*)(?:[ \\t]+(from)[ \\t]+([A-Z][\\w.]*))?)?([^`\\n]*)$',
       end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
       name: 'markup.fenced_code.block.mdx',
       beginCaptures: {

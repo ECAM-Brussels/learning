@@ -83,3 +83,28 @@ test("a page's step block declares below its clauses the steps its step asks, wh
     /^\/content\/A\/page\.mdx:15:1: The block's own clauses come before what it declares: write `skill` above `step InnerDerivative`/,
   )
 })
+
+test("a page's exercise block is an exercise written once with its props, and its model answer in Python", async () => {
+  const transform = step().transform as {
+    handler: (code: string, id: string) => Promise<{ code: string }>
+  }
+  const block = [
+    "import { PythonCode } from '@learning/exercises/python/Code'",
+    '',
+    '```exercise ZeroToTen from PythonCode',
+    'skill python/numpy/linspace',
+    'prompt',
+    '  Créez une variable `x` contenant $100$ points entre $0$ et $10$.',
+    'check La variable `x` a 100 points',
+    '  len(x) returns 100',
+    'solution',
+    '  import numpy as np',
+    '',
+    '  x = np.linspace(0, 10, 100)',
+    '```',
+  ]
+  const { code } = await transform.handler(block.join('\n'), '/content/A/page.mdx?step')
+  expect(code).toContain('export const ZeroToTen = (props) =>')
+  expect(code).toContain('id={props.id}')
+  expect(code).toContain('x = np.linspace(0, 10, 100)')
+})

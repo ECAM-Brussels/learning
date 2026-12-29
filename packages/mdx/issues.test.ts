@@ -290,6 +290,35 @@ describe('a step block', () => {
   })
 })
 
+describe('an exercise block', () => {
+  test('shows the exercise its fence names, written once with its props, saved under its id', () => {
+    expect(readFence('exercise', 'ZeroToTen from PythonCode', 'prompt\n  Créez.').step).toEqual({
+      name: 'ZeroToTen',
+      id: 'zero-to-ten',
+    })
+    expect(readFence('exercise', 'Zero from PythonCode id="zero"', 'prompt').step).toEqual({
+      name: 'Zero',
+      id: 'zero',
+    })
+    expect(
+      messages(
+        '<Sequence id="d">\n\n```exercise A from PythonCode\nprompt\n  Ici.\n```\n\n</Sequence>\n',
+      ),
+    ).toEqual([])
+  })
+
+  test('is refused without the step it is, or with an exercise line of its own', () => {
+    expect(messages('```exercise A\nprompt\n```\n')).toEqual([
+      'An `exercise` block names its exercise and the step it is, ```` ```exercise ZeroToTen from PythonCode ````, its props below from the first column',
+    ])
+    expect(
+      messages('```exercise A from PythonCode\nexercise A from PythonCode\n  prompt\n```\n'),
+    ).toEqual([
+      'The fence names the exercise: write its props from the first column, without an `exercise A` line',
+    ])
+  })
+})
+
 test("finds the step block, example or not, around a place of the page, for an editor's help there", () => {
   const page = '# A\n\n```step A\nprompt\n  Combien ?\n```\n\nText\n'
   const block = findStepBlock(page, page.indexOf('prompt'))!

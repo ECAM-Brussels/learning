@@ -64,7 +64,7 @@ function checkBlockOrder(lines: Line[]) {
     if (!declared || (nextBlock && nextBlock.start < declared.start)) return
     if (block.children.length === 0)
       throw new StepError(
-        `The fence names the step: write its clauses from the first column, without a \`step ${block.rest}\` line`,
+        `The fence names the ${block.keyword}: write its clauses from the first column, without a \`${block.keyword} ${block.rest}\` line`,
         declared.start,
       )
     const late = block.children.find((line) => line.start > declared.start)

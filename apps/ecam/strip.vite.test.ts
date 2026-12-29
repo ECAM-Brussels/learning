@@ -8,6 +8,18 @@ const sources = {
     '---\ntitle: Test\n---\n\n<Sequence id="s">\n  <Factor expr="x^2 - 1" solution={{ attempt: \'secret-answer\' }} />\n</Sequence>\n',
   '_exercises.tsx':
     'export const F = () => <Factor expr="x^2 - 1" solution={{ attempt: \'secret-answer\' }} />\n',
+  // The exercises a page's blocks write, which the page imports from itself.
+  'blocks.mdx?step': [
+    "import { PythonCode } from '@learning/exercises/python/Code'",
+    '',
+    '```exercise ZeroToTen from PythonCode',
+    'prompt',
+    '  Créez `x`.',
+    'solution',
+    "  x = 'secret-answer'",
+    '```',
+    '',
+  ].join('\n'),
 }
 let built: Record<keyof typeof sources, { client: string; server: string }>
 
@@ -32,5 +44,11 @@ describe('a model answer', () => {
   test("written in a page's `_` file never reaches the browser", () => {
     expect(built['_exercises.tsx'].client).toContain('x^2 - 1')
     expect(built['_exercises.tsx'].client).not.toContain('secret-answer')
+  })
+
+  test("written in a page's exercise block never reaches the browser", () => {
+    expect(built['blocks.mdx?step'].client).toContain('ZeroToTen')
+    expect(built['blocks.mdx?step'].client).not.toContain('secret-answer')
+    expect(built['blocks.mdx?step'].server).toContain('secret-answer')
   })
 })

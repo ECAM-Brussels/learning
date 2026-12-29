@@ -15,14 +15,16 @@ export type Line = {
 
 /**
  * The opening line of a page's `step` block, ```` ```step SineDerivative ````, which names the step its lines make
- * (`readPageSteps`): its `name`, with the step it derives from, ```` ```step Quadruple from Double ````.
+ * (`readPageSteps`): its `name`, with the step it derives from, ```` ```step Quadruple from Double ````;
+ * or of an `exercise` block, ```` ```exercise ZeroToTen from PythonCode ````, an exercise written once with its props.
  */
 export const stepFence =
-  /^(?<fence>`{3,}|~{3,})step(?<space>[ \t]+)(?<name>[A-Za-z_]\w*(?:[ \t]+from[ \t]+[A-Za-z_]\w*)?)/
+  /^(?<fence>`{3,}|~{3,})(?<lang>step|exercise)(?<space>[ \t]+)(?<name>[A-Za-z_]\w*(?:[ \t]+from[ \t]+[A-Za-z_][\w.]*)?)/
 
 /**
  * The lines of a file, each with those indented below it, blank lines and `//` comments left out.
  * In a page's `step` block, the fence line stands for `step <name>`, and the block's lines, from column 0, are its clauses,
+ * as in an `exercise` block, whose fence line stands for `exercise <name> from <base>`,
  * which the steps, fragments and texts it declares, each a `step`, `fragment` or `text` line from column 0, may follow.
  */
 export function parseLines(source: string): Line[] {
@@ -40,15 +42,15 @@ export function parseLines(source: string): Line[] {
     if (trimmed === '' || trimmed.startsWith('//')) continue
     const opening = stepFence.exec(text)
     if (opening) {
-      const { fence: marker = '', space = '', name = '' } = opening.groups!
+      const { fence: marker = '', lang = 'step', space = '', name = '' } = opening.groups!
       const keywordStart = start + marker.length
       const line: Line = {
         indent: -1,
-        keyword: 'step',
+        keyword: lang,
         rest: name,
         start: keywordStart,
-        restStart: keywordStart + 'step'.length + space.length,
-        end: keywordStart + 'step'.length + space.length + name.length,
+        restStart: keywordStart + lang.length + space.length,
+        end: keywordStart + lang.length + space.length + name.length,
         children: [],
       }
       roots.push(line)

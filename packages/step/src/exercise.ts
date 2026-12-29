@@ -561,7 +561,14 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       )
     const [, name, base] = match as unknown as [string, string, string]
     c.block.unscoped = true
-    c.out.emit(`export const ${name} = () => {\n`, block.start)
+    // A page's `exercise` block takes the id the page gives it (`readFence`), unless it names its own.
+    const fenced = block.indent === -1 && !block.children.some((line) => line.keyword === 'id')
+    c.out.emit(
+      fenced
+        ? `export const ${name} = (props: { id?: string }) => {\n`
+        : `export const ${name} = () => {\n`,
+      block.start,
+    )
     const definitions = block.children.flatMap((line) => readDefinition(source, line) ?? [])
     for (const value of definitions) {
       c.out.emit('const ', value.line.start)
@@ -572,7 +579,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
     c.out
       .emit('return (\n<')
       .emit(base, block.restStart + block.rest.lastIndexOf(base), true)
-      .emit('\n')
+      .emit(fenced ? '\nid={props.id}\n' : '\n')
     const prop: Prop = (prop, line, value) => {
       c.out.emit(prop, line.start, prop === line.keyword).emit('={')
       value()
