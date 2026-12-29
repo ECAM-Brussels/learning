@@ -9,6 +9,18 @@ describe('what the browser gets of a module', () => {
     expect(stripped.split('\n')).toHaveLength(code.split('\n').length)
   })
 
+  test("leaves out a model answer written in a page's own JSX, once compiled", () => {
+    // As `mdx()` compiles `<Factor expr="x^2 - 1" solution={{ attempt: '(x - 1)(x + 1)' }} />`.
+    const code = [
+      'function MDXBody(props) {',
+      '  return <><Factor id="f" expr="x^2 - 1" solution={{ attempt: "(x - 1)(x + 1)" }} /></>;',
+      '}',
+    ].join('\n')
+    const stripped = stripForBrowser(code, 'page.mdx.jsx')!
+    expect(stripped).toContain('expr="x^2 - 1"')
+    expect(stripped).not.toContain('(x - 1)')
+  })
+
   test("leaves out the examples of a feedback's cases, which only its tests read", () => {
     const code = [
       'const f = feedback({',
