@@ -383,12 +383,17 @@ const tests: Record<string, () => Promise<void>> = {
       const items = await completeAt(document, at + 2, 'findAxis')
       for (const name of ['names', 'expected', 'axis', 'findAxis', 'NegativeHint'])
         assert.ok(items.includes(name), `${name} in ${items.join()}`)
+      // The mistake of the `#` itself: a test before may leave one of its own edit, which the server reports late.
       const found = await until(
-        () => vscode.languages.getDiagnostics(document.uri).filter((d) => d.source === 'step'),
+        () =>
+          vscode.languages
+            .getDiagnostics(document.uri)
+            .filter(
+              (d) => d.source === 'step' && d.message.includes('write \\# for the sign itself'),
+            ),
         (diagnostics) => diagnostics.length > 0,
         60,
       )
-      assert.match(found[0]?.message ?? '', /write \\# for the sign itself/)
       assert.equal(document.getText(found[0]!.range), '#')
     })
   },
