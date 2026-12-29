@@ -330,14 +330,15 @@ Factor
 ````
 
 Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit de même,
-nommé d'après ce qu'il demande, dans sa séquence ou, hors d'une séquence, dans un bloc `exercise` ([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
+dans sa séquence, ou, hors d'une séquence, dans un bloc `exercise` nommé d'après ce qu'il demande
+([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
 son énoncé en Markdown, ses vérifications en mots et sa solution en Python tel quel.
 
 ````mdx
 import { Variables } from '@learning/exercises/python/Variables'
 
 ```sequence variables
-SquareArea from Variables
+Variables
   vars { c: 5 }
   answer 25
   calculate <>l'aire du carré de côté <code>c</code></>

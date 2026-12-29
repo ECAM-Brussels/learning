@@ -198,7 +198,7 @@ Définissez la fonction `diff2(x)` qui est la dérivée seconde de {tex`\display
 :::
 
 ```sequence second-derivative-sequence
-QuadraticSecondDerivative from SecondDerivative
+SecondDerivative
   f $x^2 - 6x + 13$
   solution
     import numpy as np
@@ -209,7 +209,7 @@ QuadraticSecondDerivative from SecondDerivative
     def diff2(x):
         return f(x + epsilon + delta).dual.dual
 
-PowerSecondDerivative from SecondDerivative
+SecondDerivative
   f $x^2 + 2^{-x}$
   solution
     import numpy as np
@@ -220,7 +220,7 @@ PowerSecondDerivative from SecondDerivative
     def diff2(x):
         return f(x + epsilon + delta).dual.dual
 
-RootSecondDerivative from SecondDerivative
+SecondDerivative
   f $x^2 + \sqrt{1 + x^2} + 0.8x$
   solution
     import numpy as np
@@ -387,7 +387,7 @@ si le code n'est pas correct.
 :::
 
 ```sequence newton-raphson-sequence
-NewtonQuadratic from Optimisation
+Optimisation
   method 'newton'
   f $x^2 - 9x + 13$
   error $10^{-7}$
@@ -409,7 +409,7 @@ NewtonQuadratic from Optimisation
 
     x
 
-NewtonExponential from Optimisation
+Optimisation
   method 'newton'
   f $x^2 + e^{-x}$
   error $10^{-5}$
@@ -431,7 +431,7 @@ NewtonExponential from Optimisation
 
     x
 
-NewtonExponentialLinear from Optimisation
+Optimisation
   method 'newton'
   f $e^x - 3x$
   error $10^{-5}$
@@ -453,7 +453,7 @@ NewtonExponentialLinear from Optimisation
 
     x
 
-NewtonRoot from Optimisation
+Optimisation
   method 'newton'
   f $x^2 + \sqrt{1 + x^2} + 0.8x$
   error $10^{-6}$
@@ -582,7 +582,7 @@ trouvez le minimum de $f$ en utilisant la condition d'arrêt {tex`|f'(x)| \leq 1
 :::
 
 ```sequence gradient-descent-sequence
-GradientQuadratic from Optimisation
+Optimisation
   method 'gradient'
   f $x^2 - 6x + 13$
   error $10^{-7}$
@@ -602,7 +602,7 @@ GradientQuadratic from Optimisation
 
     x
 
-GradientExponential from Optimisation
+Optimisation
   method 'gradient'
   f $x^2 + e^{-x}$
   error $10^{-5}$
@@ -622,7 +622,7 @@ GradientExponential from Optimisation
 
     x
 
-GradientExponentialLinear from Optimisation
+Optimisation
   method 'gradient'
   f $e^x - 3x$
   error $10^{-5}$
@@ -642,7 +642,7 @@ GradientExponentialLinear from Optimisation
 
     x
 
-GradientRoot from Optimisation
+Optimisation
   method 'gradient'
   f $x^2 + \sqrt{1 + x^2} + 0.8x$
   error $10^{-6}$
@@ -836,7 +836,7 @@ tracez les graphes suivants :
 :::
 
 ```sequence maclaurin-sequence
-CosineMaclaurin from Maclaurin
+Maclaurin
   f $\cos x$
   N [2, 4]
   I [-3, 3]
@@ -861,7 +861,7 @@ CosineMaclaurin from Maclaurin
     plt.ylabel("y")
     plt.legend()
 
-ExpMaclaurin from Maclaurin
+Maclaurin
   f $e^x$
   N [3, 5]
   I [-4, 4]
@@ -886,7 +886,7 @@ ExpMaclaurin from Maclaurin
     plt.ylabel("y")
     plt.legend()
 
-LogisticMaclaurin from Maclaurin
+Maclaurin
   f $\frac{1}{2 + e^{x}}$
   N [4, 7]
   I [-3, 3]

@@ -124,7 +124,7 @@ test("a page's sequence block shows its exercises in order, saved under its id, 
     '  prompt $\\sqrt{67}$',
     '  answer Math.sqrt(67)',
     '',
-    'LargePlusSmall from Calculator',
+    'Calculator',
     "  prompt '10^{15} + 0.01'",
     '  answer 10 ** 15 + 0.01',
     '',
@@ -138,10 +138,20 @@ test("a page's sequence block shows its exercises in order, saved under its id, 
     '<$Sequence id="python-as-calculator" options={{ showFeedback: true }}>',
   )
   expect(sequence.indexOf('<$PythonAsCalculatorSequence1 />')).toBeGreaterThan(0)
-  expect(sequence.indexOf('<LargePlusSmall />')).toBeGreaterThan(
+  expect(sequence.indexOf('<$PythonAsCalculatorSequence2 />')).toBeGreaterThan(
     sequence.indexOf('<$PythonAsCalculatorSequence1 />'),
   )
-  expect(sequence.indexOf('<Square />')).toBeGreaterThan(sequence.indexOf('<LargePlusSmall />'))
+  expect(sequence.indexOf('<Square />')).toBeGreaterThan(
+    sequence.indexOf('<$PythonAsCalculatorSequence2 />'),
+  )
+  expect(() =>
+    loadStep(
+      '/content/A/page.mdx',
+      block.join('\n').replace(/^Calculator$/m, 'Big from Calculator'),
+    ),
+  ).toThrow(
+    /An exercise of a sequence has no name, which it would never use: write `Calculator` alone/,
+  )
 
   const withId = [...block.slice(0, 9), '  id calculator', ...block.slice(9)].join('\n')
   expect(() => loadStep('/content/A/page.mdx', withId)).toThrow(

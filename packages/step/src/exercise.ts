@@ -646,8 +646,8 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
   /**
    * A page's sequence, ```` ```sequence python-as-calculator ````, as the component its page shows (`nameSequence`):
    * its `options`, then its exercises in order, each from the first column,
-   * the step it is and its props below it, `Calculator`, or with a name, `LargePlusSmall from Calculator`,
-   * or an exercise the page imports, `Square`, alone on its line.
+   * the step it is and its props below it, `Calculator`, or an exercise the page imports, `Square`, alone on its line.
+   * Its exercises have no name: the sequence saves them by position, and the page shows them only there.
    * Its exercises save their answers under its id, by position.
    */
   const sequence = (block: Line) => {
@@ -670,32 +670,31 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         block.start,
       )
     const shown = entries.map((entry, index) => {
-      const named = /^from\s+([A-Z][\w.]*)$/.exec(entry.rest)
-      if (!/^[A-Z][\w.]*$/.test(entry.keyword) || (entry.rest !== '' && !named))
+      if (/^from\s/.test(entry.rest))
         fail(
-          'Write each exercise of the sequence as the step it is, `Calculator`, or with a name, `LargePlusSmall from Calculator`, its props indented below',
+          `An exercise of a sequence has no name, which it would never use: write \`${entry.rest.replace(/^from\s+/, '')}\` alone`,
+          entry.start,
+        )
+      if (!/^[A-Z][\w.]*$/.test(entry.keyword) || entry.rest !== '')
+        fail(
+          'Write each exercise of the sequence as the step it is, `Calculator`, its props indented below',
           entry.start,
         )
       // An exercise the page imports, `Square`, is shown as it is.
-      if (!named && entry.children.length === 0) return { tag: entry.keyword, at: entry.start }
+      if (entry.children.length === 0) return { tag: entry.keyword, at: entry.start }
       const own = entry.children.find((line) => line.keyword === 'id')
       if (own)
         fail(
           "A sequence saves the answers of its exercises under its own id, by position: remove the exercise's",
           own.start,
         )
-      const entryName = named ? entry.keyword : `$${name}${index + 1}`
-      if (named) declare(entryName, entry.start)
+      const entryName = `$${name}${index + 1}`
       c.startBlock()
-      component(
-        entry,
-        entry.children,
-        entryName,
-        named ? named[1]! : entry.keyword,
-        named ? entry.restStart + entry.rest.lastIndexOf(named[1]!) : entry.start,
-        { exported: false, fenced: false },
-      )
-      return { tag: entryName, at: named ? entry.start : undefined }
+      component(entry, entry.children, entryName, entry.keyword, entry.start, {
+        exported: false,
+        fenced: false,
+      })
+      return { tag: entryName, at: undefined }
     })
     c.startBlock()
     c.block.unscoped = true

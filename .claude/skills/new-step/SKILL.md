@@ -43,7 +43,7 @@ Ask the teacher for whatever the request leaves out.
    `generate` draws only from the `random` it receives; `render` is pure;
    with `MultipleChoice`, return `answer` rather than `grade`.
 4. **Python**: a `PythonCode` step, or one derived from it.
-   A Python exercise that a page asks once is a ` ```exercise Name from PythonCode ` block of that page,
+   A Python exercise that a page asks once is a ` ```exercise Name from PythonCode ` block of that page, or an exercise of its sequence block,
    its checks written in words (`f(2) returns 4`, `plots np.sin(x) on [0, 2]`, `code calls np.arange`) and its model answer as plain Python
    (`content/doc/step-files/index.mdx`, "Un exercice dans la page" and "Un exercice Python").
    In TypeScript, it is tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
@@ -85,7 +85,7 @@ Never a function component that takes props and passes them to a step (see `AGEN
 a model used with different data is a step of its own, made with `createStep` or `createDerivedStep`.
 An exercise that appears once is the step itself, with all its props, `id` included:
 in its page, short JSX, or an ` ```exercise Name from Base ` block when its props hold code, checks or prose,
-and, in a sequence, an exercise of its ` ```sequence ` block, `Calculator` and its props indented below
+and, in a sequence, an exercise of its ` ```sequence ` block, `Calculator` and its props indented below, without a name
 (`content/doc/step-files/index.mdx`, "Une séquence dans la page").
 A step of its own that only one page asks may be a ` ```step Name ` block of that page, where it shows (section 5).
 

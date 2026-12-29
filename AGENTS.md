@@ -209,7 +209,7 @@ These rules hold whatever the task:
   it reads the page's imports (`listPageImports`), and `helpers` shared between steps go in a `.step` file; ` ```step example ` only shows the code.
   A ` ```exercise Name from Base ` block is an exercise written once, as a `.step` file's `exercise`, saved as a `step` block is.
   A ` ```sequence python-as-calculator ` block is a sequence of the page, the component `PythonAsCalculatorSequence` (`nameSequence`):
-  its `options`, then its exercises from the first column, each the step it is, `Calculator`, or named, `Big from Calculator`,
+  its `options`, then its exercises from the first column, each the step it is, `Calculator`, without a name,
   its props indented below as an `exercise`'s clauses, or an imported exercise alone on its line; it saves them under its `id` by position.
   A block from the first column may also be an exercise of a JSX `<Sequence>`, beside imported ones.
   In an exercise's prop, a formula is its LaTeX as typed (`raw`), `prompt $\sqrt{67}$`, and `prop check` writes a prop named as a clause.

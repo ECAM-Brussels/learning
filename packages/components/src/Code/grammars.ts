@@ -511,15 +511,11 @@ export const stepLanguage: LanguageRegistration = {
     pageBody: { patterns: pageClauses },
     // Below its step's clauses, what a page's block declares, as a `.step` file does.
     pageDeclaration: declaration('step|fragment|text'),
-    // An exercise of a page's sequence, `Calculator` or `LargePlusSmall from Calculator`, its props indented below.
+    // An exercise of a page's sequence, `Calculator`, its props indented below.
     sequenceEntry: {
-      begin: '^([A-Z][\\w.]*)(?:[ \\t]+(from)[ \\t]+([A-Z][\\w.]*))?[ \\t]*$',
+      begin: '^([A-Z][\\w.]*)[ \\t]*$',
       end: '^(?=\\S)',
-      beginCaptures: {
-        1: { name: 'entity.name.type.step' },
-        2: { name: 'storage.modifier.step' },
-        3: { name: 'entity.name.type.step' },
-      },
+      beginCaptures: { 1: { name: 'entity.name.type.step' } },
       patterns: stepClauses,
     },
     comment: { match: '^\\s*//.*$', name: 'comment.line.double-slash.step' },

@@ -33,8 +33,8 @@ export const stepLanguageConfiguration = {
     // A clause whose text or code follows on the lines below it.
     String.raw`^\s*(tell|tell again|hint|description|tip|say|show|ask|grade|data|inputs)\s*$`,
     String.raw`^\s*(initialCode|reference|checker|given|solution)\s*$`,
-    // An exercise of a page's sequence, `Calculator` or `LargePlusSmall from Calculator`, its props below it.
-    String.raw`^[A-Z][\w.]*(?:\s+from\s+[A-Z][\w.]*)?\s*$`,
+    // An exercise of a page's sequence, `Calculator`, its props below it.
+    String.raw`^[A-Z][\w.]*\s*$`,
   ].map((beforeText) => ({ beforeText, action: { indent: 'indent' as const } })),
 } satisfies {
   comments: { lineComment: string; blockComment: [string, string] }

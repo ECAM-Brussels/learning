@@ -153,7 +153,7 @@ se rapproche de la tangente à la fonction.
 :::exercise[Sécante à un graphe]
 
 ```sequence secant
-LineFromSlope from Matplotlib
+Matplotlib
   skill python/plotting
   prompt
     Sur $[-5, 5]$, tracez le graphe de la droite ayant pour pente $-2$ et passant par le point $(-3, -4)$. Nommez les axes.
@@ -174,7 +174,7 @@ LineFromSlope from Matplotlib
     plt.xlabel("x")
     plt.ylabel("y")
 
-SineSecant from Matplotlib
+Matplotlib
   skill numerical/finite-differences/secant
   prompt
     Tracez le graphe de $f(x) = \sin x$ sur $[-\pi, \pi]$, ainsi que de la droite qui croise le graphe en $x = -2$ et $x = 2$. Nommez les axes.
@@ -204,7 +204,7 @@ SineSecant from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-ExpSecant from Matplotlib
+Matplotlib
   skill numerical/finite-differences/secant
   prompt
     Tracez le graphe de $f(x) = e^x$ sur $[-1, 1]$, ainsi que de la droite qui croise le graphe en $x = 0$ et $x = 0.01$. Nommez les axes.
@@ -232,7 +232,7 @@ ExpSecant from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-CosineSecants from Matplotlib
+Matplotlib
   skill numerical/finite-differences/secant
   prompt
     Tracez le graphe de $f(x) = \cos x$ sur $[-1, 3]$. Nommez les axes. Ensuite, tracez les séquentes qui passent par $a = 0.25$ et $b = 0.25 + h$ pour $h = 1$ et $h = 0.1$.
@@ -367,7 +367,7 @@ L'erreur se propage alors
 :::exercise
 
 ```sequence differential-quotients
-SquareQuotient from DifferentialQuotient
+DifferentialQuotient
   f $x^2$
   x $1$
   h $0.1$
@@ -381,7 +381,7 @@ SquareQuotient from DifferentialQuotient
     h = 0.1
     (f(a + h) - f(a)) / h
 
-SquareQuotientSmallStep from DifferentialQuotient
+DifferentialQuotient
   f $x^2$
   x $1$
   h $10^{-6}$
@@ -395,7 +395,7 @@ SquareQuotientSmallStep from DifferentialQuotient
     h = 1e-6
     (f(a + h) - f(a)) / h
 
-SineQuotientTinyStep from DifferentialQuotient
+DifferentialQuotient
   f $\sin x$
   x $0$
   h $10^{-20}$
@@ -409,7 +409,7 @@ SineQuotientTinyStep from DifferentialQuotient
     h = 1e-20
     (f(a + h) - f(a)) / h
 
-ExpQuotient from DifferentialQuotient
+DifferentialQuotient
   f $\exponentialE^{-x}$
   x $1$
   h $10^{-8}$
@@ -455,7 +455,7 @@ il se rapproche plus vite de la valeur théorique de la dérivée.
 Nous privilégierons dès lors l'emploi du **quotient différentiel central**.
 
 ```sequence tangents
-SineTangent from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[0.5, 1.5]$, tracez le graphe des fonctions suivantes :
@@ -501,7 +501,7 @@ SineTangent from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-ExpTangent from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-0.5, 0.5]$, tracez le graphe des fonctions suivantes :
@@ -600,7 +600,7 @@ pour {tex`h = 10^{-6}`}, mais complètement fausse pour {tex`h = 10^{-20}`}.
 :::
 
 ```sequence derivatives
-SineDifferenceQuotients from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
@@ -641,7 +641,7 @@ SineDifferenceQuotients from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-ExpDifferenceQuotients from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
@@ -682,7 +682,7 @@ ExpDifferenceQuotients from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-RoundingError from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
@@ -838,7 +838,7 @@ Quel choix du pas $h$ aurait garanti des bonnes approximations de la dérivée p
 :::
 
 ```sequence second-derivatives
-SineSecondDifference from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
@@ -872,7 +872,7 @@ SineSecondDifference from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-CosineSecondDifference from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :
@@ -906,7 +906,7 @@ CosineSecondDifference from Matplotlib
     plt.ylabel("y")
     plt.legend()
 
-ExpSecondDifference from Matplotlib
+Matplotlib
   skill numerical/finite-differences/difference-quotient
   prompt
     Sur l'intervalle $[-1, 1]$, tracez les courbes suivantes :

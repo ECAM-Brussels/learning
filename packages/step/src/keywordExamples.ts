@@ -14,7 +14,7 @@ Calculator
   prompt $\\sqrt{67}$
   answer Math.sqrt(67)
 
-CubeDerivative from DiffAtPoint
+DiffAtPoint
   expr $x^3$
   a 2
   prop check

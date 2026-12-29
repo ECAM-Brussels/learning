@@ -405,9 +405,9 @@ Un bloc `step example`, comme ceux de cette page, montre son code sans poser l'e
 
 Une séquence s'écrit dans un bloc `sequence`, son `id` après le mot `sequence`.
 Chacun de ses exercices commence une ligne par l'exercice qu'il est,
-ses attributs en retrait en dessous, comme ceux d'un bloc `exercise` ;
-un nom le précède quand il en dit plus que ses attributs, `LargePlusSmall from Calculator`,
-et un exercice que la page importe, sans attributs, tient en son nom, `Square` :
+ses attributs en retrait en dessous, comme ceux d'un bloc `exercise`, sans nom :
+la séquence les enregistre par position.
+Un exercice que la page importe, sans attributs, tient en son nom, `Square` :
 
 ````mdx
 import { Calculator } from '@learning/exercises/numerical/Calculator'
@@ -423,7 +423,7 @@ Calculator
     import math
     math.sqrt(67)
 
-LargePlusSmall from Calculator
+Calculator
   prompt $10^{15} + 0.01$
   answer 10 ** 15 + 0.01
   rounded

@@ -84,7 +84,7 @@ dont les composantes sont les sommes de chaque composante de `x` avec le scalair
 Pour les questions suivantes, veuillez ne pas utiliser `print` pour afficher les résultats.
 
 ```sequence partition
-Midpoints from PythonCode
+PythonCode
   skill numerical/integration/partition
   prompt
     Donnez le **vecteur des points milieux** d'une partition de l'intervalle $[-2, 2]$ en $50$ intervalles.
@@ -105,7 +105,7 @@ Midpoints from PythonCode
     x = np.linspace(-2, 2, 51)
     (x[:-1] + x[1:]) / 2
 
-RightEnds from PythonCode
+PythonCode
   skill numerical/integration/partition
   prompt
     Donnez les **bornes droites** d'une partition de l'intervalle $[-3, 1]$ en $70$ intervalles.
@@ -127,7 +127,7 @@ RightEnds from PythonCode
     x = np.linspace(-3, 1, 71)
     x[1:]
 
-PartitionStep from PythonCode
+PythonCode
   skill numerical/integration/partition
   prompt
     Donnez le **pas** d'une partition de l'intervalle $[-\pi, \pi]$ en $40$ intervalles.
@@ -276,7 +276,7 @@ np.sum(f(x_m) * dx) / (b - a)
 ```
 
 ```sequence average-example
-RootMeanMidpoints from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez la valeur moyenne de la fonction $f(x) = \sqrt{x}$ sur l'intervalle $[0, 3]$ en utilisant les **points milieux** d'une partition de $200$ intervalles.
   f $\sqrt{x}$
@@ -296,7 +296,7 @@ RootMeanMidpoints from NumericalIntegral
     aire = np.sum(f((x[:-1] + x[1:]) / 2) * dx)
     aire / (3 - (0))
 
-SineSquareMeanMidpoints from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez la valeur moyenne de la fonction $f(x) = \sin(x^2)$ sur l'intervalle $[0, 2 \pi]$ en utilisant les **points milieux** d'une partition de $150$ intervalles.
   f $\sin(x^2)$
@@ -398,7 +398,7 @@ np.sum(v(t_m) * dt)
 ```
 
 ```sequence kinematics-example
-PolynomialRightEnds from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez le déplacement net d'un objet dont la vitesse est donnée par $v(t) = 3t^2 + 2t + 1$ sur l'intervalle $[0, 5]$ en utilisant les **bornes droites** (et non pas les points milieux) d'une partition de $100$ intervalles.
   f $3x^2 + 2x + 1$
@@ -417,7 +417,7 @@ PolynomialRightEnds from NumericalIntegral
     aire = np.sum(f(x[1:]) * dx)
     aire
 
-SineRightEnds from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez le déplacement net d'un objet dont la vitesse est donnée par $v(t) = \sin t$ sur l'intervalle $[0, \pi]$ en utilisant les **bornes droites** (et non pas les points milieux) d'une partition de $200$ intervalles.
   f $\sin(x)$
@@ -630,7 +630,7 @@ en employant $100$ sous-intervalles.
 :::
 
 ```sequence trapezoid
-SineTrapezoids from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez l'aire sous la courbe de la fonction $f(x) = \sin x$ sur l'intervalle $[0, \pi]$ en utilisant la **règle des trapèzes** avec une partition de $50$ intervalles.
   f $\sin(x)$
@@ -649,7 +649,7 @@ SineTrapezoids from NumericalIntegral
     aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
     aire
 
-GaussianTrapezoids from NumericalIntegral
+NumericalIntegral
   prompt
     Approximez l'intégrale $\displaystyle \int_{-1}^1 e^{-x^2} \, \mathrm d x$ avec la méthode des trapèzes en utilisant 100 intervalles.
   f $\exp(-x^2)$
@@ -668,7 +668,7 @@ GaussianTrapezoids from NumericalIntegral
     aire = np.sum((f(x[:-1]) + f(x[1:])) / 2 * dx)
     aire
 
-InverseMeanTrapezoids from NumericalIntegral
+NumericalIntegral
   prompt
     Approximez la valeur moyenne de $\frac 1 x$ sur $[2, 5]$ en utilisant la méthode des trapèzes sur $150$ intervalles.
   f $\frac{1}{x}$
@@ -791,7 +791,7 @@ Employez $n = 100$ sous-intervalles.
 :::
 
 ```sequence simpson
-GaussianSimpson from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez l'aire sous la courbe de la fonction $f(x) = e^{-x^2}$ sur l'intervalle $[-2, 2]$ en utilisant la **méthode de Simpson** avec une partition de $200$ intervalles.
   f $\exp(-x^2)$
@@ -810,7 +810,7 @@ GaussianSimpson from NumericalIntegral
     aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
     aire
 
-VelocitySimpson from NumericalIntegral
+NumericalIntegral
   prompt
     Estimez le déplacement net d'un mobile dont la vitesse est donnée par $v(t) = e^{-t^2} \cos(t^3)$ sur l'intervalle $[0, 3]$ en utilisant la **méthode de Simpson** avec $180$ intervalles.
   f $\exp(-x^2) \cos(x^3)$
@@ -829,7 +829,7 @@ VelocitySimpson from NumericalIntegral
     aire = np.sum((f(x[:-1]) + 4 * f((x[:-1] + x[1:]) / 2) + f(x[1:])) / 6 * dx)
     aire
 
-SineSquareMeanSimpson from NumericalIntegral
+NumericalIntegral
   prompt
     Approximez la valeur moyenne de $f(x) = \sin(x^2)$ sur $[0, 4]$ en utilisant la **méthode de Simpson** sur $240$ intervalles.
   f $\sin(x^2)$
