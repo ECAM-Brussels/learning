@@ -24,6 +24,13 @@ describe('completions', () => {
     expect(factor?.range).toEqual({ start: 7, end: 11 })
   })
 
+  test('import nothing for the components every page has, such as a sequence', () => {
+    const [source, offset] = at('<Seq|')
+    const sequence = complete(source, offset)?.find((item) => item.label === 'Sequence')
+    expect(sequence?.snippet).toStartWith('<Sequence id="')
+    expect(sequence?.import).toBeUndefined()
+  })
+
   test('offer the directives after `:::`, closed with as many colons', () => {
     const [source, offset] = at('::::def|')
     const definition = complete(source, offset)?.find((item) => item.label === '::::definition')

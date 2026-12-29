@@ -1,7 +1,7 @@
 import { skills, type SkillId } from '@learning/skills'
 import { directives } from './directives.ts'
 import { findCodeSpans, findFencedBlocks } from './fence.ts'
-import { snippets, type Snippet } from './snippets.ts'
+import { providedNames, snippets, type Snippet } from './snippets.ts'
 
 /**
  * What an editor knows of a page's MDX beyond its grammar, as plain functions of its source:
@@ -112,7 +112,9 @@ export function complete(source: string, offset: number): Completion[] | undefin
         snippet: entry.snippet,
         range,
         filter: `<${name}`,
-        import: { module: entry.module, export: entry.export },
+        import: (providedNames as readonly string[]).includes(entry.export)
+          ? undefined
+          : { module: entry.module, export: entry.export },
       }))
   }
   return undefined

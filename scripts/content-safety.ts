@@ -11,6 +11,7 @@ import globals from 'globals'
 import { lstatSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import tseslint from 'typescript-eslint'
+import { providedNames } from '../packages/mdx/snippets'
 import { compileStep, findLang, locate, StepError } from '../packages/step/index'
 import { readPageSteps } from '../packages/step/src/page'
 
@@ -135,8 +136,10 @@ const allowedGlobals = [
   // Types, for the most part.
   ...Object.keys(globals.browser).filter((name) => /^(HTML|SVG)\w*Element$|Event$/.test(name)),
   'JXG',
-  // Given to every MDX page (`MDXProvidedComponents` in apps/ecam/mdx.d.ts).
+  // Given to every MDX page (`MDXProvidedComponents` in apps/ecam/mdx.d.ts):
+  // what the pipeline writes, then those of every course.
   ...['Code', 'Deck', 'Highlight', 'Formula', 'Steps'],
+  ...providedNames,
 ]
 
 const createLinter = (file: string) =>
