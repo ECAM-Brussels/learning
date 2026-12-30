@@ -1,5 +1,6 @@
 import type { Context } from './context'
 import type { FieldCompiler, FieldLine } from './fields'
+import { isComparison } from './operators'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
 import { checkProse, joinLines } from './text'
@@ -101,9 +102,10 @@ export function createInputsCompiler(
       const own = checks.filter((check) => check.input === f.name)
       field(f, () => false, { checked: own.length > 0, choice })
       for (const check of own) {
-        const async = c.isAsync(check.line.rest, true)
+        const async = c.isAsync(check.line.rest, true) || isComparison(check.line.rest)
         c.out.emit(async ? '\n.requireAsync(async ' : '\n.require(', check.line.start)
-        c.out.emit(`(${f.name}) => {\nconst scope = { ${f.name} }\nreturn (`)
+        // Written for the line, where TypeScript's mistakes about the whole check show.
+        c.out.emit(`(${f.name}) => {\nconst scope = { ${f.name} }\nreturn (`, check.line.start)
         expression(check.line.rest, check.line.restStart, true)
         c.out.emit(')\n}, ')
         c.out.emit(JSON.stringify(check.message.text), check.message.start)

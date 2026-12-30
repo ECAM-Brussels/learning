@@ -226,6 +226,24 @@ export function writeOperators(code: string) {
   }
 }
 
+/**
+ * Whether a test is a comparison alone, `attempt != 0`, which gives a promise when it asks SymAPI:
+ * no operand of its own awaits it, so what takes only a boolean must wait for the whole.
+ */
+export function isComparison(code: string) {
+  const file = ts.createSourceFile('x.tsx', `(${writeValues(code).code}\n)`, ts.ScriptTarget.Latest)
+  const statement = file.statements[0]
+  if (!statement || !ts.isExpressionStatement(statement)) return false
+  const node = unwrap(statement.expression)
+  return (
+    ts.isCallExpression(node) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    ts.isIdentifier(node.expression.expression) &&
+    node.expression.expression.text === '$operators' &&
+    comparisons.has(node.expression.name.text)
+  )
+}
+
 /** Code of a step as TypeScript: its formulas values (`writeFormulas`), its operators theirs (`writeOperators`). */
 export function writeValues(code: string) {
   const formulas = writeFormulas(code)

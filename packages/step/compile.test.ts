@@ -143,6 +143,8 @@ describe('compileStep', () => {
       .createMappings(source)
       .find((m) => m.generatedOffsets[0] === inserted && m.data.verification)
     expect(source.slice(mapping!.sourceOffsets[0]).startsWith('y.isEqual')).toBe(true)
+    // Past its start, the name is only itself: after `y.`, the editor offers what `y` has, not the scope's names.
+    expect(mapping!.lengths).toEqual([0])
   })
 
   test('reports a clause it does not know where it is', () => {
