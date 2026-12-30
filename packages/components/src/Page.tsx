@@ -66,6 +66,11 @@ export const Page: ParentComponent<{
    * such as a skill's (`apps/ecam/src/routes/skills/_layout.tsx`). A home page's `LandingPage` has its own.
    */
   hero?: JSX.Element
+  /**
+   * Links to the other pages of the layout, such as the parts of the documentation,
+   * above the table of contents, on a screen wide enough for it: the layout links them below its pages too.
+   */
+  nav?: JSX.Element
 }> = (props) => {
   const location = useLocation()
   const isHome = () =>
@@ -226,6 +231,7 @@ export const Page: ParentComponent<{
                 <Show when={props.status}>
                   {(status) => <div class="mb-4 pl-2">{status()}</div>}
                 </Show>
+                <Show when={props.nav}>{(nav) => <div class="mb-6">{nav()}</div>}</Show>
                 <h1 class="my-2 pl-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                   {label().contents}
                 </h1>
