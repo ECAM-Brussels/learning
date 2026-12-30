@@ -232,7 +232,7 @@ These rules hold whatever the task:
   wrap it in `Show` only when its value itself can be missing (`null`, `undefined`, `false`), never to wait for it.
 - A step reads as what it asks and how it guides, for a human:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
-  belongs to `expr` in `@learning/core`, tested there, not as a helper in the step's file,
+  belongs to `expr` in `@learning/core` (`packages/core/src/expr/AGENTS.md`), tested there, not as a helper in the step's file,
   and a feedback is written as its branches with `feedback({ … })` from `@learning/core`,
   each path ending with where the student goes next (`again`, `moveOn`, `mistake`),
   each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
