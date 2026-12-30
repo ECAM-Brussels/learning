@@ -1,16 +1,8 @@
-import {
-  awaitOperands,
-  awaits,
-  type Definition,
-  listProperties,
-  readDefinition,
-  splitConditions,
-  writeFormulas,
-  writeStringsAsWritten,
-} from './code'
+import { type Definition, readDefinition, splitConditions, writeStringsAsWritten } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
+import { listProperties, writeTyped } from './quantities'
 import { readScope, readWrittenScope } from './scope'
 import { proseToJsx } from './text'
 /** The statements of a chain: what the coach does, the branches it chooses between, and the commands that close it. */
@@ -202,6 +194,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     noteValue,
     declare,
     raw,
+    reportUnits,
     expression,
     scopeFunction,
     sharedValues,
@@ -212,11 +205,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
   const emitWritten = (text: string, start: number) => {
-    const formulas = writeFormulas(text, true)
-    const written = writeStringsAsWritten(formulas.code)
+    const typed = writeTyped(text)
+    reportUnits(typed.mistakes, (at) => start + at)
+    const written = writeStringsAsWritten(typed.code)
     c.out.emitMapped(written.code, (offset) => {
       const input = written.toInput(offset)
-      const at = input === undefined ? undefined : formulas.toInput(input)
+      const at = input === undefined ? undefined : typed.toInput(input)
       return at === undefined ? undefined : start + at
     })
   }
@@ -629,7 +623,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       return { ...rewriteHistory(text, names, fail, start), start }
     })
     c.out.emit(
-      several || read.some(({ code }) => awaits(awaitOperands(code).code))
+      several || read.some(({ code }) => c.isAsync(code, true))
         ? 'async (scope) => ('
         : '(scope) => (',
     )

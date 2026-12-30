@@ -323,6 +323,7 @@
     "packages/step": {
       "name": "@learning/step",
       "dependencies": {
+        "@cortex-js/compute-engine": "catalog:",
         "@learning/mdx": "workspace:*",
         "@learning/playground": "workspace:*",
         "@solidjs/compiler": "catalog:",

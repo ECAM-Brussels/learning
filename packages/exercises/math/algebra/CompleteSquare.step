@@ -31,7 +31,7 @@ step CompleteSquare
     attempt: expr
   expanded = expr.expand()
   canonical = findCanonicalForm(expr, variable)
-  monic = canonical.a.isEqual(1)
+  monic = canonical.a == 1
   expected = writeSquareForm(canonical.a, canonical.h, canonical.k, variable)
   // What frequent mistakes write instead.
   wrongForms = writeWrongForms(canonical, variable)
@@ -40,21 +40,21 @@ step CompleteSquare
     Complète le carré : écris $#expanded$ avec un seul $#variable$, sous la forme $a(#variable - h)^2 + k$.
     attempt $#expanded =$ [attempt]
 
-  grade attempt.count(variable) === 1 && attempt.isEqual(expr)
+  grade attempt.count(variable) === 1 && attempt == expr
 
   feedback
     answer { attempt: expected }
     exampleData { expr: $x^2 + 6x + 1$ }
 
     xTerms = writeXTerms(canonical.a, canonical.b, variable)
-    monicTerms = writeXTerms(parse('1'), canonical.b.divide(canonical.a).simplify(), variable)
+    monicTerms = writeXTerms(parse('1'), (canonical.b / canonical.a).simplify(), variable)
 
-    if [not-completed] attempt.isEqual(expr) && attempt.count(variable) !== 1
+    if [not-completed] attempt == expr && attempt.count(variable) !== 1
       example { attempt: $x(x + 6) + 1$ }
       say Ta réponse est bien égale à $#expanded$, mais $#variable$ y apparaît plusieurs fois : il ne doit apparaître qu'une fois, dans le carré.
       again
 
-    else if [inner-sign] attempt.isEqual(wrongForms.innerSign)
+    else if [inner-sign] attempt == wrongForms.innerSign
       example { attempt: $(x - 3)^2 - 8$ }
       if previous is inner-sign
         use buildTheSquare
@@ -64,7 +64,7 @@ step CompleteSquare
         description Je me suis trompé·e de signe dans la parenthèse
         tip Comme $(#variable - h)^2 = #variable^2 - 2h#variable + h^2$, le nombre dans la parenthèse est l'opposé de la moitié du coefficient de $#variable$.
 
-    else if [not-halved] attempt.isEqual(wrongForms.notHalved)
+    else if [not-halved] attempt == wrongForms.notHalved
       example { attempt: $(x + 6)^2 - 35$ }
       if previous is not-halved
         use buildTheSquare
@@ -74,7 +74,7 @@ step CompleteSquare
         description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
         tip Le terme en $#variable$ de $(#variable - h)^2$ est $-2h#variable$ : $h$ est la moitié du coefficient de $#variable$, au signe près.
 
-    else if [constant-kept] attempt.isEqual(wrongForms.constantKept)
+    else if [constant-kept] attempt == wrongForms.constantKept
       example { attempt: $(x + 3)^2 + 1$ }
       if previous is constant-kept
         use buildTheSquare
@@ -84,7 +84,7 @@ step CompleteSquare
         description J'ai gardé le terme constant sans retirer ce que le carré ajoute
         tip Le carré $(#variable - h)^2$ ajoute $h^2$ : retire-le pour garder l'égalité.
 
-    else if [leading-ignored] attempt.isEqual(wrongForms.leadingIgnored)
+    else if [leading-ignored] attempt == wrongForms.leadingIgnored
       possible if !monic
       example { expr: $2x^2 + 4x + 5$, attempt: $(x + 2)^2 + 1$ }
       if previous is leading-ignored
@@ -118,7 +118,7 @@ step CompletedSquare
   inputs
     attempt: expr
   canonical = findCanonicalForm(expr, variable)
-  half = canonical.h.negate()
+  half = -canonical.h
   figure = isWrittenPositive(half)
   expected = writeSquare(canonical.h, variable)
 
@@ -128,13 +128,13 @@ step CompletedSquare
       <IdentityFigure kind="square-to-complete" a={parse(variable)} b={half} />
     attempt $#expr + \ldots =$ [attempt]
 
-  grade attempt.count(variable) === 1 && attempt.isEqual(expected)
+  grade attempt.count(variable) === 1 && attempt == expected
 
   feedback
     answer { attempt: expected }
     exampleData { expr: $x^2 + 6x$ }
 
-    if [not-halved] attempt.isEqual(writeSquare(canonical.h.multiply(2), variable))
+    if [not-halved] attempt == writeSquare(canonical.h * 2, variable)
       example { attempt: $(x + 6)^2$ }
       if previous is not-halved
         use findP
@@ -144,7 +144,7 @@ step CompletedSquare
         description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
         tip Sur la figure, les deux rectangles se partagent le terme en $#variable$ : chacun n'en a que la moitié.
 
-    else if [inner-sign] attempt.isEqual(writeSquare(half, variable))
+    else if [inner-sign] attempt == writeSquare(half, variable)
       example { attempt: $(x - 3)^2$ }
       if previous is inner-sign
         use findP
@@ -177,10 +177,10 @@ step SquareRemainder
   inputs
     attempt: expr
   canonical = findCanonicalForm(expr, variable)
-  half = canonical.h.negate()
+  half = -canonical.h
   figure = isWrittenPositive(half)
   square = writeSquare(canonical.h, variable)
-  corner = half.multiply(half).simplify()
+  corner = (half * half).simplify()
 
   prompt
     Le carré $#square$ a les mêmes termes en $#variable^2$ et en $#variable$ que $#expr$. Que faut-il lui ajouter pour retrouver $#expr$ ?
@@ -188,13 +188,13 @@ step SquareRemainder
       <IdentityFigure kind="sum-square" a={parse(variable)} b={half} />
     attempt $#expr = #square +$ [attempt]
 
-  grade attempt.isEqual(canonical.k)
+  grade attempt == canonical.k
 
   feedback
     answer { attempt: canonical.k }
     exampleData { expr: $x^2 + 6x + 1$ }
 
-    if [constant-kept] attempt.isEqual(canonical.c)
+    if [constant-kept] attempt == canonical.c
       example { attempt: $1$ }
       if previous is constant-kept
         use expandTheSquare
@@ -204,7 +204,7 @@ step SquareRemainder
         description J'ai gardé le terme constant sans retirer ce que le carré ajoute
         tip Le carré compte déjà le coin de la figure, d'aire $#corner$ : retire-le avant d'ajouter le terme constant.
 
-    else if [corner-added] attempt.isEqual(canonical.c.add(corner))
+    else if [corner-added] attempt == canonical.c + corner
       example { attempt: $10$ }
       if previous is corner-added
         use expandTheSquare

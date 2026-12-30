@@ -37,7 +37,7 @@ step RightTriangleAngle
   radians = computeRadians(triangle)
   expected = unit === 'degrees' ? radians.toDegrees() : radians
   // The other acute angle, and the units' words and marks.
-  otherAngle = rightAngle(unit).subtract(expected)
+  otherAngle = rightAngle(unit) - expected
   unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
   unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
   otherUnit = unit === 'degrees' ? 'radians' : 'degrés'
@@ -66,9 +66,9 @@ step RightTriangleAngle
   // Exact when asked so; otherwise rounded as asked, or exact.
   grade
     if exact
-      attempt.isExact() && attempt.isEqual(expected)
+      attempt.isExact() && attempt == expected
     else if attempt.isExact()
-      attempt.isEqual(expected)
+      attempt == expected
     else
       attempt.isRoundingOf(expected, decimals)
 

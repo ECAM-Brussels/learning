@@ -34,18 +34,42 @@ celles du guidage seul s'écrivent en tête de `feedback`.
 
 Une valeur est un nombre de JavaScript, ou une expression du calcul formel.
 
-- **Les nombres** se calculent avec `+`, `-`, `*`, `/` et `Math` :
+- **Les nombres** se calculent avec les opérateurs et `Math` :
   `Math.abs(b - a)`, `Math.sqrt(a * a + b * b)`, `Math.PI`.
   Le calcul est approché, comme sur une calculatrice.
 - **Les expressions**, les données `expr` ou `exact` et les formules `$…$`,
-  se calculent par leurs méthodes :
-  `a.add(b)`, `f.diff()`, `f.subs({ x: a })`, `a.multiply(a).sqrt()`.
+  se calculent avec les mêmes opérateurs, et par leurs méthodes :
+  `a + b`, `(b - a).abs()`, `f.diff()`, `f.subs({ x: a })`, `(a ** 2 + b ** 2).sqrt()`.
   Le calcul est exact : {tex`\sqrt{8}`} reste {tex`\sqrt{8}`}, que le calcul formel sait égal à {tex`2\sqrt{2}`}.
 
-:::warning
-`+`, `-`, `*` et `/` ne calculent qu'avec des nombres :
-entre deux expressions, l'éditeur les souligne.
-Écrivez `a.add(b)` et `a.multiply(b)`.
+### Les opérateurs
+
+| Écrit              | Calcule                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `a + b`, `a - b`   | la somme, la différence, de nombres, d'expressions, de vecteurs, de grandeurs              |
+| `a * b`, `a / b`   | le produit, le quotient ; `2 * u` et `u / 2` pour un vecteur `u`                           |
+| `a ** 2`, `-a`     | la puissance, l'opposé ; `-a ** 2` est l'opposé du carré                                   |
+| `u @ v`            | le produit scalaire de deux vecteurs, comme en Python                                      |
+| `a == b`, `a != b` | vrai si les deux sont égaux, sous n'importe quelle forme, ou s'ils ne le sont pas          |
+| `a < b`, `a <= b`  | vrai si l'un est plus petit, de nombres, d'expressions ou de grandeurs ; de même `>`, `>=` |
+| `a % b`            | le reste de la division, du signe de `b` comme en Python : `-7 % 3` est `2`                |
+
+Une grandeur s'écrit avec son unité, `3 km == 3 000 m` ([En physique](/doc/steps/physics)).
+Un nombre et une expression se mélangent, `2 * a + 1` : le résultat est une expression.
+
+L'ordre de deux expressions peut dépendre d'une variable, comme `x < 2` :
+ni `x < 2` ni son contraire, `!(x < 2)`, ne sont alors vrais.
+Pour une valeur entre deux autres, écrivez `0 < a && a < 1`.
+
+:::warning[Trois écritures à ne pas confondre]
+`=` nomme une valeur, `==` compare ce que valent deux expressions,
+et `===` compare un choix, un texte ou un nombre, `attempt === 'parts'`.
+Entre deux expressions, `===` est toujours faux.
+:::
+
+:::remark
+Ces opérateurs calculent dans le code d'un exercice : ses valeurs, ses conditions, `#(a + b)` dans ses textes.
+Dans le TypeScript d'une page ou sous `helpers`, écrivez les méthodes, `a.add(b)` et `a.isEqual(b)`.
 :::
 
 [Le calcul formel](/doc/steps/expressions) présente ce que savent faire les expressions.
@@ -55,15 +79,15 @@ entre deux expressions, l'éditeur les souligne.
 `grade` est une condition, vraie quand la réponse est juste.
 Elle lit la réponse, les données et les valeurs :
 
-| Condition                                        | Juste quand la réponse…                               |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `attempt.isEqual(expected)`                      | est égale, sous n'importe quelle forme                |
-| `attempt.isEqual(expected, 0.01)`                | est à moins de {tex`0{,}01`} près                     |
-| `attempt.isRoundingOf(expected, 2)`              | est arrondie à deux décimales                         |
-| `attempt.isExact() && attempt.isEqual(expected)` | est exacte, et égale                                  |
-| `attempt.isFactored() && attempt.isEqual(f)`     | est factorisée, et égale                              |
-| `attempt.isEquivalent($x = 2$)`                  | est une équation qui a les mêmes solutions            |
-| `attempt === 'parts'`                            | est ce choix ([Données et réponses](/doc/steps/data)) |
+| Condition                                  | Juste quand la réponse…                               |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `attempt == expected`                      | est égale, sous n'importe quelle forme                |
+| `attempt.isEqual(expected, 0.01)`          | est à moins de {tex`0{,}01`} près                     |
+| `attempt.isRoundingOf(expected, 2)`        | est arrondie à deux décimales                         |
+| `attempt.isExact() && attempt == expected` | est exacte, et égale                                  |
+| `attempt.isFactored() && attempt == f`     | est factorisée, et égale                              |
+| `attempt == $x = 2$`                       | est une équation qui a les mêmes solutions            |
+| `attempt === 'parts'`                      | est ce choix ([Données et réponses](/doc/steps/data)) |
 
 `&&` demande les deux, `||` l'un ou l'autre, et `!` le contraire.
 
@@ -91,7 +115,7 @@ prompt
 
 grade
   if exact
-    attempt.isEqual($\arccos(#adjacent / #hypotenuse)$)
+    attempt == $\arccos(x / y)$.subs({ x: adjacent, y: hypotenuse })
   else
     attempt.isRoundingOf(expected, 1)
 ```
@@ -162,19 +186,19 @@ choices { value: 'Dans une valeur, fa = f.subs({ x: a }), que les deux lisent', 
 answer 'value'
 ```
 
-```exercise PlusOnExpressions from MultipleChoice
+```exercise ProductOfVectors from MultipleChoice
 prompt
-  `a` et `b` sont des expressions.
-  Comment calculer leur somme ?
-choices { add: tex`\texttt{a.add(b)}`, plus: tex`\texttt{a + b}`, both: 'Les deux conviennent' }
-answer 'add'
+  `u` et `v` sont des vecteurs.
+  Comment calculer leur produit scalaire ?
+choices { dot: tex`\texttt{u @ v}`, times: tex`\texttt{u * v}`, cross: tex`\texttt{u.cross(v)}` }
+answer 'dot'
 ```
 
 ```exercise RoundedOrExact from MultipleChoice
 prompt
   Un exercice demande un angle arrondi à une décimale.
   Quelle condition le corrige ?
-choices { rounding: tex`\texttt{attempt.isRoundingOf(expected, 1)}`, equal: tex`\texttt{attempt.isEqual(expected)}`, exact: tex`\texttt{attempt.isExact()}` }
+choices { rounding: tex`\texttt{attempt.isRoundingOf(expected, 1)}`, equal: tex`\texttt{attempt == expected}`, exact: tex`\texttt{attempt.isExact()}` }
 answer 'rounding'
 ```
 

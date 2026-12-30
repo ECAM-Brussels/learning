@@ -218,6 +218,20 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
     return asQuantity.success ? asQuantity.output : quantityJson(1, v.parse(Unit, unitOrQuantity))
   }
 
+  /**
+   * Compares with another quantity once both are in one unit,
+   * `undefined` when they measure different things, or when a magnitude is not a number.
+   */
+  const compare =
+    (holds: (difference: number) => boolean) =>
+    // eslint-disable-next-line @typescript-eslint/require-await -- Async like an expression's `lt`, to be awaited the same way.
+    async (rawOther: QuantityLike): Promise<boolean | undefined> => {
+      const other = v.parse(QuantityValue, rawOther)
+      if (!compatible(other)) return undefined
+      const difference = apply('Subtract', json, other).magnitude.N()
+      return Number.isNaN(difference) ? undefined : holds(difference)
+    }
+
   return {
     /**
      * The quantity in another unit, measuring the same thing.
@@ -260,6 +274,28 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * quantity('100', 'km').divide(['2', 'h']) // 50 km/h
      */
     divide: (other: QuantityLike | MathInput) => apply('Divide', json, operand(other)),
+    /**
+     * One divided by the quantity: a frequency in Hz for a duration.
+     * Compute Engine converts no unit such as `1/m`: it throws when the inverse has no unit of its own.
+     *
+     * @example
+     * quantity('20', 'ms').inverse() // 50 Hz
+     * quantity('2', 'm/s').inverse() // 0.5 s/m
+     */
+    inverse: () => {
+      const invert = (json: QuantityJson) => evaluate('Divide', 1, json) as QuantityJson
+      const inverted = invert(json)
+      if (v.safeParse(Unit, inverted[2]).success)
+        return createQuantity({ json: inverted[1] }, inverted[2])
+      const dimension = unitDimension(json[2]).map((d) => (d === 0 ? 0 : -d))
+      const unit = siUnit(dimension as unknown as DimensionVector)
+      if (!v.safeParse(Unit, unit).success)
+        throw new Error(
+          `The inverse of a quantity in ${unitText(unitDimension(json[2]))} has no unit that can be computed with`,
+        )
+      const si = apply('UnitConvert', json, siUnit(unitDimension(json[2]) as never))
+      return createQuantity({ json: invert(si.json)[1] }, unit)
+    },
     /**
      * The quantity raised to a power, its unit too.
      *
@@ -360,6 +396,32 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       if (Number.isNaN(difference)) return undefined
       return difference <= tolerance.magnitude.N()
     },
+    /**
+     * Whether the quantity is greater than or equal to another, in any unit that measures the same thing:
+     * `undefined` when the units measure different things.
+     */
+    geq: compare((difference) => difference >= 0),
+    /**
+     * Whether the quantity is greater than another, in any unit that measures the same thing:
+     * `undefined` when the units measure different things.
+     *
+     * @example
+     * await quantity('1', 'km').gt(['900', 'm']) // true
+     */
+    gt: compare((difference) => difference > 0),
+    /**
+     * Whether the quantity is less than or equal to another, in any unit that measures the same thing:
+     * `undefined` when the units measure different things.
+     */
+    leq: compare((difference) => difference <= 0),
+    /**
+     * Whether the quantity is less than another, in any unit that measures the same thing:
+     * `undefined` when the units measure different things.
+     *
+     * @example
+     * await quantity('80', 'km/h').lt(['25', 'm/s']) // true
+     */
+    lt: compare((difference) => difference < 0),
     /**
      * Which usual mistake turns the expected quantity into this one, compared in the expected unit:
      * units that measure something else, then the mistakes of `diagnose` on expressions,

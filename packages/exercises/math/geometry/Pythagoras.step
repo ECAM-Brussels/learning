@@ -27,7 +27,7 @@ step PythagorasSquare
     <TriangleOf triangle={triangle} />
     attempt $#missingSide^2 =$ [attempt]
 
-  grade attempt.isEqual(square)
+  grade attempt == square
 
   feedback
     example { a: $3$, b: $4$, attempt: $49$ }
@@ -156,7 +156,7 @@ step Pythagoras
     <TriangleOf triangle={triangle} />
     attempt $#missingSide =$ [attempt]
 
-  grade attempt.isEqual(expected)
+  grade attempt == expected
 
   feedback
     answer { attempt: expected }
@@ -169,7 +169,7 @@ step Pythagoras
       use backToTheorem
       again
 
-    else if [lengths] attempt.isEqual(withoutSquares(triangle))
+    else if [lengths] attempt == withoutSquares(triangle)
       example { attempt: $7$ }
       use backToTheorem
       mistake
@@ -180,7 +180,7 @@ step Pythagoras
             J'ai soustrait les longueurs au lieu de leurs carrés
         tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
 
-    else if [other-operation] attempt.isEqual(withOtherOperation(triangle))
+    else if [other-operation] attempt == withOtherOperation(triangle)
       example { attempt: $\sqrt{7}$ }
       use backToTheorem
       mistake
@@ -191,14 +191,14 @@ step Pythagoras
             J'ai additionné les carrés au lieu de les soustraire
         tip #markHypotenuse
 
-    else if [square] attempt.isEqual(computeSquare(triangle))
+    else if [square] attempt == computeSquare(triangle)
       example { attempt: $25$ }
       say <SquareHint name={missingSide} />
       mistake
         description J'ai oublié la racine carrée
         tip #sizeCheck
 
-    else if [negative] attempt.isEqual(expected.negate())
+    else if [negative] attempt == -expected
       example { attempt: $-5$ }
       say <NegativeHint />
       mistake

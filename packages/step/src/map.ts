@@ -2,9 +2,10 @@ import type { CodeInformation, CodeMapping } from '@volar/language-core'
 
 /**
  * A piece of the generated code and where it comes from in the source:
- * copied from it, character by character (`exact`), or written by the compiler for what starts at `src`, a keyword.
+ * copied from it, character by character (`exact`), or written by the compiler for what starts at `src`, a keyword,
+ * or before a name (`prefix`), where only the name's start stands for it.
  */
-type Segment = { gen: number; length: number; src: number; exact: boolean }
+type Segment = { gen: number; length: number; src: number; exact: boolean; prefix?: boolean }
 
 /** What an editor reads through a name copied from the source: everything TypeScript knows of it. */
 const copied: CodeInformation = {
@@ -16,6 +17,12 @@ const copied: CodeInformation = {
 
 /** What it reads through code the compiler writes for a keyword: only the errors, reported on the keyword. */
 const written: CodeInformation = { verification: true }
+
+/**
+ * What the compiler writes before a name it copies: `scope.`, and the `$operators.` of an operator's function.
+ * TypeScript reports a mistake about the whole, `scope.length`, from there: unmapped, the editor and the type check would drop it.
+ */
+const writtenBefore = /(?:scope|\$operators)\.$/
 
 /** Generated code, built piece by piece, and where each piece comes from in the source. */
 export class Builder {
@@ -58,6 +65,15 @@ export class Builder {
       if (src !== undefined && run && src === run.src + run.length) run.length++
       else if (src === undefined) run = undefined
       else {
+        const before = writtenBefore.exec(text.slice(Math.max(0, i - 12), i))?.[0].length ?? 0
+        if (before > 0 && toSource(i - 1) === undefined)
+          this.segments.push({
+            gen: start + i - before,
+            length: before,
+            src,
+            exact: false,
+            prefix: true,
+          })
         run = { gen: start + i, length: 1, src, exact: true }
         this.segments.push(run)
       }
@@ -99,13 +115,14 @@ export class Builder {
    * and code written for a keyword maps to that keyword, for its errors only.
    */
   createMappings(source: string): CodeMapping[] {
-    return this.segments.map(({ gen, length, src, exact }) =>
+    return this.segments.map(({ gen, length, src, exact, prefix }) =>
       exact
         ? { sourceOffsets: [src], generatedOffsets: [gen], lengths: [length], data: copied }
         : {
             sourceOffsets: [src],
             generatedOffsets: [gen],
-            lengths: [Math.max(1, /^\S*/.exec(source.slice(src))![0].length)],
+            // A prefix takes none of the name, which the editor would otherwise read as the scope.
+            lengths: [prefix ? 0 : Math.max(1, /^\S*/.exec(source.slice(src))![0].length)],
             generatedLengths: [length],
             data: written,
           },

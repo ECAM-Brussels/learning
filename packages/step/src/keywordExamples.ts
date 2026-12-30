@@ -40,7 +40,7 @@ DiffAtPoint
     Calcule la longueur $AB$.
     attempt $AB =$ [attempt]
 
-  grade attempt.isEqual(expected)
+  grade attempt == expected
 
   feedback
     answer { attempt: expected }
@@ -48,7 +48,7 @@ DiffAtPoint
     exampleData { a: 1, b: 4 }
     question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
-    if [reversed] attempt.isEqual(a - b)
+    if [reversed] attempt == a - b
       example { attempt: $-3$ }
       say Une longueur peut-elle être négative ?
       mistake
@@ -89,7 +89,7 @@ DiffAtPoint
 
   grade
     if exact
-      attempt.isExact() && attempt.isEqual(expected)
+      attempt.isExact() && attempt == expected
     else
       attempt.isRoundingOf(expected, decimals)
 
@@ -152,7 +152,7 @@ step Antiderivative
     Trouve une primitive de $#f$.
     attempt $F(#variable) =$ [attempt]
 
-  grade attempt.derivative(variable).isEqual(f)
+  grade attempt.derivative(variable) == f
 
   feedback
     terms = f.terms()
@@ -163,7 +163,7 @@ step Antiderivative
       use checkByDifferentiating
       move on
 
-    else if [derivative-instead] attempt.isEqual(f.derivative(variable))
+    else if [derivative-instead] attempt == f.derivative(variable)
       example { f: $x^2$, attempt: $2x$ }
       say Dérive ta réponse : retrouves-tu $#f$ ?
       mistake

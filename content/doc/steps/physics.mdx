@@ -15,15 +15,15 @@ et sait dire pourquoi une réponse est fausse sans donner la bonne.
 
 Une réponse `quantity` a deux cases, la valeur et l'unité ;
 l'étudiant·e tape l'unité comme elle s'écrit, `km/h` ou `m/s^2`.
-`quantity('30', 'km')` écrit une grandeur dans l'exercice :
+Dans le code de l'exercice, une grandeur s'écrit comme sur papier, `30 km` ou `9.81 m/s^2` :
 
 ````mdx playground
-import { describeNumericIssue, quantity } from '@learning/core'
+import { describeNumericIssue } from '@learning/core'
 
 ```step TrainDistance
 inputs
   attempt: quantity
-expected = quantity('30', 'km')
+expected = 90 km/h * 20 min
 issue = attempt.diagnose(expected)
 
 prompt
@@ -34,11 +34,11 @@ grade attempt.isEqual(expected, { tolerance: '1%' })
 
 feedback
   if [speed] issue?.code === 'dimension'
-    example { attempt: $30\,\mathrm{km/h}$ }
+    example { attempt: 30 km/h }
     say C'est une vitesse : une distance se mesure en mètres ou en kilomètres.
     again
   else if [power-of-ten] issue?.code === 'power-of-ten'
-    example { attempt: $3\,\mathrm{km}$ }
+    example { attempt: 3 km }
     say #describeNumericIssue(issue)
     again
   else
@@ -48,7 +48,7 @@ feedback
 ````
 
 :::warning[Importer ce qu'on emploie]
-`quantity`, `describeNumericIssue` et les autres fonctions de la plateforme s'importent en tête de la page ou du fichier,
+`describeNumericIssue` et les autres fonctions de la plateforme s'importent en tête de la page ou du fichier,
 de `@learning/core`.
 Sans import, l'exercice les cherche parmi ses propres noms, et ne s'affiche pas.
 :::
@@ -60,6 +60,31 @@ Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
 `isEqual` accepte toute unité de la même nature, à la tolérance près :
 $30\,000$ m est juste.
 Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
+Le calcul de `expected` n'a donc pas besoin de conversion :
+`convert('km')` sert à montrer une grandeur en kilomètres,
+ou à y lire une tolérance sans unité, comme `{ tolerance: 0.5 }`.
+
+Les grandeurs se calculent et se comparent avec les [opérateurs](/doc/steps/values), unités comprises :
+`d / t` est une vitesse, `1 / T` une fréquence en hertz,
+et `d > 900 m` est vrai pour 1 km.
+Entre deux grandeurs de natures différentes, `<` n'est ni vrai ni faux : la condition n'est pas remplie.
+
+### Écrire une grandeur
+
+| Écrit                         | Se lit                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `3 000 m`, `1.5 km`           | un nombre, ses chiffres groupés par trois si on veut, et un point décimal |
+| `9.81 m/s^2`, `4185 J/(kg*K)` | une unité composée, sans espace, avec un seul `/`                         |
+| `90 km / h`                   | 90 km divisés par la valeur `h` : les espaces font la différence          |
+| `d * 1 km`                    | la grandeur dont le nombre est la valeur `d`                              |
+
+`3 km == 3 000 m` est vrai.
+Une unité inconnue, comme `3 kms`, est une erreur que l'éditeur souligne.
+Dans un exemple, `example { attempt: 30 km/h }` donne la réponse comme l'étudiant·e la tape.
+
+:::remark
+Dans le TypeScript d'une page ou sous `helpers`, écrivez `quantity('30', 'km')`, importé de `@learning/core`.
+:::
 
 ### Diagnostiquer un nombre faux
 
@@ -79,7 +104,7 @@ Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
 
 `describeNumericIssue(issue)` en fait une phrase pour l'étudiant·e,
 qui nomme l'erreur sans donner la réponse.
-`attempt.diagnose(expected, { suspects: { 'no-square': quantity('9.8', 'm/s') } })`
+`attempt.diagnose(expected, { suspects: { 'no-square': 9.8 m/s } })`
 reconnaît en plus la réponse que donne un raisonnement faux propre à l'exercice,
 ici un carré oublié.
 
@@ -107,7 +132,7 @@ prompt
   Un objet tombe d'une hauteur $h$, sans vitesse initiale.
   Exprime sa vitesse à l'arrivée en fonction de $g$ et de $h$.
   attempt $v =$ [attempt]
-grade attempt.isEqual($\sqrt{2gh}$)
+grade attempt == $\sqrt{2gh}$
 
 feedback
   if [meaningless] found.issues.length > 0
@@ -142,9 +167,9 @@ deux membres d'une équation de natures différentes (`sides`),
 une grandeur absente de l'énoncé (`unknown-symbol`).
 
 :::warning[Les unités que le calcul ne lit pas]
-Le newton dans une unité composée, comme `N/m`, une puissance négative seule, comme `s^-1`,
+Le newton dans une unité composée, comme `N/m`, l'inverse d'une unité, comme `1/s` ou `s^-1`,
 et le préfixe micro ne sont pas reconnus :
-écrivez `kg/s^2` et `1/s`, et une longueur de quelques micromètres en mètres.
+écrivez `kg/s^2`, et une longueur de quelques micromètres en mètres.
 :::
 
 ## Les constantes
@@ -157,7 +182,7 @@ L'éditeur propose celles que la plateforme connaît.
 
 ```exercise SameDistance from MultipleChoice
 prompt
-  La correction est `attempt.isEqual(quantity('30', 'km'), { tolerance: '1%' })`.
+  La correction est `attempt.isEqual(30 km, { tolerance: '1%' })`.
   Quelles réponses sont justes ?
 choices { km: '30 km', m: '30 000 m', near: '30,2 km', speed: '30 km/h' }
 answer ['km', 'm', 'near']

@@ -1,6 +1,7 @@
 export { expr } from './expr'
 export { Expression } from './expression'
 export { matrix, type Matrix } from './matrix'
+export { operators } from './operators'
 export {
   quantity,
   type Dimension,

@@ -47,6 +47,19 @@ describe('an inputs block', () => {
     expect(code).toContain('!(await Promise.resolve(scope.attempt.isEqual(0)))')
   })
 
+  test('awaits a comparison alone, whose promise would let every answer through', () => {
+    for (const [written, name] of [
+      ['attempt != 0', 'differs'],
+      ['(attempt == 0)', 'equals'],
+    ]) {
+      const code = compile(
+        step(['attempt: polynomial', `require ${written}`, "  0 n'est un facteur d'aucun terme."]),
+      )
+      expect(code).toContain('.requireAsync(async (attempt) => {')
+      expect(code).toContain(`$operators.${name}(scope.attempt, 0)`)
+    }
+  })
+
   test('lets an input marked ? be left empty, and starts one with a value of the data', () => {
     const code = compile(step(['attempt: expr', 'code?: string = initialCode']))
     expect(code).toContain("code: $field('string', { optional: true })")

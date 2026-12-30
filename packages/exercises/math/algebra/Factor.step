@@ -46,7 +46,7 @@ step Factor
   inputs
     attempt: polynomial
   options { video: 'https://youtube.com/embed/32u4Pr0-XDk' }
-  equal = attempt.isEqual(expr)
+  equal = attempt == expr
   factored = attempt.isFactored()
 
   prompt

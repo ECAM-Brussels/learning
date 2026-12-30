@@ -40,7 +40,7 @@ step VectorNorm
   // The arrow starts at the origin when the vector is given by its components.
   start = A ?? origin
   end = B ?? components ?? start
-  expected = end.subtract(start).norm()
+  expected = (end - start).norm()
   vectorName = A ? '\\overrightarrow{AB}' : '\\vec v'
   givenByPoints = components === undefined
 
@@ -63,7 +63,7 @@ step VectorNorm
       />
     attempt $\|#vectorName\| =$ [attempt]
 
-  grade attempt.isEqual(expected)
+  grade attempt == expected
 
   feedback
     answer { attempt: expected }

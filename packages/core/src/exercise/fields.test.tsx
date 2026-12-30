@@ -11,6 +11,7 @@ import type { Expression } from '../expr'
 await import('./test.mocks')
 const { choice, data, field, findChoiceLabels, unsaved, variableOf } = await import('./fields')
 const { createStep } = await import('./createStep')
+const { grade } = await import('./grade')
 const { listDataNames } = await import('./stepProps')
 
 const parse = (schema: v.GenericSchema, value: unknown) => v.safeParse(schema, value)
@@ -183,4 +184,29 @@ test('a step takes data and inputs made by data and field', () => {
   })
   const element: () => JSX.Element = () => <Square n={3} />
   expect(element).toBeFunction()
+})
+
+test('a chemical formula or reaction by default is written as text, checked as it is written', () => {
+  const Rust = data({
+    product: field('formula', { default: 'Fe2O3' }),
+    unbalanced: field('reaction', { default: 'Fe + O2 -> Fe2O3' }),
+  })
+  const read = v.parse(Rust, {})
+  expect(read.product.isEqual('Fe2O3')).toBe(true)
+  expect(read.unbalanced.balance().toString()).toBe('4Fe + 3O2 -> 2Fe2O3')
+  // @ts-expect-error -- no element is written Xy.
+  field('formula', { default: 'Xy2' })
+  // @ts-expect-error -- a reaction has an arrow.
+  field('reaction', { default: 'Fe + O2' })
+})
+
+test('an answer that the CAS cannot tell right is wrong, alone, in a list or by input', async () => {
+  const schema = { data: {}, inputs: { attempt: 'string' } } as const
+  const undecided = () => Promise.resolve<boolean | undefined>(undefined)
+  const Alone = createStep({ schema, prompt: () => null, grade: undecided })
+  const Listed = createStep({ schema, prompt: () => null, grade: () => [true, undecided()] })
+  const Marked = createStep({ schema, prompt: () => null, grade: () => ({ attempt: undecided() }) })
+  expect(await grade(Alone, {}, { attempt: 'a' })).toBe(false)
+  expect(await grade(Listed, {}, { attempt: 'a' })).toBe(false)
+  expect(await grade(Marked, {}, { attempt: 'a' })).toBe(false)
 })

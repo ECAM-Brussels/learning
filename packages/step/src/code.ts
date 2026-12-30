@@ -127,8 +127,19 @@ const testOperators = new Set([
   ts.SyntaxKind.GreaterThanEqualsToken,
 ])
 
+/** The operators that compare, by their names in `operators` of `@learning/core`. */
+const comparisons = new Set(['equals', 'differs', 'less', 'atMost', 'greater', 'atLeast'])
+
+/** Whether a call compiled from an operator compares: `$operators.equals(a, b)`. */
+export const isComparisonCall = (node: ts.Node): node is ts.CallExpression =>
+  ts.isCallExpression(node) &&
+  ts.isPropertyAccessExpression(node.expression) &&
+  ts.isIdentifier(node.expression.expression) &&
+  node.expression.expression.text === '$operators' &&
+  comparisons.has(node.expression.name.text)
+
 /**
- * A test with `await` before each call it decides on, as the operand of `!`, `&&`, `===`, `?:`…,
+ * A test with `await` before each call it decides on, as the operand of `!`, `&&`, `===`, `<`, `?:`…,
  * so that a teacher writes `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`: a check may ask SymAPI.
  * Awaiting a value already there changes nothing; a pending value used otherwise, TypeScript reports.
  */
@@ -154,6 +165,9 @@ export function awaitOperands(code: string) {
       wrap(node.right)
     }
     if (ts.isConditionalExpression(node)) wrap(node.condition)
+    // What the compiler wrote, a formula or an operation, is a value already there.
+    if (isComparisonCall(node))
+      for (const operand of node.arguments) if (!/^\(*\$/.test(operand.getText(file))) wrap(operand)
     ts.forEachChild(node, visit)
   }
   visit(file)
@@ -219,23 +233,8 @@ export function findDeclarations(code: string) {
 
 export type Property = { name: string; text: string; start: number }
 
-/**
- * The properties of an object literal, `{ names: 'AC', attempt: $5$ }`, each as `code` writes it, at its offset there,
- * or `undefined`. Its formulas are read as values (`writeFormulas`), and kept as written.
- */
-export function listProperties(code: string): Property[] | undefined {
-  const formulas = writeFormulas(code, true)
-  const properties = listWrittenProperties(formulas.code)
-  if (formulas.code === code || !properties) return properties
-  return properties.map((property) => {
-    const start = formulas.toInput(property.start)!
-    // A formula's last character, its closing `$`, stands for the backtick that ends what it is read as.
-    const end = formulas.toInput(property.start + property.text.length - 1)! + 1
-    return { ...property, start, text: code.slice(start, end) }
-  })
-}
-
-function listWrittenProperties(code: string): Property[] | undefined {
+/** The properties of an object literal written in TypeScript, or `undefined`. */
+export function listWrittenProperties(code: string): Property[] | undefined {
   const file = ts.createSourceFile('object.ts', `(${code})`, ts.ScriptTarget.Latest, true)
   const statement = file.statements[0]
   const expression =
@@ -285,6 +284,69 @@ export function writeStringsAsWritten(code: string) {
     return offset - before
   }
   return { code: result, toInput }
+}
+
+/**
+ * Reads code outside its strings, comments and regular expressions, the values of its templates included:
+ * `visit` gets each character's offset and the last one before it that isn't a space,
+ * and gives how many characters it has read, or 0.
+ */
+export function scanCode(code: string, visit: (at: number, previous: string) => number) {
+  let i = 0
+  let previous = ''
+  const skipQuoted = (quote: string) => {
+    for (i++; i < code.length && code[i] !== quote && code[i] !== '\n'; i++)
+      if (code[i] === '\\') i++
+    i++
+  }
+  const skipTemplate = () => {
+    i++
+    while (i < code.length && code[i] !== '`') {
+      if (code[i] === '\\') i += 2
+      else if (code.startsWith('${', i)) {
+        i += 2
+        previous = ''
+        scan(true)
+      } else i++
+    }
+    i++
+  }
+  /** Reads the code to its end, or to the brace that closes a template's `${`. */
+  const scan = (nested: boolean) => {
+    let depth = 0
+    while (i < code.length) {
+      const c = code[i]!
+      if (c === "'" || c === '"') {
+        skipQuoted(c)
+        previous = c
+      } else if (c === '`') {
+        skipTemplate()
+        previous = c
+      } else if (code.startsWith('//', i))
+        i = code.includes('\n', i) ? code.indexOf('\n', i) : code.length
+      else if (code.startsWith('/*', i))
+        i = code.includes('*/', i) ? code.indexOf('*/', i) + 2 : code.length
+      else if (c === '/' && !/[\w$)\]}'"`]/.test(previous)) {
+        skipQuoted('/')
+        previous = '/'
+      } else {
+        const length = visit(i, previous)
+        if (length > 0) {
+          i += length
+          previous = code[i - 1]!
+          continue
+        }
+        if (c === '{') depth++
+        if (c === '}' && --depth < 0 && nested) {
+          i++
+          return
+        }
+        if (/\S/.test(c)) previous = c
+        i++
+      }
+    }
+  }
+  scan(false)
 }
 
 /**

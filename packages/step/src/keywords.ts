@@ -138,12 +138,12 @@ export const keywords: Keyword[] = [
     name: 'grade',
     in: ['step'],
     example: 'length',
-    summary: `\`grade\` is followed by the condition under which the answer is right. For example, \`grade attempt.isEqual(expected)\` accepts an answer equal to the expected value, however it is written.`,
+    summary: `\`grade\` is followed by the condition under which the answer is right. For example, \`grade attempt == expected\` accepts an answer equal to the expected value, however it is written.`,
     compiled: {
-      source: `grade attempt.isEqual(expected)`,
+      source: `grade attempt == expected`,
       code: `grade: (ctx) => {
   …
-  return (scope.attempt.isEqual(scope.expected))
+  return ($operators.equals(scope.attempt, scope.expected))
 },`,
     },
   },
@@ -255,10 +255,10 @@ export const keywords: Keyword[] = [
     name: 'if',
     in: chains,
     example: 'length',
-    summary: `\`if\` is followed by a condition, and by the steps played below it when it holds; \`else if\` and \`else\` follow with the others, and the first that holds is played. A name between brackets, which students never see, names the branch: \`if [reversed] attempt.isEqual(a - b)\`. Its examples are checked to take it, and the next answer's feedback reads it: \`previous is reversed\` holds when the answer before took it. \`mistake\` is the frequent mistake this answer comes from, if any, and \`mistake is reversed\` tests which.`,
+    summary: `\`if\` is followed by a condition, and by the steps played below it when it holds; \`else if\` and \`else\` follow with the others, and the first that holds is played. A name between brackets, which students never see, names the branch: \`if [reversed] attempt == a - b\`. Its examples are checked to take it, and the next answer's feedback reads it: \`previous is reversed\` holds when the answer before took it. \`mistake\` is the frequent mistake this answer comes from, if any, and \`mistake is reversed\` tests which.`,
     compiled: {
-      source: `if [reversed] attempt.isEqual(a - b)`,
-      code: `{ name: 'reversed', when: (scope) => (scope.attempt.isEqual(scope.a - scope.b)), …`,
+      source: `if [reversed] attempt == a - b`,
+      code: `{ name: 'reversed', when: (scope) => ($operators.equals(scope.attempt, $operators.subtract(scope.a, scope.b))), …`,
     },
   },
   {

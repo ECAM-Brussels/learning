@@ -29,12 +29,14 @@ export const isDrawn = (source: { generate?: unknown }) => source.generate !== u
 export const resolveData = <D>(source: DataSource<D>): MaybeAsync<D> =>
   source.generate ? source.generate() : source.data
 
+/** Whether an answer is right: `undefined`, when the CAS can't tell, doesn't make it right. */
+type Verdict = MaybeAsync<boolean | undefined>
+
 /**
  * What `grade` returns: a verdict, a list of verdicts that must all hold,
  * or a verdict for each input, which the `Attempt` of that input marks (`<ctx.Attempt field="b">`).
  */
-export type Verdicts<K extends string> =
-  MaybeAsync<boolean> | MaybeAsync<boolean>[] | Record<K, MaybeAsync<boolean>>
+export type Verdicts<K extends string> = Verdict | Verdict[] | Record<K, Verdict>
 
 export type StepSchema = { inputs: RawShape; data: Shape }
 

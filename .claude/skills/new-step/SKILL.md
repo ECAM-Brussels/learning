@@ -142,7 +142,11 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the page's imports, declares below its clauses the steps, fragments and texts its step uses (`step Inner` from the first column),
   and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
-  In its code, as in a `.step` file's, a formula is a value: `attempt.isEqual($\cos(3x)$)`, `example { attempt: $\cos(3x)$ }`.
+  In its code, as in a `.step` file's, a formula is a value: `attempt == $\cos(3x)$`, `example { attempt: $\cos(3x)$ }`.
+  Its operators compute on expressions, vectors and quantities as on numbers: `attempt == a - b`, `attempt != 0`, `a < b`, `(B - A).norm()`, `a ** 2`, `u @ v` for the dot product;
+  a quantity is written `30 km`, `3 000 m` or `9.81 m/s^2`, without importing `quantity`, in an example too;
+  write them rather than `isEqual`, `add` or `multiply`, kept for a tolerance (`attempt.isEqual(expected, 0.01)`) and for TypeScript, such as below `helpers`,
+  and keep `===` for a choice, a text or a number.
   A branch a helper makes names what the helper adds, `if [trig-sign] from diagnosis gives part`, which its texts and steps read as `$#part$`;
   the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it

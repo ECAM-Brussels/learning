@@ -25,6 +25,7 @@
     "./bun": "./bun.ts"
   },
   "dependencies": {
+    "@cortex-js/compute-engine": "catalog:",
     "@learning/mdx": "workspace:*",
     "@learning/playground": "workspace:*",
     "@solidjs/compiler": "catalog:",

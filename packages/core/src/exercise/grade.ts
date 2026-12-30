@@ -18,14 +18,14 @@ import { compileValues, type ComputeValues } from './values'
 /** The grade of the verdicts, and the mark of each input when there is one for each. */
 export async function settleVerdicts(result: MaybeAsync<Verdicts<string>>) {
   const verdicts = await result
-  if (typeof verdicts === 'boolean') return { correct: verdicts }
+  if (typeof verdicts === 'boolean' || verdicts === undefined) return { correct: verdicts === true }
   if (Array.isArray(verdicts)) {
     const settled = await Promise.all(verdicts.map((verdict) => Promise.resolve(verdict)))
     return { correct: settled.every(Boolean) }
   }
   const settled = await Promise.all(
     Object.entries(verdicts).map(
-      async ([name, verdict]) => [name, await Promise.resolve(verdict)] as const,
+      async ([name, verdict]) => [name, (await Promise.resolve(verdict)) === true] as const,
     ),
   )
   const marks = Object.fromEntries(settled)

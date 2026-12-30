@@ -1,13 +1,4 @@
-import {
-  awaitOperands,
-  awaits,
-  type Definition,
-  listProperties,
-  readDefinition,
-  readInputNames,
-  skillId,
-  writeFormulas,
-} from './code'
+import { type Definition, readDefinition, readInputNames, skillId } from './code'
 import type { Context } from './context'
 import type { DataCompiler } from './data'
 import { type ExerciseCompiler, type Prop, pythonKeywords } from './exercise'
@@ -16,6 +7,7 @@ import type { InputsCompiler } from './inputs'
 import { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
+import { listProperties } from './quantities'
 import { readWrittenScope } from './scope'
 import { readValue } from './text'
 
@@ -301,8 +293,7 @@ export function createStepCompiler(
         for (const read of readWrittenScope(part.text, known).reads)
           if (read.module) noteModuleRead(read.name, part.start + read.at)
       }
-      const async =
-        chosen || parts.some((part) => awaits(awaitOperands(writeFormulas(part.text).code).code))
+      const async = chosen || parts.some((part) => c.isAsync(part.text, true))
       c.out.emit(
         `grade: ${async ? 'async ' : ''}(ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\n`,
         grade.start,

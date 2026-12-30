@@ -25,7 +25,7 @@ data
   a: exact = $2$
   b: exact = $3$
   exact: boolean = true
-expected = a.multiply(a).add(b.multiply(b)).sqrt()
+expected = (a ** 2 + b ** 2).sqrt()
 
 prompt
   Les côtés de l'angle droit d'un triangle rectangle mesurent $#a$ et $#b$.
@@ -36,7 +36,7 @@ prompt
   attempt $c =$ [attempt]
 grade
   if exact
-    attempt.isEqual(expected)
+    attempt == expected
   else
     attempt.isRoundingOf(expected, 2)
 ```

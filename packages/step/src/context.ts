@@ -1,6 +1,8 @@
-import { awaitOperands, awaits, type Definition, writeFormulas } from './code'
+import { awaitOperands, awaits, type Definition } from './code'
 import { Builder } from './map'
+import { writeValues } from './operators'
 import { clauseText, lastLine, type Line, StepError } from './parse'
+import { type UnitMistake, writeTyped } from './quantities'
 import { readScope } from './scope'
 
 /** A step that asks another in its feedback, directly: such asks must not cycle. */
@@ -136,15 +138,21 @@ export function createContext(
       )
   }
 
+  /** Reports the units that no quantity can be in, `3 kms`, each where the file writes it. */
+  const reportUnits = (mistakes: UnitMistake[], toSource: (at: number) => number | undefined) => {
+    for (const { message, at } of mistakes) report(new StepError(message, toSource(at) ?? 0))
+  }
+
   /**
    * An expression as it is written, its free names reading nothing: a schema, an example.
-   * Its formulas are values as a student types them, their LaTeX.
+   * Its formulas and quantities are values as a student types them, their LaTeX.
    */
   const raw = (text: string, start: number) => {
-    const formulas = writeFormulas(text, true)
-    if (formulas.code === text) return c.out.emit(text, start, true)
-    return c.out.emitMapped(formulas.code, (offset) => {
-      const at = formulas.toInput(offset)
+    const typed = writeTyped(text)
+    if (typed.code === text) return c.out.emit(text, start, true)
+    reportUnits(typed.mistakes, (at) => start + at)
+    return c.out.emitMapped(typed.code, (offset) => {
+      const at = typed.toInput(offset)
       return at === undefined ? undefined : start + at
     })
   }
@@ -168,13 +176,14 @@ export function createContext(
     test = false,
     toText: (offset: number) => number | undefined = (offset) => offset,
   ) => {
-    const formulas = writeFormulas(text)
+    const values = writeValues(text)
+    reportUnits(values.mistakes, (at) => start + (toText(at) ?? 0))
     const awaited = test
-      ? awaitOperands(formulas.code)
-      : { code: formulas.code, toOriginal: (offset: number) => offset }
+      ? awaitOperands(values.code)
+      : { code: values.code, toOriginal: (offset: number) => offset }
     const toSource = (offset: number) => {
-      const formula = formulas.toInput(awaited.toOriginal(offset))
-      const at = formula === undefined ? undefined : toText(formula)
+      const written = values.toInput(awaited.toOriginal(offset))
+      const at = written === undefined ? undefined : toText(written)
       return at === undefined ? undefined : start + at
     }
     if (c.block.unscoped) {
@@ -194,12 +203,15 @@ export function createContext(
     })
   }
 
+  /** Whether an expression awaits, or a test does for its operands: its function is then `async`. */
+  const isAsync = (text: string, test = false) => {
+    const { code } = writeValues(text)
+    return awaits(test ? awaitOperands(code).code : code)
+  }
+
   /** A function of the scope that gives an expression, or decides a test, which awaits its operands. */
   const scopeFunction = (text: string, start: number, test = false) => {
-    c.out.emit(
-      awaits(test ? awaitOperands(text).code : text) ? 'async (scope) => (' : '(scope) => (',
-      start,
-    )
+    c.out.emit(isAsync(text, test) ? 'async (scope) => (' : '(scope) => (', start)
     expression(text, start, test)
     c.out.emit(')')
   }
@@ -251,9 +263,7 @@ export function createContext(
   const computed = (value: Definition, moment: 'asked' | 'answered') => {
     c.out.emit(`.${moment}('${value.name}', `, value.line.start)
     c.out.emit(
-      awaits(awaitOperands(value.text).code)
-        ? 'async (scope) => {\nconst '
-        : '(scope) => {\nconst ',
+      isAsync(value.text, true) ? 'async (scope) => {\nconst ' : '(scope) => {\nconst ',
       value.start,
     )
     valueName(value).emit(' = ')
@@ -273,8 +283,10 @@ export function createContext(
     refuseUnread,
     declare,
     raw,
+    reportUnits,
     readScopeOf,
     expression,
+    isAsync,
     scopeFunction,
     withCaseValues,
     sharedValues,

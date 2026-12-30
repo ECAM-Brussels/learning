@@ -28,7 +28,7 @@ step VectorFromPoints
   inputs
     attemptX: expr
     attemptY: expr
-  AB = B.subtract(A)
+  AB = B - A
   expectedX = AB.components[0]!
   expectedY = AB.components[1]!
 
@@ -39,7 +39,7 @@ step VectorFromPoints
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
     attempt $\overrightarrow{AB}$ ( [attemptX] ; [attemptY] )
 
-  grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)
+  grade attemptX == expectedX && attemptY == expectedY
 
   feedback
     answer { attemptX: expectedX, attemptY: expectedY }
@@ -47,7 +47,7 @@ step VectorFromPoints
 
     question Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
-    if [reversed] gaveVector({ attemptX, attemptY }, A.subtract(B))
+    if [reversed] gaveVector({ attemptX, attemptY }, A - B)
       example { attemptX: $-3$, attemptY: $-4$ }
       if previous is reversed
         use followTheArrow
@@ -57,7 +57,7 @@ step VectorFromPoints
         description J'ai soustrait les coordonnées de $B$ de celles de $A$
         tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
 
-    else if [added] gaveVector({ attemptX, attemptY }, A.add(B))
+    else if [added] gaveVector({ attemptX, attemptY }, A + B)
       example { attemptX: $5$, attemptY: $0$ }
       use followTheArrow
       mistake

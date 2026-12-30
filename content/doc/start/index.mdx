@@ -82,10 +82,10 @@ et ce que dit le coach après une réponse fausse (`feedback`).
 ```step SineDerivative
 prompt
   Dérive $f(x) = \sin(3x)$.
-grade attempt.isEqual($3\cos(3x)$)
+grade attempt == $3\cos(3x)$
 
 feedback
-  if [inside] attempt.isEqual($\cos(3x)$)
+  if [inside] attempt == $\cos(3x)$
     example { attempt: $\cos(3x)$ }
     say Tu as dérivé le sinus, mais pas l'intérieur, $3x$.
     again
