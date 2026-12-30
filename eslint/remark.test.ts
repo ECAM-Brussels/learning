@@ -52,3 +52,17 @@ test('a formula with braces is rewritten with tex, imported below the frontmatte
     ].join('\n'),
   )
 }, 60_000)
+
+test("an MdxCode's starting code is MDX, not Python", async () => {
+  const code = [
+    "import { MdxCode } from '@learning/playground/MdxCode'",
+    '',
+    'export const Box = () => <MdxCode id="encadre" prompt="Un encadré" initialCode={\'## Le titre\\n\\n\'} checks={{}} />',
+    '',
+  ].join('\n')
+  // As a file of the TypeScript project, which typed rules need.
+  const [result] = await eslint.lintText(code, { filePath: 'content/doc/pages/_exercises.tsx' })
+  const rules = result!.messages.map((message) => message.ruleId)
+  expect(rules).not.toContain(null)
+  expect(rules).not.toContain('code/language')
+}, 60_000)
