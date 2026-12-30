@@ -102,6 +102,9 @@ export default {
     } catch {
       response = new Response(response.body, response)
     }
+    // Solid preloads every asset of the entry in a Link header as well as in the page's head:
+    // past 4 KB of headers, nginx's proxy_buffer_size, nginx answers 502 (PR #227's deploy).
+    response.headers.delete('Link')
     const path = new URL(request.url).pathname
     for (const [name, value] of Object.entries(findSecurityHeaders(path)))
       response.headers.set(name, value)
