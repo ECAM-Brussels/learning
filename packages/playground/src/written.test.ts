@@ -56,3 +56,15 @@ test('a page shows the code of its blocks, by language', () => {
   expect(page.fences('step')).toEqual([{ info: 'Sine', code: 'prompt\n  Dérive.' }])
   expect(page.fences('python')).toEqual([{ info: '', code: 'print(1)' }])
 })
+
+test('a page whose preview fails has the error it shows', () => {
+  const page = read(dedent /* mdx */ `
+    import { PythonCode } from '@learning/exercises/python/Code'
+
+    # Un exercice
+  `)
+  expect(page.issues).toHaveLength(1)
+  expect(page.issues[0]?.message).toContain(
+    "Le bac à sable n'a pas @learning/exercises/python/Code",
+  )
+})

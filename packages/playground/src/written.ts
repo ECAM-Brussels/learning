@@ -1,3 +1,4 @@
+import { checkPage } from './check'
 import type { Attribute, Issue, Node, Parsed } from './tree'
 
 /** A box a directive writes, `:::definition[Discriminant]`: its type, its title, and the text it holds. */
@@ -79,13 +80,16 @@ function* walk(nodes: readonly Node[]): Generator<Node> {
   }
 }
 
-/** The page of `source` as the server read it (`compilePage`): nothing of it runs. */
+/**
+ * The page of `source` as the server read it (`compilePage`): nothing of it runs.
+ * Its issues are those its preview shows, an import the frame lacks or an id used twice included.
+ */
 export function readWrittenPage(source: string, parsed: Parsed): WrittenPage {
   const nodes = parsed.nodes ?? []
   const all = [...walk(nodes)]
   return {
     source,
-    issues: parsed.issues,
+    issues: [...parsed.issues, ...checkPage(nodes)],
     headings: (level) =>
       all.flatMap((node) =>
         node.type === 'element' && node.tag === `h${level}` ? [readText(node.children)] : [],
