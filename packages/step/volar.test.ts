@@ -24,7 +24,7 @@ test('the editor checks an English course’s .step file as English, though the 
 })
 
 // The editor colours, describes and renames what a mapping copies as the code it maps to:
-// `mistake trig-sign from diagnosis` once coloured `diag` as a string, and `nosis` as a function.
+// `if [trig-sign] from diagnosis` once coloured `diag` as a string, and `nosis` as a function.
 test('the editor reads a branch a helper makes, `from diagnosis`, as its name, the helper alone and the names it gives, each as itself', async () => {
   const path = join(import.meta.dir, '../exercises/math/calculus/Derivative.step')
   const source = await Bun.file(path).text()

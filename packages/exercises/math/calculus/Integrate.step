@@ -20,14 +20,8 @@ import { techniqueScaffold } from './IntegrationTechniques'
 step Antiderivative
   name math/calculus/Integrate/Antiderivative
   skill #(integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table')
-  /**
-   * What a page gives this exercise: the function to integrate, `<Antiderivative expr="x^2 + \cos x" />`,
-   * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
-   */
   data
-    /** The function to integrate, such as `x^2 + \cos x`. */
     expr: expr
-    /** The variable of the function, needed when it has other letters, such as `x`. */
     variable: variable of expr
   inputs
     attempt: expr
@@ -42,7 +36,7 @@ step Antiderivative
 
   feedback
     wrongFactor = findWrongFactor(expr, attempt, variable)
-    answer { attempt: expr.integrate(variable).add('C') }
+    answer { attempt: expr.integrate(variable).add($C$) }
     accept { expr: $x^3$, attempt: $\frac{1}{4}x^4 + K$ }
 
     if [constant] isAntiderivative && !withConstant
@@ -167,7 +161,8 @@ step Antiderivative
  * `\frac{1}{a}` and `G(ax + b)`, so that dividing by the derivative of the inside becomes part of the rule.
  * The factors may come in either order.
  * After a wrong factor, the coach says what it is; after a wrong antiderivative,
- * the student integrates the outside alone, then puts the inside back.
+ * the student integrates the outside alone, then puts the inside back,
+ * or, for a function whose outside isn't found, is told to differentiate it; then the question again.
  *
  * @example
  * <LinearInside id="interieur" f="\cos(3x)" />
@@ -175,14 +170,8 @@ step Antiderivative
 step LinearInside
   name math/calculus/Integrate/LinearInside
   skill analysis/integrals/table
-  /**
-   * What a page gives this exercise: a function of the table at an inside `ax + b`, `<LinearInside f="\cos(3x)" />`,
-   * and its variable when it has several letters. A function without such an inside is refused, with a message for the teacher.
-   */
   data
-    /** The function to integrate, such as `\cos(3x)` or `e^{2x+1}`. */
     f: expr
-    /** The variable of the function, needed when it has other letters, such as `x`. */
     variable: variable of f
     require findLinearInside(f, variable) !== undefined
       LinearInside needs a function of the table at an inside ax + b, such as \cos(3x)
@@ -236,18 +225,10 @@ step LinearInside
 step Integrate
   name math/calculus/Integrate
   skill analysis/integrals/definite
-  /**
-   * What a page gives this exercise: the function and its bounds, `<Integrate expr="x^2" low="0" high="2" />`,
-   * and its variable when it has several letters (`variable="t"`; otherwise its only letter).
-   */
   data
-    /** The function to integrate, such as `x^2`. */
     expr: expr
-    /** The lower bound, such as `0`. */
     low: expr
-    /** The upper bound, such as `2`. */
     high: expr
-    /** The variable of the function, needed when it has other letters, such as `x`. */
     variable: variable of expr
   inputs
     attempt: expr
@@ -287,8 +268,8 @@ step Integrate
       again
 
 /**
- * The answer checked by differentiating it, then the question again;
- * for an integral that needs a technique, the student chooses it and applies it instead.
+ * The answer checked by differentiating it; for an integral that needs a technique,
+ * the student chooses it and applies it instead. The branch that uses it then asks the question again.
  */
 fragment checkByDifferentiating
   if integrateByTable(expr, variable) !== undefined
@@ -372,7 +353,7 @@ function locateMistake(
 }
 
 /**
- * Recognises the frequent mistake that a `mistake … from diagnosis` names in the student's antiderivative.
+ * Recognises the frequent mistake that a branch `if [name] from diagnosis` names in the student's antiderivative.
  * The mistake is only considered when the function allows it: dividing by the slope of the inside needs an inside `ax + b`.
  * Its texts and its guide read `part`, the part of the function where it was made.
  */

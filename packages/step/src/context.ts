@@ -223,17 +223,17 @@ export function createContext(
     }
   }
 
-  /** The values a shared branch adds, `$caseValues($branchFrom(helper, 'name'), scope)`, the branch's name its `caseName`. */
+  /**
+   * The values a shared branch adds, `$caseValues($branchFrom(helper, 'name'), scope, ($values) => ({ part: $values.part }))`,
+   * each name read as a property, so that the editor gives its type where the file writes it.
+   */
   const sharedValues = (value: Definition) => {
     c.out.emit('$caseValues($branchFrom(')
     raw(value.text, value.start)
-    c.out.emit(`, '${value.name}'), scope, [`)
-    for (const given of value.given ?? []) {
-      c.out.emit("'")
-      c.out.emit(given.name, given.start, true)
-      c.out.emit("', ")
-    }
-    c.out.emit('])')
+    c.out.emit(`, '${value.name}'), scope, ($values) => ({ `)
+    for (const given of value.given ?? [])
+      c.out.emit(`${given.name}: $values.`).emit(given.name, given.start, true).emit(', ')
+    c.out.emit('}))')
   }
 
   const clause = (line: Line) => clauseText(source, line)

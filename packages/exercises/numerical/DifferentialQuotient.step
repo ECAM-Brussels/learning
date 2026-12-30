@@ -84,7 +84,7 @@ export const wrongQuotients = (type: keyof typeof quotients) => ({
 export const translations = {
   forward: 'avant',
   backward: 'arrière',
-  central: 'centrale',
+  central: 'central',
   undefined: '',
 } as const
 

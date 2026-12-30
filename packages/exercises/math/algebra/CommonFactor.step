@@ -15,12 +15,9 @@ import { type Expression } from '@learning/core'
 step CommonFactor
   name math/algebra/CommonFactor
   skill algebra/factoring/common-factor
-  /** What a page gives this exercise: the polynomial, `<CommonFactor expr="6x^2 + 4x" />`. */
   data
-    /** The polynomial whose terms share a factor, such as `6x^2 + 4x`. */
     expr: expr
   inputs
-    /** The student's factor: a polynomial, such as `2x`. */
     attempt: polynomial
     require !attempt.isEqual(0)
       0 n'est un facteur d'aucun terme.

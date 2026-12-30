@@ -267,19 +267,21 @@ describe('Step', () => {
   })
 })
 
-describe("A mistake's helper, `mistake sign from diagnosis gives part`", () => {
+describe("A mistake's helper, `if [sign] from diagnosis gives part`", () => {
   const diagnosis = (name: string) => ({
     name,
     values: (scope: { attempt: number }) => ({ part: scope.attempt }),
   })
   test('gives the values its line names, and the file is refused when it names others or leaves one out', () => {
-    expectTypeOf(caseValues(diagnosis('sign'), { attempt: 1 }, ['part'])).toEqualTypeOf<{
-      part: number
-    }>()
+    expectTypeOf(
+      caseValues(diagnosis('sign'), { attempt: 1 }, (values) => ({ part: values.part })),
+    ).toEqualTypeOf<{ part: number }>()
     // @ts-expect-error The helper gives no parts
-    caseValues(diagnosis('sign'), { attempt: 1 }, ['parts'])
+    caseValues(diagnosis('sign'), { attempt: 1 }, (values) => ({ parts: values.parts })) // eslint-disable-line @typescript-eslint/no-unsafe-assignment -- the name it refuses
     // @ts-expect-error The helper also gives part
-    caseValues(diagnosis('sign'), { attempt: 1 }, [])
-    expect(caseValues(diagnosis('sign'), { attempt: 2 }, ['part'])).toEqual({ part: 2 })
+    caseValues(diagnosis('sign'), { attempt: 1 }, () => ({}))
+    expect(
+      caseValues(diagnosis('sign'), { attempt: 2 }, (values) => ({ part: values.part })),
+    ).toEqual({ part: 2 })
   })
 })

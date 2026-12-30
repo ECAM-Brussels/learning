@@ -227,9 +227,14 @@ type BranchChain<Scope, DataInput, Ex = never> = Chain<Scope, DataInput, Ex> & {
    * and what follows reads it so narrowed: `g.when('reducible').say(({ reducible }) => …)`.
    * With a function, the value is the one it reads from the scope, named so for what follows:
    * `g.when('found', ({ chosen }) => chosen.found)`; it is computed at once, so it can't wait.
+   * A function may also read the value of that name, `g.when('reducible', ({ reducible }) => reducible)`,
+   * as `.step` files compile `if reducible`, so that the editor gives its type there.
    */
   when: {
-    <K extends MayFail<Scope>>(name: K): BranchChain<Narrowed<Scope, K>, DataInput, Ex>
+    <K extends MayFail<Scope>>(
+      name: K,
+      read?: (scope: Scope) => unknown,
+    ): BranchChain<Narrowed<Scope, K>, DataInput, Ex>
     <N extends string, V>(
       name: N & Fresh<N, Scope>,
       value: (scope: Scope) => V & (V extends PromiseLike<unknown> ? never : unknown),

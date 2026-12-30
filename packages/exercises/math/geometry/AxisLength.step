@@ -4,9 +4,10 @@ import { type Vector } from '@learning/core'
 /**
  * Asks for the length of a segment parallel to an axis, given the coordinates of its ends:
  * the difference of the coordinate that changes, the larger minus the smaller.
- * After the coordinates subtracted the wrong way, a hint, and the question again;
- * after any other answer, or a second near miss, the coach says where both points are on the axis,
- * then the question again, and, once right, which mistake the first answer came from, with a tip.
+ * After the coordinates added, the coach says where both points are on the axis;
+ * after them subtracted the wrong way, a hint, or where both points are if it comes back;
+ * after any other answer, where both points are. Then the question again,
+ * and, once right after a frequent mistake, the student says which one the first answer came from, and gets its tip.
  * A step of `CoordinatePythagoras`'s remediation.
  *
  * @example
@@ -15,17 +16,9 @@ import { type Vector } from '@learning/core'
 step AxisLength
   name math/geometry/CoordinatePythagoras/AxisLength
   skill geometry/distance
-  /**
-   * What a page gives this exercise: the names of two points and their coordinates,
-   * `<AxisLength names="AC" P={['-1', '2']} Q={['-1', '6']} />`, which asks for the length `AC = 4`.
-   * Two points that aren't on a parallel to an axis are refused, with a message for the teacher.
-   */
   data
-    /** The names of the two points, such as `AC`. */
     names: string
-    /** The coordinates of the first point. */
     P: point
-    /** The coordinates of the second. */
     Q: point
     require /^[A-Z]{2}$/.test(names)
       Name the two points, such as AC

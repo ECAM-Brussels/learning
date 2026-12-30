@@ -12,19 +12,20 @@ import { type SkillId } from '@learning/skills'
  * `(x - 2)(x - 3)` and `(3 - x)(2 - x)` are both right.
  * After a wrong answer, the student is guided according to the error and to the polynomial:
  *
- * - an answer that doesn't equal the polynomial is expanded, to show it;
+ * - an answer that doesn't equal the polynomial is expanded, to show it, before what follows;
  * - an answer with a factor that can still be factored, such as `2(x^2 - 4)`,
  *   leads to factoring that factor, with the same help, then the polynomial again;
- * - otherwise, the technique the polynomial calls for, as the CAS finds it (`factoringFacts`):
+ * - otherwise, the technique the polynomial calls for (`findTechnique`):
  *   its greatest common factor then the quotient,
  *   `a` and `b` of the remarkable identity it is (`match`),
- *   or a root in its variable, its factor, then the quotient.
+ *   or a root in its variable, its factor, then the quotient;
+ *   then the question again.
  *
  * The polynomial may have other symbols than its variable, such as parameters:
  * the variable is `variable`, or else its only unknown;
  * without one, there is no root to ask for, and the question is only asked again.
  * A video on factoring is offered under it, until it is answered.
- * Its skill is the technique the polynomial calls for (`findTechnique`).
+ * Its skill is that technique.
  *
  * @example
  * <Factor id="factorisation" expr="x^2 - 5x + 6" />
@@ -39,15 +40,8 @@ import { type SkillId } from '@learning/skills'
 step Factor
   name math/algebra/Factor
   skill #findTechnique(expr, variable)
-  /**
-   * What a page gives this exercise: the polynomial, `<Factor expr="x^2 - 5x + 6" />`,
-   * and the variable when it has several letters, `<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
-   * Without `variable`, it is the polynomial's only letter; with several letters and no `variable`, the coach doesn't look for roots.
-   */
   data
-    /** The polynomial to factor, such as `x^2 - 5x + 6`. */
     expr: expr
-    /** The variable in which the coach looks for roots, such as `x` in `x^2 - (a + 1)x + a`: by default the only letter. */
     variable?: variable of expr
   inputs
     attempt: polynomial
@@ -89,14 +83,14 @@ step Factor
     else if [difference-of-squares] technique === 'algebra/factoring/difference-of-squares'
       example { expr: $x^2 - 9$, attempt: $(x - 3)^2$ }
       say $#expr$ est une différence de deux carrés, et $#identityFor(differenceOfSquares.form, expr) = #identityFor(differenceOfSquares.factored, expr)$.
-      ask RemarkableIdentity { expr, identity: 'a^2 - b^2' }
+      ask RemarkableIdentity { expr, identity: $a^2 - b^2$ }
       say <UseIdentity expr={expr} />
       again
 
     else if [perfect-square] technique === 'algebra/factoring/perfect-square'
       example { expr: $x^2 + 6x + 9$, attempt: $(x + 3)(x - 3)$ }
       say $#expr$ est un carré parfait, et $#identityFor(perfectSquare.form, expr) = #identityFor(perfectSquare.factored, expr)$.
-      ask RemarkableIdentity { expr, identity: 'a^2 + 2ab + b^2' }
+      ask RemarkableIdentity { expr, identity: $a^2 + 2ab + b^2$ }
       say <UseIdentity expr={expr} />
       again
 

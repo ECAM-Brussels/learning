@@ -9,8 +9,8 @@ import { IdentityFigure, type IdentityKind } from './IdentityFigure'
  * After a wrong answer, the identity is computed with the student's `a` and `b`, step by step (`steps`),
  * then what is wrong with them is said (`diagnoseIdentity`): which square isn't the polynomial's,
  * the two swapped, or the sign of `2ab`;
- * and a figure shows where it comes from, in letters;
- * after a correct one, the figure is drawn with the student's `a` and `b`.
+ * and a figure shows where it comes from, in letters; then the question again.
+ * After a correct one, the figure is drawn with the student's `a` and `b`.
  * `Factor` uses it in its remediation.
  *
  * @example
@@ -19,12 +19,7 @@ import { IdentityFigure, type IdentityKind } from './IdentityFigure'
 step RemarkableIdentity
   name math/algebra/RemarkableIdentity
   skill algebra/remarkable-identities
-  /**
-   * What a page gives this exercise: a polynomial and the identity it is,
-   * `<RemarkableIdentity expr="x^2 - 9" identity="a^2 - b^2" />`, which asks for `a = x` and `b = 3`.
-   */
   data
-    /** The polynomial, such as `x^2 - 9`. */
     expr: expr
     /** The identity, written in `a` and `b`, such as `a^2 - b^2` or `a^2 + 2ab + b^2`. */
     identity: expr

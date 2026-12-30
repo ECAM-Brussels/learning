@@ -52,7 +52,6 @@ step PythagorasEquation
   skill geometry/pythagoras
   data PythagorasEquationData as triangle
   inputs
-    /** The student's equation, such as `3^2 + 4^2 = r^2`. */
     attempt: expr
     require attempt.isEquation()
       Écris une égalité, avec le signe =.
@@ -215,7 +214,7 @@ step Pythagoras
 /**
  * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
  * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
- * then the square of the side (`PythagorasSquare`), then the missing side is asked again.
+ * then the square of the side (`PythagorasSquare`); the branch that uses it then asks for the missing side again.
  */
 fragment backToTheorem
   say Repartons du théorème de Pythagore.

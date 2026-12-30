@@ -170,13 +170,17 @@ function rewriteHistory(
   }
   pieces.push({ code: text.slice(from), at: from })
   const code = pieces.map((piece) => piece.code).join('')
-  // An offset of the code to the text's: within what was copied, the same place; within what was written, its start.
+  // An offset of the code to the text's: within what was copied, the same place;
+  // within what was written, the subject it starts with, `previous` or `mistake`, so that the editor gives its type,
+  // and nothing for the rest.
   const toText = (offset: number) => {
     let at = 0
     for (const [i, piece] of pieces.entries()) {
       if (offset < at + piece.code.length || i === pieces.length - 1) {
         const copied = i % 2 === 0
-        return copied ? piece.at + (offset - at) : piece.at
+        if (copied) return piece.at + (offset - at)
+        const subject = /^\w+/.exec(piece.code)![0].length
+        return offset - at < subject ? piece.at + (offset - at) : undefined
       }
       at += piece.code.length
     }
@@ -603,12 +607,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     if (match[2]) {
       declare(match[1]!, start)
       if (c.block.bindingCase) noteValue(match[1]!, start, c.block.bindingCase)
-    } else c.block.scopeReads.push({ name: match[1]!, offset: start })
-    c.out.emit(`.when('${match[1]}'`, line.start)
-    if (match[2]) {
-      c.out.emit(', ')
-      scopeFunction(text.slice(match[0].length), start + match[0].length)
     }
+    c.out.emit(`.when('${match[1]}'`, line.start)
+    c.out.emit(', ')
+    // A name alone is read from the scope, `(scope) => scope.names`, so that the editor gives its type.
+    if (match[2]) scopeFunction(text.slice(match[0].length), start + match[0].length)
+    else scopeFunction(match[1]!, start)
     c.out.emit(')')
   }
 

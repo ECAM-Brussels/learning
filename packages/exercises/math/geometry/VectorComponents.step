@@ -6,7 +6,7 @@ import { AxesFigure, drawable } from './distance'
  * Asks for the components of the vector from `A` to `B`, given their coordinates:
  * those of `B` minus those of `A`, how far to go from `A` to `B` along each axis.
  * After the coordinates subtracted the wrong way, a hint, and the question again;
- * after any other answer, the arrow is drawn above the question asked again, the coach asking to follow it from `A` to `B`,
+ * if it comes back, or after any other answer, the arrow is drawn above the question asked again, the coach asking to follow it from `A` to `B`,
  * or, with letters as coordinates, saying that they are those of `B` minus those of `A`.
  * Once right, the student says which mistake the first answer came from, when one gives it, then reads a tip.
  * Also a step of `VectorNorm`'s remediation.
@@ -18,14 +18,8 @@ import { AxesFigure, drawable } from './distance'
 step VectorFromPoints
   name math/geometry/VectorComponents/VectorFromPoints
   skill geometry/vectors/components
-  /**
-   * What a page gives this exercise: two points, `<VectorFromPoints A={['1', '-2']} B={['4', '3']} />`,
-   * which asks for the components of the vector from `A` to `B`, `(3 ; 5)`, and `figure` to draw its arrow on a grid.
-   */
   data
-    /** The coordinates of `A`, such as `['1', '-2']`. */
     A: point
-    /** The coordinates of `B`. */
     B: point
     /** Whether the arrow from `A` to `B` is drawn on a grid. */
     figure: boolean = false
@@ -96,9 +90,7 @@ step VectorFromPoints
 step VectorArrow
   name math/geometry/VectorComponents/VectorArrow
   skill geometry/vectors/components
-  /** What a page gives this exercise: the components of a vector, numbers, `<VectorArrow components={['-2', '5']} />`, which asks to draw its arrow. */
   data
-    /** The components of the vector, such as `['-2', '5']`. */
     components: point
     require drawable(components)
       VectorArrow draws its vector: give numbers
