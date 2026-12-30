@@ -1,6 +1,6 @@
 import { Boundary, PageRecorder } from '@learning/components'
 import type { JSX } from '@solidjs/web'
-import { createMemo, createSignal, onSettled, refresh, Show, useContext } from 'solid-js'
+import { createMemo, createSignal, onSettled, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
 import { hasPermissions } from '../auth/permissions'
 import { ExerciseOptions } from './options'
@@ -19,11 +19,22 @@ export function Exam(props: { start: Date | string; end: Date | string; children
   const start = () => new Date(props.start)
   const isTeacher = createMemo(() => hasPermissions(['draft:read']), { name: 'exam-is-teacher' })
   const user = createMemo(() => getUser(), { name: 'exam-user' })
-  const started = createMemo(() => new Date() >= start(), { name: 'exam-started' })
+  // While the page hydrates, the time the server rendered it at, which an async memo carries to the browser:
+  // by the browser's own clock, a test about to start would claim elements the server never rendered.
+  // The time is read after an `await`, which hydration doesn't run, so that the server's value is kept.
+  const renderedAt = createMemo(
+    async () => {
+      await Promise.resolve()
+      return Date.now()
+    },
+    { name: 'exam-rendered-at' },
+  )
+  const [now, setNow] = createSignal<number | undefined>(undefined, { name: 'exam-now' })
+  const started = createMemo(() => (now() ?? renderedAt()) >= start().getTime(), {
+    name: 'exam-started',
+  })
   onSettled(() => {
-    const interval = setInterval(() => {
-      void refresh(started)
-    }, 1000)
+    const interval = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(interval)
   })
   const [showFeedback, setShowFeedback] = createSignal(false, { name: 'exam-show-feedback' })
