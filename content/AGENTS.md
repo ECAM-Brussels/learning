@@ -8,7 +8,7 @@ A page shows what the teacher chooses, and its `_` files how it is built:
 
 - In the page: its sequences and the exercises they list,
   so that a teacher reads and changes a page's exercises, their order and their data in the page itself.
-  A sequence is a ` ```sequence python-as-calculator ` block (`content/doc/step-files/index.mdx`, "Une séquence dans la page"),
+  A sequence is a ` ```sequence python-as-calculator ` block (`content/doc/exercises/index.mdx`, "Les séquences"),
   never a directive: its `options`, then each exercise from the first column, the step it is and its props indented below,
   `Calculator`, without a name, which the sequence would never use, or alone, `Square`, for one the page imports.
   A sequence that draws its exercises (`next`) stays JSX, `<Sequence id="…">`.
@@ -57,9 +57,9 @@ Leave a blank line before the `:::` that closes a directive after a list,
 otherwise Markdown, and Prettier, take it as part of the last item.
 In JSX and TypeScript, write an address of the site with `paths` from `apps/ecam/src/router.ts` (`href={paths.MN1M.exam}`), never as a string:
 a local ESLint rule (`eslint/page-links.js`) reports `href`, `navigate` and `redirect` with a literal address.
-Markdown links may keep their address, `[the guide](/doc/setup)`,
+Markdown links may keep their address, `[the guide](/doc/start/setup)`,
 but `.remarkrc.js` reports one that leads to no page,
-or that names the site's own address (`https://learning-next.ecam.be/doc/setup`), which would open in a new tab.
+or that names the site's own address (`https://learning-next.ecam.be/doc/start/setup`), which would open in a new tab.
 Give every page a `title`, in the YAML frontmatter of an MDX page or with `<Meta>` in TSX (`eslint/page-title.js` reports one without):
 only a folder's home page goes without, beside the `_layout.tsx` whose title it takes, as do the pages of skills.
 An MDX page's metadata is its frontmatter, never `defineMeta`:
@@ -69,7 +69,7 @@ A new field of `Meta` that a page could give as text goes in `pageMeta`, from wh
 Quote a value that holds a colon, `title: "Séance 3: Dérivées"`.
 
 A `:::::deck` block is a reveal.js presentation, made into slides by `packages/mdx/deck.ts`;
-its syntax is documented in `content/doc/slides.mdx`.
+its syntax is documented in `content/doc/pages/slides.mdx`.
 Its title slide is given in brackets, `:::::deck[title="…"]`, never in `{…}` attributes, which trip the MDX language server,
 and its fence needs more colons than any directive inside it.
 `teachers="…"` in the brackets lets those people draw on the deck (`packages/components/src/Annotations.tsx`);

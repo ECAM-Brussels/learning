@@ -1,0 +1,119 @@
+---
+title: Une étape en TypeScript
+---
+
+# Une étape en TypeScript
+
+Un fichier `.step` se compile en TypeScript, et chaque clause y a son équivalent.
+Une étape s'écrit directement en TypeScript quand le langage ne suffit pas :
+un champ de réponse qui n'existe pas encore, une interface faite pour l'exercice,
+un composant qui n'est pas un exercice autour.
+Le reste du temps, un fichier `.step` est plus court, et c'est lui que relisent les enseignant·es.
+
+:::definition[Étape]
+Le résultat de `createStep` : un composant qui prend ses données, `options`, `feedback` et `children` comme attributs,
+qui peut être le `step` d'une compétence,
+et dont les réponses s'enregistrent avec ses données.
+:::
+
+## La même étape, deux fois
+
+```step example
+step Length
+  data
+    a: exact = $1$
+    b: exact = $4$
+  inputs
+    attempt: exact
+  expected = b.subtract(a).abs()
+
+  prompt
+    Calcule la longueur entre $#a$ et $#b$.
+    attempt $AB =$ [attempt]
+  grade attempt.isEqual(expected)
+```
+
+```tsx
+import { Attempt } from '@learning/components'
+import { createStep, data, expr, field, flatScope, tex } from '@learning/core'
+
+export const LengthData = data({
+  a: field('exact', { optional: true }),
+  b: field('exact', { optional: true }),
+})
+  .default('a', () => expr(tex.raw`1`))
+  .default('b', () => expr(tex.raw`4`))
+
+export const Length = createStep({
+  schema: { data: LengthData, inputs: { attempt: 'exact' } },
+  compute: (v) => v.asked('expected', (scope) => scope.b.subtract(scope.a).abs()),
+  prompt: (ctx) => {
+    const scope = flatScope(ctx.data, ctx.computed, { fields: ctx.fields })
+    return (
+      <>
+        <p>
+          Calcule la longueur entre {tex`${scope.a}`} et {tex`${scope.b}`}.
+        </p>
+        <Attempt>
+          {tex`AB =`} {scope.fields.attempt}
+        </Attempt>
+      </>
+    )
+  },
+  grade: (ctx) => {
+    const scope = flatScope(ctx.data, ctx.inputs, ctx.computed)
+    return scope.attempt.isEqual(scope.expected)
+  },
+})
+```
+
+| `.step`                   | TypeScript                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `data` et ses lignes      | `data({ … })`, `field(…)`, `.default(…)`, `variableOf('f')`                       |
+| `inputs`                  | `schema.inputs`, `field('expr').require(…, 'message')`                            |
+| `expected = …`            | `compute: (v) => v.asked('expected', …)`                                          |
+| `prompt`                  | `prompt: (ctx) => <>…</>`, ses champs dans `ctx.fields`                           |
+| `grade`                   | `grade: (ctx) => …`                                                               |
+| `feedback`                | `feedback: feedback({ … })` ([Le guidage en TypeScript](/doc/dev/steps/feedback)) |
+| `name`, `skill`           | `name: '…'`, `skill: '…'` ou une fonction des données                             |
+| `migration rename x to y` | `migrations: [ … ]` ([Les réponses enregistrées](/doc/dev/steps/saving))          |
+
+:::tip[Garder les deux formes alignées]
+Le bloc `data` d'un fichier `.step` et `data()` disent les mêmes choses, dans le même ordre.
+Un concept ajouté à l'un reçoit une forme dans l'autre,
+sauf quand les types de TypeScript ne peuvent pas l'exprimer.
+:::
+
+## Les règles d'une étape
+
+:::warning[Jamais d'enveloppe]
+N'écrivez jamais un composant qui prend des attributs et les passe à une étape pour en fixer d'autres :
+il cache `options` et `feedback`, et ses données ne s'enregistrent ni ne se vérifient.
+Un modèle d'exercice posé avec d'autres données est une étape, `createStep`,
+ou une étape dérivée, `createDerivedStep`, quand une étape existante lui va déjà.
+:::
+
+- **Déclarez les étapes au niveau du module**, jamais dans un composant.
+- **Refusez dans le schéma** une réponse qui n'a pas la forme demandée,
+  `field('expr').require((attempt) => attempt.isEquation(), 'message')` ;
+  une forme que l'exercice évalue, comme `isFactored` pour `Factor`, reste dans `grade`,
+  pour que la réponse fausse soit enregistrée et guidée.
+- **Ce qui se calcule pour la question est une valeur**, `asked`, déclarée près de ce qui la lit,
+  jamais une transformation cachée dans le schéma.
+- **Le calcul formel est dans `expr`** : une tâche qu'une autre étape pourrait vouloir
+  (les termes d'un polynôme, les facteurs d'un produit) va dans `@learning/core`, testée là.
+- **`solution`** est une bonne réponse dans la forme des champs ;
+  elle n'est ni enregistrée ni envoyée au navigateur : écrivez-la dans l'attribut, jamais dans une constante.
+- **Nommez un champ comme ce que l'étudiant·e a donné**, `attempt`, `attemptX`, jamais `norm`.
+
+:::question[Vérifiez]
+
+```exercise WhereRefuse from MultipleChoice
+prompt
+  Une étape demande une équation, et l'étudiant·e écrit une expression sans signe =.
+  Où cette réponse est-elle refusée ?
+choices { schema: 'Dans le schéma du champ, avec un message', grade: 'Dans grade, qui renvoie false', feedback: 'Dans une branche du guidage' }
+answer 'schema'
+```
+
+:::

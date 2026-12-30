@@ -39,7 +39,7 @@ test('a link inside the site opens its page without loading the whole site again
   await page.goto('/doc')
   // Lost if the browser loads the next page itself, rather than the router.
   await page.evaluate(() => Object.assign(window, { stayed: true }))
-  await page.getByRole('link', { name: 'Ajouter des exercices' }).click()
+  await page.getByRole('link', { name: 'Placer un exercice' }).click()
   await page.waitForURL('**/doc/exercises')
   const step = await scrollToExercise(page, 'demo-choix-multiple')
   await step.locator('[data-choice="B"]').check()
@@ -80,7 +80,7 @@ test('a factorisation is graded with SymAPI, and its grade and skill are kept', 
 test('a question bank asks the same question again after a reload, then a new one', async () => {
   const email = '24005@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
-  await page.goto('/doc/random-questions')
+  await page.goto('/doc/exercises/random')
   const practice = page.locator('#exercise-demo-entrainement')
   const question = practice.getByText('Quelle est la dérivée de').filter({ visible: true })
   const first = await question.innerText()

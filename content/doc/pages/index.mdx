@@ -1,0 +1,158 @@
+---
+title: Le texte et les formules
+---
+
+import { LogarithmSection } from './_exercises'
+
+# Le texte et les formules
+
+Une page de cours est un fichier `.mdx` :
+du texte en [Markdown](https://www.markdownguide.org/basic-syntax/),
+le format d'un document texte que quelques signes mettent en forme,
+où des balises, comme `<Factor />`, ajoutent ce que Markdown n'a pas.
+
+## Le texte
+
+```mdx playground
+# Titre de la page
+
+## Une section
+
+### Une sous-section
+
+Un paragraphe, avec du **gras** et de l'_italique_.
+Une ligne qui suit fait partie du même paragraphe :
+c'est une ligne vide qui en commence un autre.
+
+- une liste à puces,
+- de deux éléments.
+
+1. Une liste numérotée,
+2. de deux éléments.
+
+| $x$ | $x^2$ |
+| --- | ----- |
+| 2   | 4     |
+| 3   | 9     |
+
+Un [lien vers une page du site](/MA1M) et un [lien vers un autre site](https://www.ecam.be).
+```
+
+Un titre `#` est celui de la page, et les titres `##` et `###` font sa table des matières.
+
+:::tip[Une proposition par ligne]
+Allez à la ligne à la fin de chaque proposition, et pas seulement de chaque phrase.
+Markdown joint les lignes d'un paragraphe :
+la page n'en change pas,
+mais quand une proposition change, la modification se voit seule,
+dans l'historique comme à la relecture.
+:::
+
+:::warning
+Ne commencez pas une ligne par ce qui ouvrirait un bloc, comme `- `, `1. `, `#` ou `>`.
+:::
+
+### Les liens
+
+Un lien vers le site s'écrit sans son adresse, `/MA1M/limits`,
+et s'ouvre dans le même onglet ;
+un lien vers un autre site s'ouvre dans un nouvel onglet.
+Les vérifications de la plateforme signalent un lien vers une page qui n'existe pas,
+et proposent l'adresse la plus proche.
+
+## Les formules
+
+Une formule s'écrit en LaTeX entre dollars, dans le texte,
+ou entre doubles dollars, centrée sur sa ligne :
+
+```mdx playground
+La fonction $f(x) = x^2$ a pour dérivée $f'(x) = 2x$, et
+
+$$
+\int_0^1 x^2 \, dx = \frac 1 3.
+$$
+```
+
+:::warning[Les accolades]
+Les accolades ont un sens à elles dans un fichier `.mdx` :
+celles d'une formule entre dollars troubleraient la page.
+:::
+
+Une formule qui en contient s'écrit donc avec `tex`,
+`` tex`…` `` dans le texte, et `` tex.display`…` `` centrée sur sa ligne :
+
+```mdx playground
+La dérivée de $\ln x$ est {tex`\frac{1}{x}`}, et
+
+{tex.display`\lim_{x \to 0} \frac{\sin x}{x} = 1`}
+```
+
+Dans une page de cours, `tex` s'importe en tête du fichier,
+`import { tex } from '@learning/core'`.
+L'éditeur souligne une formule entre dollars qui contient des accolades,
+et VS Code la récrit avec `tex` à l'enregistrement, import compris.
+
+### Des valeurs calculées
+
+Entre `${` et `}`, une formule `tex` insère une valeur que la page calcule,
+écrite à son tour en LaTeX :
+
+```mdx playground
+export const f = expr('(x - 2)(x + 3)')
+
+Développé, $(x - 2)(x + 3)$ s'écrit {tex`${f.expand()}`},
+et sa dérivée vaut {tex`${f.diff()}`}.
+```
+
+:::remark
+Rien de ce qui suit le signe égal n'est écrit dans la page : tout est calculé.
+Changez `f`, et tout suit.
+:::
+[Le calcul formel](/doc/steps/expressions) présente `expr` et ce qu'il calcule.
+Les nombres insérés suivent la langue de la page, une virgule décimale en français.
+
+### La notation des vecteurs
+
+Les vecteurs et les matrices que la plateforme écrit elle-même,
+dans un exercice par exemple,
+sont entre crochets.
+Pour qu'un cours les écrive entre parenthèses,
+entourez ses pages de `MathNotation`, dans son `_layout.tsx` :
+
+```tsx
+<MathNotation matrixDelimiters="parentheses">{props.children}</MathNotation>
+```
+
+Ce que vous écrivez vous-même, comme un `bmatrix`, garde ses délimiteurs.
+
+## La typographie française
+
+:::definition[Les espaces insécables]
+En français, une espace insécable précède `:`,
+et une espace fine insécable `?`, `!` et `;`,
+pour que le signe ne passe pas seul à la ligne.
+Ce sont des caractères à part, U+00A0 et U+202F.
+Les guillemets sont « ainsi », avec des espaces insécables.
+:::
+
+L'éditeur souligne une espace ordinaire à leur place, et l'ampoule (`Ctrl+.`) la corrige.
+
+Les textes s'adressent à tout le monde, en écriture inclusive, avec un point médian :
+« les étudiant·es », « un·e enseignant·e », « connecté·e ».
+L'éditeur signale les noms les plus fréquents écrits au masculin seul ;
+accordez vous-même les mots qui les entourent.
+
+L'orthographe est relue par `bun run spellcheck`, en français et en anglais, hors code et formules,
+et VS Code la souligne déjà.
+Un nom propre ou un terme technique qu'il ne connaît pas s'ajoute à `words` dans `cspell.json`.
+
+:::warning
+Ces règles valent pour la prose,
+jamais dans le code ni dans une formule.
+Un cours en anglais (`lang="en"`, [Organiser un cours](/doc/start/courses)) en est dispensé.
+:::
+
+:::question[Vérifiez]
+
+<LogarithmSection />
+:::

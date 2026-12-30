@@ -1,0 +1,95 @@
+---
+title: Les exercices prêts à l'emploi
+---
+
+import { tex } from '@learning/core'
+
+# Les exercices prêts à l'emploi
+
+Ces exercices sont écrits une fois pour tous les cours, dans `@learning/exercises`.
+Chacun corrige par calcul formel,
+et la plupart guident l'étudiant·e après une réponse fausse,
+selon l'erreur qu'il ou elle a faite.
+Les pages de ce catalogue les montrent après quelques réponses,
+pour voir sans les essayer ce qu'ils corrigent et comment ils guident.
+
+## Mathématiques
+
+| Exercice                                                                      | Il demande                                    | Données principales         |
+| ----------------------------------------------------------------------------- | --------------------------------------------- | --------------------------- |
+| [`Expand`](/doc/exercises/catalog/algebra)                                    | de développer                                 | `expr`                      |
+| [`Factor`](/doc/exercises/catalog/algebra)                                    | de factoriser complètement                    | `expr`, `variable`          |
+| [`CommonFactor`](/doc/exercises/catalog/algebra)                              | le plus grand facteur commun                  | `expr`                      |
+| [`Quotient`](/doc/exercises/catalog/algebra)                                  | le quotient par un facteur                    | `expr`, `factor`            |
+| [`RemarkableIdentity`](/doc/exercises/catalog/algebra)                        | $a$ et $b$ d'un produit remarquable           | `expr`, `identity`          |
+| [`Root`](/doc/exercises/catalog/algebra)                                      | une racine                                    | `expr`, `variable`          |
+| [`FactorFromRoot`](/doc/exercises/catalog/algebra)                            | le facteur d'une racine                       | `root`, `variable`          |
+| [`CompleteSquare`](/doc/exercises/catalog/algebra)                            | la forme canonique                            | `expr`                      |
+| [`Derivative`](/doc/exercises/catalog/calculus)                               | une dérivée                                   | `f`, `notation`, `variable` |
+| [`ChainRule`, `ProductRule`, `QuotientRule`](/doc/exercises/catalog/calculus) | une règle, une case par dérivée               | `f`                         |
+| [`DerivativeAtPoint`](/doc/exercises/catalog/calculus)                        | la dérivée en un point                        | `f`, `x`                    |
+| [`Antiderivative`](/doc/exercises/catalog/calculus)                           | une primitive                                 | `expr`, `variable`          |
+| [`LinearInside`](/doc/exercises/catalog/calculus)                             | une primitive de $f(ax + b)$                  | `f`                         |
+| [`IntegrationTechnique` et les techniques](/doc/exercises/catalog/calculus)   | une technique, puis l'intégrale               | `expr`                      |
+| [`Integrate`](/doc/exercises/catalog/calculus)                                | une intégrale définie                         | `expr`, `low`, `high`       |
+| [`Pythagoras`](/doc/exercises/catalog/geometry)                               | un côté d'un triangle rectangle               | deux de `a`, `b`, `c`       |
+| [`CoordinatePythagoras`](/doc/exercises/catalog/geometry)                     | la distance de deux points                    | `A`, `B`                    |
+| [`VectorNorm`](/doc/exercises/catalog/geometry)                               | la norme d'un vecteur                         | `components`, ou `A` et `B` |
+| [`VectorFromPoints`](/doc/exercises/catalog/geometry)                         | les composantes de {tex`\overrightarrow{AB}`} | `A`, `B`                    |
+| [`RightTriangleAngle`](/doc/exercises/catalog/geometry)                       | un angle d'un triangle rectangle              | deux côtés, `angle`         |
+| [`AngleRelation`](/doc/exercises/catalog/geometry)                            | le rapport qui donne un angle                 | deux côtés, `angle`         |
+
+## Calcul numérique et programmation
+
+| Exercice               | Il demande                                           | Données principales                                |
+| ---------------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| `Calculator`           | un calcul, en Python ou à la main                    | `prompt`, `answer`, `rounded`                      |
+| `Representable`        | si un nombre s'écrit exactement en virgule flottante | `x`                                                |
+| `DifferentialQuotient` | un quotient différentiel                             | `f`, `x`, `h`, `type`                              |
+| `NumericalIntegral`    | une intégrale par une méthode numérique              | `f`, `a`, `b`, `n`, `method`                       |
+| `DualMultiplication`   | le produit de deux nombres duaux                     | `z1`, `z2`                                         |
+| `DiffAtPoint`          | une dérivée par différentiation automatique          | `expr`, `a`                                        |
+| `NewtonRaphson`        | des itérations de Newton                             | `expr`, `x0`, `n`                                  |
+| `Optimisation`         | un extremum par une méthode numérique                | `f`, `method`                                      |
+| `Maclaurin`            | une série de Maclaurin                               | `f`, `N`                                           |
+| `PythonCode`           | un programme Python, corrigé par des vérifications   | voir [Python](/doc/code)                           |
+| `JavaScriptCode`       | un programme JavaScript                              | voir [JavaScript](/doc/code/javascript)            |
+| `MultipleChoice`       | de choisir                                           | voir [Les choix multiples](/doc/exercises/choices) |
+
+Chaque exercice s'importe de son fichier, `@learning/exercises/math/algebra/Factor` pour `Factor` :
+l'éditeur écrit l'import quand il complète son nom,
+et montre au survol ses données, avec un exemple.
+
+## Montrer un exercice après quelques réponses
+
+Les exemples de ce catalogue sont placés dans un `Preview`,
+qui répond à leur place sans rien enregistrer.
+
+:::tip
+Un `Preview` montre aussi un guidage dans une présentation,
+sans que personne ait à répondre en direct.
+:::
+
+```mdx
+import { answers, Preview } from '@learning/core'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+import { Root } from '@learning/exercises/math/algebra/Root'
+
+<Preview turns={[answers(Factor, '(x + 2)(x + 3)'), answers(Root, '1')]}>
+  <Factor id="apercu" expr="x^2 - 5x + 6" />
+</Preview>
+```
+
+`turns` donne les réponses dans l'ordre, chacune à l'exercice qui pose la question,
+l'exercice lui-même d'abord, puis ceux de son guidage,
+avec les mots des tests ([Vérifier un guidage](/doc/feedback/testing)).
+Un exercice d'un champ prend la valeur seule,
+un autre chaque champ par son nom, `answers(ChainRule, { outer: '\\cos(3x)', inner: '3' })`,
+un choix multiple la clé d'un choix,
+et un point ses coordonnées, `'2 ; 0'`.
+:::remark
+Si le guidage change et ne pose plus l'exercice qu'une réponse nomme,
+l'aperçu s'arrête là.
+:::
+Après la dernière réponse, l'exercice attend celle du lecteur ou de la lectrice.
+Ces exercices ne comptent dans la progression de personne.

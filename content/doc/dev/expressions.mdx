@@ -1,0 +1,104 @@
+---
+title: Expressions et SymAPI
+---
+
+import { tex } from '@learning/core'
+
+# Expressions et SymAPI
+
+`expr` de `@learning/core` est l'objet que toutes les étapes manipulent.
+Deux moteurs y répondent :
+**Compute Engine**, dans le navigateur, pour ce qu'il décide vite et sûrement,
+et **SymAPI**, un service FastAPI qui répond avec SymPy, pour le reste.
+L'étape ne sait pas lequel répond : une opération qui demande à SymAPI renvoie une promesse.
+
+## L'expression
+
+:::definition[Expression]
+Une formule lue en MathJSON, **telle qu'elle est écrite** :
+{tex`\frac{6}{4}`} reste {tex`\frac{6}{4}`} tant qu'on ne demande pas `simplify()`.
+Les questions sur l'écriture, comme `isFactored` ou `isSimplified`, en ont besoin.
+:::
+
+| Module                             | Ce qu'il contient                                              |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `expr.ts`                          | `expr`, une expression                                         |
+| `quantity.ts`                      | `quantity`, une grandeur avec une unité                        |
+| `vector.ts`, `matrix.ts`, `set.ts` | vecteurs, matrices, ensembles                                  |
+| `input.ts`                         | ce que les autres lisent à leur chargement : `MathInput`, `ce` |
+| `expression/`                      | les opérations, par groupe                                     |
+| `symapi.ts`                        | les appels à SymAPI, typés par `symapi.d.ts`                   |
+| `tex.tsx`                          | `tex`, qui écrit une expression ou une valeur en LaTeX         |
+
+:::warning[L'ordre de chargement]
+Les modules ne s'utilisent l'un l'autre qu'à l'intérieur de leurs fonctions ;
+ce qu'un module lit en se chargeant, comme un schéma, vient de `input.ts` seul.
+Sinon, un module importé avant un autre trouve une valeur pas encore initialisée.
+:::
+
+## Ajouter une opération
+
+:::method[Une nouvelle opération]
+
+1. Choisissez son groupe dans `expression/` :
+   `arithmetic`, `parts`, `algebra`, `calculus`, `comparison`, `form`, `dimension` ou `display`.
+2. Écrivez-la avec son commentaire et un exemple, que les éditeurs montrent au survol.
+3. Si Compute Engine ne sait pas la décider, ajoutez un point d'entrée à SymAPI, dans `apps/symapi`,
+   puis `bun run codegen` régénère `symapi.d.ts` depuis un SymAPI qui tourne.
+4. Testez-la dans `@learning/core`, jamais seulement à travers une étape.
+   :::
+
+```ts
+/**
+ * Whether the expression is written in expanded form:
+ * a sum of terms none of which expands further.
+ * SymAPI decides, hence the promise.
+ *
+ * @example
+ * await expr('x^2 + 2x + 1').isExpanded() // true
+ */
+isExpanded: () => symapi.expr.isExpanded({ expr: json }),
+```
+
+`symapi.expr.isExpanded(…)` appelle `POST /expr/isExpanded` :
+un proxy fait de chaque chemin une fonction, typée par les types générés.
+L'appel passe par une fonction du serveur du site, qui seul connaît `SYMAPI_URL`.
+
+:::tip[Une tâche de calcul est une opération]
+Une tâche qu'une autre étape pourrait vouloir,
+les termes d'un polynôme, les facteurs d'un produit, reconnaître une identité,
+est une opération de `expr`, testée dans `@learning/core` :
+elle n'est jamais une fonction auxiliaire dans le fichier d'une étape.
+Cherchez d'abord ce qui existe : `diagnose`, `isRoundingOf`, `toDegrees`…
+:::
+
+## SymAPI
+
+| Fichier        | Ce qu'il contient                            |
+| -------------- | -------------------------------------------- |
+| `main.py`      | l'application FastAPI                        |
+| `expr.py`      | les questions sur les expressions, `/expr/…` |
+| `integrals.py` | les techniques d'intégration                 |
+| `mathjson.py`  | MathJSON vers SymPy, et retour               |
+
+Le site et SymAPI se déploient ensemble, depuis un seul commit.
+La CI lance le SymAPI du commit pour les tests :
+un changement de SymAPI qui casse un exercice fait échouer cet exercice dans la même pull request.
+
+## La chimie et la physique
+
+`formula` et `reaction` lisent, comparent, équilibrent et diagnostiquent la chimie ;
+`expr` vérifie les dimensions et diagnostique les nombres faux
+(`packages/core/src/chem/AGENTS.md`).
+
+:::question[Vérifiez]
+
+```exercise WhichEngine from MultipleChoice
+prompt
+  Une nouvelle opération demande à SymPy de factoriser sur les complexes.
+  Que faut-il après avoir ajouté son point d'entrée à SymAPI ?
+choices { codegen: 'bun run codegen, pour régénérer symapi.d.ts', nothing: 'Rien : TypeScript connaît déjà le chemin', env: 'Ajouter son adresse à SYMAPI_URL' }
+answer 'codegen'
+```
+
+:::

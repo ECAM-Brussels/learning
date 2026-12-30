@@ -467,7 +467,7 @@ const tests: Record<string, () => Promise<void>> = {
   },
 
   async "reads a page's step block as a step: a name's type on hover, a mistake underlined as it is typed"() {
-    const document = await openInRepository('content/doc/step-files/index.mdx')
+    const document = await openInRepository('content/doc/steps/files.mdx')
     // The page shows the block's code, then the block itself, which the page asks.
     const grade =
       document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + '\ngrade '.length
@@ -504,7 +504,7 @@ const tests: Record<string, () => Promise<void>> = {
   },
 
   async "describes a page step block's keywords and offers them there, without the page's own completions"() {
-    const document = await openInRepository('content/doc/step-files/index.mdx')
+    const document = await openInRepository('content/doc/steps/files.mdx')
     const tokens = await vscode.commands.executeCommand<{ c: string; t: string }[]>(
       '_workbench.captureSyntaxTokens',
       document.uri,
@@ -551,7 +551,7 @@ const tests: Record<string, () => Promise<void>> = {
   },
 
   async "indents the line that Enter opens after a keyword, in a page's step block"() {
-    const document = await openInRepository('content/doc/step-files/index.mdx')
+    const document = await openInRepository('content/doc/steps/files.mdx')
     const editor = vscode.window.activeTextEditor!
     const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n')
     const prompt = document.getText().indexOf('\nprompt\n', fence) + 1

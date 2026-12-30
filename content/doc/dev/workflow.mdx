@@ -1,0 +1,91 @@
+---
+title: Travailler sur le dépôt
+---
+
+# Travailler sur le dépôt
+
+## Lancer le site
+
+Le plus simple est le conteneur de développement, où tout est installé :
+
+:::method[Démarrer]
+
+1. Installez Docker et VS Code.
+2. Ouvrez le dépôt dans VS Code, puis **Reopen in Container**.
+3. Dans le terminal du conteneur : `bun dev`.
+   :::
+
+`bun dev` installe les dépendances, applique les migrations de la base,
+puis sert le site sur le port 3000 et SymAPI sur le port 8088.
+Il n'a besoin d'aucun `.env` : `.env.development` donne les valeurs du développement,
+et « Se connecter » connecte sous n'importe quelle identité, sans Microsoft.
+
+:::tip[Sur macOS et Windows]
+Les fichiers partagés avec un conteneur y sont lents :
+**Dev Containers : Clone Repository in Container Volume** garde le dépôt dans Docker,
+et sous Windows, un dépôt cloné dans WSL est aussi rapide.
+:::
+
+## Les commandes
+
+| Commande              | Ce qu'elle fait                                               |
+| --------------------- | ------------------------------------------------------------- |
+| `bun dev`             | le site et SymAPI                                             |
+| `bun run test`        | chaque suite de tests, une fois ; dans un paquet, les siennes |
+| `bun run typecheck`   | vérifie les types de tout le dépôt, MDX compris               |
+| `bun run lint`        | corrige et met en forme                                       |
+| `bun run steps`       | écrit les `.step.tsx` que l'éditeur lit                       |
+| `bun run db:generate` | écrit la migration d'un changement du schéma de la base       |
+| `bun run codegen`     | régénère les types de SymAPI, depuis un SymAPI qui tourne     |
+
+Avant chaque commit, Git lance ESLint, Prettier et Ruff sur les fichiers modifiés ;
+la vérification des types, trop longue, est laissée à la CI.
+
+## Les branches et la relecture
+
+:::definition[La branche d'un cours]
+Le travail d'un·e enseignant·e va sur une branche, celle de son cours, avec une pull request :
+le cours et le code partagé qu'il demande y vont ensemble.
+Un changement d'un paquet y est un commit à part, que le relecteur lit seul.
+:::
+
+Un·e mainteneur·e relit chaque pull request avant sa fusion (`.github/CODEOWNERS`),
+sauf les siennes ;
+`.github/course-teachers.json` liste les mainteneur·es et les enseignant·es de chaque cours.
+L'assistant suit ces règles quand on lui demande de publier
+(la compétence `sync-course`).
+
+:::warning[Course scope]
+La vérification « Course scope » lit le code d'un cours
+et signale ce dont une leçon n'a pas besoin :
+une fonction du serveur, `import.meta`, du HTML brut, un script, une iframe,
+un paquet ou un global hors de ses listes, un fichier d'un autre cours.
+`eslint-disable` ne la fait pas taire :
+écrivez la page autrement, avec un composant de la plateforme,
+ou faites approuver la pull request, ce qui la relance.
+Ne la contournez jamais, par exemple en construisant un nom refusé morceau par morceau.
+:::
+
+## Les règles du code
+
+Les fichiers `AGENTS.md` donnent les règles, chacun à côté du code qu'il régit :
+celui de la racine pour tout le dépôt, d'autres pour la base, les expressions, le bac à sable, les tests de bout en bout.
+Quelques-unes reviennent partout :
+
+- **Nommer une fonction par un verbe** : `findTeachers`, `computeLength`, jamais `teachersOf`.
+- **Ne commenter que ce que le code ne dit pas** : une raison, une contrainte, un piège.
+- **Les classes Tailwind 4**, jamais construites par morceaux, `` `bg-${color}-100` ``, que Tailwind ne trouve pas.
+- **Le français des cours** : espace insécable avant `? ! ; :`, écriture inclusive avec le point médian.
+- **SolidJS n'est pas React** : un composant ne s'exécute qu'une fois ([La réactivité](/doc/dev/site)).
+
+:::question[Vérifiez]
+
+```exercise PackageChange from MultipleChoice
+prompt
+  Un cours a besoin qu'un composant partagé accepte une nouvelle propriété.
+  Où va ce changement ?
+choices { commit: 'Sur la branche du cours, dans un commit à part', branch: 'Sur une autre branche, avec sa propre pull request', main: 'Directement sur main' }
+answer 'commit'
+```
+
+:::

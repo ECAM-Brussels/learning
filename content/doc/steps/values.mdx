@@ -1,0 +1,181 @@
+---
+title: Les valeurs et la correction
+---
+
+import { tex } from '@learning/core'
+
+# Les valeurs et la correction
+
+## Les valeurs
+
+Une ligne `nom = …` déclare une **valeur** :
+ce que l'exercice calcule à partir de ses données, pour son énoncé, sa correction ou son guidage.
+
+```step example
+  data
+    a: number
+    b: number
+  expected = Math.abs(b - a)
+```
+
+:::definition[Valeur]
+Un nom que l'exercice calcule, et qu'il lit partout où il est écrit :
+dans un texte (`$#expected$`), dans `grade`, dans `feedback`.
+Une valeur se calcule une fois, et ne change jamais.
+:::
+
+Écrivez chaque calcul une fois, dans une valeur nommée d'après ce qu'elle est,
+plutôt que de le refaire là où il sert :
+`expected`, `slope`, `hypotenuse`.
+Une valeur s'écrit à côté de ce qui la lit :
+celles du guidage seul s'écrivent en tête de `feedback`.
+
+### Deux sortes de calcul
+
+Une valeur est un nombre de JavaScript, ou une expression du calcul formel.
+
+- **Les nombres** se calculent avec `+`, `-`, `*`, `/` et `Math` :
+  `Math.abs(b - a)`, `Math.sqrt(a * a + b * b)`, `Math.PI`.
+  Le calcul est approché, comme sur une calculatrice.
+- **Les expressions**, les données `expr` ou `exact` et les formules `$…$`,
+  se calculent par leurs méthodes :
+  `a.add(b)`, `f.diff()`, `f.subs({ x: a })`, `a.multiply(a).sqrt()`.
+  Le calcul est exact : {tex`\sqrt{8}`} reste {tex`\sqrt{8}`}, que le calcul formel sait égal à {tex`2\sqrt{2}`}.
+
+:::warning
+`+`, `-`, `*` et `/` ne calculent qu'avec des nombres :
+entre deux expressions, l'éditeur les souligne.
+Écrivez `a.add(b)` et `a.multiply(b)`.
+:::
+
+[Le calcul formel](/doc/steps/expressions) présente ce que savent faire les expressions.
+
+## La correction
+
+`grade` est une condition, vraie quand la réponse est juste.
+Elle lit la réponse, les données et les valeurs :
+
+| Condition                                        | Juste quand la réponse…                               |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| `attempt.isEqual(expected)`                      | est égale, sous n'importe quelle forme                |
+| `attempt.isEqual(expected, 0.01)`                | est à moins de {tex`0{,}01`} près                     |
+| `attempt.isRoundingOf(expected, 2)`              | est arrondie à deux décimales                         |
+| `attempt.isExact() && attempt.isEqual(expected)` | est exacte, et égale                                  |
+| `attempt.isFactored() && attempt.isEqual(f)`     | est factorisée, et égale                              |
+| `attempt.isEquivalent($x = 2$)`                  | est une équation qui a les mêmes solutions            |
+| `attempt === 'parts'`                            | est ce choix ([Données et réponses](/doc/steps/data)) |
+
+`&&` demande les deux, `||` l'un ou l'autre, et `!` le contraire.
+
+### Corriger selon les données
+
+Sous `grade`, `if` choisit la condition selon les données :
+
+````mdx playground
+```step Angle
+data
+  adjacent: number = 3
+  hypotenuse: number = 5
+  exact: boolean = false
+inputs
+  attempt: expr
+expected = Math.acos(adjacent / hypotenuse) * 180 / Math.PI
+
+prompt
+  Le côté adjacent mesure #adjacent cm et l'hypoténuse #hypotenuse cm.
+  if exact
+    Donne la valeur exacte de l'angle, en radians.
+  else
+    Donne l'angle en degrés, arrondi à une décimale.
+  attempt $\alpha =$ [attempt]
+
+grade
+  if exact
+    attempt.isEqual($\arccos(#adjacent / #hypotenuse)$)
+  else
+    attempt.isRoundingOf(expected, 1)
+```
+````
+
+:::exercise[À essayer]
+Répondez `53.13`, puis `53.1`.
+Passez `exact` à `true`, et répondez `\arccos(0.6)`.
+:::
+
+:::tip[Ce qui est juste, ce qui est mal formé]
+`grade` décide de ce qui est juste.
+Une réponse qui n'a pas la forme demandée, une équation où l'on attend une expression,
+se refuse plutôt sous `inputs`, avant d'être corrigée ([Données et réponses](/doc/steps/data)).
+:::
+
+## Le nom, la compétence et les options
+
+Trois lignes, en tête de l'exercice, le décrivent pour la plateforme :
+
+```step example
+step AngleFromCosine
+  name math/geometry/AngleFromCosine
+  skill geometry/trigonometry/ratios
+  options { video: 'https://www.youtube.com/embed/32u4Pr0-XDk' }
+```
+
+- `name` est le nom permanent de l'exercice, enregistré avec chaque réponse
+  ([Où écrire un exercice](/doc/steps/files)).
+- `skill` est la [compétence](/doc/exercises/skills) qu'il entraîne.
+- `options` donne les [options](/doc/exercises) que la page peut changer.
+
+## Un exercice fait d'un autre
+
+`from` fait un exercice d'un autre, qui pose sa question avec ses propres données.
+Le plus courant est un choix multiple dont les choix se calculent :
+
+```step example
+step OppositeSide from MultipleChoice
+  data
+    vertex: string
+    side: string
+  prompt
+    Quel côté est opposé à l'angle $#vertex$ ?
+  choices ['AB', 'BC', 'AC']
+  answer side
+  then
+    Le côté opposé à $#vertex$ est $#side$ : il ne touche pas l'angle.
+```
+
+Ses lignes donnent les données de l'exercice de départ, `choices` et `answer`,
+à partir des siennes.
+`then` est ce qui s'affiche une fois la réponse juste.
+
+:::tip
+Faites un exercice d'un autre quand il pose la même question sur d'autres données,
+avec la même correction et le même guidage.
+S'il faut en changer la moitié, écrivez-en un nouveau.
+:::
+
+:::question[Vérifiez]
+
+```exercise ValueOrRecompute from MultipleChoice
+prompt
+  La correction et le guidage ont besoin de $f(a)$.
+  Où le calculer ?
+choices { value: 'Dans une valeur, fa = f.subs({ x: a }), que les deux lisent', twice: 'Dans grade, puis à nouveau dans feedback', data: 'Dans les données, que la page calcule' }
+answer 'value'
+```
+
+```exercise PlusOnExpressions from MultipleChoice
+prompt
+  `a` et `b` sont des expressions.
+  Comment calculer leur somme ?
+choices { add: tex`\texttt{a.add(b)}`, plus: tex`\texttt{a + b}`, both: 'Les deux conviennent' }
+answer 'add'
+```
+
+```exercise RoundedOrExact from MultipleChoice
+prompt
+  Un exercice demande un angle arrondi à une décimale.
+  Quelle condition le corrige ?
+choices { rounding: tex`\texttt{attempt.isRoundingOf(expected, 1)}`, equal: tex`\texttt{attempt.isEqual(expected)}`, exact: tex`\texttt{attempt.isExact()}` }
+answer 'rounding'
+```
+
+:::

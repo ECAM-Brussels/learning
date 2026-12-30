@@ -1,0 +1,167 @@
+---
+title: Du code dans une page
+---
+
+# Du code dans une page
+
+Un bloc entre trois accents graves, avec son langage, montre du code coloré,
+ses lignes numérotées :
+
+````mdx
+```python
+def carre(x):
+    return x * x
+```
+````
+
+```python
+def carre(x):
+    return x * x
+```
+
+Ce code-là se lit, sur fond gris.
+Avec une option après le langage,
+il devient un éditeur que l'étudiant·e modifie et exécute dans la page,
+sur fond blanc, un crayon dans le coin.
+Pour corriger ce qu'il ou elle écrit, c'est un exercice :
+voir [Exercices de programmation](/doc/code).
+
+## Du Python à exécuter
+
+`python run` exécute le code dès que la page l'affiche,
+dans le navigateur de l'étudiant·e,
+et l'éditeur s'ouvre là où il ou elle clique :
+
+````mdx
+```python run
+print(0.1 + 0.2)
+```
+````
+
+```python run
+print(0.1 + 0.2)
+```
+
+:::exercise[À essayer]
+Changez le code, et le résultat suit.
+:::
+
+:::remark
+Le calcul se fait dans le navigateur, sans serveur :
+le premier bloc de la page prend quelques secondes, le temps de charger Python.
+:::
+
+| Option              | Effet                                                                     |
+| ------------------- | ------------------------------------------------------------------------- |
+| `math`              | NumPy, et les graphiques Matplotlib affichés sous le code                 |
+| `side`              | Le résultat à droite de l'éditeur, sur un écran assez large               |
+| `manual`            | Le code ne s'exécute que lorsque l'étudiant·e clique, pour un calcul long |
+| `highlight="2,4-6"` | Les lignes 2 et 4 à 6 mises en évidence                                   |
+
+Les options s'écrivent l'une après l'autre : `python run math side`.
+
+### Des lignes cachées
+
+Les lignes qui suivent `#| hidden` s'exécutent après le code de l'étudiant·e,
+sans être affichées.
+Elles ajoutent par exemple des curseurs à une fonction qu'il ou elle modifie,
+avec `interact`, comme dans Jupyter :
+
+````mdx
+```python run math
+import numpy as np
+import matplotlib.pyplot as plt
+
+def parabole(a, b):
+    x = np.linspace(-5, 5, 200)
+    plt.plot(x, a * x**2 + b)
+    plt.ylim(-10, 10)
+#| hidden
+from ipywidgets import interact
+interact(parabole, a=(-3.0, 3.0), b=(-5, 5))
+```
+````
+
+```python run math
+import numpy as np
+import matplotlib.pyplot as plt
+
+def parabole(a, b):
+    x = np.linspace(-5, 5, 200)
+    plt.plot(x, a * x**2 + b)
+    plt.ylim(-10, 10)
+#| hidden
+from ipywidgets import interact
+interact(parabole, a=(-3.0, 3.0), b=(-5, 5))
+```
+
+:::tip[Quand cacher]
+Cacher l'appel convient à une page qui fait explorer une fonction.
+Dans une page qui apprend à écrire des fonctions,
+laissez-le visible :
+une fonction qui s'exécute sans qu'on l'appelle contredit ce que la page enseigne.
+:::
+
+Une erreur dans les lignes cachées dit seulement qu'elle vient du code caché.
+[Les curseurs](/doc/code) détaille `interact`.
+
+## Du JavaScript à exécuter
+
+Un composant Solid ou React s'exécute de même,
+avec `framework` à la place de `run` :
+la page affiche sous l'éditeur le composant `App`, ou celui que `root` nomme.
+
+````mdx
+```tsx framework="solid"
+import { createSignal } from 'solid-js'
+
+function App() {
+  const [count, setCount] = createSignal(0)
+  return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
+}
+```
+````
+
+```tsx framework="solid"
+import { createSignal } from 'solid-js'
+
+function App() {
+  const [count, setCount] = createSignal(0)
+  return <button onClick={() => setCount(count() + 1)}>{count()} clics</button>
+}
+```
+
+`framework="react"` fait de même avec React,
+`tsx` accepte des types, et `jsx` non.
+Ce que le code écrit avec `console.log` s'affiche sous « Console »,
+au fil des rendus et des clics.
+`side`, `manual` et `highlight` valent comme pour Python.
+
+Un extrait de JavaScript sans composant s'exécute avec le composant `Code` :
+
+```mdx
+import { Code } from '@learning/components'
+
+<Code lang="javascript" run>
+  {'console.log([1, 2, 3].map((x) => x * x))'}
+</Code>
+```
+
+## Une page en exemple
+
+Un bloc `mdx playground` montre une page à modifier à côté de ce qu'elle affiche,
+comme ceux de cette documentation ([Le bac à sable](/doc/start/playground)).
+
+L'éditeur signale une option qu'un bloc ne prend pas,
+comme `run` sur un bloc `tsx`, qui s'exécute avec `framework`.
+
+:::question[Vérifiez]
+
+```exercise HideCall from MultipleChoice
+prompt
+  Une page apprend à écrire des fonctions. Faut-il cacher l'appel de la fonction ?
+choices { show: 'Non : une fonction qui s’exécute sans appel contredit la leçon', hide: 'Oui, pour alléger le code', always: 'Toujours, dans toute page' }
+answer 'show'
+```
+
+:::

@@ -1,8 +1,16 @@
-```mdx
-# Les polynômes
+````mdx
+## Dériver une composée
 
-Factoriser $x^2 - 5x + 6$ permet
-de résoudre $x^2 - 5x + 6 = 0$.
-
-<Factor expr="x^2 - 5x + 6" />
+```step SineDerivative
+prompt
+  Dérive $\sin(3x)$.
+grade attempt.isEqual($3\cos(3x)$)
+feedback
+  if [inside] attempt.isEqual($\cos(3x)$)
+    example { attempt: $\cos(3x)$ }
+    say Et la dérivée de l'intérieur, $3x$ ?
+    again
+  else
+    again
 ```
+````

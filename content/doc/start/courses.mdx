@@ -1,0 +1,221 @@
+---
+title: Organiser un cours
+---
+
+import { MyProgress } from '@learning/core'
+
+# Organiser un cours
+
+## Un fichier, une adresse
+
+Les cours sont des dossiers de `content`, à la racine du projet,
+nommés d'après leur code : `content/MA1M`, `content/MN1M`.
+Chaque fichier y est une page,
+dont l'adresse est son chemin, sans l'extension :
+
+| Fichier                         | Adresse        |
+| ------------------------------- | -------------- |
+| `content/MA1M/index.mdx`        | `/MA1M`        |
+| `content/MA1M/limits.mdx`       | `/MA1M/limits` |
+| `content/MA1M/series/index.mdx` | `/MA1M/series` |
+
+Un fichier `index` est la page de son dossier.
+
+:::warning[Les noms de fichiers]
+Les noms de fichiers sont en anglais, en minuscules, sans espaces : `partial-derivatives.mdx`.
+Ils font l'adresse des pages : en changer casse les liens.
+:::
+
+Une page commence en un fichier.
+Quand elle a besoin de fichiers à elle, des images, des exercices, des figures,
+elle devient un dossier, à la même adresse :
+`limits/index.mdx` pour le texte,
+et à côté les fichiers qu'il emploie.
+:::definition[Fichier privé]
+Un fichier dont le nom commence par `_` n'est pas une page,
+mais un fichier que les pages du dossier importent,
+comme `limits/_squeeze.tsx` ou `limits/_limits.step`.
+Un fichier qui a un point de plus, comme `limits.video.ts`, n'en est pas une non plus.
+:::
+
+## L'en-tête d'une page
+
+Une page commence par son en-tête, entre deux lignes `---`,
+une information par ligne :
+
+```mdx
+---
+title: Les limites
+release: 2027-02-15 08:00
+---
+
+# Les limites
+```
+
+| Clé       | Effet                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `title`   | Le titre de l'onglet et du fil d'Ariane ; toute page en a un, sauf l'accueil d'un cours   |
+| `release` | La date de publication : avant, seul·es les enseignant·es voient la page et ses exercices |
+| `toc`     | `false` masque la table des matières, et la page prend toute la largeur                   |
+| `coach`   | Le coach qui guide les étudiant·es dans la page ([Une conversation](/doc/feedback))       |
+
+:::warning
+Une valeur qui contient un deux-points s'écrit entre guillemets,
+`title: "Séance 3: Les limites"`.
+:::
+Une clé inconnue ou une date invalide est signalée par l'éditeur,
+et la page ne s'affiche pas tant qu'elle n'est pas corrigée.
+
+## Le cadre d'un cours
+
+Le fichier `_layout.tsx` d'un dossier entoure toutes ses pages, et celles de ses sous-dossiers.
+Celui d'un cours donne son titre,
+et peut régler ce qui vaut pour toutes ses pages :
+
+```tsx
+import { BreadCrumbs, Meta, Page } from '@learning/components'
+import { ExerciseOptions } from '@learning/core'
+import { paths } from '@learning/ecam/router'
+import type { JSX } from '@solidjs/web/jsx-runtime'
+
+export default function Layout(props: { children: JSX.Element }) {
+  return (
+    <Page home={paths.PH1M()}>
+      <BreadCrumbs />
+      <Meta href={paths.PH1M} title="PH1M: Physique" teachers="ada@ecam.be">
+        <ExerciseOptions allowResubmissions>{props.children}</ExerciseOptions>
+      </Meta>
+    </Page>
+  )
+}
+```
+
+- `title` commence par le code du cours.
+- `teachers` donne les adresses de ses enseignant·es,
+  qui peuvent alors écrire sur ses présentations et recorriger ses exercices.
+- `ExerciseOptions` règle les [options](/doc/exercises) de tous ses exercices.
+- `Meta` prend aussi `coach`, `toc={false}`,
+  et `lang="en"` pour un cours en anglais, à donner aussi à `Page` :
+  la plateforme lui parle alors en anglais,
+  et ne vérifie plus la typographie française.
+  Écrivez-le tel quel, `lang="en"`, que les vérifications lisent dans le fichier.
+
+## Créer un cours
+
+Demandez-le à l'assistant, « crée le cours PH1M » :
+il suit pas à pas ce qu'un nouveau cours demande.
+
+:::method[Créer un cours à la main]
+
+1. Créez le dossier `content/PH1M`, et copiez-y le `_layout.tsx` d'un autre cours,
+   où vous remplacez son code et son titre.
+2. Ajoutez une image nommée `banner` (`banner.jpg`, `.png` ou `.svg`) :
+   la page d'accueil du site liste les cours avec leur image,
+   d'abord ceux où l'étudiant·e a déjà répondu.
+3. Écrivez sa page d'accueil, `content/PH1M/index.mdx`.
+4. Ajoutez le cours et votre nom d'utilisateur GitHub à `.github/course-teachers.json`,
+   qui dit à la plateforme et à l'assistant que ce cours est le vôtre.
+
+:::
+
+La page d'accueil d'un cours s'ouvre sur un bandeau, `CourseHome`,
+et liste ses séances en cartes :
+
+```mdx
+---
+toc: false
+---
+
+import { Card, CourseHome, Fact, Facts } from '@learning/components'
+import { ContinueLink } from '@learning/core'
+import { paths } from '@learning/ecam/router'
+import banner from './banner.jpg'
+
+<CourseHome
+  code="PH1M"
+  title="Physique"
+  banner={banner}
+  intro="Décrire le mouvement, puis l'expliquer."
+  links={<ContinueLink course="/PH1M" start={paths.PH1M['01-kinematics']()} />}
+>
+
+## Séances
+
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <Card href={paths.PH1M['01-kinematics']} label="Séance 1">
+    La cinématique
+  </Card>
+</div>
+
+## Informations
+
+<Facts>
+  <Fact title="Évaluation">Examen écrit en janvier</Fact>
+</Facts>
+
+</CourseHome>
+```
+
+`ContinueLink` mène à la dernière page où l'étudiant·e a répondu, ou à `start`.
+Une `Card` prend une `image`, et un `footer` sous son titre.
+`content/MN1M` en est un exemple complet.
+
+## Les images
+
+Une image se place à côté de la page,
+s'importe en tête du fichier,
+et s'affiche avec `img`, dont `class` règle la taille :
+
+```mdx
+import circuit from './circuit.png'
+
+<img src={circuit} alt="Le circuit RC" class="mx-auto w-1/2" />
+```
+
+:::warning
+Écrivez toujours `alt`, ce que l'image montre, pour qui ne la voit pas.
+:::
+
+## La progression
+
+`MyProgress` montre à l'étudiant·e connecté·e où il ou elle en est,
+page par page, dans le cours de la page ou celui qu'on lui donne, `course="/MN1M"` :
+
+<MyProgress />
+
+`MyPageProgress` montre la barre d'une seule page, par exemple dans le `footer` d'une `Card`.
+Un·e enseignant·e y trouve un lien vers les résultats de chaque étudiant·e,
+un tableau qu'on trie, filtre et exporte vers Excel,
+et la page [Étudiant·es](/students) le profil de chacun·e.
+:::remark
+La plateforme ne sait pas qui suit quel cours :
+le tableau montre quiconque a répondu à l'un de ses exercices.
+:::
+
+Pour compter la progression, la plateforme tient la liste des exercices de chaque page,
+`apps/ecam/src/pages.json`, que ses tests écrivent en affichant chaque page.
+:::warning[Après avoir changé les exercices d'une page]
+Après avoir ajouté, retiré ou renommé un exercice,
+lancez `bun run test` dans `apps/ecam`,
+et joignez la liste mise à jour à vos modifications ;
+l'assistant le fait de lui-même.
+:::
+
+## Les préférences d'un cours
+
+Un fichier `AGENTS.md` dans le dossier d'un cours dit à l'assistant comment l'écrire :
+le tutoiement ou le vouvoiement, les notations, le niveau des étudiant·es.
+Quand vous lui donnez une préférence, il demande si elle vaut pour la page ou pour le cours,
+et l'y note.
+Vous pouvez le lire et le modifier vous-même.
+
+:::question[Vérifiez]
+
+```exercise NotAPage from MultipleChoice
+prompt
+  Lequel de ces fichiers n'est pas une page ?
+choices { private: 'limits/_squeeze.tsx', index: 'limits/index.mdx', file: 'limits.mdx' }
+answer 'private'
+```
+
+:::

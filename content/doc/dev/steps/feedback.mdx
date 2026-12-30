@@ -1,0 +1,100 @@
+---
+title: Le guidage en TypeScript
+---
+
+# Le guidage en TypeScript
+
+`feedback({ … })` de `@learning/core` est ce que le bloc `feedback` d'un fichier `.step` devient.
+Il ne s'exécute pas d'un trait :
+il **enregistre** une suite d'étapes, que la conversation joue ensuite une à une,
+en attendant les réponses de l'étudiant·e entre deux.
+
+## La forme
+
+```tsx
+feedback: feedback({
+  answer: (scope) => ({ attempt: scope.expected }),
+  question: (scope) => (
+    <>
+      Tu avais d'abord trouvé {tex`${scope.attempt}`}. D'où venait cette réponse{'\u202f'}?
+    </>
+  ),
+  steps: (f) =>
+    f.cases([
+      {
+        name: 'reversed',
+        when: (scope) => scope.attempt.isEqual(scope.a.subtract(scope.b)),
+        description: () => <>J'ai soustrait dans le mauvais ordre</>,
+        tip: () => <>Soustrais toujours la plus petite valeur de la plus grande.</>,
+        steps: (b) => b.say(() => <>Une longueur peut-elle être négative{'\u202f'}?</>).mistake(),
+        examples: [{ attempt: tex.raw`-3` }],
+      },
+      {
+        name: 'count',
+        steps: (b) =>
+          b
+            .say((scope) => (
+              <>
+                Compte les graduations entre {tex`${scope.a}`} et {tex`${scope.b}`}.
+              </>
+            ))
+            .again(),
+        examples: [{ attempt: tex.raw`2` }],
+      },
+    ]),
+})
+```
+
+| `.step`                         | TypeScript                                                                             |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `say …`                         | `.say((scope) => <>…</>)`                                                              |
+| `show …`                        | `.show((scope) => <… />)`                                                              |
+| `ask Derivative { f } as found` | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                               |
+| `use breakDown`                 | `.use(breakDown)`                                                                      |
+| `each term in terms`            | `.each('term', (scope) => scope.terms, (b) => …)`                                      |
+| `if … else if … else`           | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                                |
+| `again`, `again { f: part }`    | `.again()`, `.again((scope) => ({ f: scope.part }))`                                   |
+| `move on`, `mistake`            | `.moveOn()`, `.mistake()`                                                              |
+| `example { … }`                 | `examples: [{ … }]`                                                                    |
+| `from diagnosis gives part`     | `...branchFrom(diagnosis, 'chain-inner-forgotten')`, ses valeurs lues par `caseValues` |
+
+:::definition[Une chaîne fermée]
+Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.
+Les types refusent une branche qui ne finit pas,
+et une branche `mistake` sans `description`.
+:::
+
+## Ce que les outils en tirent
+
+Comme le guidage est enregistré avant d'être joué, les outils le lisent sans le jouer :
+
+- `listFeedbackTests` rejoue chaque exemple et vérifie qu'il mène à sa branche ;
+- la question finale propose les `description` des autres branches `mistake`,
+  sauf celles qu'écarte `answer` ou `possible` ;
+- l'éditeur souligne une branche nommée sans exemple.
+
+:::warning[Le JSX du guidage]
+Écrivez le JSX d'un guidage à sa place, jamais par des fonctions qui renvoient du JSX.
+Une chaîne que plusieurs étapes partagent devient un `fragment` ;
+un autre JSX partagé, un composant au niveau du module.
+Un guidage que les branches ne savent pas dire est une seule suite plate de cas, jamais des branches imbriquées à la main.
+:::
+
+## Aider là où est l'erreur
+
+Une remédiation demande ce que l'étudiant·e a mal fait, pas ce qui vient avant :
+`Derivative` pose la règle de la composée sur la partie fautive, une case par facteur (`ChainRule`),
+et ne descend à une partie qu'après une erreur sur elle
+([Construire la réponse](/doc/feedback/scaffolding)).
+Les questions qu'elle pose sont des étapes à part, avec leur propre guidage et leurs tests.
+
+:::question[Vérifiez]
+
+```exercise RecordedFeedback from MultipleChoice
+prompt
+  Pourquoi les outils peuvent-ils vérifier qu'un exemple mène à sa branche sans afficher le guidage ?
+choices { recorded: 'feedback() enregistre les étapes avant de les jouer', tested: 'Chaque branche a son propre test écrit à la main', typed: 'TypeScript vérifie les exemples' }
+answer 'recorded'
+```
+
+:::

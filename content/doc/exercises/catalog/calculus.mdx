@@ -1,0 +1,282 @@
+---
+title: Analyse
+---
+
+import { tex } from '@learning/core'
+import * as Demo from './_calculus'
+
+# Analyse
+
+Dériver, intégrer, et les techniques d'intégration.
+:::info[Les exemples]
+Les exemples répondent à la place de l'étudiant·e, sans rien enregistrer,
+puis attendent votre réponse.
+:::
+
+Ces exercices dérivent ou intègrent par rapport à la seule lettre de la fonction, $t$ pour $5t^2$.
+Quand elle en a plusieurs, comme $at^2$, `variable="t"` dit laquelle est la variable,
+que l'énoncé et le guidage reprennent.
+
+## Dériver : `Derivative`
+
+```mdx
+<Derivative id="derivee" f="x^3 - 2x" />
+```
+
+La dérivée s'écrit avec un prime, $(x^3 - 2x)'$,
+ou, avec `notation="leibniz"`, {tex`\frac{d}{dx}(x^3 - 2x)`}, dans la question comme dans le guidage.
+
+:::example
+
+<Demo.DerivativeRight />
+:::
+
+Une réponse fausse est comparée à celles que donnent les erreurs fréquentes,
+à chaque endroit de la fonction où elles peuvent se commettre :
+l'intérieur d'une composée oublié,
+un produit ou un quotient dérivé terme à terme,
+le numérateur d'un quotient inversé ou son carré oublié,
+l'exposant d'une puissance, le signe d'un sinus ou d'un cosinus,
+une constante gardée, une exponentielle ou un logarithme d'une autre base que $e$.
+La réponse est reconnue quelle que soit sa forme, même avec deux erreurs.
+Un indice montre alors l'endroit, sans nommer l'erreur, et l'étudiant·e réessaie :
+
+:::example
+
+<Demo.DerivativeHint />
+:::
+
+Si l'erreur revient, il ou elle applique la règle là où elle a été commise,
+en une question qui a une case par dérivée dont la règle a besoin.
+Pour l'intérieur oublié de $\sin(3x)$,
+l'étudiant·e ne dérive donc pas d'abord $3x$, qu'il ou elle sait sans doute dériver,
+mais pratique la règle de la composée elle-même.
+Le guidage ne descend à une partie qu'après une case fausse :
+
+:::example
+
+<Demo.DerivativeBrokenDown />
+:::
+
+Une réponse qu'aucune erreur fréquente ne donne fait commencer par la règle au sommet de la fonction,
+ou, pour une somme, par la dérivée de chaque terme :
+
+:::example
+
+<Demo.DerivativeWrong />
+:::
+
+## Une règle en une question
+
+`ChainRule`, `ProductRule` et `QuotientRule` posent une règle de dérivation,
+une case pour chaque dérivée dont elle a besoin.
+Le guidage de `Derivative` les pose, et une page peut les poser pour faire pratiquer une règle :
+
+```mdx
+import {
+  ChainRule,
+  ProductRule,
+  QuotientRule,
+} from '@learning/exercises/math/calculus/DerivativeRules'
+
+<ChainRule id="composee" f="\sin(3x)" />
+```
+
+La composée demande la dérivée de l'extérieur, calculée en l'intérieur, puis celle de l'intérieur,
+pour que multiplier par la seconde fasse partie de la règle.
+Une dérivée de l'extérieur calculée en $x$ plutôt qu'en l'intérieur est signalée :
+
+:::example
+
+<Demo.ChainRuleOuterAtX />
+:::
+
+## La dérivée en un point : `DerivativeAtPoint`
+
+```mdx
+<DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
+```
+
+Après une réponse fausse, il demande la dérivée, puis sa valeur au point :
+
+:::example
+
+<Demo.DerivativeAtPointGuided />
+:::
+
+## Les primitives : `Antiderivative`
+
+```mdx
+<Antiderivative id="primitive" expr="3x^2 + 2x" />
+```
+
+Une primitive sans constante fait demander si c'est la seule :
+
+:::example
+
+<Demo.AntiderivativeConstant />
+:::
+
+Une réponse fausse est dérivée, et sa dérivée comparée à la fonction :
+elle révèle l'erreur fréquente dont elle vient et son endroit,
+même pour une intégrale qui demande une technique.
+Après un indice, l'étudiant·e réessaie ;
+si l'erreur revient, il ou elle pratique la règle concernée,
+ou choisit la technique, puis l'applique :
+
+:::example
+
+<Demo.AntiderivativeWrong />
+:::
+
+Une réponse fausse typique pour chaque technique, et le guidage qu'elle reçoit :
+
+:::example[La table, la puissance augmentée sans diviser]
+
+<Demo.AntiderivativeTable />
+:::
+
+:::example[Un intérieur $ax + b$, sans diviser par sa dérivée]
+
+<Demo.AntiderivativeLinearInside />
+:::
+
+:::example[Une substitution, un facteur constant faux]
+
+<Demo.AntiderivativeSubstitution />
+:::
+
+:::example[Par parties, un produit intégré facteur par facteur]
+
+<Demo.AntiderivativeParts />
+:::
+
+:::example[Par parties, le cas cyclique]
+
+<Demo.AntiderivativeCyclicParts />
+:::
+
+:::example[Les fractions simples, le logarithme du dénominateur]
+
+<Demo.AntiderivativePartialFractions />
+:::
+
+:::example[Les formules trigonométriques]
+
+<Demo.AntiderivativeTrigIdentity />
+:::
+
+:::example[Une substitution trigonométrique]
+
+<Demo.AntiderivativeTrigSubstitution />
+:::
+
+## Un intérieur $ax + b$ : `LinearInside`
+
+```mdx
+<LinearInside id="interieur" f="\cos(3x)" />
+```
+
+L'étudiant·e écrit un facteur, l'inverse de la dérivée de l'intérieur,
+puis une primitive de l'extérieur calculée en l'intérieur :
+diviser fait ainsi partie de la règle.
+
+:::example
+
+<Demo.LinearInsideWrongFactor />
+:::
+
+## Les techniques d'intégration
+
+```mdx
+import {
+  CyclicParts,
+  IntegrationByParts,
+  IntegrationTechnique,
+  PartialFractions,
+  Substitution,
+  TrigonometricRewrite,
+  TrigonometricSubstitution,
+} from '@learning/exercises/math/calculus/IntegrationTechniques'
+
+<IntegrationTechnique id="technique" expr="x e^x" />
+```
+
+`IntegrationTechnique` demande quelle technique calcule l'intégrale.
+La bonne est celle que propose le calcul formel,
+et une réponse fausse fait dire ce qui appelle la bonne dans la fonction :
+
+:::example
+
+<Demo.TechniqueWrong />
+:::
+
+`Substitution` demande $u$, puis l'intégrale en $u$.
+Tout $u$ qui mène à la table convient ;
+un $u$ qui laisse $x$, ou ne simplifie rien, est signalé :
+
+:::example
+
+<Demo.SubstitutionNoSimpler />
+:::
+
+`IntegrationByParts` demande $u$, puis $v$, une primitive de ce qui reste :
+
+:::example
+
+<Demo.PartsWrongV />
+:::
+
+Le bouton « Aide » de ces deux exercices propose $u$ parmi quelques choix ;
+l'avoir demandée compte comme une erreur pour la maîtrise de la compétence.
+
+:::example
+
+<Demo.SubstitutionHelp />
+:::
+
+`TrigonometricRewrite` demande une écriture sans produit ni puissance de sinus ou de cosinus :
+
+:::example
+
+<Demo.TrigonometricRewritePower />
+:::
+
+`CyclicParts` fait isoler l'intégrale après deux intégrations par parties, {tex`I = A + kI`} :
+
+:::example
+
+<Demo.CyclicPartsNotDivided />
+:::
+
+`TrigonometricSubstitution` demande $x$ en fonction de $\theta$, puis l'intégrale en $\theta$ ;
+toute substitution qui fait disparaître la racine convient :
+
+:::example
+
+<Demo.TrigonometricSubstitutionWrong />
+:::
+
+`PartialFractions` demande la décomposition en fractions simples.
+
+## L'intégrale définie : `Integrate`
+
+```mdx
+<Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />
+```
+
+Les erreurs d'évaluation se reconnaissent à la valeur, et le coach les nomme aussitôt :
+les bornes inversées, $F(a)$ oubliée, ou ajoutée plutôt que soustraite :
+
+:::example
+
+<Demo.IntegrateBoundsSwapped />
+:::
+
+Après une autre réponse fausse, il fait chercher une primitive, avec son propre guidage,
+puis repose la question :
+
+:::example
+
+<Demo.IntegrateGuided />
+:::

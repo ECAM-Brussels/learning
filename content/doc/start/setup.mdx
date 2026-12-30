@@ -1,0 +1,103 @@
+---
+title: Installer la plateforme
+---
+
+# Installer la plateforme
+
+Pour écrire un cours, vous travaillez sur une copie du site qui tourne sur votre ordinateur.
+Vous y voyez vos pages comme les étudiant·es les verront,
+à chaque enregistrement d'un fichier,
+et rien n'est publié avant que vous ne le [proposiez](/doc/start/publishing).
+
+## Ce qu'il faut
+
+- [Git](https://git-scm.com/), qui garde l'historique des fichiers ;
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/),
+  qui fait tourner la plateforme dans un conteneur,
+  un ordinateur virtuel où tout est déjà installé ;
+- [Visual Studio Code](https://code.visualstudio.com/), l'éditeur,
+  avec son extension _Dev Containers_ ;
+- un compte [GitHub](https://github.com), et l'accès au projet `ECAM-Brussels/learning`,
+  à demander à l'équipe.
+
+## Ouvrir le projet
+
+1. Démarrez Docker Desktop.
+2. Dans VS Code, ouvrez la palette de commandes (`Ctrl+Maj+P`, `Cmd+Maj+P` sur Mac),
+   choisissez **Dev Containers : Clone Repository in Container Volume**,
+   et donnez l'adresse `https://github.com/ECAM-Brussels/learning.git`.
+3. Attendez :
+   la première ouverture construit le conteneur, ce qui prend plusieurs minutes.
+   Les suivantes sont rapides.
+
+:::remark
+Un projet déjà cloné ailleurs s'ouvre par son dossier,
+puis **Reopen in Container** quand VS Code le propose.
+:::
+
+## Lancer le site
+
+VS Code lance le site à l'ouverture du projet.
+Sinon, dans un terminal (**Terminal**, puis **Nouveau terminal**), tapez
+
+```bash
+bun run dev
+```
+
+puis ouvrez [http://localhost\:3000](http://localhost:3000/).
+Une page se met à jour d'elle-même quand vous enregistrez son fichier.
+
+:::tip[Si la page ne suit plus]
+Arrêtez le site avec `Ctrl+C` dans le terminal, et relancez-le.
+:::
+
+:::info[Se connecter sur sa copie]
+Sur votre copie, « Se connecter » ne passe pas par Microsoft :
+vous choisissez d'être un·e étudiant·e, un·e enseignant·e, ou n'importe quelle adresse,
+pour voir une page comme chacun·e la voit.
+:::
+
+## L'éditeur
+
+Le conteneur installe l'extension de la plateforme,
+qui fait de VS Code l'éditeur des cours.
+
+- **L'aperçu.**
+  Une page ouverte s'affiche à côté de son code,
+  telle que le site la montre,
+  et défile avec lui.
+  Un double clic dans l'aperçu ouvre la ligne d'où vient ce qu'on a cliqué,
+  et un lien suivi ouvre le fichier de la page où il mène.
+  « Se connecter… », au-dessus de l'aperçu, la montre à un·e étudiant·e ou à un·e enseignant·e,
+  et « Navigateur » l'ouvre dans votre navigateur.
+  Fermé, l'aperçu revient par **Learning : Aperçu de la page** dans la palette de commandes.
+- **Les formules.**
+  Les formules et les directives sont colorées,
+  et la souris sur une formule la montre rendue,
+  ou dit pourquoi la page ne pourra pas l'afficher.
+- **La complétion.**
+  `<` propose les exercices et les composants, avec leurs données et l'`import` qu'ils demandent,
+  `:::` les encadrés,
+  et `skill="…"` les compétences, dont la souris donne le nom.
+- **Les erreurs.**
+  Une compétence inconnue, un `id` d'exercice que la page porte déjà,
+  une donnée qu'un exercice ne prend pas sont soulignés,
+  comme les fautes de typographie que les cours évitent.
+- **Le plan.**
+  La vue **Structure** (`Ctrl+Maj+O`) liste les titres, les encadrés et les exercices de la page,
+  que la marge permet de replier.
+
+Dans un fichier d'exercices `.step`,
+la même extension complète les mots du langage et les noms de l'exercice,
+et dit au survol ce que fait chaque mot ([Où écrire un exercice](/doc/steps/files)).
+
+:::question[Vérifiez]
+
+```exercise SignInLocally from MultipleChoice
+prompt
+  Sur votre copie du site, comment voir une page comme un·e étudiant·e la voit ?
+choices { choose: 'Se connecter, puis choisir d’être un·e étudiant·e, sans Microsoft', microsoft: 'Se connecter avec un compte Microsoft d’étudiant·e', none: 'C’est impossible sur une copie' }
+answer 'choose'
+```
+
+:::

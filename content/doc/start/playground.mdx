@@ -1,0 +1,116 @@
+---
+title: Le bac à sable
+---
+
+# Le bac à sable
+
+Le [bac à sable](/playground) est une page du site où l'on écrit une page de cours et la voit aussitôt,
+sans compte ni installation.
+Il sert à découvrir la plateforme,
+à montrer une idée à un·e collègue,
+et à mettre au point un exercice avant de le placer dans un cours.
+
+## Écrire une page
+
+Le code est à gauche, la page à droite,
+et la page suit chaque modification.
+Le menu « Nouvelle page… » part d'un modèle :
+une page vide, une série d'exercices, une présentation, un exercice écrit dans la page.
+Le menu « Insérer » ajoute un composant avec un exemple de ses données,
+et `<` dans l'éditeur propose les mêmes.
+
+Une page du bac à sable s'écrit comme une page de cours,
+à une différence près :
+elle n'a que les composants que le bac à sable connaît.
+Ce sont les exercices de mathématiques les plus courants (`Factor`, `Expand`, `Derivative`, `Pythagoras`…),
+les choix multiples, les séquences, les figures fixes (`Figure`), GeoGebra et YouTube.
+Les outils de calcul, `expr`, `tex`, `vector`, `matrix` ou `quantity`, s'y emploient sans import :
+
+```mdx playground
+export const f = expr('x^3 - 3x')
+
+La dérivée de $f(x) = x^3 - 3x$ est {tex`f'(x) = ${f.diff()}`},
+et sa dérivée seconde {tex`f''(x) = ${f.diff().diff()}`}.
+```
+
+:::remark
+Le code Python d'un bloc `python run` y est affiché, mais pas exécuté.
+:::
+
+## L'éditeur
+
+L'éditeur aide comme le fait VS Code avec l'extension de la plateforme.
+Il complète les noms des exercices, leurs données et les directives (`:::`),
+montre une formule rendue quand la souris la survole,
+et la documentation d'un exercice ou d'une fonction.
+Il souligne en rouge ce qui empêche la page de fonctionner,
+comme une donnée qu'un exercice ne prend pas,
+et en jaune ce que les règles des cours demandent,
+comme l'espace insécable avant `?`.
+L'ampoule, ou `Ctrl+.`, corrige ce qui peut l'être d'elle-même.
+Un double clic sur un paragraphe de la page place le curseur sur sa ligne.
+
+Une erreur qui empêche d'afficher la page est rappelée au-dessus d'elle :
+la page garde alors son dernier état lisible.
+
+## Des fichiers d'exercices
+
+Une page peut avoir des fichiers `.step`, chacun dans un onglet à côté d'elle,
+qu'elle importe comme une page de cours importe les siens
+([Où écrire un exercice](/doc/steps/files)).
+« + » à droite des onglets en ajoute un,
+un double clic sur un onglet le renomme,
+et « × » le supprime.
+Le modèle « Un exercice en fichier .step » en montre un.
+
+## Ce qu'il garde
+
+:::warning[Rien n'est enregistré sur le site]
+Les pages et leurs réponses restent dans le navigateur qui les a écrites :
+rien n'est envoyé au serveur,
+même pour une personne connectée,
+et elles disparaissent si l'on efface les données du site.
+Téléchargez ce qui doit durer.
+:::
+« Mes pages » passe d'une page à l'autre, chacune nommée par son premier titre.
+« Effacer les réponses » remet ses exercices à zéro.
+
+« Partager » copie un lien qui contient toute la page et ses fichiers :
+qui l'ouvre en reçoit une copie, qu'il ou elle modifie sans toucher à l'originale.
+« Télécharger » enregistre le fichier de l'onglet ouvert,
+à copier dans le dossier d'un cours.
+
+:::remark[Sécurité]
+Le code d'une page s'exécute dans un cadre isolé du site :
+il ne voit ni la session de la personne qui l'ouvre, ni ses autres pages.
+Un lien partagé ne peut donc rien faire au nom de qui l'ouvre.
+:::
+
+## Dans cette documentation
+
+Les exemples de cette documentation sont des bacs à sable :
+leurs réponses ne durent que tant que la page est ouverte,
+et « Ouvrir dans le bac à sable » emporte l'exemple dans une page à soi.
+:::tip
+Une page de cours montre un bac à sable par un bloc `mdx playground` :
+
+````mdx
+```mdx playground
+Factorise :
+
+<Factor id="exemple" expr="x^2 - 4" />
+```
+````
+
+:::
+
+:::question[Vérifiez]
+
+```exercise WhereKept from MultipleChoice
+prompt
+  Où sont gardées les pages écrites dans le bac à sable ?
+choices { browser: 'Dans le navigateur qui les a écrites, et nulle part ailleurs', server: 'Sur le serveur, pour qui est connecté·e', github: 'Sur GitHub' }
+answer 'browser'
+```
+
+:::

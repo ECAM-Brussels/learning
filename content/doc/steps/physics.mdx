@@ -1,0 +1,174 @@
+---
+title: En physique
+---
+
+import { tex } from '@learning/core'
+
+# En physique
+
+Un exercice de physique attend souvent une **grandeur**, une valeur et son unité,
+ou une **formule** dont les grandeurs ont des unités.
+La plateforme compare l'une et l'autre en tenant compte des unités,
+et sait dire pourquoi une réponse est fausse sans donner la bonne.
+
+## Une réponse avec son unité
+
+Une réponse `quantity` a deux cases, la valeur et l'unité ;
+l'étudiant·e tape l'unité comme elle s'écrit, `km/h` ou `m/s^2`.
+`quantity('30', 'km')` écrit une grandeur dans l'exercice :
+
+````mdx playground
+import { describeNumericIssue, quantity } from '@learning/core'
+
+```step TrainDistance
+inputs
+  attempt: quantity
+expected = quantity('30', 'km')
+issue = attempt.diagnose(expected)
+
+prompt
+  Un train roule à 90 km/h pendant 20 minutes.
+  Quelle distance parcourt-il ?
+  attempt $d =$ [attempt]
+grade attempt.isEqual(expected, { tolerance: '1%' })
+
+feedback
+  if [speed] issue?.code === 'dimension'
+    example { attempt: $30\,\mathrm{km/h}$ }
+    say C'est une vitesse : une distance se mesure en mètres ou en kilomètres.
+    again
+  else if [power-of-ten] issue?.code === 'power-of-ten'
+    example { attempt: $3\,\mathrm{km}$ }
+    say #describeNumericIssue(issue)
+    again
+  else
+    say Convertis d'abord 20 minutes en heures.
+    again
+```
+````
+
+:::warning[Importer ce qu'on emploie]
+`quantity`, `describeNumericIssue` et les autres fonctions de la plateforme s'importent en tête de la page ou du fichier,
+de `@learning/core`.
+Sans import, l'exercice les cherche parmi ses propres noms, et ne s'affiche pas.
+:::
+
+:::exercise[À essayer]
+Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
+:::
+
+`isEqual` accepte toute unité de la même nature, à la tolérance près :
+$30\,000$ m est juste.
+Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
+
+### Diagnostiquer un nombre faux
+
+`diagnose` compare la réponse à la bonne, et dit quelle erreur fréquente la donne :
+
+| `code`                | L'erreur                                                         |
+| --------------------- | ---------------------------------------------------------------- |
+| `dimension`           | une grandeur d'une autre nature, une vitesse pour une distance   |
+| `sign`                | le signe                                                         |
+| `power-of-ten`        | une puissance de dix : une unité ou un préfixe non converti      |
+| `factor`              | un facteur $2$, $4$, $\pi$ ou $2\pi$, ou leur inverse            |
+| `power`               | le carré, ou la racine carrée, de la bonne valeur                |
+| `angle-unit`          | des degrés pour des radians, ou l'inverse                        |
+| `unit`                | la bonne valeur, dans une autre unité que celle demandée         |
+| `significant-figures` | la bonne valeur, avec trop ou trop peu de chiffres significatifs |
+| `suspect`             | une erreur propre à l'exercice, donnée par `suspects`            |
+
+`describeNumericIssue(issue)` en fait une phrase pour l'étudiant·e,
+qui nomme l'erreur sans donner la réponse.
+`attempt.diagnose(expected, { suspects: { 'no-square': quantity('9.8', 'm/s') } })`
+reconnaît en plus la réponse que donne un raisonnement faux propre à l'exercice,
+ici un carré oublié.
+
+:::tip
+Les erreurs de `diagnose` couvrent la plupart des réponses fausses.
+Commencez par elles, puis ajoutez les `suspects` que vous voyez dans les copies.
+:::
+
+## Une formule qui a un sens
+
+Une réponse littérale, comme {tex`v = \sqrt{2gh}`}, se vérifie par analyse dimensionnelle :
+`dimension` reçoit l'unité de chaque grandeur de l'énoncé,
+et relève ce qui n'a pas de sens, quelles que soient les valeurs.
+
+````mdx playground
+import { describeDimensionIssue } from '@learning/core'
+
+```step FallSpeed
+inputs
+  attempt: expr
+units = { g: 'm/s^2', h: 'm' }
+found = attempt.dimension(units)
+
+prompt
+  Un objet tombe d'une hauteur $h$, sans vitesse initiale.
+  Exprime sa vitesse à l'arrivée en fonction de $g$ et de $h$.
+  attempt $v =$ [attempt]
+grade attempt.isEqual($\sqrt{2gh}$)
+
+feedback
+  if [meaningless] found.issues.length > 0
+    example { attempt: $gh + h$ }
+    say #describeDimensionIssue(found.issues[0])
+    again
+  else if [not-a-speed] !attempt.hasDimension('m/s', units)
+    example { attempt: $gh$ }
+    say Ta réponse ne se mesure pas en m/s : ce n'est pas une vitesse.
+    again
+  else
+    say Écris la conservation de l'énergie : $mgh = \frac{1}{2}mv^2$.
+    again
+```
+````
+
+:::exercise[À essayer]
+Répondez {tex`gh + h`}, puis {tex`gh`}, puis {tex`\sqrt{gh}`}, puis la bonne réponse.
+:::
+
+:::remark
+C'est souvent la remarque la plus utile après une réponse fausse :
+elle ne donne pas la réponse,
+mais montre que celle de l'étudiant·e ne peut pas être juste.
+:::
+
+`found.issues` liste ce qui n'a pas de sens :
+une somme de grandeurs d'unités différentes (`sum`),
+le sinus ou le logarithme d'une grandeur qui a une unité (`function`),
+un exposant qui a une unité (`exponent`),
+deux membres d'une équation de natures différentes (`sides`),
+une grandeur absente de l'énoncé (`unknown-symbol`).
+
+:::warning[Les unités que le calcul ne lit pas]
+Le newton dans une unité composée, comme `N/m`, une puissance négative seule, comme `s^-1`,
+et le préfixe micro ne sont pas reconnus :
+écrivez `kg/s^2` et `1/s`, et une longueur de quelques micromètres en mètres.
+:::
+
+## Les constantes
+
+`constant('g')` donne une constante physique avec son unité,
+`constant('c')`, `constant('G')`, `constant('e')`…
+L'éditeur propose celles que la plateforme connaît.
+
+:::question[Vérifiez]
+
+```exercise SameDistance from MultipleChoice
+prompt
+  La correction est `attempt.isEqual(quantity('30', 'km'), { tolerance: '1%' })`.
+  Quelles réponses sont justes ?
+choices { km: '30 km', m: '30 000 m', near: '30,2 km', speed: '30 km/h' }
+answer ['km', 'm', 'near']
+```
+
+```exercise WhichIssue from MultipleChoice
+prompt
+  La bonne réponse est 1,2 m, et l'étudiant·e répond 1200 m.
+  Que dit `diagnose` ?
+choices { ten: 'power-of-ten', unit: 'unit', factor: 'factor', dimension: 'dimension' }
+answer 'ten'
+```
+
+:::

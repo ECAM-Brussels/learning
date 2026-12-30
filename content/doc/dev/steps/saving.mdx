@@ -1,0 +1,89 @@
+---
+title: Les réponses enregistrées
+---
+
+# Les réponses enregistrées
+
+Une réponse vit plus longtemps que le code qui l'a corrigée :
+elle est relue chaque fois que l'étudiant·e revient sur la page,
+recorrigée quand un·e enseignant·e corrige une étape,
+et comptée dans la progression et la maîtrise.
+Ce qu'une étape enregistre est donc un format, qui ne change que d'une manière contrôlée.
+
+## Ce qui est enregistré
+
+| Ce qui est enregistré           | D'où il vient                                                               |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| les données                     | les attributs de l'étape, lus par son schéma, sauf ceux dans `omitFromJSON` |
+| la réponse                      | les champs, `inputs`                                                        |
+| la compétence                   | `skill` de la page, puis le contexte, puis l'étape                          |
+| le nom et la version de l'étape | `name`, et le nombre de ses migrations                                      |
+
+Chaque ligne enregistrée est relue à travers le schéma **actuel** de l'étape.
+Ce qui est enregistré doit reproduire la question :
+la fonction de données de `createDerivedStep` et le `render` d'une question de banque sont purs,
+et `generate` ne tire qu'au hasard qu'il reçoit.
+
+:::warning[Les noms permanents]
+Le `name` d'une étape de `packages/exercises`, son chemin et son export (`math/algebra/Factor`),
+l'id d'une compétence et celui d'une question de banque ne changent jamais.
+Une réponse enregistrée sous un autre nom est la réponse à un autre exercice :
+l'étudiant·e trouve la nouvelle question, et l'ancienne réponse est mise à part.
+:::
+
+## Changer une étape
+
+:::method[Avant de changer ce qu'une étape enregistre]
+
+1. **Une transformation qui ne fait que compléter** ce qui découle des données enregistrées est sûre,
+   comme la `variable` de `Factor` : une ancienne ligne se lit comme une nouvelle.
+2. **Renommer, retirer ou réinterpréter** un champ, ou en rendre un obligatoire,
+   ajoute une migration aux `migrations` de l'étape :
+   une fonction pure de ce que la version précédente enregistrait vers ce que celle-ci enregistre.
+3. **Une migration qui change ce qui est juste** est marquée `changesGrade` :
+   les enseignant·es du cours recorrigent alors les réponses.
+4. **Une étape dérivée** a son propre `name` et ses propres `migrations`.
+   :::
+
+```ts
+export const Trinomial = createStep({
+  name: 'math/algebra/Trinomial',
+  migrations: [
+    ({ data, state }) => ({ data: { ...data, expr: data.polynomial }, state }),
+    {
+      migrate: ({ data, state }) => ({ data: { ...data, exact: true }, state }),
+      changesGrade: true,
+    },
+  ],
+  // …
+})
+```
+
+La première renomme `polynomial` en `expr` ; la seconde exige désormais une valeur exacte, ce qui change la note d'une réponse arrondie.
+Dans un fichier `.step`, `migration rename polynomial to expr` écrit la première ;
+une migration qui change la note s'écrit en TypeScript.
+
+:::definition[Version]
+La version d'une étape est 1, plus le nombre de ses migrations.
+Chaque ligne enregistre la sienne, et est migrée chaque fois qu'elle est lue, jamais réécrite.
+:::
+
+## Ce qui le vérifie
+
+`packages/exercises/saved.test.ts` garde dans `saved-answers.json` les réponses que les tests enregistrent,
+avec leur version :
+chacune doit encore se lire et garder sa note, sauf si une migration depuis change ce qui est juste.
+Ses lignes ne sont jamais retirées ; commitez le fichier avec le changement.
+La base est vidée au début de chaque année académique.
+
+:::question[Vérifiez]
+
+```exercise WhichMigration from MultipleChoice
+prompt
+  Une étape renomme son champ `answer` en `attempt`, sans changer ce qui est juste.
+  Que faut-il ?
+choices { plain: 'Une migration simple, sans changesGrade', grade: 'Une migration marquée changesGrade', none: 'Rien : le schéma lit les deux noms' }
+answer 'plain'
+```
+
+:::

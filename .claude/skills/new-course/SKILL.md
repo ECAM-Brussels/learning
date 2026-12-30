@@ -8,7 +8,7 @@ description: Create a new course on the learning platform, a folder under `conte
 The teacher may know nothing about programming.
 Ask before creating anything, in the teacher's language,
 and explain each question in a few plain words.
-`content/doc/structure.mdx` ("Créer un cours") is what the teacher reads about the same task:
+`content/doc/start/courses.mdx` ("Créer un cours") is what the teacher reads about the same task:
 this skill follows it.
 
 ## 1. Ask
@@ -65,7 +65,7 @@ With `CODE`, the code, and `Name`, the name:
    Keep `<ExerciseOptions allowResubmissions>` around `props.children` for a programming course;
    for any other, remove it and its name from the `@learning/core` import, since resubmissions are off by default.
 
-2. **`content/CODE/index.mdx`**: the `CourseHome` template ("La page d'accueil d'un cours" in `content/doc/structure.mdx`),
+2. **`content/CODE/index.mdx`**: the `CourseHome` template ("Créer un cours" in `content/doc/start/courses.mdx`),
    with the course's code, name, banner and a sentence on what it is about,
    then, if chapters were asked for, a link to each, and a `ContinueLink` to the first.
    Each chapter is `content/CODE/NN-name.mdx`, which becomes a folder `NN-name/index.mdx` once it has exercises or figures,

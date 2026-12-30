@@ -1,0 +1,201 @@
+---
+title: Données et réponses
+---
+
+# Données et réponses
+
+Un exercice reçoit des **données**, ce que la page lui donne,
+et attend des **réponses**, ce que l'étudiant·e écrit.
+Les deux se déclarent de la même façon, un champ par ligne :
+son nom, puis sa sorte.
+Elles sont enregistrées ensemble, et c'est d'elles que la question se reconstruit,
+pour la montrer à nouveau, la recorriger ou la vérifier.
+
+## Les données
+
+````mdx playground
+```step Tangent
+data
+  f: expr = $x^2$
+  a: exact = $1$
+inputs
+  attempt: expr
+  require attempt.isEquation()
+    Écris une équation, avec le signe =.
+slope = f.diff().subs({ x: a })
+height = f.subs({ x: a })
+
+prompt
+  Donne l'équation de la tangente au graphe de $f(x) = #f$ en $x = #a$.
+grade attempt.lhs().isEqual($y$) && attempt.rhs().isEqual(slope.multiply($x$.subtract(a)).add(height))
+```
+````
+
+Les sortes les plus courantes :
+
+| Sorte        | Ce que la page donne                                  | Ce que l'exercice en lit                                  |
+| ------------ | ----------------------------------------------------- | --------------------------------------------------------- |
+| `expr`       | une expression en LaTeX, `"x^2 + 1"`                  | une expression du [calcul formel](/doc/steps/expressions) |
+| `exact`      | une valeur exacte, `"\sqrt{2}"`                       | une expression ; un nombre décimal est refusé             |
+| `polynomial` | un polynôme                                           | une expression                                            |
+| `vector`     | des composantes, `['1', '-2']`, ou `"(1, -2)"`        | un vecteur d'expressions                                  |
+| `point`      | deux coordonnées, `['1', '-2']`                       | un vecteur de deux expressions                            |
+| `quantity`   | une grandeur et son unité, `"9{,}81\,\mathrm{m/s^2}"` | une grandeur ([En physique](/doc/steps/physics))          |
+| `formula`    | une formule chimique, `"SO4^2-"`                      | une formule ([En chimie](/doc/steps/chemistry))           |
+| `number`     | un nombre, `{3}`                                      | un nombre                                                 |
+| `string`     | un texte                                              | un texte                                                  |
+| `boolean`    | `{true}`, ou l'attribut seul                          | vrai ou faux                                              |
+| `jsx`        | un morceau de page, comme un énoncé                   | ce qu'il affiche                                          |
+
+Une sorte peut aussi être un type de TypeScript :
+un choix parmi des mots, `unit: 'degrees' | 'radians' = 'degrees'`,
+une liste, `string[]`, ou un dictionnaire, `Record<string, expr>`.
+
+### Ce que la page peut omettre
+
+- `= …` donne la valeur que prend un champ que la page omet.
+  Elle peut lire les autres champs : `figure: boolean = [A, B].every(drawable)`.
+- `?` laisse le champ vide, `legend?: string`.
+- `variable: variable of f` est la variable de l'expression `f` :
+  celle que la page donne, ou sinon sa seule lettre.
+  Une expression de plusieurs lettres, `ax^2`, demande alors à la page de la nommer.
+- `unsaved calculate: jsx` est donné par la page, mais pas enregistré avec les réponses :
+  un énoncé que la page complète, et qui n'est pas ce qui distingue une question d'une autre.
+
+### Refuser des données
+
+`require` refuse des données qui n'ont pas de sens,
+avec en dessous le message que lit l'enseignant·e, en anglais, comme les messages du code :
+
+```step example
+  data
+    P: point
+    Q: point
+    require findDiffering(P, Q).length === 1
+      The two points of AxisLength are on a parallel to an axis
+```
+
+:::remark
+La page qui donne de telles données montre ce message à la place de l'exercice,
+et les tests de la plateforme échouent :
+l'erreur se voit avant d'atteindre les étudiant·es.
+:::
+`complete nameSides` complète les données par une fonction,
+qui rend les données complétées, ou un message.
+
+### Des données partagées
+
+Des données que plusieurs exercices d'un fichier partagent s'écrivent une fois, hors des exercices,
+et chacun les reprend par `...` en première ligne de ses données :
+
+```step example
+data Points
+  A: point
+  B: point
+  require A.N().some((a, i) => a !== B.N()[i])
+    A and B are the same point
+
+step Distance
+  data
+    ...Points
+    figure: boolean = true
+```
+
+`default figure = …`, sous des données partagées,
+remplit un de leurs champs à partir des données de l'exercice.
+`data Points as points` nomme toutes les données d'un coup,
+pour les donner à une fonction, `computeDistance(points)`.
+
+## Les réponses
+
+Sous `inputs`, chaque ligne est une réponse, écrite comme une donnée.
+Sa sorte choisit son champ :
+`expr`, `exact` et `polynomial` un champ de formule,
+`vector2` et `vector3` une colonne de cases,
+`quantity` une valeur et son unité,
+`number` et `string` un champ ordinaire.
+
+:::tip[Nommer une réponse]
+Nommez une réponse comme ce que l'étudiant·e a donné, qui peut être faux :
+`attempt` pour la seule réponse d'un exercice,
+`attemptX` et `attemptY` pour plusieurs,
+jamais comme la bonne valeur, `norm` ou `length`.
+:::
+Sans `inputs`, un exercice attend `attempt: expr`.
+
+### Refuser une réponse mal formée
+
+`require` sous une réponse refuse ce qui n'a pas la forme demandée,
+avec en dessous le message que lit l'étudiant·e tant qu'elle ne l'a pas.
+La réponse n'est pas soumise, et ne compte pas comme une erreur.
+:::exercise[À essayer]
+Dans la tangente plus haut, répondez `2x - 1` :
+le message demande une équation.
+:::
+
+La condition ne lit que la réponse, et peut interroger le calcul formel.
+
+:::warning[Refuser ou corriger]
+Une forme qui fait partie de ce qu'on évalue, comme « factorisé » pour `Factor`,
+reste dans la correction :
+la réponse est alors enregistrée, comptée fausse, et l'étudiant·e guidé·e.
+Ne refusez que ce qui empêche de corriger.
+:::
+
+### Choisir parmi des boutons
+
+`choice` fait choisir parmi des boutons, une option par ligne en dessous,
+sa clé puis son texte :
+
+````mdx playground
+```step Technique
+inputs
+  technique: choice
+    table: La table et la linéarité
+    parts: Une intégration par parties
+    substitution: Une substitution
+prompt
+  Quelle technique calcule $\int x e^x \, dx$ ?
+grade technique === 'parts'
+```
+````
+
+La clé du choix est enregistrée, et le texte peut contenir une formule.
+
+### Plusieurs réponses
+
+Un exercice qui attend plusieurs réponses place chacune dans l'énoncé,
+`[attemptX]` et `[attemptY]` sur leur ligne de réponse,
+et `grade` les juge ensemble :
+`grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)`.
+
+### Une réponse qui commence remplie
+
+`code?: string = initialCode` fait commencer la réponse avec une donnée,
+comme un code à compléter.
+
+### Un champ dans l'énoncé
+
+Une réponse que l'étudiant·e donne autrement qu'en l'écrivant,
+comme un point qu'il ou elle place, se relie à son champ par `bind` :
+
+```step example
+  inputs
+    attempt: point
+  prompt
+    Place le sommet de l'angle droit.
+    <PointInput bind="attempt" boundingBox={[-1, 7, 7, -1]} name="C" />
+```
+
+`bind` donne au champ la réponse, de quoi la changer, et s'il peut encore la changer.
+
+:::question[Vérifiez]
+
+```exercise NameInput from MultipleChoice
+prompt
+  Comment nommer le seul champ d'un exercice qui demande une longueur ?
+choices { attempt: 'attempt', length: 'length', answer: 'expected' }
+answer 'attempt'
+```
+
+:::

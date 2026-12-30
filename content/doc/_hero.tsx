@@ -1,26 +1,26 @@
 import { LandingPage, heroButton, heroSecondaryButton } from '@learning/components'
-import { paths } from '@learning/ecam/router'
+import { modes } from './_contents'
 import Example from './_example.mdx'
 
-/** The hero of the documentation's home page shows what a teacher writes: the exercise that follows it. */
+/** The documentation's welcome: its two modes, and beside them a page as a teacher writes it. */
 export const DocHero = () => (
   <LandingPage
-    label="Pour les enseignant·es"
-    title="Documentation"
-    intro="Écrivez du texte, des formules et des exercices dans un simple fichier. La plateforme corrige les réponses et guide vos étudiant·es."
+    label="Documentation"
+    title="Learning"
+    intro="Des cours de sciences dont les exercices comprennent les réponses et guident qui se trompe, écrits dans de simples fichiers texte."
     links={
       <>
-        <a href={paths.doc.setup} class={heroButton}>
-          Commencer
+        <a href={modes.teachers.home} class={heroButton}>
+          J’écris un cours
         </a>
-        <a href={paths.doc.gallery} class={heroSecondaryButton}>
-          Galerie d'exercices
+        <a href={modes.developers.home} class={heroSecondaryButton}>
+          Je développe la plateforme
         </a>
       </>
     }
     aside={
       <div class="mx-auto max-w-xl overflow-hidden rounded-2xl bg-white text-slate-800 shadow-2xl lg:mr-0">
-        <p class="border-b border-slate-100 px-5 py-3 text-sm text-slate-500">polynomials.mdx</p>
+        <p class="border-b border-slate-100 px-5 py-3 text-sm text-slate-500">limits.mdx</p>
         <div class="px-5 py-2">
           <Example />
         </div>

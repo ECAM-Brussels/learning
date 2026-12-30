@@ -153,7 +153,7 @@ export const isAllowed = (name: string) => Object.hasOwn(allowed, name)
 
 /**
  * The parts of a deck, which the pipeline makes of `:::::deck` and a page may write itself,
- * such as `<Deck.Standout>` (`content/doc/slides.mdx`).
+ * such as `<Deck.Standout>` (`content/doc/pages/slides.mdx`).
  * Listed: in development, the `Deck` imported is a wrapper (solid-refresh) that doesn't own them.
  */
 const deckParts = [

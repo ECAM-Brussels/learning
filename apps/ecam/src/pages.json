@@ -1055,51 +1055,216 @@
     "course": "Algorithms",
     "sequences": []
   },
-  "/doc/chemistry": {
-    "title": "Corriger des exercices de chimie",
+  "/doc/code": {
+    "title": "Python",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-sulfate",
+        "id": "demo-moyenne",
         "exercises": 1
       },
       {
-        "id": "demo-rouille",
+        "id": "which-check",
+        "exercises": 1
+      },
+      {
+        "id": "empty-body",
         "exercises": 1
       }
     ]
   },
-  "/doc/design": {
+  "/doc/code/javascript": {
+    "title": "JavaScript et MDX",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "demo-js-plus-grand",
+        "exercises": 1
+      },
+      {
+        "id": "demo-js-fruits",
+        "exercises": 1
+      },
+      {
+        "id": "demo-js-compteur",
+        "exercises": 1
+      },
+      {
+        "id": "where-java-script",
+        "exercises": 1
+      },
+      {
+        "id": "what-mdx-runs",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/deployment": {
+    "title": "Intégration et déploiement",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "preview-script",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/design": {
     "title": "La conception de la plateforme",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "conception-factor",
+        "id": "why-step-ask",
         "exercises": 1
       }
     ]
   },
-  "/doc/exercises": {
-    "title": "Ajouter des exercices",
+  "/doc/dev/expressions": {
+    "title": "Expressions et SymAPI",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-developpement",
-        "exercises": 1,
-        "skills": [
-          "algebra/expanding"
-        ]
-      },
-      {
-        "id": "demo-factorisation",
-        "exercises": 3
-      },
-      {
-        "id": "demo-choix-multiple",
+        "id": "which-engine",
         "exercises": 1
-      },
+      }
+    ]
+  },
+  "/doc/dev": {
+    "title": "Vue d’ensemble",
+    "course": "Documentation",
+    "sequences": [
       {
-        "id": "demo-reponse-libre",
+        "id": "where-saved",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/site/components": {
+    "title": "Les composants",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "which-figure",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/site": {
+    "title": "La réactivité",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "why-frozen",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/site/playground": {
+    "title": "Le bac à sable",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "sandbox-cookie",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/site/rendering": {
+    "title": "Le rendu sur le serveur",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "where-monaco",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/site/vscode": {
+    "title": "L'extension VS Code",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "where-completion",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/steps/compiler": {
+    "title": "Le compilateur des fichiers .step",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "step-tsx",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/steps/feedback": {
+    "title": "Le guidage en TypeScript",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "recorded-feedback",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/steps": {
+    "title": "Une étape en TypeScript",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "where-refuse",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/steps/saving": {
+    "title": "Les réponses enregistrées",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "which-migration",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/testing": {
+    "title": "Les tests",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "renamed-exercise",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/dev/workflow": {
+    "title": "Travailler sur le dépôt",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "package-change",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/exercises/choices": {
+    "title": "Les choix multiples",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "wrong-choices",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/exercises/exams": {
+    "title": "Tests et corrections",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "where-regrade",
         "exercises": 1
       },
       {
@@ -1109,70 +1274,166 @@
       }
     ]
   },
-  "/doc": {
-    "title": "Documentation",
+  "/doc/exercises": {
+    "title": "Placer un exercice",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "accueil",
+        "id": "add-to-sequence",
+        "exercises": 1
+      },
+      {
+        "id": "demo-choix-multiple",
+        "exercises": 1
+      },
+      {
+        "id": "demo-factorisation",
+        "exercises": 3
+      }
+    ]
+  },
+  "/doc/exercises/random": {
+    "title": "Les questions aléatoires",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "how-random",
+        "exercises": 1
+      },
+      {
+        "id": "demo-entrainement",
+        "exercises": 1,
+        "generated": true,
+        "practises": [
+          "analysis/derivatives"
+        ]
+      }
+    ]
+  },
+  "/doc/exercises/skills": {
+    "title": "Les compétences",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "when-mastered",
         "exercises": 1
       }
     ]
   },
-  "/doc/javascript": {
-    "title": "Créer des exercices JavaScript",
+  "/doc/feedback/advice": {
+    "title": "Écrire un bon guidage",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-js-carre",
-        "exercises": 1
-      },
-      {
-        "id": "demo-js-bonjour",
-        "exercises": 1
-      },
-      {
-        "id": "demo-js-liste",
-        "exercises": 1
-      },
-      {
-        "id": "demo-js-compteur",
-        "exercises": 1
-      },
-      {
-        "id": "demo-js-courses",
+        "id": "rounding-feedback",
         "exercises": 1
       }
     ]
   },
-  "/doc/new-exercise": {
-    "title": "Créer un nouveau type d'exercice",
+  "/doc/feedback": {
+    "title": "Une conversation",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-evaluation",
+        "id": "end-of-path",
         "exercises": 1
       },
       {
-        "id": "demo-pente",
+        "id": "nested-guidance",
         "exercises": 1
       }
     ]
   },
-  "/doc/physics": {
-    "title": "Corriger des exercices de physique",
+  "/doc/feedback/mistakes": {
+    "title": "Les erreurs fréquentes",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-chute",
+        "id": "tip-or-say",
         "exercises": 1
       },
       {
-        "id": "demo-distance-train",
+        "id": "why-answer",
         "exercises": 1
-      },
+      }
+    ]
+  },
+  "/doc/feedback/scaffolding": {
+    "title": "Construire la réponse",
+    "course": "Documentation",
+    "sequences": [
       {
-        "id": "demo-vitesse-moyenne-grandeur",
+        "id": "first-question",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/feedback/testing": {
+    "title": "Tester un guidage",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "what-example-checks",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages/blocks": {
+    "title": "Encadrés et mise en page",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "encadre-discriminant",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages/code": {
+    "title": "Du code dans une page",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "hide-call",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages/figures": {
+    "title": "Les figures",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "moving-point",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages": {
+    "title": "Le texte et les formules",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "section-logarithme",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages/slides": {
+    "title": "Les présentations",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "slide-colons",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/pages/videos": {
+    "title": "Les vidéos",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "color-part",
         "exercises": 1
       }
     ]
@@ -1218,58 +1479,170 @@
       }
     ]
   },
-  "/doc/python": {
-    "title": "Créer des exercices Python",
+  "/doc/start/assistant": {
+    "title": "Travailler avec l'assistant",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-carre",
-        "exercises": 1
-      },
-      {
-        "id": "demo-bonjour",
-        "exercises": 1
-      },
-      {
-        "id": "demo-moyenne",
-        "exercises": 1
-      },
-      {
-        "id": "demo-angle",
+        "id": "check-assistant",
         "exercises": 1
       }
     ]
   },
-  "/doc/random-questions": {
-    "title": "Générer des questions aléatoires",
+  "/doc/start/courses": {
+    "title": "Organiser un cours",
     "course": "Documentation",
     "sequences": [
       {
-        "id": "demo-entrainement",
-        "exercises": 1,
-        "generated": true,
-        "practises": [
-          "analysis/derivatives"
-        ]
-      }
-    ]
-  },
-  "/doc/remediation": {
-    "title": "Guider l'étudiant·e pas à pas",
-    "course": "Documentation",
-    "sequences": [
-      {
-        "id": "demo-limite",
+        "id": "not-apage",
         "exercises": 1
       }
     ]
   },
-  "/doc/step-files": {
-    "title": "Écrire un exercice en fichier .step",
+  "/doc/start": {
+    "title": "Premiers pas",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "after-wrong",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/start/playground": {
+    "title": "Le bac à sable",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "where-kept",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/start/publishing": {
+    "title": "Publier ses modifications",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "next-changes",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/start/setup": {
+    "title": "Installer la plateforme",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "sign-in-locally",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/chemistry": {
+    "title": "En chimie",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "same-composition",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/data": {
+    "title": "Données et réponses",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "name-input",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/expressions": {
+    "title": "Le calcul formel",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "exact-root",
+        "exercises": 1
+      },
+      {
+        "id": "expanded-only",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/files": {
+    "title": "Où écrire un exercice",
     "course": "Documentation",
     "sequences": [
       {
         "id": "sine-derivative",
+        "exercises": 1
+      },
+      {
+        "id": "second-page",
+        "exercises": 1
+      },
+      {
+        "id": "rename-input",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps": {
+    "title": "Un premier exercice",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "branche-exposant",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/physics": {
+    "title": "En physique",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "same-distance",
+        "exercises": 1
+      },
+      {
+        "id": "which-issue",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/text": {
+    "title": "L'énoncé et les textes",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "value-in-text",
+        "exercises": 1
+      },
+      {
+        "id": "choosing-lines",
+        "exercises": 1
+      }
+    ]
+  },
+  "/doc/steps/values": {
+    "title": "Les valeurs et la correction",
+    "course": "Documentation",
+    "sequences": [
+      {
+        "id": "value-or-recompute",
+        "exercises": 1
+      },
+      {
+        "id": "plus-on-expressions",
+        "exercises": 1
+      },
+      {
+        "id": "rounded-or-exact",
         "exercises": 1
       }
     ]

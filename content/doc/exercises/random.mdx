@@ -1,0 +1,134 @@
+---
+title: Les questions aléatoires
+---
+
+import { bank } from './_bank'
+
+# Les questions aléatoires
+
+:::definition[Une question aléatoire]
+Une **sorte de question** :
+comment tirer ses données au hasard, et quel exercice les pose.
+:::
+
+Plutôt que d'écrire chaque question, on la décrit ainsi.
+La plateforme en pose alors autant que l'étudiant·e en veut, toutes différentes,
+pour s'entraîner jusqu'à maîtriser la compétence.
+
+<bank.Practice id="demo-entrainement" />
+
+## Une sorte de question
+
+Une question aléatoire s'écrit dans un fichier du dossier de la page, `_practice.tsx` :
+
+```tsx
+import { createQuestionBank, defineQuestion, tex } from '@learning/core'
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
+
+const power = (k: number) => (k === 1 ? 'x' : `x^{${k}}`)
+
+const powerRule = defineQuestion('MA1M/power-rule', {
+  skill: 'analysis/derivatives',
+  step: MultipleChoice,
+  generate: (random) => ({ a: random.int(2, 10), n: random.int(2, 7) }),
+  render: (data) => {
+    const { a, n } = data
+    return {
+      prompt: <p>Quelle est la dérivée de {tex`${a}x^{${n}}`} ?</p>,
+      choices: {
+        right: tex`${a * n}${power(n - 1)}`,
+        exponent: tex`${a}${power(n - 1)}`,
+        coefficient: tex`${a * n}x^{${n}}`,
+        antiderivative: tex`\frac{${a}}{${n + 1}}x^{${n + 1}}`,
+      },
+      answer: 'right',
+      shuffle: true,
+    }
+  },
+})
+
+export const bank = createQuestionBank(powerRule)
+```
+
+`defineQuestion` reçoit l'identifiant de la question, puis :
+
+| Partie     | Ce qu'elle dit                                                              |
+| ---------- | --------------------------------------------------------------------------- |
+| `skill`    | la [compétence](/doc/exercises/skills) que la question entraîne             |
+| `step`     | l'exercice qui la pose : un choix multiple, `Factor`, ou un exercice à vous |
+| `generate` | comment tirer ses données, avec `random`                                    |
+| `render`   | les données de l'exercice, à partir de celles tirées                        |
+
+Les mauvais choix sont ici les erreurs fréquentes :
+l'exposant oublié, le coefficient gardé, une primitive à la place de la dérivée.
+`createQuestionBank` rassemble des questions en une banque,
+et la page montre un entraînement sans fin :
+
+```mdx
+import { bank } from './_practice'
+
+<bank.Practice id="entrainement" />
+```
+
+`skill="analysis/derivatives"` ne pose que les questions de cette compétence et de celles qui la composent,
+et `questions={['MA1M/power-rule']}` que celles-là.
+Pour séparer des sortes de questions, comme le calcul et la théorie,
+faites deux banques.
+
+## Tirer au hasard
+
+| Fonction                    | Ce qu'elle tire                                      |
+| --------------------------- | ---------------------------------------------------- |
+| `random.int(2, 10)`         | un entier de $2$ à $9$ : la seconde borne est exclue |
+| `random.sample([1, 3, 5])`  | un élément de la liste                               |
+| `random.shuffle([1, 2, 3])` | la liste dans un autre ordre                         |
+| `random.float()`            | un nombre entre $0$ et $1$                           |
+
+Quand la compétence dépend des données tirées, `skill` est une fonction, écrite après `generate` :
+
+```tsx
+generate: (random) => ({ trapezoid: random.int(0, 2), n: random.int(1, 3) }),
+skill: (data) =>
+  data.trapezoid ? 'numerical/integration/trapezoid' : 'numerical/integration/midpoint',
+```
+
+Un exercice qui trouve lui-même une compétence plus précise, comme `Factor`, garde la sienne.
+
+## Ce qui est enregistré
+
+Seules les données tirées sont enregistrées avec la réponse,
+et la question se reconstruit à partir d'elles,
+pour la montrer à nouveau, la recorriger ou la tester.
+
+:::warning[Quatre règles]
+
+- `render` donne toujours la même question pour les mêmes données.
+- On tire au hasard avec `random` seulement, jamais avec `Math.random` :
+  une question se reproduit alors exactement.
+- L'identifiant d'une question est enregistré avec ses réponses :
+  ne le changez jamais, et commencez-le par le code du cours, `'MA1M/power-rule'`.
+- Deux questions d'une banque se distinguent par leurs données :
+  une question qui en pose plusieurs sortes les note dans ses données, comme `kind`.
+
+:::
+
+## Vérifier toutes les questions
+
+Avec `answer`, un test peut tirer des centaines de questions et les corriger,
+pour vérifier qu'aucune n'a deux choix égaux ni une bonne réponse refusée,
+comme le fait `content/MN1M/exam/_bank.test.tsx`.
+:::tip
+Faites aussi défiler une dizaine de questions dans la page :
+c'est souvent là qu'un choix mal écrit se voit.
+:::
+
+:::question[Vérifiez]
+
+```exercise HowRandom from MultipleChoice
+prompt
+  Comment une question d'une banque tire-t-elle ses données au hasard ?
+choices { given: 'Avec random, qu’elle reçoit', math: 'Avec Math.random', time: 'À partir de l’heure' }
+answer 'given'
+```
+
+:::

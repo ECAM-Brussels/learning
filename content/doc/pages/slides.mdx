@@ -1,0 +1,136 @@
+---
+title: Les présentations
+---
+
+# Les présentations
+
+Une présentation s'écrit dans la page qu'elle accompagne, en Markdown,
+entre deux lignes de cinq deux-points :
+les étudiant·es la retrouvent là où ils et elles lisent le cours,
+et ses formules, ses figures et ses exercices fonctionnent pendant qu'on la projette.
+
+```mdx playground
+:::::deck[title="Les dérivées" subtitle="Analyse 1"]
+
+# Définition
+
+## Taux d'accroissement
+
+La dérivée de $f$ en $a$ est la limite de {tex`\frac{f(a + h) - f(a)}{h}`}
+quand $h$ tend vers $0$.
+
+. . .
+
+Elle n'existe pas toujours.
+
+# Exemple
+
+## La dérivée de $x^2$
+
+:::incremental
+
+- On calcule le taux d'accroissement.
+- On simplifie par $h$.
+- On fait tendre $h$ vers $0$.
+
+:::
+
+<Deck.Standout>Des questions ?</Deck.Standout>
+
+:::::
+```
+
+:::exercise[À essayer]
+Cliquez sur la présentation pour la piloter au clavier :
+`Espace` passe à la suite,
+`F` l'affiche en plein écran,
+et `Échap` montre toutes ses diapositives.
+:::
+
+## La syntaxe
+
+Un titre `#` ouvre une partie, dont les diapositives se suivent vers le bas,
+et un titre `##` une diapositive.
+
+| Syntaxe                      | Effet                                                  |
+| ---------------------------- | ------------------------------------------------------ |
+| `# Titre`                    | Une partie, qui se parcourt vers le bas                |
+| `## Titre`                   | Une diapositive avec ce titre                          |
+| `---`                        | Une diapositive sans titre                             |
+| `. . .`                      | La suite de la diapositive apparaît à l'étape suivante |
+| `:::incremental`             | Les éléments de la liste apparaissent un par un        |
+| `:::notes`                   | Les notes de la personne qui présente                  |
+| `::::columns` et `:::column` | Des colonnes côte à côte                               |
+| `<Deck.Standout>`            | Une diapositive sombre, pour une phrase                |
+
+La diapositive de titre prend `title`, `subtitle`, `author`, `institute` et `date`
+entre les crochets de `deck`, ou sinon dans l'en-tête de la page.
+Le **gras** prend la couleur de la présentation.
+Une `Deck.Standout` à la fin d'une partie forme sa propre pile, que l'on atteint vers la droite.
+
+Une diapositive mesure 1920 pixels sur 1080, puis s'adapte à l'écran :
+une figure de classe `h-150` y occupe 600 pixels sur 1080.
+Une diapositive trop longue défile, comme un exercice qui s'allonge une fois répondu.
+:::warning
+La présentation a plus de deux-points que ce qu'elle contient :
+cinq autour d'elle, quatre pour `columns`, trois pour le reste.
+:::
+
+## Imprimer
+
+Le bouton d'impression, en bas à gauche, ouvre la présentation en PDF,
+une diapositive par page, toutes ses étapes montrées ;
+« Imprimer » puis « Enregistrer au format PDF » en fait un fichier.
+Sur une page qui en a plusieurs, celles qui n'ont pas d'`id` s'impriment ensemble.
+
+## Écrire sur une présentation
+
+Les enseignant·es d'une présentation écrivent dessus pendant le cours,
+au stylet, à la souris ou au doigt,
+et les étudiant·es voient leurs traits en direct, puis les retrouvent sur la page.
+Ce sont celles et ceux que liste `teachers`,
+dans la présentation, dans l'en-tête de la page, ou dans le `Meta` du cours ;
+la première liste trouvée, dans cet ordre, vaut seule.
+
+```mdx
+:::::deck[title="Les dérivées" teachers="ada@ecam.be, alan@ecam.be"]
+```
+
+:::warning
+Le serveur lit cette liste dans le fichier lui-même pour décider qui peut écrire :
+écrivez-la telle quelle, entre guillemets.
+:::
+Plusieurs présentations d'une page sur lesquelles on écrit ont chacune un `id`,
+leurs traits étant enregistrés à part.
+
+Les traits sont rangés par **séance**, pour qu'une présentation serve à plusieurs groupes.
+
+:::method[Écrire pendant le cours]
+
+1. Connecté·e, ouvrez le menu des séances, en haut à droite de la présentation,
+   et choisissez une séance ou créez-en une, qui commence en direct.
+2. Écrivez avec le stylo ou le surligneur.
+   La gomme efface les traits qu'elle touche, la corbeille toute la diapositive,
+   et les flèches annulent et rétablissent.
+3. Pendant le direct, les étudiant·es suivent vos changements de diapositive,
+   à moins de s'en détacher dans le menu des séances,
+   où ils et elles retrouvent aussi les séances passées.
+   La présentation ouverte sur plusieurs de vos appareils,
+   l'ordinateur du projecteur et une tablette par exemple,
+   ils se suivent l'un l'autre.
+4. « Arrêter le direct » termine la séance, dont les traits restent.
+
+:::
+
+Le PDF montre les traits de la séance choisie.
+
+:::question[Vérifiez]
+
+```exercise SlideColons from MultipleChoice
+prompt
+  Combien de deux-points entourent une présentation entière ?
+choices { five: 'Cinq', three: 'Trois', four: 'Quatre' }
+answer 'five'
+```
+
+:::

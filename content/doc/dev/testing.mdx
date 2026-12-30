@@ -1,0 +1,78 @@
+---
+title: Les tests
+---
+
+# Les tests
+
+Chaque suite protège quelque chose que les autres ne voient pas.
+En travaillant, lancez les tests des fichiers que vous changez ;
+la CI lance tout le reste sur la pull request.
+
+## Les suites
+
+| Suite                | Commande                                     | Ce qu'elle protège                                           |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| JavaScript           | `bun run test`                               | les paquets, le site, et les exemples des exercices          |
+| Liste des exercices  | `bun run test:pages` dans `apps/ecam`        | `pages.json`, que le routeur et la progression lisent        |
+| Réponses modèles     | `bun run test:solutions` dans `apps/ecam`    | chaque `solution` est acceptée, chaque erreur Python nommée  |
+| Diagnostics de Solid | `bun run test:diagnostics`                   | les mêmes tests, avec la version de développement de Solid   |
+| Hydratation          | `bun run test:hydration` dans `apps/ecam`    | chaque page s'hydrate dans Chrome sans écart avec le serveur |
+| De bout en bout      | `bun run test:e2e` dans `apps/ecam`          | des scénarios d'étudiant·es et d'enseignant·es, dans Chrome  |
+| VS Code              | `bun run test:vscode` dans `packages/vscode` | l'extension, dans VS Code lui-même                           |
+| SymAPI               | `uv run pytest` dans `apps/symapi`           | les réponses de SymPy                                        |
+
+Pour un seul fichier : `bun test --conditions=browser chemin/du/fichier`.
+
+## Ce qu'un test décrit
+
+:::warning
+Nommez un test d'après ce qu'un·e étudiant·e ou un·e enseignant·e doit voir ou obtenir,
+et vérifiez cela :
+un test qui décrit ce que le code fait protège aussi ses erreurs.
+Deux tests l'ont fait quand « Recommencer l'exercice » gardait la réponse qu'il devait effacer.
+:::
+
+## Les exercices se testent eux-mêmes
+
+- Les **exemples** des branches d'un guidage sont rejoués par `listFeedbackTests` :
+  chacun doit mener à sa branche ([Tester un guidage](/doc/feedback/testing)).
+- `packages/exercises/saved.test.ts` relit chaque réponse de `saved-answers.json`
+  avec le schéma actuel de son étape : elle doit encore se lire et garder sa note.
+- Les **conversations** d'un guidage s'écrivent tour par tour avec `conversation` (`@learning/core/testing`).
+
+:::warning[Un seul fichier réécrit `saved-answers.json`]
+Hors CI, les tests de `packages/exercises` ajoutent à `saved-answers.json` les réponses qu'ils enregistrent.
+Lancés sur un seul fichier, ils le réécrivent avec ses seules lignes :
+restaurez-le avant de committer (`git checkout packages/exercises/saved-answers.json`).
+:::
+
+## SymAPI pendant les tests
+
+Les tests interrogent le SymAPI qui tourne, à `SYMAPI_URL` :
+celui du conteneur, ou le port 8088 de l'hôte.
+La CI lance le SymAPI du même commit,
+si bien qu'un changement de SymAPI qui casse un exercice fait échouer cet exercice dans la même pull request.
+
+## Les diagnostics de Solid
+
+`bun run test` charge la version de production de Solid, qui ne signale rien.
+`bun run test:diagnostics` relance les mêmes tests avec sa version de développement,
+et fait échouer un test pendant lequel Solid signale une erreur,
+comme une lecture d'un signal hors de tout suivi.
+
+:::tip[Corriger la cause]
+Corrigez la cause d'un diagnostic plutôt que de le taire.
+`untrack` ne sert qu'à une valeur lue une fois, ou qu'un effet suit déjà, et le dit en commentaire.
+Nommez signaux, memos et effets (`{ name: '…' }`) : les diagnostics les désignent par leur nom.
+:::
+
+:::question[Vérifiez]
+
+```exercise RenamedExercise from MultipleChoice
+prompt
+  Vous ajoutez un exercice à une page de cours. Quelle suite échoue en CI si vous oubliez de la relancer ?
+choices { pages: 'La liste des exercices, pages.json', hydration: 'L’hydratation', vscode: 'L’extension VS Code' }
+answer 'pages'
+```
+
+:::

@@ -1,0 +1,170 @@
+---
+title: Les vidéos
+---
+
+import { Geogebra, Youtube } from '@learning/components'
+import squares from './_difference-of-squares.video'
+
+# Les vidéos
+
+## Une vidéo ou une animation d'un autre site
+
+`Youtube` montre une vidéo de YouTube, à son adresse telle que YouTube la donne,
+avec son moment de départ s'il y en a un (`t=90`),
+et `Geogebra` une animation de [geogebra.org](https://www.geogebra.org),
+par la fin de son adresse :
+
+```mdx
+<Youtube src="https://www.youtube.com/watch?v=WUvTyaaNkzM" />
+
+<Geogebra id="G2yWterN" width={800} height={600} />
+```
+
+:::example[Ce qui s'affiche]
+
+<Youtube src="https://www.youtube.com/watch?v=WUvTyaaNkzM" />
+
+<Geogebra id="G2yWterN" width={800} height={600} />
+:::
+
+Ces deux composants ne s'affichent pas dans le bac à sable,
+dont le cadre isolé empêche leurs lecteurs de fonctionner.
+
+:::remark
+Une autre adresse affiche une erreur à la place de la vidéo.
+Ce sont les seuls sites dont une page peut montrer le contenu,
+pour qu'une page ne puisse rien envoyer ailleurs de ce qu'on y lit.
+:::
+
+## Une vidéo commentée
+
+Une vidéo commentée montre une méthode sur un exemple,
+pendant qu'une voix l'explique :
+les formules s'écrivent, se transforment et s'encadrent au rythme de ce qu'elle dit.
+Elle ne se filme pas : elle s'écrit, dans un court script,
+et la plateforme en fait la vidéo, avec sa voix et ses sous-titres.
+Pour corriger une faute, on change une ligne, et la vidéo est refaite.
+
+```ts
+import { video } from '@learning/video'
+
+export default video('Factoriser une différence de carrés', (v) => {
+  v.say`${v.write('x^2 - 9')} Factorisons x carré moins neuf.`
+  v.say`On reconnaît deux carrés : ${v.highlight('x^2')} x carré, et ${v.highlight('9')} neuf, qui est trois au carré.`
+  v.play(v.transform('x^2 - 3^2'))
+  v.say`${v.note('a^2 - b^2 = (a - b)(a + b)')} Or, a carré moins b carré, c'est a moins b, fois a plus b.`
+  v.say`Ici, a vaut x, et b vaut trois.`
+  v.play(v.transform('(x - 3)(x + 3)'))
+  v.play(v.box())
+  v.say`Voilà la forme factorisée : x moins trois, fois x plus trois.`
+})
+```
+
+<Video video={squares} />
+
+`v.say` fait dire une phrase, que la vidéo laisse finir avant la ligne suivante.
+Une action écrite dans la phrase, `${…}`, a lieu quand la voix arrive au mot qui la suit :
+`x^2` se colore quand elle dit « x carré ».
+`v.play` lance des actions sans rien dire, et `v.wait(secondes)` attend.
+
+Le script est un fichier du dossier de la page, `_difference-of-squares.video.ts`,
+que la page importe sans son `.ts`, et montre avec `Video` :
+
+```mdx
+import { Geogebra, Youtube } from '@learning/components'
+import squares from './_difference-of-squares.video'
+
+<Video video={squares} />
+```
+
+### Les formules
+
+Une formule s'écrit en LaTeX, sans dollars, entre guillemets simples.
+
+| Action                 | Effet                                       |
+| ---------------------- | ------------------------------------------- |
+| `v.write(formule)`     | Écrit une formule au centre de l'écran      |
+| `v.transform(formule)` | Transforme la formule affichée en une autre |
+| `v.highlight(morceau)` | Colore un morceau de la formule affichée    |
+| `v.note(formule)`      | Ajoute un rappel encadré sous la formule    |
+| `v.box()`              | Encadre la formule affichée                 |
+| `v.clear()`            | Efface l'écran, sauf le titre               |
+
+:::warning
+Un morceau à colorer s'écrit comme dans la formule :
+dans `x^2 - 9`, on colore `x^2`, pas `x^{2}`.
+:::
+
+### Ce que dit la voix
+
+La voix lit la phrase telle qu'elle est écrite,
+et la phrase est aussi le sous-titre :
+une formule s'y écrit comme elle se dit, « x carré moins neuf »,
+et une virgule marque une pause,
+ce qui sépare « a moins b, fois a plus b » de « a moins b fois a, plus b ».
+:::tip
+Des phrases courtes se lisent mieux en sous-titre.
+:::
+La ponctuation s'écrit avec une espace simple, que le sous-titre rend insécable.
+
+« Plus » se dit « plusse » entre deux termes d'une somme, ce que la plateforme corrige seule.
+Pour un autre mot que la voix lit mal,
+`v.said` donne ce que montre le sous-titre, puis ce que dit la voix :
+
+```ts
+v.say`La dérivée ${v.said("f'(x)", 'f prime de x')} s'annule en zéro.`
+```
+
+### Une figure
+
+Une figure se dessine dans un repère aux unités de votre choix,
+et la vidéo l'agrandit dans la moitié gauche de l'écran, les formules à droite,
+ou sur toute la largeur, les formules en dessous, quand elle est bien plus large que haute.
+
+| Action                       | Effet                                  |
+| ---------------------------- | -------------------------------------- |
+| `v.polygon(points, couleur)` | Un polygone, rempli s'il a une couleur |
+| `v.segment(point, point)`    | Un segment                             |
+| `v.label(formule, point)`    | Une formule placée en un point         |
+| `v.measure(de, à, parts)`    | Un côté découpé en parts nommées       |
+| `élément.move([dx, dy])`     | L'élément glisse                       |
+| `élément.copy([dx, dy])`     | Une copie de l'élément glisse          |
+| `élément.remove()`           | L'élément s'efface                     |
+
+Les couleurs sont `'blue'`, `'green'`, `'red'`, `'yellow'`, `'orange'`, `'purple'`, `'teal'` et `'grey'`.
+Un élément s'affiche là où il est placé, dans une phrase ou dans `v.play`,
+et se range dans une constante pour être déplacé ensuite ;
+des éléments entre crochets s'affichent ensemble.
+:::tip
+Calculez les points à partir de quelques nombres,
+comme la preuve de Pythagore de [sa page](/skills/geometry/pythagoras) à partir des côtés `a` et `b` :
+changer le triangle revient à changer ces nombres.
+:::
+
+### La fabrication
+
+Sur votre ordinateur, la vidéo est fabriquée quand la page s'ouvre,
+en une vingtaine de secondes pour une demi-minute,
+puis chaque fois que son script change.
+Une faute que l'éditeur ne voit pas, comme colorer un morceau absent de la formule,
+s'affiche dans la page.
+Sur le site, la vidéo est fabriquée au déploiement, avant que la page ne soit en ligne.
+La voix, de synthèse, sera remplacée par une meilleure,
+et toutes les vidéos seront alors refaites d'elles-mêmes.
+
+Décrire la méthode à l'assistant suffit pour qu'il écrive le script :
+
+:::example[Une demande]
+Crée une vidéo qui factorise $x^2 - 6x + 9$ en reconnaissant un carré parfait.
+:::
+
+:::question[Vérifiez]
+
+```exercise ColorPart from MultipleChoice
+prompt
+  Dans la formule `x^2 - 9`, comment écrire le morceau à colorer ?
+choices { written: 'x^2, comme dans la formule', braces: 'x^{2}', any: 'L’un ou l’autre' }
+answer 'written'
+```
+
+:::

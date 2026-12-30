@@ -1,0 +1,104 @@
+---
+title: Tester un guidage
+---
+
+# Tester un guidage
+
+Un guidage a autant de chemins que d'erreurs prévues,
+et personne ne les parcourt tous à la main après chaque modification.
+Les exercices se testent donc eux-mêmes, à partir de ce qu'ils déclarent,
+et les tests de la plateforme les rejouent avant chaque publication.
+
+## Ce que l'exercice déclare
+
+| Ligne                                 | Ce que les tests vérifient                                       |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `example { attempt: $\cos(3x)$ }`     | cette réponse mène à cette branche, et à aucune autre avant elle |
+| `example { …, previous: 'reversed' }` | après une réponse qui a pris `[reversed]`                        |
+| `exampleData { a: 1, b: 4 }`          | les données de tous les exemples, qui n'écrivent que la réponse  |
+| `accept { attempt: $\sqrt{9}$ }`      | cette autre écriture de la bonne réponse est acceptée            |
+| `solution`                            | cette bonne réponse est acceptée                                 |
+
+Chaque branche nommée a un exemple, au moins :
+l'éditeur souligne celle qui n'en a pas.
+
+:::example[Un exemple qui ne mène plus à sa branche]
+On ajoute, avant `[reversed]`, une branche `[negative]` pour toute réponse négative.
+L'exemple de `[reversed]`, $-3$, mène désormais à `[negative]`,
+et son test échoue : « the step : reversed after attempt : -3 ».
+L'ordre des branches est à revoir, ou la condition de `[negative]` à préciser.
+:::
+
+:::method[Lancer les tests]
+
+1. `bun run test` dans `content` rejoue les exemples des exercices des cours,
+   ceux des fichiers `.step` et des blocs des pages.
+2. `bun run test` dans `packages/exercises` rejoue ceux de la plateforme.
+3. Pour un seul fichier : `bun test --conditions=browser chemin/du/fichier`.
+   :::
+
+## Une conversation entière
+
+Un exemple vérifie une réponse.
+Pour vérifier un chemin entier,
+les questions que pose le coach et ce que l'étudiant·e y répond,
+un test écrit la conversation, une ligne par tour :
+
+```tsx
+import { answers, asks, conversation, ends } from '@learning/core/testing'
+import { test } from 'bun:test'
+import { ChainRule } from '@learning/exercises/math/calculus/DerivativeRules'
+
+test(
+  "la règle de la composée montre l'intérieur, puis accepte la dérivée",
+  conversation(
+    () => <ChainRule f="\sin(3x)" />,
+    [
+      asks(ChainRule, "\\sin(3x) est une composée d'intérieur u = 3x"),
+      answers(ChainRule, { outer: '\\cos(3x)', inner: '3' }),
+      ends(),
+    ],
+  ),
+)
+```
+
+| Tour                         | Ce qu'il dit                                                     |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `answers(Exercice, réponse)` | l'étudiant·e répond à cet exercice                               |
+| `asks(Exercice)`             | le coach pose cet exercice                                       |
+| `shows('texte')`             | le coach dit ce texte                                            |
+| `refuses(réponse)`           | la réponse n'est pas acceptée telle quelle, sa forme est refusée |
+| `ends()`                     | la conversation est finie                                        |
+
+Après une erreur fréquente, la conversation finit par la question « D'où venait cette réponse ? »,
+à laquelle le test répond aussi.
+
+:::tip[Nommer un test]
+Nommez le test d'après ce que l'étudiant·e doit vivre,
+« un intérieur oublié deux fois fait poser la règle de la composée »,
+pas d'après ce que fait le code :
+un test qui décrit le code protège aussi ses erreurs.
+:::
+
+## Montrer un guidage
+
+`Preview` rejoue les mêmes tours dans une page, sans rien enregistrer,
+pour montrer un guidage dans une présentation ou une documentation
+([Les exercices prêts à l'emploi](/doc/exercises/catalog)) :
+
+```mdx
+<Preview turns={[answers(Derivative, '\\cos(3x)'), answers(Derivative, '\\cos(3x)')]}>
+  <Derivative id="apercu" f="\sin(3x)" />
+</Preview>
+```
+
+:::question[Vérifiez]
+
+```exercise WhatExampleChecks from MultipleChoice
+prompt
+  Que vérifie `example { attempt: $5$ }` sous une branche `[added]` ?
+choices { branch: 'Que la réponse 5 mène à la branche added, et à aucune avant elle', right: 'Que 5 est une bonne réponse', shown: 'Que l’exemple 5 est montré à l’étudiant·e' }
+answer 'branch'
+```
+
+:::

@@ -1,0 +1,134 @@
+---
+title: Le calcul formel
+---
+
+import { tex } from '@learning/core'
+
+# Le calcul formel
+
+Un exercice compare la réponse de l'étudiant·e à la bonne,
+qu'il calcule à partir de ses données.
+L'un et l'autre se font par **calcul formel** :
+sur les expressions elles-mêmes, {tex`\sqrt{8}`} ou $x^2 - 1$,
+et non sur des valeurs approchées.
+
+:::definition[Expression]
+Une formule que la plateforme sait calculer, comparer et écrire :
+une donnée `expr`, une réponse `expr`, une formule `$…$` dans un exercice,
+ou `expr('x^2 - 1')` dans une page.
+Ses opérations rendent de nouvelles expressions, et ne changent jamais la première.
+:::
+
+## Essayer dans une page
+
+Une page calcule avec `expr`, et écrit le résultat avec `tex` :
+
+```mdx playground
+export const f = expr('(x - 2)(x + 3)')
+
+- Développée : {tex`${f.expand()}`}
+- Dérivée : {tex`${f.diff()}`}
+- Racines : {tex`${f.roots()}`}
+- En $x = 4$ : {tex`${f.subs({ x: 4 })}`}
+```
+
+:::exercise[À essayer]
+Remplacez `(x - 2)(x + 3)` par `x^3 - x`, puis par `\sin(x)^2`.
+:::
+
+## Ce qu'une expression sait faire
+
+| Groupe      | Opérations                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Calculer    | `add`, `subtract`, `multiply`, `divide`, `negate`, `sqrt`, `abs`, `N` (la valeur décimale) |
+| Transformer | `expand`, `factor`, `simplify`, `subs({ x: 2 })`, `solve`, `roots`, `delta`, `degree`      |
+| Analyse     | `diff`, `integrate`, `limit`, `taylor`                                                     |
+| Comparer    | `isEqual`, `isEquivalent`, `isRoundingOf`, `lt`, `gt`                                      |
+| La forme    | `isExpanded`, `isFactored`, `isExact`, `isSimplified`, `isPolynomial`, `isEquation`        |
+| Les parties | `terms`, `factors`, `numerator`, `denominator`, `lhs`, `rhs`, `coefficients`, `match`      |
+| Les unités  | `dimension`, `unit`, `diagnose` ([En physique](/doc/steps/physics))                        |
+
+Dans l'éditeur, `.` après une expression propose ses opérations,
+et le survol de chacune dit ce qu'elle fait, avec un exemple.
+
+:::example[Comparer plutôt que calculer]
+`attempt.isEqual($3\cos(3x)$)` accepte $3\cos(3x)$, $\cos(3x) \cdot 3$ et {tex`\frac{6\cos(3x)}{2}`}.
+Pour exiger une forme, ajoutez-la :
+`attempt.isExpanded() && attempt.isEqual(f)` n'accepte que la forme développée.
+:::
+
+## Écrire ce qui est calculé
+
+Une expression s'écrit telle qu'elle a été écrite ou calculée :
+{tex`\frac{6}{4}`} reste {tex`\frac{6}{4}`}, et {tex`\sqrt{3 \times 3 + 2 \times 2}`} n'est pas simplifié.
+`simplify` l'écrit plus simplement,
+et `steps` donne les lignes d'un calcul, du départ au résultat,
+pour le montrer pas à pas :
+
+```step example
+  feedback
+    if [not-a-root] …
+      say
+        $$#(f.subs({ x: 2 }).steps()) \neq 0$$
+        $2$ n'est donc pas une racine.
+```
+
+## Qui calcule
+
+Le calcul se fait d'abord dans le navigateur, avec [Compute Engine](https://mathlive.io/compute-engine/).
+Ce qu'il ne sait pas décider,
+une factorisation, une égalité difficile, les racines d'un polynôme,
+est demandé à **SymAPI**, un serveur de la plateforme qui calcule avec [SymPy](https://www.sympy.org).
+Dans un exercice, la plateforme attend sa réponse d'elle-même.
+
+:::remark
+Une opération qui interroge SymAPI le dit au survol : « SymAPI decides ».
+Dans un exercice, rien ne change ;
+dans du code TypeScript, elle rend une promesse, à attendre avec `await`.
+:::
+
+## Les nombres
+
+Les nombres d'une expression suivent la langue de la page :
+une virgule décimale en français, {tex`3{,}14`},
+que l'étudiant·e peut aussi taper comme un point.
+Les nombres de JavaScript, `Math.sqrt(2)`, sont approchés :
+pour une valeur exacte, calculez avec des expressions.
+
+:::tip[Chercher avant d'écrire]
+Avant d'écrire un calcul dans un exercice, cherchez s'il existe déjà parmi les opérations :
+`isRoundingOf`, `toDegrees`, `diagnose` évitent bien des erreurs.
+:::
+
+## Vecteurs, matrices et ensembles
+
+`vector`, `matrix` et les ensembles calculent de même :
+
+```mdx playground
+export const u = vector(['1', '2', '-1'])
+export const v = vector(['0', '1', '3'])
+
+- $\vec u \cdot \vec v$ = {tex`${u.dot(v)}`}
+- $\|\vec u\|$ = {tex`${u.norm()}`}
+- Le déterminant de la matrice : {tex`${matrix([['1', '2'], ['3', '4']]).det()}`}
+```
+
+:::question[Vérifiez]
+
+```exercise ExactRoot from MultipleChoice
+prompt
+  La correction compare la réponse à $\sqrt{8}$ avec `isEqual`.
+  Quelles réponses sont justes ?
+choices { a: tex`2\sqrt{2}`, b: tex`\sqrt{8}`, c: tex`2{,}828`, d: tex`\frac{4}{\sqrt 2}` }
+answer ['a', 'b', 'd']
+```
+
+```exercise ExpandedOnly from MultipleChoice
+prompt
+  Un exercice demande de développer $f$.
+  Quelle correction refuse $(x - 1)(x + 1)$ pour $f = x^2 - 1$ ?
+choices { both: tex`\texttt{attempt.isExpanded() \&\& attempt.isEqual(f)}`, equal: tex`\texttt{attempt.isEqual(f)}`, expand: tex`\texttt{attempt.expand().isEqual(f)}` }
+answer 'both'
+```
+
+:::

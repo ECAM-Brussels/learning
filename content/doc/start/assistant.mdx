@@ -1,0 +1,82 @@
+---
+title: Travailler avec l'assistant
+---
+
+# Travailler avec l'assistant
+
+Le conteneur de la plateforme contient un assistant de programmation, Claude Code.
+Il connaît les règles du projet, écrites pour lui dans les fichiers `AGENTS.md`,
+et des marches à suivre pour les tâches courantes :
+créer un cours, un exercice, une figure, une vidéo, publier un cours.
+Il écrit, vous relisez :
+cette documentation sert aussi à relire ce qu'il propose.
+
+## Ce qu'il fait bien
+
+- **Écrire un exercice** à partir de sa description,
+  avec son guidage et les exemples qui le vérifient.
+- **Corriger une erreur** dont vous lui copiez le message, tel quel.
+- **Expliquer** une page, un exercice, un message de la plateforme.
+- **Mettre en forme** : la typographie française, l'écriture inclusive, une proposition par ligne.
+- **Publier** votre cours, et le mettre à jour ([Publier ses modifications](/doc/start/publishing)).
+
+## Bien demander
+
+Décrivez ce que vous voulez comme à un·e collègue,
+plutôt que la façon de l'écrire.
+
+:::tip[Une bonne demande]
+
+- Nommez le fichier où écrire, et la page où le montrer.
+- Pour un exercice, donnez les données qui changent d'une question à l'autre,
+  ce qui compte comme une bonne réponse,
+  les erreurs que vous voyez le plus souvent,
+  et ce qu'il faut demander après chacune.
+- Donnez un exemple de question, avec sa réponse.
+- Demandez une chose à la fois, et vérifiez chacune dans l'aperçu,
+  en répondant juste, puis faux, comme le ferait un·e étudiant·e.
+
+:::
+
+:::example[Une demande]
+Dans `limits/index.mdx`, ajoute après la définition un exercice qui demande la limite de p(x)/q(x) en a,
+quand p et q s'annulent en a.
+Les données sont p, q et a.
+L'erreur la plus fréquente est de répondre 0/0, ou « n'existe pas » :
+rappelle alors de factoriser, avec l'exercice `Factor` sur le numérateur, puis repose la question.
+Essaie-le avec p(x) = x^2 - 1, q(x) = x - 1 et a = 1.
+:::
+
+## Les préférences d'un cours
+
+L'assistant note vos préférences dans le fichier `AGENTS.md` du dossier de votre cours :
+le tutoiement, vos notations, le niveau des étudiant·es, ce que vous voulez éviter.
+Quand vous en exprimez une, il demande si elle vaut pour la page ou pour tout le cours.
+Ce fichier s'écrit dans la langue de votre choix,
+et vous pouvez le modifier vous-même.
+
+## Relire
+
+Ce qu'il écrit passe par les mêmes vérifications que ce que vous écrivez,
+et une personne relit chaque publication.
+
+:::warning
+Relisez pourtant ce qu'il propose avant de l'enregistrer :
+le texte d'un exercice se lit comme ce qu'il demande,
+et un guidage se vérifie en le parcourant.
+Si quelque chose vous surprend, demandez-lui pourquoi :
+une bonne raison s'explique en une phrase.
+:::
+
+Pour toute autre question, ouvrez une discussion sur [GitHub](https://github.com/ECAM-Brussels/learning/issues).
+
+:::question[Vérifiez]
+
+```exercise CheckAssistant from MultipleChoice
+prompt
+  L'assistant propose un exercice avec son guidage. Que faites-vous avant de l'enregistrer ?
+choices { check: 'Je le relis, puis je réponds juste et faux dans l’aperçu', trust: 'Rien : les tests le vérifient', publish: 'Je le publie pour que les étudiant·es le testent' }
+answer 'check'
+```
+
+:::

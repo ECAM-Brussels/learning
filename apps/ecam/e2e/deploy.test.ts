@@ -30,7 +30,7 @@ describe.skipIf(!Bun.env.E2E_BUILD)('after a deployment', () => {
     page.on('request', (request) => {
       if (request.isNavigationRequest()) void page.unrouteAll()
     })
-    await page.getByRole('link', { name: 'Ajouter des exercices' }).click()
+    await page.getByRole('link', { name: 'Placer un exercice' }).click()
 
     await page.waitForURL('**/doc/exercises')
     await scrollToExercise(page, 'demo-choix-multiple')

@@ -1,0 +1,128 @@
+---
+title: Encadrés et mise en page
+---
+
+import { DiscriminantBox } from './_exercises'
+
+# Encadrés et mise en page
+
+Markdown ne connaît que le texte, les listes et les tableaux.
+Les encadrés d'un cours, définitions, exemples, démonstrations, s'écrivent par des **directives** :
+trois deux-points, le nom de la directive, un titre facultatif entre crochets,
+puis le contenu, jusqu'aux trois deux-points qui le ferment.
+
+## Les encadrés
+
+```mdx playground
+:::definition[Fonction continue]
+Une fonction $f$ est continue en $a$ si sa limite en $a$ vaut $f(a)$.
+:::
+
+:::example
+La fonction $x \mapsto x^2$ est continue en tout point.
+:::
+
+:::remark
+Une fonction dérivable est continue ; l'inverse est faux.
+:::
+```
+
+| Directive     | Pour                                         |
+| ------------- | -------------------------------------------- |
+| `definition`  | une définition                               |
+| `proposition` | un théorème, une propriété                   |
+| `example`     | un exemple                                   |
+| `exercise`    | un exercice à faire sur papier               |
+| `question`    | une question à se poser avant de continuer   |
+| `method`      | une méthode, les étapes d'un calcul          |
+| `remark`      | une remarque                                 |
+| `tip`         | un conseil, ce qui aide                      |
+| `warning`     | une erreur à éviter                          |
+| `info`        | une information pratique, hors de la matière |
+
+Un encadré contient ce que contient une page : des formules, des listes, des exercices, du code.
+
+:::warning
+Quand un encadré finit par une liste, laissez une ligne vide avant les deux-points qui le ferment.
+:::
+
+:::remark
+Une directive mal écrite, comme `:::exercice`, est signalée par l'éditeur,
+et la page l'afficherait comme du texte.
+Pour la même raison, un deux-points suivi d'une lettre, comme dans `a:b`,
+se lit comme une directive : écrivez `a\:b`.
+:::
+
+## Une démonstration pas à pas
+
+`steps` montre les éléments d'une liste numérotée un par un,
+avec de quoi avancer, reculer, et aller à l'un d'eux :
+
+```mdx playground
+:::steps
+
+1. On factorise : $x^2 - 1 = (x - 1)(x + 1)$.
+2. On simplifie la fraction par $x - 1$, qui ne s'annule pas près de $1$.
+3. On calcule la limite : $x + 1 \to 2$.
+
+:::
+```
+
+## Les colonnes et la mise en page
+
+`div` met en forme ce qu'il contient avec les classes [Tailwind](https://tailwindcss.com/docs) écrites entre ses crochets :
+côte à côte sur un grand écran, centré, en plus petit.
+Une directive qui en contient d'autres prend un deux-points de plus qu'elles :
+
+```mdx playground
+::::div[gap-6 lg:grid lg:grid-cols-2]
+:::definition[Fonction paire]
+$f(-x) = f(x)$ pour tout $x$.
+:::
+
+:::definition[Fonction impaire]
+$f(-x) = -f(x)$ pour tout $x$.
+:::
+::::
+```
+
+:::exercise[À essayer]
+Élargissez et rétrécissez la fenêtre :
+`lg:` n'applique la grille que sur un grand écran,
+et sur un téléphone les encadrés se suivent.
+:::
+
+:::warning
+Une page doit rester lisible sur un téléphone,
+ce que les tests de la plateforme vérifient sur chaque page.
+:::
+
+L'éditeur complète ces classes, les explique au survol,
+et signale une classe qui n'existe pas, comme `bg-blau-100`.
+:::warning
+Écrivez `*:` et `**:` comme `[&>*]:` et `[&_*]:`,
+que la mise en forme du fichier ne transforme pas.
+:::
+
+## Les images
+
+Une image se range à côté de sa page, s'importe, puis s'affiche avec `img` :
+
+```mdx
+import circuit from './circuit.png'
+
+<img src={circuit} alt="Le circuit RC" class="mx-auto w-1/2" />
+```
+
+`alt` dit ce que l'image montre, pour qui ne la voit pas.
+Une image dont vous n'êtes pas l'auteur·e n'entre dans un cours qu'avec une licence qui le permet
+([Publier ses modifications](/doc/start/publishing)).
+:::tip
+Une figure mathématique se dessine plutôt qu'elle ne s'importe :
+elle reste nette, et se modifie ([Les figures](/doc/pages/figures)).
+:::
+
+:::question[Vérifiez]
+
+<DiscriminantBox />
+:::
