@@ -15,15 +15,8 @@ import { type Expression } from '@learning/core'
 step Root
   name math/algebra/Root
   skill algebra/polynomial-roots
-  /**
-   * What a page gives this exercise: the expression, `<Root expr="x^2 - 5x + 6" />`,
-   * and its variable when it has several letters, `<Root expr="x^2 - (a + 1)x + a" variable="x" />`.
-   * Without `variable`, it is the expression's only letter.
-   */
   data
-    /** The expression whose root is asked, such as `x^2 - 5x + 6`. */
     expr: expr
-    /** The variable of the expression, needed when it has other letters, such as `x`. */
     variable: variable of expr
   inputs
     attempt: expr

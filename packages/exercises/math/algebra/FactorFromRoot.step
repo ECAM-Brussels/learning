@@ -13,14 +13,8 @@ import { type Expression } from '@learning/core'
 step FactorFromRoot
   name math/algebra/FactorFromRoot
   skill algebra/factoring/factor-of-root
-  /**
-   * What a page gives this exercise: a root and the variable,
-   * `<FactorFromRoot root="2" variable="x" />`, which asks for `x - 2`.
-   */
   data
-    /** The root, such as `2` or `\frac{1}{2}`. */
     root: expr
-    /** The variable of the factor, such as `x`. */
     variable: string
   inputs
     attempt: polynomial

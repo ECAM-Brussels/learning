@@ -56,7 +56,7 @@ export function splitTopLevel(text: string) {
 
 /**
  * A value a line defines; or, `shared`, the values a case shared by several steps adds (`caseValues`),
- * `text` being its helper's name, which `mistake name from helper` reads.
+ * `text` being its helper's name, which `if [name] from helper` reads.
  */
 export type Definition = {
   line: Line

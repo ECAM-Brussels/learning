@@ -3,14 +3,8 @@ import { IdentityFigure } from './IdentityFigure'
 import { Quotient } from './Quotient.step'
 import { type SkillId } from '@learning/skills'
 
-/**
- * What a page gives this exercise: a polynomial of the second degree, `<CompleteSquare expr="x^2 + 6x + 1" />`,
- * and its variable when it has several letters, `variable="t"`. Without `variable`, it is the polynomial's only letter.
- */
 data CompleteSquareData
-  /** The polynomial of the second degree, in any form, such as `2(x - 1)^2 + 3`: the question shows it expanded. */
   expr: expr
-  /** The variable of the polynomial, needed when it has other letters, such as `x`. */
   variable: variable of expr
 
 /**
@@ -19,9 +13,9 @@ data CompleteSquareData
  * Its skill is the monic case when the leading coefficient is 1, the general case otherwise.
  * An answer equal to the polynomial but not completed is named at once.
  * After a frequent mistake (the sign in the bracket, the constant term kept, the coefficient not halved,
- * the leading coefficient forgotten), a hint to expand the answer, and the question again;
+ * the leading coefficient forgotten), a hint (to expand the answer, or to find the leading coefficient in it), and the question again;
  * if it comes back, or after any other answer, the student builds the square, on its figure when the coefficient of `x` is positive:
- * the leading coefficient taken out of the terms in `x` (`Quotient`), the square they begin (`CompletedSquare`),
+ * the leading coefficient, when it isn't 1, taken out of the terms in `x` (`Quotient`), the square they begin (`CompletedSquare`),
  * then what to add to it (`SquareRemainder`), and the question again.
  * Once right, the student says which mistake the first answer came from.
  *
@@ -111,7 +105,7 @@ step CompleteSquare
  * Asks which square `(x + p)^2` begins with the terms `x^2 + bx`, the first step in completing a square: `(x + 3)^2` for `x^2 + 6x`.
  * When `b` is positive, a figure shows `x^2 + 6x` as a square of side `x` and two rectangles `x` by `3`, its corner missing.
  * After `(x + 6)^2`, the coefficient not halved, or `(x - 3)^2`, the sign wrong, a hint, and the question again;
- * after another answer, how `(x + p)^2` expands.
+ * if the mistake comes back, or after another answer, how `(x + p)^2` expands, and the question again.
  * `CompleteSquare` asks it in its guide.
  *
  * @example
@@ -170,7 +164,7 @@ step CompletedSquare
  * `-8` for `x^2 + 6x + 1 = (x + 3)^2 - 8`.
  * When `p` is positive, a figure shows the square, its corner `p^2` included, which the polynomial doesn't have.
  * After the constant term kept, or the corner added rather than taken away, a hint, and the question again;
- * after another answer, the square expanded.
+ * if the mistake comes back, or after another answer, the square expanded, and the question again.
  * `CompleteSquare` asks it in its guide.
  *
  * @example
@@ -225,7 +219,7 @@ step SquareRemainder
       use expandTheSquare
       again
 
-/** The square built from the terms in the variable, the leading coefficient first factored out, then what remains. */
+/** The square built from the terms in the variable, the leading coefficient first factored out when it isn't 1, then what remains. */
 fragment buildTheSquare
   if !monic
     say Mettons d'abord $#canonical.a$ en évidence dans les termes en $#variable$.

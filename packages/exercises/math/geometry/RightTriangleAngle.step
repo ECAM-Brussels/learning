@@ -147,7 +147,7 @@ step RightTriangleAngle
   migration rename angle to measure
   migration rename measure to attempt
 
-/** The sides seen from the angle, then the equality they give, before the angle is asked again. */
+/** The sides seen from the angle, then the equality they give; the branch that uses it then asks for the angle again. */
 fragment findTheAngle
   say Repérons les côtés vus de l'angle $\widehat{#angle}$.
   use sidesOfAngle

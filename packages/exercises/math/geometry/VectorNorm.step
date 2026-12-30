@@ -25,18 +25,10 @@ import { NegativeHint, SquareHint } from './Pythagoras.step'
 step VectorNorm
   name math/geometry/VectorNorm
   skill geometry/vectors/norm
-  /**
-   * What a page gives this exercise: the vector, by its components, `<VectorNorm components={['3', '4']} />`,
-   * or as the vector from one point to another, `<VectorNorm A={['1', '2']} B={['4', '6']} />`,
-   * and how much of the figure is shown: `figure`, `triangle` and `legs`, as for `CoordinatePythagoras`.
-   */
   data
     ...Scaffolding
-    /** The components of the vector, such as `['3', '4']`. */
     components?: point
-    /** The coordinates of `A`, for the vector from `A` to `B`. */
     A?: point
-    /** The coordinates of `B`. */
     B?: point
     default figure = [components, A, B].every(drawable)
     require components ? !A && !B : !!A && !!B

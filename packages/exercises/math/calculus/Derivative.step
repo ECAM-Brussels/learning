@@ -18,16 +18,9 @@ import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative,
 step Derivative
   name math/calculus/Derivative
   skill analysis/derivatives
-  /**
-   * What a page gives this exercise: the function, `<Derivative f="x^3 - 2x" />`,
-   * its variable when it has several letters (`variable="t"`; otherwise its only letter),
-   * and how the derivative is written (`notation`): `f'(x)` or `\frac{df}{dx}`.
-   */
   data
-    /** The function to differentiate, such as `x^3 - 2x`. */
     f: expr
     notation: notationSchema
-    /** The variable of the function, needed when it has other letters, such as `x`. */
     variable: variable of f
   inputs
     attempt: expr
@@ -146,7 +139,7 @@ step Derivative
       use breakDown
       again
 /**
- * The student differentiates `part` with the rule at its top, then is asked the question again.
+ * The student differentiates `part` with the rule at its top; the branch that uses it then asks the question again.
  * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
  * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
  * and goes down to a part only after getting its box wrong.
@@ -209,7 +202,7 @@ function locateMistake({ f, variable, attempt }: Data & Inputs, code: Derivative
 }
 
 /**
- * Recognises the frequent mistake that a `mistake … from diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
+ * Recognises the frequent mistake that a branch `if [name] from diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
  * The mistake is only considered when the function allows it: forgetting the inside needs a composition.
  * Its texts and its guide read `part`, the part of the function where it was made, such as `\sin(3x)`.
  */

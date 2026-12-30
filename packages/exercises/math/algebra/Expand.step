@@ -23,9 +23,7 @@
 step Expand
   name math/algebra/Expand
   skill algebra/expanding
-  /** What a page gives this exercise: the expression to expand, `<Expand expr="(x + 2)^2" />`. */
   data
-    /** The expression to expand, such as `(x + 2)^2`. */
     expr: expr
   inputs
     attempt: expr

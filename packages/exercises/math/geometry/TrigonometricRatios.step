@@ -7,7 +7,7 @@ import { RightTriangleFigure, completeTriangle, known, namedTriangleEntries, sid
  * or the right angle, at the third vertex, opposite the hypotenuse.
  * With sides named by letters (`names`) rather than vertices, it asks for the side opposite the right angle.
  * After a wrong pick, it names the side, the one that doesn't pass through the vertex,
- * or says that the side picked is one of the right angle, then goes on with its children.
+ * or says that the side picked is one of the right angle, then moves on without asking again.
  * A step of the remediation of `RightTriangleAngle`, and of `Pythagoras` for the hypotenuse.
  *
  * @example
@@ -51,8 +51,7 @@ step OppositeSide from MultipleChoice
 /**
  * Asks which equality relates an acute angle of a right triangle to its two known sides:
  * the right ratio among the other two with the same sides, and the right one with the sides swapped.
- * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again;
- * after the right one, it goes on with its children.
+ * After a wrong pick, the student picks the sides seen from the angle (`sidesOfAngle`), then the equality again.
  * A step of `RightTriangleAngle`'s remediation, that could also be asked on its own.
  *
  * @example

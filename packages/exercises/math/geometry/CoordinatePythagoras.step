@@ -10,7 +10,7 @@ import { NegativeHint, SquareHint } from './Pythagoras.step'
  * `triangle` the right triangle, `legs` the lengths of its sides.
  * After a near miss, the square root forgotten or negative, a hint, and the question again;
  * a second near miss goes to the scaffold.
- * After any other answer, the student builds what the scaffolding doesn't show yet (`RightTriangleScaffold`):
+ * After any other answer, the student builds what the scaffolding doesn't show yet (`buildRightTriangle`):
  * places the vertex of the right angle (`RightAngleVertex`), unless the triangle is drawn,
  * then finds the length of each side of the right angle with that vertex (`AxisLength`), unless labelled,
  * then `AB` by `Pythagoras`, then the question again.
@@ -25,17 +25,9 @@ import { NegativeHint, SquareHint } from './Pythagoras.step'
 step CoordinatePythagoras
   name math/geometry/CoordinatePythagoras
   skill geometry/distance
-  /**
-   * What a page gives this exercise: two points, `<CoordinatePythagoras A={['-1', '2']} B={['2', '6']} />`, which asks for `AB = 5`,
-   * and how much of the figure is shown: `figure` (the points in a coordinate system, by default when their coordinates are numbers),
-   * `triangle` (the right triangle whose hypotenuse is `AB`) and `legs` (the lengths of its other sides).
-   * Two points on a parallel to an axis are refused, with a message for the teacher.
-   */
   data
     ...Scaffolding
-    /** The coordinates of `A`, such as `['1', '-2']`. */
     A: point
-    /** The coordinates of `B`. */
     B: point
     default figure = [A, B].every(drawable)
     require !(figure || triangle) || [A, B].every(drawable)
