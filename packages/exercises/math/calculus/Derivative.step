@@ -1,4 +1,5 @@
-import { ChainRule, DerivativeOf, ProductRule, QuotientRule, type Notation, notation as notationSchema } from './DerivativeRules'
+import { ChainRule, DerivativeOf, ProductRule, QuotientRule } from './DerivativeRules'
+import { type Notation, notation as notationSchema } from './notation'
 import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes } from '@learning/core'
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
