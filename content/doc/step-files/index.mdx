@@ -46,13 +46,13 @@ step AxisLength
     answer { attempt: expected }
 
     if [added] attempt.isEqual(coordinateQ.add(coordinateP).abs())
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '5' }
+      example { names: 'AC', P: [$1$, $-2$], Q: [$4$, $-2$], attempt: $5$ }
       mistake
         description J'ai additionné les #axis.coordinates
         tip Compte les carreaux entre les deux points sur la figure.
 
     else [on-the-axis]
-      example { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }
+      example { names: 'AC', P: [$1$, $-2$], Q: [$4$, $-2$], attempt: $4$ }
       say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.
       again
 ```
@@ -577,15 +577,15 @@ et une deuxième réponse presque juste mène à la construction, écrite en pre
         description J'ai donné #ratio.the au lieu de l'angle
 ```
 
-Un exemple donne la branche de la réponse d'avant par `previous`, `example { attempt: '25', previous: 'square' }`.
+Un exemple donne la branche de la réponse d'avant par `previous`, `example { attempt: $25$, previous: 'square' }`.
 Après une erreur fréquente, une fois la réponse juste, la question finale demande d'où venait la première réponse ;
 sans `question`, le compilateur l'écrit à partir de la ligne de réponse quand elle a un seul champ :
 `attempt $AB =$ [attempt]` demande « Tu avais d'abord trouvé $AB = …$. D'où venait cette réponse ? ».
 
 Les réponses d'un `example` ou d'un `accept` écrivent leur LaTeX comme une page,
-une seule barre oblique inverse par commande : `example { f: '\frac{1}{x}', attempt: '\ln x' }`.
-`exampleData { names: 'AC', P: ['1', '-2'], Q: ['4', '-2'] }`, sous `feedback`, donne leurs données aux exemples qui n'écrivent que la réponse,
-`example { attempt: '5' }` ; un exemple qui écrit une donnée les écrit toutes.
+entre dollars, une seule barre oblique inverse par commande : `example { f: $\frac{1}{x}$, attempt: $\ln x$ }`.
+`exampleData { names: 'AC', P: [$1$, $-2$], Q: [$4$, $-2$] }`, sous `feedback`, donne leurs données aux exemples qui n'écrivent que la réponse,
+`example { attempt: $5$ }` ; un exemple qui écrit une donnée les écrit toutes.
 La compétence est un identifiant, `skill geometry/distance`,
 ou, comme dans un texte, la valeur qui la trouve : `skill #technique`, `skill #(vertices ? … : …)`.
 Une migration qui ne fait que renommer des réponses s'écrit

@@ -44,19 +44,19 @@ DiffAtPoint
 
   feedback
     answer { attempt: expected }
-    accept { a: 1, b: 4, attempt: '\\sqrt{9}' }
+    accept { a: 1, b: 4, attempt: $\\sqrt{9}$ }
     exampleData { a: 1, b: 4 }
     question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
     if [reversed] attempt.isEqual(a - b)
-      example { attempt: '-3' }
+      example { attempt: $-3$ }
       say Une longueur peut-elle être négative ?
       mistake
         description J'ai soustrait dans le mauvais ordre
         tip Soustrais toujours la plus petite valeur de la plus grande.
 
     else [on-the-line]
-      example { attempt: '5' }
+      example { attempt: $5$ }
       say $A$ est en $#a$ et $B$ en $#b$ : compte les graduations entre les deux.
       ask Difference { from: a, to: b } as difference
       again
@@ -98,11 +98,11 @@ DiffAtPoint
     exampleData { adjacent: 3, hypotenuse: 5 }
 
     if [too-large] attempt.N() > 90
-      example { attempt: '127' }
+      example { attempt: $127$ }
       say Un angle aigu d'un triangle rectangle est plus petit que 90°.
 
     if [not-rounded] attempt.isEqual(expected, 0.01)
-      example { attempt: '53.13' }
+      example { attempt: $53.13$ }
       if previous is not-rounded
         say Arrondis à #decimals décimale : 53,13 devient 53,1.
       else
@@ -115,7 +115,7 @@ DiffAtPoint
 
     else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
       possible if !exact
-      example { attempt: '0.9' }
+      example { attempt: $0.9$ }
       say Ta réponse est en radians : passe ta calculatrice en degrés.
       mistake
         description J'ai calculé l'angle en radians
@@ -159,23 +159,23 @@ step Antiderivative
     answer { attempt: f.integrate(variable) }
 
     if [stuck] previous is mistake && mistake
-      example { f: 'x^2', attempt: '2x', previous: 'derivative-instead' }
+      example { f: $x^2$, attempt: $2x$, previous: 'derivative-instead' }
       use checkByDifferentiating
       move on
 
     else if [derivative-instead] attempt.isEqual(f.derivative(variable))
-      example { f: 'x^2', attempt: '2x' }
+      example { f: $x^2$, attempt: $2x$ }
       say Dérive ta réponse : retrouves-tu $#f$ ?
       mistake
         description J'ai dérivé au lieu de chercher une primitive
         tip #checkTip
 
     else if [first-term] terms.length > 1 && previous is sum
-      example { f: 'x^2 + x', attempt: 'x^3', previous: 'sum' }
+      example { f: $x^2 + x$, attempt: $x^3$, previous: 'sum' }
       again { f: terms[0], variable }
 
     else if [sum] terms.length > 1
-      example { f: 'x^2 + x', attempt: 'x^3' }
+      example { f: $x^2 + x$, attempt: $x^3$ }
       say Cherchons une primitive de chaque terme.
       use eachTerm
       if figure
@@ -185,7 +185,7 @@ step Antiderivative
       again
 
     else [one-term]
-      example { f: 'x^2', attempt: 'x' }
+      example { f: $x^2$, attempt: $x$ }
       use checkByDifferentiating
       move on
 

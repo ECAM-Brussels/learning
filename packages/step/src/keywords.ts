@@ -189,10 +189,10 @@ export const keywords: Keyword[] = [
     name: 'accept',
     in: ['feedback'],
     example: 'length',
-    summary: `\`accept\` gives another right way of writing the answer, with its data, and the tests check that it is accepted: for example, \`accept { a: 1, b: 4, attempt: '\\sqrt{9}' }\` for an expected 3.`,
+    summary: `\`accept\` gives another right way of writing the answer, with its data, and the tests check that it is accepted: for example, \`accept { a: 1, b: 4, attempt: $\\sqrt{9}$ }\` for an expected 3.`,
     compiled: {
-      source: `accept { a: 1, b: 4, attempt: '\\sqrt{9}' }`,
-      code: `accept: [{ a: 1, b: 4, attempt: '\\\\sqrt{9}' }, ],`,
+      source: `accept { a: 1, b: 4, attempt: $\\sqrt{9}$ }`,
+      code: `accept: [{ a: 1, b: 4, attempt: $tex.raw\`\\sqrt{9}\` }, ],`,
     },
   },
   {
@@ -215,10 +215,10 @@ export const keywords: Keyword[] = [
     name: 'exampleData',
     in: ['feedback'],
     example: 'length',
-    summary: `\`exampleData\` gives the data of the examples of this feedback, so that each one writes only an answer: for example, with \`exampleData { a: 1, b: 4 }\`, \`example { attempt: '-3' }\` is the answer -3 to the data 1 and 4.`,
+    summary: `\`exampleData\` gives the data of the examples of this feedback, so that each one writes only an answer: for example, with \`exampleData { a: 1, b: 4 }\`, \`example { attempt: $-3$ }\` is the answer -3 to the data 1 and 4.`,
     compiled: {
       source: `exampleData { a: 1, b: 4 }`,
-      code: `examples: [{ a: 1, b: 4, attempt: '-3', }, ]`,
+      code: `examples: [{ a: 1, b: 4, attempt: $tex.raw\`-3\`, }, ]`,
     },
   },
   {
@@ -278,10 +278,10 @@ export const keywords: Keyword[] = [
     name: 'example',
     in: ['feedback'],
     example: 'length',
-    summary: `\`example\` gives an answer as a student would type it, and the tests check that the feedback handles it: under a branch, an answer that must take this branch, for example \`example { attempt: '-3' }\`. \`previous\` gives the branch the answer before it took: \`example { attempt: '-3', previous: 'reversed' }\`.`,
+    summary: `\`example\` gives an answer as a student would type it, and the tests check that the feedback handles it: under a branch, an answer that must take this branch, for example \`example { attempt: $-3$ }\`. \`previous\` gives the branch the answer before it took: \`example { attempt: $-3$, previous: 'reversed' }\`.`,
     compiled: {
-      source: `example { attempt: '-3' }`,
-      code: `examples: [{ a: 1, b: 4, attempt: '-3', }, ]`,
+      source: `example { attempt: $-3$ }`,
+      code: `examples: [{ a: 1, b: 4, attempt: $tex.raw\`-3\`, }, ]`,
     },
   },
   {
