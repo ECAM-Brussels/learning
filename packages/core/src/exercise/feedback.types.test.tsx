@@ -1,9 +1,13 @@
 import { describe, expect, expectTypeOf, test } from 'bun:test'
 import type { Expression } from '../expr'
-import { tex } from '../expr/tex'
-import { createStep } from './createStep'
-import { feedback, fragment } from './feedback'
-import { schemas } from './schemas'
+
+// `createStep` reaches the server's functions, which the mocks replace: imported after them,
+// so that this file passes whichever file Bun runs first.
+await import('./test.mocks')
+const { tex } = await import('../expr/tex')
+const { createStep } = await import('./createStep')
+const { feedback, fragment } = await import('./feedback')
+const { schemas } = await import('./schemas')
 
 const Inner = createStep({
   schema: { data: { expr: schemas.expr }, inputs: { factor: 'expr' } },
