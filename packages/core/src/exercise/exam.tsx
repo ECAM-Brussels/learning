@@ -1,4 +1,4 @@
-import { Boundary, PageRecorder } from '@learning/components'
+import { Boundary, ClientOnly, PageRecorder, Pending } from '@learning/components'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, onSettled, refresh, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
@@ -37,38 +37,42 @@ export function Exam(props: { start: Date | string; end: Date | string; children
 
   return (
     <PageRecorder value={recordStart}>
-      {/* Who is asking is waited for here, not by the page around the test. */}
-      <Boundary loading="Chargement du test">
-        <Show
-          when={user() && (started() || isTeacher())}
-          fallback={
-            <Show
-              when={started()}
-              fallback={
-                <p>
-                  Ce test sera disponible à partir du{' '}
-                  {start().toLocaleString('fr-BE', { dateStyle: 'long', timeStyle: 'short' })}.
-                </p>
-              }
-            >
-              <p>Connectez-vous pour passer ce test.</p>
-            </Show>
-          }
-        >
-          <ExerciseOptions
-            showFeedback={showFeedback() || props.end}
-            readOnly={isTeacher() ? false : props.end}
+      {/* What a test shows depends on the reader's clock, which the server's may not match:
+          the browser alone renders it, once the page has hydrated. */}
+      <ClientOnly fallback={<Pending label="Chargement du test" />}>
+        {/* Who is asking is waited for here, not by the page around the test. */}
+        <Boundary loading="Chargement du test">
+          <Show
+            when={user() && (started() || isTeacher())}
+            fallback={
+              <Show
+                when={started()}
+                fallback={
+                  <p>
+                    Ce test sera disponible à partir du{' '}
+                    {start().toLocaleString('fr-BE', { dateStyle: 'long', timeStyle: 'short' })}.
+                  </p>
+                }
+              >
+                <p>Connectez-vous pour passer ce test.</p>
+              </Show>
+            }
           >
-            <Show when={isTeacher()}>
-              <label>
-                <input type="checkbox" onChange={(e) => setShowFeedback(e.target.checked)} />{' '}
-                Montrer la correction
-              </label>
-            </Show>
-            {props.children}
-          </ExerciseOptions>
-        </Show>
-      </Boundary>
+            <ExerciseOptions
+              showFeedback={showFeedback() || props.end}
+              readOnly={isTeacher() ? false : props.end}
+            >
+              <Show when={isTeacher()}>
+                <label>
+                  <input type="checkbox" onChange={(e) => setShowFeedback(e.target.checked)} />{' '}
+                  Montrer la correction
+                </label>
+              </Show>
+              {props.children}
+            </ExerciseOptions>
+          </Show>
+        </Boundary>
+      </ClientOnly>
     </PageRecorder>
   )
 }
