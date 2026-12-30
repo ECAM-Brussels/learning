@@ -40,7 +40,7 @@ const stubText = 'declare const stub: any\nexport = stub\n'
  */
 export type PlaygroundTypes = { files: Record<string, string>; paths: Record<string, string[]> }
 
-function collectTypes(): PlaygroundTypes {
+export function collectTypes(): PlaygroundTypes {
   const config = ts.readConfigFile(path.join(root, 'tsconfig.json'), (file) =>
     ts.sys.readFile(file),
   )

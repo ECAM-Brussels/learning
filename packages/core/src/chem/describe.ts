@@ -47,8 +47,9 @@ export function describeSyntaxIssue(issue: FormulaSyntaxIssue | ReactionSyntaxIs
   }
 }
 
-/** How a formula differs from the expected one, for the student who wrote it. */
-export function describeFormulaIssue(issue: FormulaIssue): string {
+/** How a formula differs from the expected one, for the student who wrote it: only that it does, without an issue. */
+export function describeFormulaIssue(issue: FormulaIssue | undefined): string {
+  if (!issue) return "Cette formule n'est pas la bonne."
   switch (issue.code) {
     case 'case':
       return 'Attention aux majuscules et aux minuscules : elles changent les éléments.'
@@ -81,8 +82,9 @@ export function describeFormulaIssue(issue: FormulaIssue): string {
   }
 }
 
-/** How a reaction differs from the expected one, for the student who wrote it. */
-export function describeReactionIssue(issue: ReactionIssue): string {
+/** How a reaction differs from the expected one, for the student who wrote it: only that it does, without an issue. */
+export function describeReactionIssue(issue: ReactionIssue | undefined): string {
+  if (!issue) return "Cette équation n'est pas la bonne."
   switch (issue.code) {
     case 'missing-species':
       return `Il manque une espèce parmi ${sideName(issue.side)}.`

@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import * as v from 'valibot'
+import type { CheckFormula, CheckReaction } from '../chem'
 import type { Expression } from '../expr'
 import { omitFromJSON } from '../validation'
 import { CustomSchemas } from './schemas'
@@ -82,6 +83,16 @@ function withRequire<S extends AnySchema | AnySchemaAsync>(schema: S): Field<S> 
   return schema as Field<S>
 }
 
+/** What is wrong in a chemical formula or reaction given as a default, to read in the compiler's error: nothing for any other. */
+type CheckDefault<K extends Kind, D> = D extends string
+  ? K extends 'formula'
+    ? Mistake<D, CheckFormula<D>>
+    : K extends 'reaction'
+      ? Mistake<D, CheckReaction<D>>
+      : unknown
+  : unknown
+type Mistake<D, Checked> = [Checked] extends [D] ? unknown : { mistake: Checked }
+
 type FieldOptions = { optional?: true; default?: unknown }
 
 /**
@@ -97,9 +108,9 @@ export function field<K extends Kind>(
   kind: K,
   options: { optional: true },
 ): Field<v.OptionalSchema<ResolveSchema<K>, undefined>>
-export function field<K extends Kind, const D extends v.InferOutput<ResolveSchema<K>>>(
+export function field<K extends Kind, const D extends v.InferInput<ResolveSchema<K>>>(
   kind: K,
-  options: { default: D },
+  options: { default: D & CheckDefault<K, D> },
 ): Field<v.OptionalSchema<ResolveSchema<K>, D>>
 export function field(kind: Kind, options: FieldOptions = {}) {
   const schema = resolve(kind)

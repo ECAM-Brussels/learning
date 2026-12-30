@@ -275,8 +275,9 @@ const factorText = (factor: number) =>
 
 const number = (n: number) => n.toLocaleString('fr-BE', { maximumSignificantDigits: 6 })
 
-/** Why an expression makes no sense physically, for the student who wrote it, in French. */
-export function describeDimensionIssue(issue: DimensionIssue): string {
+/** Why an expression makes no sense physically, for the student who wrote it, in French: nothing, without an issue. */
+export function describeDimensionIssue(issue: DimensionIssue | undefined): string {
+  if (!issue) return ''
   switch (issue.code) {
     case 'unknown-symbol':
       return `La grandeur ${issue.symbol} ne figure pas dans l'énoncé.`
@@ -309,9 +310,10 @@ export function describeRounding(decimals: number): string {
  * A suspect is described by the exercise, in `suspects`: its name otherwise.
  */
 export function describeNumericIssue<const Suspect extends string = never>(
-  issue: QuantityIssue<Suspect>,
+  issue: QuantityIssue<Suspect> | undefined,
   suspects?: Readonly<Record<Suspect, string>>,
 ): string {
+  if (!issue) return "Le résultat n'est pas le bon."
   switch (issue.code) {
     case 'suspect':
       return suspects?.[issue.name] ?? issue.name

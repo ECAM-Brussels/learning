@@ -102,3 +102,5 @@ and the file this browser kept there becomes a page too (`adoptStepPlayground`).
 `parse.testing.ts` compiles a page in a process of its own:
 under `--conditions=browser`, the tests would load satteri's build for the browser.
 `Frame.test.tsx` runs what it compiles as the frame does.
+`examples.test.ts` type-checks the `step` blocks of the documentation's `mdx playground` examples as the editor's worker does,
+which `bun run typecheck` doesn't see: the editor must underline nothing there.
