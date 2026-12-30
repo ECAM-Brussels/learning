@@ -8,6 +8,8 @@ import 'client-only'
 import * as monaco from 'monaco-editor'
 import { completeStep } from './complete'
 
+// `Code` registers it too, but this may load first, and Monaco refuses to configure a language it doesn't know.
+monaco.languages.register({ id: 'step' })
 monaco.languages.setLanguageConfiguration('step', {
   ...stepLanguageConfiguration,
   surroundingPairs: stepLanguageConfiguration.surroundingPairs.map(([open, close]) => ({
