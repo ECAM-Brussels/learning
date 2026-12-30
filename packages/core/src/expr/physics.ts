@@ -1,5 +1,5 @@
 import type { MathJsonExpression } from '@cortex-js/compute-engine'
-import type { QuantityIssue } from './expr'
+import type { QuantityIssue } from './quantity'
 
 /**
  * The exponents of a dimension, in Compute Engine's order:

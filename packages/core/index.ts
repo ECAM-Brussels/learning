@@ -69,15 +69,6 @@ export { Step as Exercise, Step } from './src/exercise/step'
 export { listDataNames } from './src/exercise/stepProps'
 export type { Attempt, FeedbackProps, Nothing } from './src/exercise/stepProps'
 export { answers, asks, asksHelp, ends, refuses, shows, type Turn } from './src/exercise/turns'
-export { CONSTANTS, constant, type ConstantName } from './src/expr/constants'
-export {
-  diagnoseDerivative,
-  findDerivativeRule,
-  listDerivativeMistakes,
-  type DerivativeMistake,
-  type DerivativeMistakeCode,
-  type DerivativeRule,
-} from './src/expr/derivatives'
 export {
   Expression,
   expr,
@@ -92,7 +83,16 @@ export {
   type Quantity,
   type QuantityIssue,
   type Vector,
-} from './src/expr/expr'
+} from './src/expr'
+export { CONSTANTS, constant, type ConstantName } from './src/expr/constants'
+export {
+  diagnoseDerivative,
+  findDerivativeRule,
+  listDerivativeMistakes,
+  type DerivativeMistake,
+  type DerivativeMistakeCode,
+  type DerivativeRule,
+} from './src/expr/derivatives'
 export {
   diagnoseAntiderivative,
   findLinearInside,

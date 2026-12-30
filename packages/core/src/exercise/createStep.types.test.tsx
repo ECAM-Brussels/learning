@@ -5,7 +5,7 @@
 import type { JSX } from '@solidjs/web'
 import { describe, expect, expectTypeOf, test } from 'bun:test'
 import * as v from 'valibot'
-import type { Expression, Vector } from '../expr/expr'
+import type { Expression, Vector } from '../expr'
 
 await import('./test.mocks')
 const { createStep } = await import('./createStep')

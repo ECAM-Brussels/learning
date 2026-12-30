@@ -6,7 +6,7 @@
 import type { JSX } from '@solidjs/web'
 import { describe, expect, expectTypeOf, test } from 'bun:test'
 import * as v from 'valibot'
-import type { Expression } from '../expr/expr'
+import type { Expression } from '../expr'
 
 await import('./test.mocks')
 const { choice, data, field, findChoiceLabels, unsaved, variableOf } = await import('./fields')

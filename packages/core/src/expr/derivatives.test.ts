@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { expr } from '.'
 import { diagnoseDerivative, findDerivativeRule, listDerivativeMistakes } from './derivatives'
-import { expr } from './expr'
 
 const codes = (f: string, answer: string) =>
   diagnoseDerivative(expr(f), expr(answer), 'x').map((mistake) => mistake.code)
