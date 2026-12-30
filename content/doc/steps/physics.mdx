@@ -23,7 +23,7 @@ import { describeNumericIssue } from '@learning/core'
 ```step TrainDistance
 inputs
   attempt: quantity
-expected = (90 km/h * 20 min).convert('km')
+expected = 90 km/h * 20 min
 issue = attempt.diagnose(expected)
 
 prompt
@@ -60,6 +60,9 @@ Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
 `isEqual` accepte toute unité de la même nature, à la tolérance près :
 $30\,000$ m est juste.
 Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
+Le calcul de `expected` n'a donc pas besoin de conversion :
+`convert('km')` sert à montrer une grandeur en kilomètres,
+ou à y lire une tolérance sans unité, comme `{ tolerance: 0.5 }`.
 
 Les grandeurs se calculent et se comparent avec les [opérateurs](/doc/steps/values), unités comprises :
 `d / t` est une vitesse, `1 / T` une fréquence en hertz,
