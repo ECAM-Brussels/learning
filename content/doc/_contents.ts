@@ -1,7 +1,7 @@
 import { paths } from '@learning/ecam/router'
 
-export type DocPage = { title: string; href: string; summary: string }
-export type DocPart = { title: string; summary: string; pages: DocPage[] }
+type DocPage = { title: string; href: string; summary: string }
+type DocPart = { title: string; summary: string; pages: DocPage[] }
 
 /**
  * The teachers' parts, in the order they are read:

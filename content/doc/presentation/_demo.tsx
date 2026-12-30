@@ -15,7 +15,7 @@ export const dark = '#23373b'
 export const muted = '#94a3b8'
 
 /** A limit whose remediation asks to factor its numerator first. */
-export const Limit = createStep({
+const Limit = createStep({
   schema: {
     data: { numerator: 'expr', denominator: 'expr', a: 'expr', limit: 'expr' },
     inputs: { attempt: 'expr' },
