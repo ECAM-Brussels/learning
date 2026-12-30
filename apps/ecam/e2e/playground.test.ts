@@ -133,6 +133,11 @@ for (const [name, device, editor] of [
 ] as const) {
   test(`on ${name}, an example of the documentation shows its code, and its editor once clicked`, async () => {
     const { page, errors, close } = await openPage(browser, site, undefined, device)
+    // What helps with the language may load before the editor itself.
+    await page.route(/\/Monaco[-.]/, async (route) => {
+      await Bun.sleep(1500)
+      await route.continue()
+    })
     await page.goto('/doc/steps/physics')
     const code = page.getByRole('textbox', { name: 'Code' }).filter({ hasText: 'TrainDistance' })
     await code.scrollIntoViewIfNeeded()
