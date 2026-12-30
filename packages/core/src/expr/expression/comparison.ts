@@ -3,7 +3,10 @@ import type { Context } from '.'
 import { expression, hasInstructionOp, node, undecided } from '.'
 import { writtenDecimals } from '../form'
 import { MathInput, type MaybeAsync, readJson } from '../input'
+import { isMathJsonFunction } from '../mathjson'
 import symapi from '../symapi'
+
+const isEquation = (json: MathJsonExpression) => isMathJsonFunction(json, 2, ['Equal'])
 
 export function buildComparison({ json, written }: Context) {
   const compare = (comparison: 'gt' | 'geq' | 'lt' | 'leq') => (other: MathInput) =>
@@ -33,7 +36,8 @@ export function buildComparison({ json, written }: Context) {
      * With `error`, whether two numbers differ by at most `error`.
      * `other` is LaTeX or an expression, or a promise of one.
      * SymAPI decides, hence the promise.
-     * Equations are compared with `isEquivalent`.
+     * Two equations are equal when they have the same solutions, as `isEquivalent` says,
+     * and an equation never equals an expression.
      *
      * @example
      * await expr('(x - 2)(x - 3)').isEqual('x^2 - 5x + 6') // true
@@ -50,7 +54,11 @@ export function buildComparison({ json, written }: Context) {
         const [a, b] = await Promise.all([applied(node(json)), applied(expression(await other))])
         return node(['Subtract', a, b]).abs().N() <= error
       }
-      return await symapi.expr.equal({ expr1: json, expr2: readJson(await other) })
+      const second = readJson(await other)
+      if (isEquation(json) && isEquation(second))
+        return symapi.expr.equivalent({ expr1: json, expr2: second })
+      if (isEquation(json) || isEquation(second)) return false
+      return symapi.expr.equal({ expr1: json, expr2: second })
     },
     /**
      * Whether two equations have the same solutions,

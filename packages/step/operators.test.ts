@@ -16,6 +16,10 @@ describe('writeOperators', () => {
     ['points.map((p) => p - q)', 'points.map((p) => subtract(p, q))'],
     ['attempt == a - b && ok', 'equals(attempt, subtract(a, b)) && ok'],
     ['!done || a != 0', '!done || differs(a, 0)'],
+    ['0 < a && a <= b', 'less(0, a) && atMost(a, b)'],
+    ['a > b || a >= 2 * b', 'greater(a, b) || atLeast(a, multiply(2, b))'],
+    ['n % 2', 'remainder(n, 2)'],
+    ['1 / T', 'divide(1, T)'],
   ])('reads %s as mathematics writes it', (code, expected) => {
     expect(write(code)).toBe(expected)
   })
@@ -25,22 +29,24 @@ describe('writeOperators', () => {
     expect(write('b - a ** 2')).toBe('subtract(b, power(a, 2))')
   })
 
+  test('writes the contrary of an order, so that neither holds when it cannot be told', () => {
+    expect(write('!(a < b)')).toBe('atLeast(a, b)')
+    expect(write('!(a >= b) && !(a > 1)')).toBe('less(a, b) && atMost(a, 1)')
+    expect(write('!(a == b)')).toBe('!(equals(a, b))')
+  })
+
   test('reads @ as the dot product, which binds as * does', () => {
     expect(write('u @ v')).toBe('dot(u, v)')
     expect(write('1 + 2 * u @ v')).toBe('add(1, dot(multiply(2, u), v))')
     expect(write('`${u @ v} m`')).toBe('`${dot(u, v)} m`')
   })
 
-  test.each([
-    "'a@b' === name",
-    '/a@b/.test(name)',
-    '<p>nom@ecam.be</p>',
-    'n % 2',
-    '`a@b`',
-    'a // u @ v',
-  ])('leaves %s as it is', (code) => {
-    expect(write(code)).toBe(code)
-  })
+  test.each(["'a@b' === name", '/a@b/.test(name)', '<p>nom@ecam.be</p>', '`a@b`', 'a // u @ v'])(
+    'leaves %s as it is',
+    (code) => {
+      expect(write(code)).toBe(code)
+    },
+  )
 
   test.each([
     "'x' + y + 'z'",
@@ -50,7 +56,8 @@ describe('writeOperators', () => {
     'a === b',
     'a !== undefined',
     'a == null',
-    'a < b',
+    'names.length < 2',
+    'a as Record<string, B>',
     'i++',
   ])('leaves JavaScript its own: %s', (code) => {
     expect(write(code)).toBe(code)
@@ -88,6 +95,11 @@ describe('a step', () => {
     expect(code).toContain('grade: async (ctx)')
     expect(code).toContain('(await Promise.resolve($operators.equals(scope.attempt, scope.a)))')
     expect(code).toContain('(await Promise.resolve($operators.differs(scope.attempt, scope.b)))')
+  })
+
+  test('waits for what a comparison reads, which may ask SymAPI too', () => {
+    const code = compile('prompt', '  Combien.', 'grade attempt.degree() > 1 && attempt == a')
+    expect(code).toContain('$operators.greater((await Promise.resolve(scope.attempt.degree())), 1)')
   })
 
   test('computes in the values its texts and tags show', () => {

@@ -143,7 +143,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
   In its code, as in a `.step` file's, a formula is a value: `attempt == $\cos(3x)$`, `example { attempt: $\cos(3x)$ }`.
-  Its operators compute on expressions, vectors and quantities as on numbers: `attempt == a - b`, `attempt != 0`, `(B - A).norm()`, `a ** 2`, `u @ v` for the dot product;
+  Its operators compute on expressions, vectors and quantities as on numbers: `attempt == a - b`, `attempt != 0`, `a < b`, `(B - A).norm()`, `a ** 2`, `u @ v` for the dot product;
   write them rather than `isEqual`, `add` or `multiply`, kept for a tolerance (`attempt.isEqual(expected, 0.01)`) and for TypeScript, such as below `helpers`,
   and keep `===` for a choice, a text or a number.
   A branch a helper makes names what the helper adds, `if [trig-sign] from diagnosis gives part`, which its texts and steps read as `$#part$`;

@@ -127,8 +127,19 @@ const testOperators = new Set([
   ts.SyntaxKind.GreaterThanEqualsToken,
 ])
 
+/** The operators that compare, by their names in `operators` of `@learning/core`. */
+const comparisons = new Set(['equals', 'differs', 'less', 'atMost', 'greater', 'atLeast'])
+
+/** Whether a call compiled from an operator compares: `$operators.equals(a, b)`. */
+export const isComparisonCall = (node: ts.Node): node is ts.CallExpression =>
+  ts.isCallExpression(node) &&
+  ts.isPropertyAccessExpression(node.expression) &&
+  ts.isIdentifier(node.expression.expression) &&
+  node.expression.expression.text === '$operators' &&
+  comparisons.has(node.expression.name.text)
+
 /**
- * A test with `await` before each call it decides on, as the operand of `!`, `&&`, `===`, `?:`…,
+ * A test with `await` before each call it decides on, as the operand of `!`, `&&`, `===`, `<`, `?:`…,
  * so that a teacher writes `when !atLow.isEqual(0) && attempt.isEqual(atHigh)`: a check may ask SymAPI.
  * Awaiting a value already there changes nothing; a pending value used otherwise, TypeScript reports.
  */
@@ -154,6 +165,9 @@ export function awaitOperands(code: string) {
       wrap(node.right)
     }
     if (ts.isConditionalExpression(node)) wrap(node.condition)
+    // What the compiler wrote, a formula or an operation, is a value already there.
+    if (isComparisonCall(node))
+      for (const operand of node.arguments) if (!/^\(*\$/.test(operand.getText(file))) wrap(operand)
     ts.forEachChild(node, visit)
   }
   visit(file)

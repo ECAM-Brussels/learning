@@ -25,13 +25,14 @@ export type Field<S> = S & {
    */
   require: (check: (value: v.InferOutput<ResolveSchema<S>>) => boolean, message: string) => Field<S>
   /**
-   * `require` with a check that asks the CAS, which only an input may have.
+   * `require` with a check that asks the CAS, which only an input may have:
+   * an answer it can't decide on, `undefined`, is refused.
    *
    * @example
    * inputs: { attempt: field('polynomial').requireAsync(async (attempt) => !(await attempt.isEqual(0)), "0 n'est un facteur d'aucun terme.") }
    */
   requireAsync: (
-    check: (value: v.InferOutput<ResolveSchema<S>>) => Promise<boolean>,
+    check: (value: v.InferOutput<ResolveSchema<S>>) => Promise<boolean | undefined>,
     message: string,
   ) => Field<
     v.BaseSchemaAsync<
@@ -65,10 +66,16 @@ function withRequire<S extends AnySchema | AnySchemaAsync>(schema: S): Field<S> 
       },
     },
     requireAsync: {
-      value: (check: (value: unknown) => Promise<boolean>, message: string) => {
+      value: (check: (value: unknown) => Promise<boolean | undefined>, message: string) => {
         const { base, actions } = splitPipe(schema)
         const pipe = v.pipeAsync as unknown as (...items: unknown[]) => AnySchemaAsync
-        return withRequire(pipe(base, ...actions, v.checkAsync(check, message)))
+        return withRequire(
+          pipe(
+            base,
+            ...actions,
+            v.checkAsync(async (value) => (await check(value)) === true, message),
+          ),
+        )
       },
     },
   })

@@ -44,15 +44,21 @@ Une valeur est un nombre de JavaScript, ou une expression du calcul formel.
 
 ### Les opérateurs
 
-| Écrit              | Calcule                                                                           |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `a + b`, `a - b`   | la somme, la différence, de nombres, d'expressions, de vecteurs, de grandeurs     |
-| `a * b`, `a / b`   | le produit, le quotient ; `2 * u` et `u / 2` pour un vecteur `u`                  |
-| `a ** 2`, `-a`     | la puissance, l'opposé ; `-a ** 2` est l'opposé du carré                          |
-| `u @ v`            | le produit scalaire de deux vecteurs, comme en Python                             |
-| `a == b`, `a != b` | vrai si les deux sont égaux, sous n'importe quelle forme, ou s'ils ne le sont pas |
+| Écrit              | Calcule                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `a + b`, `a - b`   | la somme, la différence, de nombres, d'expressions, de vecteurs, de grandeurs              |
+| `a * b`, `a / b`   | le produit, le quotient ; `2 * u` et `u / 2` pour un vecteur `u`                           |
+| `a ** 2`, `-a`     | la puissance, l'opposé ; `-a ** 2` est l'opposé du carré                                   |
+| `u @ v`            | le produit scalaire de deux vecteurs, comme en Python                                      |
+| `a == b`, `a != b` | vrai si les deux sont égaux, sous n'importe quelle forme, ou s'ils ne le sont pas          |
+| `a < b`, `a <= b`  | vrai si l'un est plus petit, de nombres, d'expressions ou de grandeurs ; de même `>`, `>=` |
+| `a % b`            | le reste de la division, du signe de `b` comme en Python : `-7 % 3` est `2`                |
 
 Un nombre et une expression se mélangent, `2 * a + 1` : le résultat est une expression.
+
+L'ordre de deux expressions peut dépendre d'une variable, comme `x < 2` :
+ni `x < 2` ni son contraire, `!(x < 2)`, ne sont alors vrais.
+Pour une valeur entre deux autres, écrivez `0 < a && a < 1`.
 
 :::warning[Trois écritures à ne pas confondre]
 `=` nomme une valeur, `==` compare ce que valent deux expressions,
@@ -79,7 +85,7 @@ Elle lit la réponse, les données et les valeurs :
 | `attempt.isRoundingOf(expected, 2)`        | est arrondie à deux décimales                         |
 | `attempt.isExact() && attempt == expected` | est exacte, et égale                                  |
 | `attempt.isFactored() && attempt == f`     | est factorisée, et égale                              |
-| `attempt.isEquivalent($x = 2$)`            | est une équation qui a les mêmes solutions            |
+| `attempt == $x = 2$`                       | est une équation qui a les mêmes solutions            |
 | `attempt === 'parts'`                      | est ce choix ([Données et réponses](/doc/steps/data)) |
 
 `&&` demande les deux, `||` l'un ou l'autre, et `!` le contraire.

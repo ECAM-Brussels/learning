@@ -1221,8 +1221,8 @@ describe('expression', () => {
       error: 'is not a set',
     },
     {
-      desc: 'isEqual: equations must use isEquivalent',
-      promise: () => expr('x = 2').isEqual('2 = x'),
+      desc: 'isEqual: inequalities are not compared',
+      promise: () => expr('x > 2').isEqual('2 < x'),
       error: 'use equivalent',
     },
     {

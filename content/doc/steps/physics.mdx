@@ -61,6 +61,11 @@ Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
 $30\,000$ m est juste.
 Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
 
+Les grandeurs se calculent et se comparent avec les [opérateurs](/doc/steps/values), unités comprises :
+`d / t` est une vitesse, `1 / T` une fréquence en hertz,
+et `d > quantity('900', 'm')` est vrai pour 1 km.
+Entre deux grandeurs de natures différentes, `<` n'est ni vrai ni faux : la condition n'est pas remplie.
+
 ### Diagnostiquer un nombre faux
 
 `diagnose` compare la réponse à la bonne, et dit quelle erreur fréquente la donne :
@@ -142,9 +147,9 @@ deux membres d'une équation de natures différentes (`sides`),
 une grandeur absente de l'énoncé (`unknown-symbol`).
 
 :::warning[Les unités que le calcul ne lit pas]
-Le newton dans une unité composée, comme `N/m`, une puissance négative seule, comme `s^-1`,
+Le newton dans une unité composée, comme `N/m`, l'inverse d'une unité, comme `1/s` ou `s^-1`,
 et le préfixe micro ne sont pas reconnus :
-écrivez `kg/s^2` et `1/s`, et une longueur de quelques micromètres en mètres.
+écrivez `kg/s^2`, et une longueur de quelques micromètres en mètres.
 :::
 
 ## Les constantes

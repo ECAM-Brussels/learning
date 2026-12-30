@@ -43,13 +43,28 @@ type Differences = {
 type Products = Quotients & {
   'number vector': Vector
   'expr vector': Vector
-  'number quantity': Quantity
-  'expr quantity': Quantity
 }
 type Quotients = Powers & {
   'vector number': Vector
   'vector expr': Vector
   'quantity quantity': Quantity
+  'number quantity': Quantity
+  'expr quantity': Quantity
+}
+type Remainders = {
+  'number number': number
+  'expr expr': Expr
+  'expr number': Expr
+  'number expr': Expr
+}
+/** Whether one comes before the other: `undefined` when it depends on symbols, or on units of different things. */
+type Orders = {
+  'number number': boolean
+  'text text': boolean
+  'expr expr': Promise<boolean | undefined>
+  'expr number': Promise<boolean | undefined>
+  'number expr': Promise<boolean | undefined>
+  'quantity quantity': Promise<boolean | undefined>
 }
 type Powers = {
   'number number': number
@@ -86,9 +101,12 @@ const refusals = {
   subtract: '`-` subtracts two numbers, two expressions, two vectors or two quantities',
   multiply:
     '`*` multiplies by a number or an expression: for two vectors, write `u @ v` or `u.cross(v)`',
-  divide: '`/` divides by a number or an expression, or a quantity by another',
+  divide: '`/` divides by a number, an expression or a quantity, never by a vector',
+  remainder: '`%` is the remainder of a number or an expression divided by another',
   power: '`**` raises a number, an expression or a quantity to a power',
   dot: '`@` is the dot product of two vectors',
+  order:
+    '`<` compares two numbers, two expressions or two quantities: for a value between two others, write `a < x && x < b`',
   equals: '`==` compares two values of the same kind: for a tolerance, write `a.isEqual(b, …)`',
 } as const
 type Refusals = typeof refusals
@@ -143,7 +161,7 @@ function multiply(a: unknown, b: unknown): unknown {
   return refuse('multiply')
 }
 
-/** The quotient of two numbers, expressions or quantities, or of a vector by a number, `a / b` in a `.step` file. */
+/** The quotient of two numbers, expressions or quantities, or of a vector or a quantity by a number, or the reverse for a quantity, `a / b` in a `.step` file. */
 function divide<A, B>(
   a: A,
   b: Operand<Quotients, A, B, Refusals['divide']>,
@@ -153,7 +171,21 @@ function divide(a: unknown, b: unknown): unknown {
   if (isScalar(a) && isScalar(b)) return expr(a).divide(b)
   if (isVector(a) && isScalar(b)) return a.scale(expr(1).divide(b))
   if (isQuantity(a) && (isQuantity(b) || isScalar(b))) return a.divide(b)
+  if (isScalar(a) && isQuantity(b)) return b.inverse().multiply(a)
   return refuse('divide')
+}
+
+/**
+ * The remainder of a division, `a % b` in a `.step` file, of the sign of `b` as Python's:
+ * `-7 % 3` is 2, for a number as for an expression.
+ */
+function remainder<A, B>(
+  a: A,
+  b: Operand<Remainders, A, B, Refusals['remainder']>,
+): Result<Remainders, A, B>
+function remainder(a: unknown, b: unknown): unknown {
+  if (typeof a === 'number' && typeof b === 'number') return a - b * Math.floor(a / b)
+  return isScalar(a) && isScalar(b) ? expr(a).mod(b) : refuse('remainder')
 }
 
 /** A number, an expression or a quantity to a power, `a ** 2` in a `.step` file. */
@@ -229,5 +261,44 @@ function differs(a: unknown, b: unknown): unknown {
     : !same
 }
 
+type Order = <A, B>(a: A, b: Operand<Orders, A, B, Refusals['order']>) => Result<Orders, A, B>
+
+const order = (method: 'lt' | 'leq' | 'gt' | 'geq', compare: (a: number, b: number) => boolean) =>
+  ((a: unknown, b: unknown): unknown => {
+    if (typeof a === 'number' && typeof b === 'number') return compare(a, b)
+    if (typeof a === 'string' && typeof b === 'string')
+      return compare(a < b ? -1 : a > b ? 1 : 0, 0)
+    if (isScalar(a) && isScalar(b)) return expr(a)[method](b)
+    if (isQuantity(a) && isQuantity(b)) return a[method](b)
+    return refuse('order')
+  }) as Order
+
+/**
+ * Whether a number, an expression or a quantity, in any unit, is less than another, `a < b` in a `.step` file:
+ * `undefined`, which a test takes for false, when it can't be told, as for `x < 2`.
+ */
+const less = order('lt', (a, b) => a < b)
+/** Whether one is less than or equal to another, `a <= b` in a `.step` file. */
+const atMost = order('leq', (a, b) => a <= b)
+/** Whether one is greater than another, `a > b` in a `.step` file. */
+const greater = order('gt', (a, b) => a > b)
+/** Whether one is greater than or equal to another, `a >= b` in a `.step` file. */
+const atLeast = order('geq', (a, b) => a >= b)
+
 /** What the operators of a `.step` file's code stand for: `a + b` compiles to `operators.add(a, b)`. */
-export const operators = { add, subtract, multiply, divide, power, negate, dot, equals, differs }
+export const operators = {
+  add,
+  subtract,
+  multiply,
+  divide,
+  remainder,
+  power,
+  negate,
+  dot,
+  equals,
+  differs,
+  less,
+  atMost,
+  greater,
+  atLeast,
+}

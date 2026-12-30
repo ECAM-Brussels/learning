@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { writeFormulas } from './code'
+import { isComparisonCall, writeFormulas } from './code'
 
 /** The operators that compute on expressions, vectors and quantities as on numbers, each by its name in `operators` of `@learning/core`. */
 const operators = new Map<ts.SyntaxKind, string>([
@@ -10,8 +10,19 @@ const operators = new Map<ts.SyntaxKind, string>([
   [ts.SyntaxKind.AsteriskAsteriskToken, 'power'],
   [ts.SyntaxKind.EqualsEqualsToken, 'equals'],
   [ts.SyntaxKind.ExclamationEqualsToken, 'differs'],
+  [ts.SyntaxKind.LessThanToken, 'less'],
+  [ts.SyntaxKind.LessThanEqualsToken, 'atMost'],
+  [ts.SyntaxKind.GreaterThanToken, 'greater'],
+  [ts.SyntaxKind.GreaterThanEqualsToken, 'atLeast'],
 ])
-const comparisons = new Set(['equals', 'differs'])
+/** The contrary of each order, which `!` writes: undecided, as `x < 2` is, neither holds. */
+const contraries = new Map([
+  ['less', 'atLeast'],
+  ['atLeast', 'less'],
+  ['greater', 'atMost'],
+  ['atMost', 'greater'],
+])
+const equalities = new Set(['equals', 'differs'])
 
 /**
  * Where code writes `@` between two operands, outside strings, comments and regular expressions.
@@ -114,11 +125,11 @@ const isNothing = (wrapped: ts.Expression) => {
  * Code whose operators compute on expressions, vectors and quantities as on numbers:
  * `a + b` becomes `$operators.add(a, b)`, whose types say what each may be given,
  * `a == b` the comparison of what they mean, and `u @ v`, as in Python, the dot product.
- * `===` and `<` stay JavaScript's, as do operators on what is a number or a text by its form.
+ * `===` stays JavaScript's, as do operators on what is a number or a text by its form.
  */
 export function writeOperators(code: string) {
   const unchanged = { code, toInput: (offset: number) => offset as number | undefined }
-  if (!/[-+*/@]|[!=]=/.test(code)) return unchanged
+  if (!/[-+*/@%<>]|[!=]=/.test(code)) return unchanged
   const dots = findDots(code)
   // Read as `%`, which is as long and binds as Python's `@` does.
   const parsed = code.split('')
@@ -166,10 +177,10 @@ export function writeOperators(code: string) {
   const findName = (node: ts.BinaryExpression) => {
     const { kind } = node.operatorToken
     if (kind === ts.SyntaxKind.PercentToken)
-      return dots.has(node.operatorToken.getStart(file) - prefix.length) ? 'dot' : undefined
+      return dots.has(node.operatorToken.getStart(file) - prefix.length) ? 'dot' : 'remainder'
     const name = operators.get(kind)
     if (!name) return undefined
-    if (comparisons.has(name))
+    if (equalities.has(name))
       return isNothing(node.left) || isNothing(node.right) ? undefined : name
     if (name === 'add' && (isText(node.left) || isText(node.right))) return undefined
     return isPlainNumber(node.left) && isPlainNumber(node.right) ? undefined : name
@@ -193,6 +204,17 @@ export function writeOperators(code: string) {
       if (name) {
         copy(node.pos, node.getStart(file))
         return call(name, operator, [() => writeTrimmed(left), () => writeTrimmed(right)])
+      }
+    }
+    if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
+      const compared = unwrap(node.operand)
+      const contrary = ts.isBinaryExpression(compared) && contraries.get(findName(compared) ?? '')
+      if (contrary) {
+        copy(node.pos, node.getStart(file))
+        return call(contrary, compared.operatorToken.getStart(file), [
+          () => writeTrimmed(compared.left),
+          () => writeTrimmed(compared.right),
+        ])
       }
     }
     if (isMinus(node) && !isPlainNumber(node.operand)) {
@@ -234,14 +256,7 @@ export function isComparison(code: string) {
   const file = ts.createSourceFile('x.tsx', `(${writeValues(code).code}\n)`, ts.ScriptTarget.Latest)
   const statement = file.statements[0]
   if (!statement || !ts.isExpressionStatement(statement)) return false
-  const node = unwrap(statement.expression)
-  return (
-    ts.isCallExpression(node) &&
-    ts.isPropertyAccessExpression(node.expression) &&
-    ts.isIdentifier(node.expression.expression) &&
-    node.expression.expression.text === '$operators' &&
-    comparisons.has(node.expression.name.text)
-  )
+  return isComparisonCall(unwrap(statement.expression))
 }
 
 /** Code of a step as TypeScript: its formulas values (`writeFormulas`), its operators theirs (`writeOperators`). */
