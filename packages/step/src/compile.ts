@@ -19,6 +19,7 @@ import { createStepCompiler } from './step'
  */
 const imports = {
   '@learning/core': [
+    'branchFrom',
     'caseValues',
     'checkAlias',
     'checkModuleName',

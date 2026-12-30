@@ -66,7 +66,7 @@ export function parseLines(source: string): Line[] {
       continue
     }
     const indent = text.length - trimmed.length
-    // `tell again` and `possible if` are one keyword each, apart from a chain's `again` and prose's `if`.
+    // `possible if` is one keyword, apart from a chain's `if`; `tell again`, which branches replaced, too, to say so.
     const keyword = /^(?:tell again(?=\s|$)|possible if(?=\s|$)|\S+)/.exec(trimmed)![0]
     const afterKeyword = trimmed.slice(keyword.length)
     const rest = afterKeyword.trimStart()

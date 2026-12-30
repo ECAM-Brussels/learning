@@ -42,13 +42,14 @@ describe('The colours of a .step file', () => {
     },
   )
 
-  test('show a case whose name starts with from as named', async () => {
-    const source = 'step S\n  feedback\n    guide from-roots\n      say Cherchons une racine.\n'
+  test('show a branch whose name starts with from as named', async () => {
+    const source =
+      'step S\n  feedback\n    if [from-roots] !equal\n      say Cherchons une racine.\n      again\n'
     expect(await listUncoloured(source)).toEqual([])
   })
 
-  test("show what a mistake's helper gives as values it names", async () => {
-    const source = 'step S\n  feedback\n    mistake sign from diagnosis gives part\n'
+  test("show what a branch's helper gives as values it names", async () => {
+    const source = 'step S\n  feedback\n    if [sign] from diagnosis gives part\n'
     const { tokens } = (await loadHighlighter()).codeToTokens(source, {
       lang: 'step',
       theme: 'github-light',
@@ -84,8 +85,8 @@ describe("The colours of a page's step block", () => {
     '  Dérive $f(x)$.',
     'grade attempt.isEqual(expected)',
     'feedback',
-    '  mistake chain-rule',
-    '    tell Non.',
+    '  if [chain-rule] attempt.isEqual(0)',
+    '    say Non.',
     '```',
     '',
     'Then $y$ in prose',
@@ -95,7 +96,7 @@ describe("The colours of a page's step block", () => {
     expect(await scopesOf(page, 'SineDerivative')).toContain('entity.name.type.step')
     expect(await scopesOf(page, 'grade')).toContain('keyword.control.step')
     expect(await scopesOf(page, 'feedback')).toContain('keyword.control.step')
-    expect(await scopesOf(page, 'tell')).toContain('keyword.control.step')
+    expect(await scopesOf(page, 'say')).toContain('keyword.control.step')
     expect(await scopesOf(page, 'chain-rule')).toContain('entity.name.function.step')
     expect(await scopesOf(page, 'expected')).toContain('variable.other.constant.step')
     expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
@@ -124,6 +125,6 @@ describe("The colours of a page's step block", () => {
   })
 
   test('end at its closing fence', async () => {
-    expect(await scopesOf(page, 'y')).toContain('markup.math.inline.mdx')
+    expect(await scopesOf(page, 'in prose', 'y')).toContain('markup.math.inline.mdx')
   })
 })

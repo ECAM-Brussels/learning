@@ -4,7 +4,7 @@ await import('./test.mocks')
 const { conversation, listFeedbackTests } = await import('../../testing')
 const { answers, asks, ends, shows } = await import('./turns')
 const { createStep } = await import('./createStep')
-const { feedback } = await import('./feedback')
+const { feedback, fragment } = await import('./feedback')
 const { converse } = await import('./conversation')
 const { MultipleChoice } = await import('./MultipleChoice')
 
@@ -29,39 +29,49 @@ const Sum = createStep({
   feedback: feedback({
     answer: ({ a, b }) => ({ answer: String(a + b) }),
     accept: [{ a: 2, b: 3, answer: '5.0' }],
-    mistakes: [
-      {
-        name: 'product',
-        when: ({ a, b, answer }) => Number(answer) === a * b,
-        hint: 'As-tu bien additionné\u202f?',
-        description: "J'ai multiplié",
-        tip: 'Le signe + demande une somme.',
-        examples: [{ a: 2, b: 3, answer: '6' }],
-      },
-      {
-        name: 'difference',
-        when: ({ a, b, answer }) => Number(answer) === a - b,
-        description: "J'ai soustrait",
-        examples: [{ a: 2, b: 3, answer: '-1' }],
-      },
-    ],
-    guides: [
-      {
-        name: 'each-term',
-        steps: (g) =>
-          g
-            .say(() => 'Recopie chaque terme.')
-            .each(
-              'term',
-              ({ a, b }) => [a, b],
-              (each) => each.ask(Copy, ({ term }) => ({ n: term })),
-            )
-            .say(() => 'Additionne-les maintenant.'),
-        examples: [{ a: 2, b: 3, answer: '7' }],
-      },
-    ],
+    steps: (f) =>
+      f.cases([
+        {
+          name: 'stuck',
+          when: ({ previous, mistake }) => previous.mistake && mistake !== undefined,
+          steps: (b) => b.use(eachTerm).again(),
+          examples: [{ a: 2, b: 3, answer: '6', previous: 'product' }],
+        },
+        {
+          name: 'product',
+          when: ({ a, b, answer }) => Number(answer) === a * b,
+          description: "J'ai multiplié",
+          tip: 'Le signe + demande une somme.',
+          steps: (b) => b.say(() => 'As-tu bien additionné\u202f?').mistake(),
+          examples: [{ a: 2, b: 3, answer: '6' }],
+        },
+        {
+          name: 'difference',
+          when: ({ a, b, answer }) => Number(answer) === a - b,
+          description: "J'ai soustrait",
+          steps: (b) => b.say(() => 'Le signe + demande une somme.').mistake(),
+          examples: [{ a: 2, b: 3, answer: '-1' }],
+        },
+        {
+          name: 'each-term',
+          steps: (b) => b.use(eachTerm).again(),
+          examples: [{ a: 2, b: 3, answer: '7' }],
+        },
+      ]),
   }),
 })
+
+/** Each term copied, then the sum asked. */
+const eachTerm = fragment<{ a: number; b: number }>((g) =>
+  g
+    .say(() => 'Recopie chaque terme.')
+    .each(
+      'term',
+      ({ a, b }) => [a, b],
+      (each) => each.ask(Copy, ({ term }) => ({ n: term })),
+    )
+    .say(() => 'Additionne-les maintenant.'),
+)
 
 for (const [title, run] of listFeedbackTests(Sum)) test(title, run)
 
@@ -74,48 +84,12 @@ const Product = createStep({
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a * ctx.data.b,
   feedback: feedback({
-    guides: [
-      {
-        name: 'shown',
-        steps: (g) => g.say(({ a, b }) => `C'était ${a * b}.`).moveOn(),
-        examples: [{ a: 2, b: 3, answer: '5' }],
-      },
-    ],
+    examples: [{ a: 2, b: 3, answer: '5' }],
+    steps: (f) => f.say(({ a, b }) => `C'était ${a * b}.`).moveOn(),
   }),
 })
 
 for (const [title, run] of listFeedbackTests(Product)) test(title, run)
-
-const Difference = createStep({
-  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
-  prompt: (ctx) => (
-    <p>
-      {ctx.data.a} − {ctx.data.b} = {ctx.fields.answer}
-    </p>
-  ),
-  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a - ctx.data.b,
-  feedback: feedback({
-    answer: ({ a, b }) => ({ answer: String(a - b) }),
-    mistakes: [
-      {
-        name: 'sum',
-        when: ({ a, b, answer }) => Number(answer) === a + b,
-        description: "J'ai additionné",
-        examples: [{ a: 3, b: 2, answer: '5' }],
-      },
-    ],
-    scaffold: (g) => g.say(() => 'Le signe − demande une différence.'),
-    guides: [
-      {
-        name: 'read-again',
-        steps: (g) => g.say(() => 'Relis la question.'),
-        examples: [{ a: 3, b: 2, answer: '7' }],
-      },
-    ],
-  }),
-})
-
-for (const [title, run] of listFeedbackTests(Difference)) test(title, run)
 
 // A mistake that reads what the step computes from the answer: tried on the right answer, it reads the right answer's.
 // With the student's value instead, `3` for the double of 3, it would seem to give the right answer too, and be left out.
@@ -130,26 +104,55 @@ const Twice = createStep({
   grade: (ctx) => ctx.computed.value === 2 * ctx.data.n,
   feedback: feedback({
     answer: ({ n }) => ({ attempt: String(2 * n) }),
-    mistakes: [
-      {
-        name: 'not-doubled',
-        when: ({ n, value }) => value === n,
-        hint: 'As-tu bien doublé\u202f?',
-        description: "J'ai recopié le nombre",
-        examples: [{ n: 3, attempt: '3' }],
-      },
-    ],
-    guides: [
-      {
-        name: 'add',
-        steps: (g) => g.say(() => 'Ajoute le nombre à lui-même.'),
-        examples: [{ n: 3, attempt: '7' }],
-      },
-    ],
+    steps: (f) =>
+      f.cases([
+        {
+          name: 'not-doubled',
+          when: ({ n, value }) => value === n,
+          description: "J'ai recopié le nombre",
+          steps: (b) => b.say(() => 'As-tu bien doublé\u202f?').mistake(),
+          examples: [{ n: 3, attempt: '3' }],
+        },
+        {
+          name: 'add',
+          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').again(),
+          examples: [{ n: 3, attempt: '7' }],
+        },
+      ]),
   }),
 })
 
 for (const [title, run] of listFeedbackTests(Twice)) test(title, run)
+
+// A mistake that gives the right answer for these data is none: twice 0 is 0, so `0` comes from no mistake.
+const Zero = createStep({
+  schema: { data: { n: 'number' }, inputs: { attempt: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      Le double de {ctx.data.n} est {ctx.fields.attempt}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.attempt) === 2 * ctx.data.n,
+  feedback: feedback({
+    answer: ({ n }) => ({ attempt: String(2 * n) }),
+    steps: (f) =>
+      f.cases([
+        {
+          name: 'not-doubled',
+          when: ({ n, attempt }) => Number(attempt) === n || Number(attempt) === 0,
+          description: "J'ai recopié le nombre",
+          steps: (b) => b.mistake(),
+        },
+        {
+          name: 'add',
+          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').again(),
+          examples: [{ n: 0, attempt: '1' }],
+        },
+      ]),
+  }),
+})
+
+for (const [title, run] of listFeedbackTests(Zero)) test(title, run)
 
 const Double = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
@@ -160,25 +163,21 @@ const Double = createStep({
   ),
   grade: (ctx) => Number(ctx.inputs.answer) === 2 * ctx.data.a,
   feedback: feedback({
-    guides: [
-      {
-        name: 'both',
-        steps: (g) =>
-          g
-            .choose([
-              {
-                steps: (b) =>
-                  b
-                    .when('half', ({ a }) => (a % 2 === 0 ? a / 2 : null))
-                    .when('third', ({ a }) => (a % 3 === 0 ? a / 3 : null))
-                    .say(({ half, third }) => `${half} et ${third}.`),
-              },
-              { steps: (b) => b.say(() => 'Ajoute-le à lui-même.') },
-            ])
-            .say(() => 'Recommence.'),
-        examples: [{ a: 4, b: 0, answer: '9' }],
-      },
-    ],
+    examples: [{ a: 4, b: 0, answer: '9' }],
+    steps: (f) =>
+      f
+        .choose([
+          {
+            steps: (b) =>
+              b
+                .when('half', ({ a }) => (a % 2 === 0 ? a / 2 : null))
+                .when('third', ({ a }) => (a % 3 === 0 ? a / 3 : null))
+                .say(({ half, third }) => `${half} et ${third}.`),
+          },
+          { steps: (b) => b.say(() => 'Ajoute-le à lui-même.') },
+        ])
+        .say(() => 'Recommence.')
+        .again(),
   }),
 })
 
@@ -193,13 +192,20 @@ const Half = createStep({
   ),
   grade: (ctx) => Number(ctx.inputs.answer) * 2 === ctx.data.n,
   feedback: feedback({
-    explain: [
-      {
-        name: 'divide',
-        say: () => 'La moitié se calcule en divisant par 2.',
-        examples: [{ n: 4, answer: '3' }],
-      },
-    ],
+    steps: (f) =>
+      f.cases([
+        {
+          name: 'wrong-again',
+          when: ({ previous }) => previous.is('wrong'),
+          steps: (b) => b.say(({ n }) => `Divise ${n} par 2.`).again(),
+          examples: [{ n: 4, answer: '3', previous: 'wrong' }],
+        },
+        {
+          name: 'wrong',
+          steps: (b) => b.say(() => 'La moitié se calcule en divisant par 2.').again(),
+          examples: [{ n: 4, answer: '3' }],
+        },
+      ]),
     correct: {
       when: ({ n }) => n % 4 === 0,
       say: ({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`,
@@ -209,14 +215,30 @@ const Half = createStep({
 
 for (const [title, run] of listFeedbackTests(Half)) test(title, run)
 
-describe('a feedback written as its cases', () => {
+const Triple = createStep({
+  schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      Le triple de {ctx.data.n} est {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === 3 * ctx.data.n,
+  feedback: feedback({
+    examples: [{ n: 4, answer: '7' }],
+    steps: (f) => f.say(() => 'Commençons par le triple de 1.').again(() => ({ n: 1 })),
+  }),
+})
+
+describe('a feedback written as its branches', () => {
   test(
-    'an explanation without when after any wrong answer, then a word after the right one',
+    'the same branch twice in a row: the one that reads previous, then a word after the right answer',
     conversation(
       () => <Half n={8} />,
       [
         answers(Half, '3'),
         shows('La moitié se calcule en divisant par 2.'),
+        answers(Half, '3'),
+        shows('Divise 8 par 2.'),
         answers(Half, '4'),
         shows('Et sa moitié est encore paire\u00a0: 4.'),
         ends(),
@@ -232,7 +254,7 @@ describe('a feedback written as its cases', () => {
   })
 
   test(
-    'a branch whose second value is missing: the next branch, then what follows',
+    'a branch whose second value is missing: the next branch, then what follows it',
     conversation(
       () => <Double a={4} b={0} />,
       [
@@ -258,6 +280,20 @@ describe('a feedback written as its cases', () => {
   )
 
   test(
+    'the question about other data first, then the question again',
+    conversation(
+      () => <Triple n={4} />,
+      [
+        answers(Triple, '7'),
+        shows('Commençons par le triple de 1.'),
+        answers(Triple, '3'),
+        answers(Triple, '12'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
     'each term, then the question again',
     conversation(
       () => <Sum a={2} b={3} />,
@@ -274,7 +310,7 @@ describe('a feedback written as its cases', () => {
   )
 
   test(
-    'a hint, the same mistake again, the scaffold, then the final question',
+    'a hint, the same mistake again, the steps for a student stuck, then the final question once',
     conversation(
       () => <Sum a={2} b={3} />,
       [
@@ -293,25 +329,17 @@ describe('a feedback written as its cases', () => {
   )
 
   test(
-    "a mistake without steps of its own: the feedback's scaffold, not the first guide",
+    'a hint, then the right answer: which mistake the answer came from',
     conversation(
-      () => <Difference a={3} b={2} />,
+      () => <Sum a={2} b={3} />,
       [
-        answers(Difference, '5'),
-        shows('Le signe − demande une différence.'),
-        answers(Difference, '1'),
+        answers(Sum, '-1'),
+        shows('Le signe + demande une somme.'),
+        answers(Sum, '5'),
         asks(MultipleChoice, "D'où venait ta première réponse"),
-        answers(MultipleChoice, "J'ai additionné"),
+        answers(MultipleChoice, "J'ai soustrait"),
         ends(),
       ],
-    ),
-  )
-
-  test(
-    'an answer no mistake gives: the first guide',
-    conversation(
-      () => <Difference a={3} b={2} />,
-      [answers(Difference, '7'), shows('Relis la question.'), answers(Difference, '1'), ends()],
     ),
   )
 })

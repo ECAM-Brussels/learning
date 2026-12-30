@@ -36,19 +36,20 @@ step CommonFactor
     bracket = expr.divide(attempt).expand()
     exampleData { expr: $6x^2 + 4x$ }
 
-    guide too-small
-      when keepsCommonFactor(bracket)
+    if [too-small] keepsCommonFactor(bracket)
       example { attempt: $2$ }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         Les termes entre parenthèses ont-ils encore un facteur commun ?
+      again
 
-    guide not-a-factor
+    else [not-a-factor]
       example { attempt: $2x^2$ }
       example { attempt: $x + 1$ }
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         $#attempt$ est-il un facteur de chacun des termes ?
+      again
   migration rename factor to attempt
 
 helpers

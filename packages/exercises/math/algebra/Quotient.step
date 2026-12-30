@@ -32,12 +32,12 @@ step Quotient
   grade attempt.multiply(factor).isEqual(expr)
 
   feedback
-    guide expanded
-      example { expr: $x^2 - 5x + 6$, factor: $x - 2$, attempt: $x + 3$ }
-      say
-        <p>En développant ce produit, on obtient</p>
-        $$#(factor.multiply(attempt).expand().steps())$$
-        <p>et non $#expr$.</p>
+    example { expr: $x^2 - 5x + 6$, factor: $x - 2$, attempt: $x + 3$ }
+    say
+      <p>En développant ce produit, on obtient</p>
+      $$#(factor.multiply(attempt).expand().steps())$$
+      <p>et non $#expr$.</p>
+    again
   migration rename quotient to attempt
 
 helpers

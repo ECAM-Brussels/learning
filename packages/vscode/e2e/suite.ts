@@ -303,13 +303,13 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
-    assert.match(await hoverAt('    mistake added', 4), /`mistake` describes a frequent mistake/)
-    assert.match(await hoverAt('    guide on-the-axis', 4), /`guide` describes how the coach helps/)
+    assert.match(await hoverAt('      mistake', 6), /`mistake` ends a path/)
+    assert.match(await hoverAt('    else [on-the-axis]', 4), /`else` is followed by the steps/)
   },
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('when attempt.isEqual(coordinateQ') + 'when '.length
+    const at = document.getText().indexOf('[added] attempt.isEqual(coordinateQ') + '[added] '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,

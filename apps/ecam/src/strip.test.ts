@@ -21,11 +21,11 @@ describe('what the browser gets of a module', () => {
     expect(stripped).not.toContain('(x - 1)')
   })
 
-  test("leaves out the examples of a feedback's cases, which only its tests read", () => {
+  test("leaves out the examples of a feedback's branches, which only its tests read", () => {
     const code = [
       'const f = feedback({',
-      "  guides: [{ name: 'g', steps: (g) => g, examples: [{ expr: 'x^2 - 9',",
-      "    attempt: '(x - 3)^2' }] }],",
+      "  steps: (f) => f.cases([{ name: 'g', steps: (b) => b, examples: [{ expr: 'x^2 - 9',",
+      "    attempt: '(x - 3)^2' }] }]),",
       '})',
     ].join('\n')
     const stripped = stripForBrowser(code, 'step.tsx')!
@@ -39,7 +39,7 @@ describe('what the browser gets of a module', () => {
       "import { feedback as $feedback } from '@learning/core'",
       'const f = $feedback({',
       "  accept: [{ attempt: '\\sqrt{25}' }],",
-      "  mistakes: [{ name: 'm', examples: [{ attempt: '7' }] }],",
+      "  steps: (f) => f.cases([{ name: 'm', examples: [{ attempt: '7' }] }]),",
       '})',
     ].join('\n')
     const stripped = stripForBrowser(code, 'X.step.tsx')!

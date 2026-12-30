@@ -40,6 +40,7 @@ export {
   type Field,
 } from './src/exercise/fields'
 export {
+  branchFrom,
   caseValues,
   checkAlias,
   checkModuleName,

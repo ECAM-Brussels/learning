@@ -23,7 +23,7 @@ const Valued = createStep({
 })
 
 describe('feedback', () => {
-  test('types its cases from the step it is placed in', () => {
+  test('types its branches from the step it is placed in', () => {
     createStep({
       schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
       compute: (v) => v.answered('equal', ({ expr, attempt }) => attempt.isEqual(expr)),
@@ -31,46 +31,51 @@ describe('feedback', () => {
       grade: (ctx) => ctx.computed.equal,
       feedback: feedback({
         compute: (v) => v.answered('reducible', ({ attempt, equal }) => (equal ? attempt : null)),
-        explain: [
-          {
-            name: 'not-equal',
-            when: ({ equal }) => !equal,
-            say: ({ expr, attempt }) => {
-              expectTypeOf(expr).toEqualTypeOf<Expression<'output'>>()
-              expectTypeOf(attempt).toEqualTypeOf<Expression<'output'>>()
-              return null
-            },
-            examples: [{ expr: 'x^2 - 1', attempt: '(x - 1)^2' }],
-          },
-        ],
-        guides: [
-          {
-            name: 'reducible',
-            steps: (g) =>
-              g
-                .when('reducible')
-                .say(({ reducible }) => {
-                  expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
-                  return null
-                })
-                .ask(Inner, ({ reducible }) => ({ expr: reducible }), 'inner')
-                .say(({ inner }) => {
-                  expectTypeOf(inner.factor).toEqualTypeOf<Expression<'output'>>()
-                  return null
-                })
-                .again(({ inner }) => ({ expr: inner.factor })),
-            examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
-          },
-          {
-            name: 'anything',
-            steps: (g) =>
-              g.say(({ reducible }) => {
-                expectTypeOf(reducible).toEqualTypeOf<Expression<'output'> | null>()
-                return null
-              }),
-            examples: [],
-          },
-        ],
+        steps: (f) =>
+          f
+            .choose([
+              {
+                when: ({ equal }) => !equal,
+                steps: (b) =>
+                  b.say(({ expr, attempt }) => {
+                    expectTypeOf(expr).toEqualTypeOf<Expression<'output'>>()
+                    expectTypeOf(attempt).toEqualTypeOf<Expression<'output'>>()
+                    return null
+                  }),
+              },
+            ])
+            .cases([
+              {
+                name: 'reducible',
+                steps: (b) =>
+                  b
+                    .when('reducible')
+                    .say(({ reducible }) => {
+                      expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
+                      return null
+                    })
+                    .ask(Inner, ({ reducible }) => ({ expr: reducible }), 'inner')
+                    .say(({ inner }) => {
+                      expectTypeOf(inner.factor).toEqualTypeOf<Expression<'output'>>()
+                      return null
+                    })
+                    .again(({ inner }) => ({ expr: inner.factor })),
+                examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
+              },
+              {
+                name: 'anything',
+                steps: (b) =>
+                  b
+                    .say(({ reducible, previous, mistake }) => {
+                      expectTypeOf(reducible).toEqualTypeOf<Expression<'output'> | null>()
+                      expectTypeOf(previous.is).toEqualTypeOf<(name: string) => boolean>()
+                      expectTypeOf(mistake?.name).toEqualTypeOf<string | undefined>()
+                      return null
+                    })
+                    .again(),
+                examples: [{ expr: 'x^2', attempt: 'x', previous: 'reducible' }],
+              },
+            ]),
       }),
     })
   })
@@ -88,43 +93,24 @@ describe('feedback', () => {
             v
               // @ts-expect-error -- The step has a value `equal` already.
               .answered('equal', () => true),
-          explain: [
-            {
-              name: 'unknown',
-              // @ts-expect-error -- The step has no `other`.
-              when: ({ other }) => other,
-              say: () => null,
-              // @ts-expect-error -- The step's data has no `variable`.
-              examples: [{ expr: 'x', variable: 'x' }],
-            },
-          ],
+          steps: (f) =>
+            f.cases([
+              {
+                name: 'unknown',
+                // @ts-expect-error -- The step has no `other`.
+                when: ({ other }) => other,
+                steps: (b) => b.again(),
+                // @ts-expect-error -- The step's data has no `variable`.
+                examples: [{ expr: 'x', variable: 'x' }],
+              },
+              { steps: (b) => b.again() },
+            ]),
         }),
       })
     }).not.toThrow()
   })
 
-  test('refuses a case that reads a value the feedback does not compute', () => {
-    expect(() => {
-      createStep({
-        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-        prompt: () => null,
-        grade: () => true,
-        feedback: feedback({
-          explain: [
-            {
-              name: 'unknown',
-              // @ts-expect-error -- The feedback computes no `other`.
-              when: ({ other }) => other,
-              say: () => null,
-              examples: [],
-            },
-          ],
-        }),
-      })
-    }).not.toThrow()
-  })
-
-  test('refuses a guide on a value that always holds, or that it reads after the start', () => {
+  test('refuses a branch on a value that always holds, or that it reads after the start', () => {
     createStep({
       schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
       prompt: () => null,
@@ -132,74 +118,49 @@ describe('feedback', () => {
       feedback: feedback({
         compute: (v) =>
           v.answered('reducible', ({ attempt }) => (attempt.hasSymbol() ? attempt : null)),
-        guides: [
-          {
-            name: 'always',
-            // @ts-expect-error -- `attempt` always holds.
-            steps: (g) => g.when('attempt'),
-            examples: [],
-          },
-          {
-            name: 'late',
-            // @ts-expect-error -- `on` starts the chain.
-            steps: (g) => g.say(() => null).when('reducible'),
-            examples: [],
-          },
-          {
-            name: 'both',
-            steps: (g) =>
-              g
-                .when('reducible')
-                .when('degree', ({ reducible }) => {
-                  expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
-                  return reducible.hasSymbol() ? 2 : null
-                })
-                .say(({ degree }) => {
-                  expectTypeOf(degree).toEqualTypeOf<number>()
-                  return null
-                }),
-            examples: [],
-          },
-        ],
+        steps: (f) =>
+          f.cases([
+            {
+              name: 'always',
+              // @ts-expect-error -- `attempt` always holds.
+              steps: (b) => b.when('attempt').again(),
+            },
+            {
+              name: 'late',
+              steps: (b) =>
+                b
+                  .say(() => null)
+                  // @ts-expect-error -- `when` starts the chain.
+                  .when('reducible')
+                  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- the refused `when` leaves no type to read.
+                  .again(),
+            },
+            {
+              name: 'missing',
+              // @ts-expect-error -- The feedback computes no `missing`.
+              steps: (b) => b.when('missing').again(),
+            },
+            {
+              name: 'both',
+              steps: (b) =>
+                b
+                  .when('reducible')
+                  .when('degree', ({ reducible }) => {
+                    expectTypeOf(reducible).toEqualTypeOf<Expression<'output'>>()
+                    return reducible.hasSymbol() ? 2 : null
+                  })
+                  .say(({ degree }) => {
+                    expectTypeOf(degree).toEqualTypeOf<number>()
+                    return null
+                  })
+                  .again(),
+            },
+            { steps: (b) => b.again() },
+          ]),
       }),
     })
   })
 
-  test('refuses a guide on a value the feedback does not compute', () => {
-    expect(() => {
-      createStep({
-        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-        prompt: () => null,
-        grade: () => true,
-        feedback: feedback({
-          guides: [
-            {
-              name: 'no-value',
-              // @ts-expect-error -- The feedback computes no `missing`.
-              steps: (g) => g.when('missing'),
-              examples: [],
-            },
-          ],
-        }),
-      })
-      createStep({
-        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
-        prompt: () => null,
-        grade: () => true,
-        feedback: feedback({
-          compute: (v) => v.answered('reducible', ({ attempt }) => attempt),
-          guides: [
-            {
-              name: 'no-value',
-              // @ts-expect-error -- The feedback computes `reducible` only.
-              steps: (g) => g.when('missing'),
-              examples: [],
-            },
-          ],
-        }),
-      })
-    }).not.toThrow()
-  })
   test('reads a mistake on the data, the values asked and the inputs, which the right answer has too', () => {
     createStep({
       schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
@@ -211,38 +172,55 @@ describe('feedback', () => {
       grade: (ctx) => ctx.computed.equal,
       feedback: feedback({
         answer: ({ derivative }) => ({ attempt: derivative }),
-        mistakes: [
-          {
-            name: 'derivative',
-            when: ({ attempt, derivative }) => attempt.isEqual(derivative),
-            description: "J'ai dérivé",
-            tip: ({ equal }) => {
-              expectTypeOf(equal).toEqualTypeOf<boolean>()
-              return null
+        steps: (f) =>
+          f.cases([
+            {
+              name: 'derivative',
+              when: ({ attempt, derivative }) => attempt.isEqual(derivative),
+              description: "J'ai dérivé",
+              tip: ({ equal }) => {
+                expectTypeOf(equal).toEqualTypeOf<boolean>()
+                return null
+              },
+              steps: (b) => b.mistake(),
+              examples: [{ expr: 'x^2', attempt: '2x' }],
             },
-            examples: [{ expr: 'x^2', attempt: '2x' }],
-          },
-          {
-            name: 'reads-the-grade',
-            // Computed from the answer: the right answer, on which the mistake is also tried, has its own.
-            when: ({ equal }) => {
-              expectTypeOf(equal).toEqualTypeOf<boolean>()
-              return !equal
-            },
-            tell: 'Non.',
-            examples: [],
-          },
-          // @ts-expect-error -- A told mistake isn't offered by the final question.
-          {
-            name: 'told-and-offered',
-            when: () => true,
-            tell: 'Non.',
-            description: 'Je ne sais pas',
-            examples: [],
-          },
-        ],
+            { steps: (b) => b.again() },
+          ]),
       }),
     })
+  })
+
+  test('refuses a mistake without description, and a description on another branch', () => {
+    expect(() => {
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          answer: ({ expr }) => ({ attempt: expr }),
+          steps: (f) =>
+            // @ts-expect-error -- A mistake says what the student did, which the final question offers.
+            f.cases([
+              { name: 'undescribed', when: () => true, steps: (b) => b.mistake() },
+              { steps: (b) => b.again() },
+            ]),
+        }),
+      })
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          steps: (f) =>
+            // @ts-expect-error -- A description is a mistake's, whose chain closes with `mistake`.
+            f.cases([
+              { name: 'described', when: () => true, description: 'Non', steps: (b) => b.again() },
+              { steps: (b) => b.again() },
+            ]),
+        }),
+      })
+    }).not.toThrow()
   })
 
   test('refuses mistakes without the right answer, which they must not give', () => {
@@ -251,11 +229,10 @@ describe('feedback', () => {
         schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
         prompt: () => null,
         grade: () => true,
-        // @ts-expect-error -- `answer` is missing.
+        // @ts-expect-error -- The final question offers mistakes, which need the right answer.
         feedback: feedback({
-          mistakes: [
-            { name: 'any', when: () => true, description: 'Je ne sais pas', examples: [] },
-          ],
+          question: () => null,
+          steps: (f) => f.again(),
         }),
       })
     }).not.toThrow()
@@ -277,11 +254,12 @@ describe('feedback', () => {
         prompt: () => null,
         grade: () => true,
         feedback: feedback({
-          guides: [
-            { name: 'shared', steps: (g) => g.use(onExpr), examples: [] },
-            // @ts-expect-error -- The step has no `count`.
-            { name: 'foreign', steps: (g) => g.use(onCount), examples: [] },
-          ],
+          steps: (f) =>
+            f
+              .use(onExpr)
+              // @ts-expect-error -- The step has no `count`.
+              .use(onCount)
+              .again(),
         }),
       })
     }).not.toThrow()
@@ -293,38 +271,28 @@ describe('feedback', () => {
       prompt: () => null,
       grade: () => true,
       feedback: feedback({
-        guides: [
-          {
-            name: 'each',
-            steps: (g) =>
-              g
-                .each(
-                  'term',
-                  ({ expr }) => expr.terms(),
-                  (b) =>
-                    b
-                      .say(({ term }) => {
-                        expectTypeOf(term).toEqualTypeOf<Expression<'output'>>()
-                        return null
-                      })
-                      .ask(Inner, ({ term }) => ({ expr: term }), 'inner'),
-                )
-                // @ts-expect-error -- `inner` was named for one item only.
-                .say(({ inner }) => inner),
-            examples: [],
-          },
-          {
-            name: 'taken',
-            steps: (g) =>
-              g.each(
-                // @ts-expect-error -- `expr` is a data field already.
-                'expr',
-                () => [1],
-                (b) => b,
-              ),
-            examples: [],
-          },
-        ],
+        steps: (f) =>
+          f
+            .each(
+              'term',
+              ({ expr }) => expr.terms(),
+              (b) =>
+                b
+                  .say(({ term }) => {
+                    expectTypeOf(term).toEqualTypeOf<Expression<'output'>>()
+                    return null
+                  })
+                  .ask(Inner, ({ term }) => ({ expr: term }), 'inner'),
+            )
+            .each(
+              // @ts-expect-error -- `expr` is a data field already.
+              'expr',
+              () => [1],
+              (b) => b,
+            )
+            // @ts-expect-error -- `inner` was named for one item only.
+            .say(({ inner }) => inner)
+            .again(),
       }),
     })
   })
@@ -335,69 +303,77 @@ describe('feedback', () => {
       prompt: () => null,
       grade: () => true,
       feedback: feedback({
-        guides: [
-          {
-            name: 'found',
-            steps: (g) =>
-              g
-                .ask(Valued, ({ expr }) => ({ expr }), 'valued')
-                .choose([
-                  {
-                    name: 'half',
-                    steps: (b) =>
-                      b
-                        .when('half', ({ valued }) => valued.half)
-                        .say(({ half, valued }) => {
-                          expectTypeOf(half).toEqualTypeOf<Expression<'output'>>()
-                          expectTypeOf(valued.attempt).toEqualTypeOf<Expression<'output'>>()
-                          return null
-                        }),
-                  },
-                  {
-                    name: 'taken',
-                    // @ts-expect-error -- `expr` is a data field already.
-                    steps: (b) => b.when('expr', ({ valued }) => valued.half),
-                  },
-                  {
-                    name: 'promise',
-                    // @ts-expect-error -- a value that waits can't decide a branch.
-                    steps: (b) => b.when('later', async () => 1),
-                  },
-                ]),
-            examples: [],
-          },
-        ],
+        steps: (f) =>
+          f
+            .ask(Valued, ({ expr }) => ({ expr }), 'valued')
+            .choose([
+              {
+                name: 'half',
+                steps: (b) =>
+                  b
+                    .when('half', ({ valued }) => valued.half)
+                    .say(({ half, valued }) => {
+                      expectTypeOf(half).toEqualTypeOf<Expression<'output'>>()
+                      expectTypeOf(valued.attempt).toEqualTypeOf<Expression<'output'>>()
+                      return null
+                    }),
+              },
+              {
+                name: 'taken',
+                // @ts-expect-error -- `expr` is a data field already.
+                steps: (b) => b.when('expr', ({ valued }) => valued.half),
+              },
+              {
+                name: 'promise',
+                // @ts-expect-error -- a value that waits can't decide a branch.
+                steps: (b) => b.when('later', async () => 1),
+              },
+            ])
+            .again(),
       }),
     })
   })
 
-  test('moves on only at the end of a chain', () => {
+  test('closes every path, once, and never in an item of a list', () => {
     expect(() => {
       createStep({
         schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
         prompt: () => null,
         grade: () => true,
         feedback: feedback({
-          guides: [
-            {
-              name: 'then-more',
-              // @ts-expect-error -- nothing follows `moveOn`.
-              steps: (g) => g.moveOn().say(() => null),
-              examples: [],
-            },
-            {
-              name: 'in-each',
-              steps: (g) =>
-                g.each(
-                  'term',
-                  ({ expr }) => [expr],
-                  // @ts-expect-error -- moving on would leave the other items unasked.
-                  (b) => b.moveOn(),
-                ),
-              examples: [],
-            },
-            { name: 'shown', steps: (g) => g.say(() => null).moveOn(), examples: [] },
-          ],
+          // @ts-expect-error -- The chain says nothing of where the student goes next.
+          steps: (f) => f.say(() => null),
+        }),
+      })
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          steps: (f) =>
+            f
+              .each(
+                'term',
+                ({ expr }) => [expr],
+                // @ts-expect-error -- closing would leave the other items unasked.
+                (b) => b.moveOn(),
+              )
+              .moveOn()
+              // @ts-expect-error -- nothing follows a closing command.
+              .say(() => null),
+        }),
+      })
+      createStep({
+        schema: { data: { expr: schemas.expr }, inputs: { attempt: 'expr' } },
+        prompt: () => null,
+        grade: () => true,
+        feedback: feedback({
+          steps: (f) =>
+            // @ts-expect-error -- The last of the cases holds whatever the answer: it has no condition.
+            f.cases([
+              { name: 'shown', when: () => true, steps: (b) => b.moveOn() },
+              { name: 'last', when: () => true, steps: (b) => b.again() },
+            ]),
         }),
       })
     }).not.toThrow()

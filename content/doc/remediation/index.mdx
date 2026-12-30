@@ -73,99 +73,133 @@ Un exercice partagé écrit plutôt sa correction par cas, avec `feedback` (sect
 
 ## Écrire la correction par cas
 
-`feedback` (`@learning/core`) écrit la correction d'un exercice comme la liste de ses cas,
-chacun avec les réponses qui y mènent,
-plutôt que comme du JSX où les cas s'emboîtent.
-L'essentiel tient en deux listes, les erreurs fréquentes et les guides,
-et en quatre étapes : `say`, `ask`, `use` et `on`.
-Le reste (« Pour aller plus loin ») ne sert qu'à quelques exercices.
+`feedback` (`@learning/core`) écrit la correction d'un exercice comme du code qui se lit dans l'ordre,
+plutôt que comme du JSX où les cas s'emboîtent :
+ce que dit le coach, ce qu'il demande,
+puis des branches choisies selon la réponse,
+chacune avec les réponses qui y mènent.
+Chaque chemin finit par une commande qui dit où va l'étudiant·e :
+la question à nouveau (`again`), la suite de la page (`moveOn`),
+ou la question à nouveau après une erreur fréquente (`mistake`).
 
 ```tsx
 feedback: feedback({
-  answer: ({ expected }) => ({ length: expected }),
-  mistakes: [
-    {
-      name: 'reversed',
-      when: ({ length, expected }) => length.isEqual(expected.negate()),
-      hint: () => <NegativeHint />,
-      description: "J'ai soustrait dans le mauvais ordre",
-      tip: 'Soustrais toujours la plus petite coordonnée de la plus grande.',
-      examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '-3' }],
-    },
-  ],
-  guides: [
-    {
-      name: 'on-the-axis',
-      steps: (g) =>
-        g.say(({ names, from, to }) => (
-          <>
-            {tex`${names[0]}`} est en {tex`${from}`} et {tex`${names[1]}`} en {tex`${to}`}.
-          </>
-        )),
-      examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], length: '4' }],
-    },
-  ],
+  answer: ({ expected }) => ({ attempt: expected }),
+  steps: (f) =>
+    f.cases([
+      {
+        name: 'reversed',
+        when: ({ attempt, expected }) => attempt.isEqual(expected.negate()),
+        description: "J'ai soustrait dans le mauvais ordre",
+        tip: 'Soustrais toujours la plus petite coordonnée de la plus grande.',
+        steps: (b) => b.say(() => <NegativeHint />).mistake(),
+        examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '-3' }],
+      },
+      {
+        name: 'on-the-axis',
+        steps: (b) =>
+          b
+            .say(({ names, coordinateP, coordinateQ }) => (
+              <>
+                {tex`${names[0]}`} est en {tex`${coordinateP}`} et {tex`${names[1]}`} en{' '}
+                {tex`${coordinateQ}`}.
+              </>
+            ))
+            .again(),
+        examples: [{ names: 'AC', P: ['1', '-2'], Q: ['4', '-2'], attempt: '4' }],
+      },
+    ]),
 }),
 ```
 
-Un guide peut poser d'autres exercices, et lire leurs réponses dans la suite, comme `Factor` :
+Une branche peut poser d'autres exercices, et lire leurs réponses dans la suite, comme `Factor` :
 
 ```tsx
 {
   name: 'common-factor',
   when: ({ technique }) => technique === 'algebra/factoring/common-factor',
-  steps: (g) =>
-    g
+  steps: (b) =>
+    b
       .say(({ expr }) => <>Les termes de {tex`${expr}`} ont un facteur commun.</>)
       .ask(CommonFactor, ({ expr }) => ({ expr }), 'common')
-      .ask(Quotient, ({ expr, common }) => ({ expr, factor: common.factor })),
+      .ask(Quotient, ({ expr, common }) => ({ expr, factor: common.attempt }))
+      .again(),
   examples: [{ expr: '2x^2 + 4x', attempt: '2x(x + 4)' }],
 }
 ```
 
 Chaque fonction reçoit les données, la réponse et les valeurs de l'exercice côte à côte, par leur nom,
 comme `compute` les reçoit.
-Après une mauvaise réponse :
+`cases` prend la première branche dont `when` tient ;
+la dernière n'en a pas, et tient toujours.
 
-- la première **erreur fréquente** (`mistakes`) dont vient la réponse décide de la suite ;
-- sinon, le premier **guide** (`guides`) qui s'applique déroule sa suite, puis repose la question.
+### Les commandes de fin
+
+| Commande           | Ce qu'elle fait                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `.again()`         | Repose la question                                                                                               |
+| `.again((…) => …)` | Pose d'abord la question sur d'autres données, comme un facteur de la réponse à factoriser, puis la question     |
+| `.moveOn()`        | Passe à la suite de la page sans reposer la question, pour une correction à lire                                 |
+| `.mistake()`       | Repose la question ; une fois la réponse juste, l'étudiant·e reconnaît l'erreur, puis le coach donne son conseil |
+
+Rien ne suit une commande de fin, et TypeScript refuse un chemin qui n'en a pas.
 
 ### Les erreurs fréquentes
 
-Elles ont besoin de la bonne réponse (`answer`),
+Une branche qui finit par `mistake` est une erreur fréquente :
+elle a un nom, et dit à quelle réponse on la reconnaît (`when`), qui ne lit que les données et la réponse.
+Elle a besoin de la bonne réponse (`answer`),
 car une erreur qui la donne aussi n'en est pas une pour ces données.
-Chacune dit à quelle réponse on la reconnaît (`when`), qui ne lit que les données et la réponse,
-puis ce que fait le coach :
-
-- `tell`, l'erreur nommée tout de suite, puis la question à nouveau ;
-  pour ce que l'étudiant·e ne verrait pas seul·e, comme un arrondi ;
-- `hint`, un indice, puis la question à nouveau ; si une erreur proche suit aussitôt, la construction ;
-- ni l'un ni l'autre, la construction : sa propre suite (`steps`), ou le premier guide qui s'applique.
-
-Après une construction, une fois la réponse juste,
-la question finale (`ask`) demande d'où venait la première réponse,
+Une fois la réponse juste,
+la question finale (`question`) demande d'où venait la première réponse,
 parmi les descriptions (`description`) des erreurs fréquentes, puis donne le conseil de celle-ci (`tip`).
+Avant `mistake`, la branche dit ce qu'elle veut :
+un indice (`say`), ou une construction pas à pas (`ask`, `use`).
 
-### Les guides
+### Ce qu'une branche lit des réponses précédentes
 
-Un guide s'applique quand sa condition `when` est vraie, ou toujours s'il n'en a pas : placez-le en dernier.
-Sa suite (`steps`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
+La conversation se souvient de la branche que la réponse précédente a prise :
+`previous.is('reversed')` est vrai quand elle a pris `reversed`,
+et `previous.mistake` quand elle finissait par `mistake`.
+`mistake` est l'erreur fréquente dont vient cette réponse, la première dont `when` tient, avec ses valeurs,
+même quand une branche placée avant elle est prise :
+`mistake?.name === 'reversed'` la teste.
+Une erreur qui revient aussitôt reçoit ainsi une remarque plus concrète,
+et une deuxième réponse presque juste mène à la construction, dans une première branche :
 
-| Étape                       | Ce qu'elle fait                                                                                          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `.say((…) => …)`            | Le coach dit ce texte                                                                                    |
-| `.ask(Root, (…) => …)`      | Pose cet exercice, avec les données que la fonction renvoie                                              |
-| `.ask(Root, (…) => …, 'r')` | Pareil, et la suite lit sa réponse et ses valeurs sous ce nom, `r.root`                                  |
-| `.use(fragment)`            | Déroule une suite partagée par plusieurs exercices (`fragment`)                                          |
-| `.when('reducible')`        | En premier seulement : le guide ne s'applique que si cette valeur existe, et la suite la lit sans `null` |
+```tsx
+{
+  name: 'stuck',
+  when: ({ previous }) => previous.mistake,
+  steps: (b) => b.when('mistake').use(buildTheTriangle).again(),
+  examples: [{ attempt: '25', previous: 'root' }],
+}
+```
 
-La suite finit par la question de départ, qu'elle n'écrit pas.
+Un exemple dit par `previous` la branche que la réponse d'avant a prise.
+
+### Les étapes
+
+Une suite (`steps`) s'écrit étape par étape, dans l'ordre où l'étudiant·e la voit :
+
+| Étape                               | Ce qu'elle fait                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `.say((…) => …)`                    | Le coach dit ce texte                                                                                    |
+| `.show((…) => …)`                   | Affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler                            |
+| `.ask(Root, (…) => …)`              | Pose cet exercice, avec les données que la fonction renvoie                                              |
+| `.ask(Root, (…) => …, 'r')`         | Pareil, et la suite lit sa réponse et ses valeurs sous ce nom, `r.attempt`                               |
+| `.use(fragment)`                    | Déroule une suite partagée par plusieurs exercices (`fragment`)                                          |
+| `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue             |
+| `.choose([…])`                      | Déroule la première branche qui tient, puis continue ; une branche qui finit par une commande s'y arrête |
+| `.cases([…])`                       | La première branche qui tient, chacune finissant par une commande, la dernière sans `when`               |
+| `.when('reducible')`                | En tête d'une branche : elle ne tient que si cette valeur existe, et la suite la lit sans `null`         |
+| `.withValues((…) => ({ … }))`       | En tête d'une branche : ajoute ces valeurs, que la suite lit, sans décider si la branche tient           |
 
 ### Les exemples
 
-Chaque cas donne des **exemples** (`examples`) :
-les données et la réponse telles qu'on les tape, qui doivent mener à ce cas.
-Ils servent de tests (voir « Vérifier une remédiation »),
+Chaque branche nommée donne des **exemples** (`examples`) :
+les données et la réponse telles qu'on les tape, qui doivent mener à cette branche.
+Ils servent de tests (voir « Vérifier une remédiation »),
 comme les bonnes réponses écrites autrement qu'on ne les attend (`accept`), que l'exercice doit accepter,
 et sont retirés de ce que reçoit le navigateur.
 L'éditeur vérifie le reste : une valeur que l'exercice ne calcule pas, une donnée qui n'existe pas, un nom pris deux fois.
@@ -174,28 +208,13 @@ L'éditeur vérifie le reste : une valeur que l'exercice ne calcule pas, une do
 
 Ce que seule la correction calcule se calcule dans son `compute`,
 qui s'écrit comme celui de l'exercice mais ne calcule qu'après une mauvaise réponse.
-Une erreur fréquente peut aussi dire :
-
-- `possible`, si elle peut se produire avec ces données : sinon, ni `when` ni la question finale ne la considèrent ;
-- `tellAgain`, avec `tell`, ce que dit le coach si elle revient aussitôt, plus concret que `tell`, qui n'a pas suffi.
-
-Une **explication** (`explain`) est dite après toute mauvaise réponse pour laquelle son `when` est vrai,
-avant l'erreur ou le guide qui suit : `Factor` montre ainsi le développement d'une réponse qui n'est pas égale à l'expression,
+Une erreur fréquente peut aussi dire `possible`,
+si elle peut se produire avec ces données : sinon, ni `when` ni la question finale ne la considèrent.
+Ce que le coach dit après toute mauvaise réponse s'écrit avant les branches :
+`Factor` montre ainsi le développement d'une réponse qui n'est pas égale à l'expression,
 puis guide vers la technique qu'elle demande.
-Sans `when`, elle est dite après toute mauvaise réponse.
 `correct: { when, say }` dit un texte après une bonne réponse, quand `when` est vrai :
 `RemarkableIdentity` dessine ainsi la figure de l'identité avec les valeurs de l'étudiant·e.
-
-Une suite peut aussi :
-
-| Étape                               | Ce qu'elle fait                                                                                                   |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `.show((…) => …)`                   | Affiche ce qui n'est ni le coach ni un exercice, comme une figure à manipuler                                     |
-| `.again((…) => …)`                  | Repose la question de départ avec d'autres données, avant la suite                                                |
-| `.choose([…])`                      | Déroule la suite du premier de ces guides qui s'applique, puis continue                                           |
-| `.each('term', (…) => …, (b) => …)` | Déroule la suite `b` pour chaque élément de la liste, qu'elle lit sous ce nom, puis continue                      |
-| `.when('found', (…) => …)`          | En premier seulement : nomme cette valeur, lue dans les réponses précédentes, et ne s'applique que si elle existe |
-| `.moveOn()`                         | En dernier : passe à la suite de l'exercice sans reposer la question, pour une correction à lire                  |
 
 Un exercice simple n'en a pas besoin et écrit son `feedback` lui-même.
 
@@ -367,9 +386,9 @@ Une correction écrite avec `feedback` se vérifie aussi sur ses exemples, en un
 for (const [title, run] of listFeedbackTests(Factor)) test(title, run)
 ```
 
-Pour chaque exemple de chaque cas, le test vérifie que la réponse est fausse,
-qu'elle mène bien à ce cas plutôt qu'à un autre placé avant lui,
-puis la joue comme un·e étudiant·e, et vérifie que la page montre ce cas.
+Pour chaque exemple de chaque branche, le test vérifie que la réponse est fausse,
+qu'elle mène bien à cette branche plutôt qu'à une autre placée avant elle,
+puis la joue comme un·e étudiant·e, et vérifie que la page la montre.
 Pour faire vérifier une remédiation, décrivez la conversation attendue à l'assistant :
 il écrit le test, que vous pouvez relire.
 
@@ -409,13 +428,13 @@ Essayez ensuite chaque chemin, en répondant juste, puis faux à chaque étape.
   si elle est presque juste (la racine carrée oubliée, une soustraction à l'envers),
   un indice qui montre l'erreur sans la nommer (« Une longueur peut-elle être négative ? »),
   puis l'étudiant·e réessaie une fois : une deuxième réponse presque juste mène à la construction ;
-  une erreur de forme qui revient aussitôt reçoit une remarque plus concrète (`tellAgain`) ;
+  une erreur de forme qui revient aussitôt reçoit une remarque plus concrète (`previous.is(…)`) ;
   sinon, il ou elle construit la solution pas à pas, chaque étape ayant sa propre remédiation,
   puis répond à nouveau.
   `CoordinatePythagoras` fait ainsi placer le sommet de l'angle droit, calculer les deux côtés, puis appliquer `Pythagoras`.
 - Une fois la bonne réponse trouvée,
   demandez d'où venait la première (« Tu avais d'abord trouvé AB = 7. D'où venait cette réponse ? »),
-  quand une erreur fréquente la donne, sauf après un indice, qui l'a déjà montrée,
+  quand une erreur fréquente la donne,
   et seulement pour l'exercice lui-même, pas pour une étape de sa construction, pour ne la poser qu'une fois :
   sachant maintenant résoudre, l'étudiant·e compare plutôt que de deviner.
   Le coach donne ensuite le conseil (`tip`) de l'erreur dont venait la réponse.

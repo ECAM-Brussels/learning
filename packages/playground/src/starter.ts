@@ -23,19 +23,18 @@ export const starterStep = dedent /* step */ `
 
     feedback
       accept { expr: $x^2 - 5x + 6$, attempt: $(3 - x)(2 - x)$ }
+      example { expr: $x^2 - 5x + 6$, attempt: $x(x - 5) + 6$ }
 
-      explain not-equal
-        when !equal
+      if [not-equal] !equal
         example { expr: $x^2 - 1$, attempt: $(x - 1)^2$ }
         say
           <p>Ta réponse n'est pas égale à $#expr$\u00a0: en la développant, on obtient</p>
           $$#(attempt.expand().steps())$$
 
-      guide from-a-root
-        example { expr: $x^2 - 5x + 6$, attempt: $x(x - 5) + 6$ }
-        say Il y a un lien entre la factorisation de $#expr$ et ses racines\u00a0: cherchons-en une.
-        ask QuadraticRoot { expr, variable } as root
-        say $#variable = #root.attempt$ annule $#expr$\u00a0: utilise cette racine pour trouver un premier facteur.
+      say Il y a un lien entre la factorisation de $#expr$ et ses racines\u00a0: cherchons-en une.
+      ask QuadraticRoot { expr, variable } as root
+      say $#variable = #root.attempt$ annule $#expr$\u00a0: utilise cette racine pour trouver un premier facteur.
+      again
 
   step QuadraticRoot
     data
@@ -51,9 +50,9 @@ export const starterStep = dedent /* step */ `
     grade expr.checkRoot(attempt, variable)
 
     feedback
-      guide value
-        example { expr: $x^2 - 5x + 6$, attempt: $1$ }
-        say
-          <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
-          $$#(expr.subs({ [variable]: attempt }).steps()) \\neq 0$$
+      example { expr: $x^2 - 5x + 6$, attempt: $1$ }
+      say
+        <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
+        $$#(expr.subs({ [variable]: attempt }).steps()) \\neq 0$$
+      again
 `

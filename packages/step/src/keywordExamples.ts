@@ -46,19 +46,20 @@ DiffAtPoint
     answer { attempt: expected }
     accept { a: 1, b: 4, attempt: '\\sqrt{9}' }
     exampleData { a: 1, b: 4 }
-    ask Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
+    question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
-    mistake reversed
-      description J'ai soustrait dans le mauvais ordre
-      when attempt.isEqual(a - b)
+    if [reversed] attempt.isEqual(a - b)
       example { attempt: '-3' }
-      hint Une longueur peut-elle être négative ?
-      tip Soustrais toujours la plus petite valeur de la plus grande.
+      say Une longueur peut-elle être négative ?
+      mistake
+        description J'ai soustrait dans le mauvais ordre
+        tip Soustrais toujours la plus petite valeur de la plus grande.
 
-    guide on-the-line
+    else [on-the-line]
       example { attempt: '5' }
       say $A$ est en $#a$ et $B$ en $#b$ : compte les graduations entre les deux.
       ask Difference { from: a, to: b } as difference
+      again
 
     correct
       say Bravo : $AB = #expected$.
@@ -96,29 +97,41 @@ DiffAtPoint
     answer { attempt: expected }
     exampleData { adjacent: 3, hypotenuse: 5 }
 
-    explain too-large
-      when attempt.N() > 90
+    if [too-large] attempt.N() > 90
       example { attempt: '127' }
       say Un angle aigu d'un triangle rectangle est plus petit que 90°.
 
-    mistake not-rounded
-      when attempt.isEqual(expected, 0.01)
+    if [not-rounded] attempt.isEqual(expected, 0.01)
       example { attempt: '53.13' }
-      tell
-        if exact
-          C'est une valeur approchée : il faut la valeur exacte.
-        else
-          Il faut l'arrondir à #decimals décimale.
-      tell again Arrondis à #decimals décimale : 53,13 devient 53,1.
+      if previous is not-rounded
+        say Arrondis à #decimals décimale : 53,13 devient 53,1.
+      else
+        say
+          if exact
+            C'est une valeur approchée : il faut la valeur exacte.
+          else
+            Il faut l'arrondir à #decimals décimale.
+      again
 
-    mistake radians
+    else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
       possible if !exact
-      when attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
       example { attempt: '0.9' }
-      tell Ta réponse est en radians : passe ta calculatrice en degrés.
+      say Ta réponse est en radians : passe ta calculatrice en degrés.
+      mistake
+        description J'ai calculé l'angle en radians
+        tip Vérifie le mode de ta calculatrice avant de calculer un angle.
+
+    else
+      say L'angle dont le cosinus vaut $\\frac{#adjacent}{#hypotenuse}$ s'obtient avec $\\arccos$.
+      again
+
+    correct
+      if !exact
+        say Sa valeur exacte est $\\arccos\\left(\\frac{#adjacent}{#hypotenuse}\\right)$.
 `,
   /** Guidance that several cases share, written once. */
-  chains: `import { Derivative } from './Derivative.step'
+  chains: `import { type Expr } from '@learning/core'
+import { Derivative } from './Derivative.step'
 
 data FunctionData
   f: expr
@@ -145,30 +158,41 @@ step Antiderivative
     terms = f.terms()
     answer { attempt: f.integrate(variable) }
 
-    mistake derivative-instead
-      description J'ai dérivé au lieu de chercher une primitive
-      when attempt.isEqual(f.derivative(variable))
-      example { f: 'x^2', attempt: '2x' }
-      tip #checkTip
-
-    scaffold
+    if [stuck] previous is mistake && mistake
+      example { f: 'x^2', attempt: '2x', previous: 'derivative-instead' }
       use checkByDifferentiating
+      move on
 
-    guide sum
-      when terms.length > 1
+    else if [derivative-instead] attempt.isEqual(f.derivative(variable))
+      example { f: 'x^2', attempt: '2x' }
+      say Dérive ta réponse : retrouves-tu $#f$ ?
+      mistake
+        description J'ai dérivé au lieu de chercher une primitive
+        tip #checkTip
+
+    else if [first-term] terms.length > 1 && previous is sum
+      example { f: 'x^2 + x', attempt: 'x^3', previous: 'sum' }
+      again { f: terms[0], variable }
+
+    else if [sum] terms.length > 1
       example { f: 'x^2 + x', attempt: 'x^3' }
       say Cherchons une primitive de chaque terme.
-      each term in terms
-        again { f: term, variable }
+      use eachTerm
       if figure
         show <AreaFigure f={f} />
       else
         say Additionne ces primitives.
+      again
 
-    guide one-term
+    else [one-term]
       example { f: 'x^2', attempt: 'x' }
       use checkByDifferentiating
       move on
+
+/** The antiderivative of each term, asked one after the other: its declared scope keeps \`Antiderivative\`'s type. */
+fragment eachTerm: FunctionTerms
+  each term in terms
+    ask Antiderivative { f: term, variable }
 
 fragment checkByDifferentiating
   say Vérifions ta réponse en la dérivant.
@@ -178,6 +202,9 @@ text checkTip
   Dérive ta primitive : tu dois retrouver la fonction de départ.
 
 helpers
+
+/** The terms of the function and its variable: what \`eachTerm\` reads. */
+export type FunctionTerms = { terms: Expr[]; variable: string }
 
 /** The area under \`f\`, drawn. */
 export const AreaFigure = (props: { f: unknown }) => null
