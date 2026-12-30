@@ -38,23 +38,23 @@ Remplacez `(x - 2)(x + 3)` par `x^3 - x`, puis par `\sin(x)^2`.
 
 ## Ce qu'une expression sait faire
 
-| Groupe      | Opérations                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| Calculer    | `add`, `subtract`, `multiply`, `divide`, `negate`, `sqrt`, `abs`, `N` (la valeur décimale) |
-| Transformer | `expand`, `factor`, `simplify`, `subs({ x: 2 })`, `solve`, `roots`, `delta`, `degree`      |
-| Analyse     | `diff`, `integrate`, `limit`, `taylor`                                                     |
-| Comparer    | `isEqual`, `isEquivalent`, `isRoundingOf`, `lt`, `gt`                                      |
-| La forme    | `isExpanded`, `isFactored`, `isExact`, `isSimplified`, `isPolynomial`, `isEquation`        |
-| Les parties | `terms`, `factors`, `numerator`, `denominator`, `lhs`, `rhs`, `coefficients`, `match`      |
-| Les unités  | `dimension`, `unit`, `diagnose` ([En physique](/doc/steps/physics))                        |
+| Groupe      | Opérations                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Calculer    | `+`, `-`, `*`, `/`, `**` ([Les opérateurs](/doc/steps/values)), `sqrt`, `abs`, `N` (la valeur décimale) |
+| Transformer | `expand`, `factor`, `simplify`, `subs({ x: 2 })`, `solve`, `roots`, `delta`, `degree`                   |
+| Analyse     | `diff`, `integrate`, `limit`, `taylor`                                                                  |
+| Comparer    | `==`, `isEqual`, `isEquivalent`, `isRoundingOf`, `lt`, `gt`                                             |
+| La forme    | `isExpanded`, `isFactored`, `isExact`, `isSimplified`, `isPolynomial`, `isEquation`                     |
+| Les parties | `terms`, `factors`, `numerator`, `denominator`, `lhs`, `rhs`, `coefficients`, `match`                   |
+| Les unités  | `dimension`, `unit`, `diagnose` ([En physique](/doc/steps/physics))                                     |
 
 Dans l'éditeur, `.` après une expression propose ses opérations,
 et le survol de chacune dit ce qu'elle fait, avec un exemple.
 
 :::example[Comparer plutôt que calculer]
-`attempt.isEqual($3\cos(3x)$)` accepte $3\cos(3x)$, $\cos(3x) \cdot 3$ et {tex`\frac{6\cos(3x)}{2}`}.
+`attempt == $3\cos(3x)$` accepte $3\cos(3x)$, $\cos(3x) \cdot 3$ et {tex`\frac{6\cos(3x)}{2}`}.
 Pour exiger une forme, ajoutez-la :
-`attempt.isExpanded() && attempt.isEqual(f)` n'accepte que la forme développée.
+`attempt.isExpanded() && attempt == f` n'accepte que la forme développée.
 :::
 
 ## Écrire ce qui est calculé
@@ -117,7 +117,7 @@ export const v = vector(['0', '1', '3'])
 
 ```exercise ExactRoot from MultipleChoice
 prompt
-  La correction compare la réponse à $\sqrt{8}$ avec `isEqual`.
+  La correction compare la réponse à $\sqrt{8}$ avec `==`.
   Quelles réponses sont justes ?
 choices { a: tex`2\sqrt{2}`, b: tex`\sqrt{8}`, c: tex`2{,}828`, d: tex`\frac{4}{\sqrt 2}` }
 answer ['a', 'b', 'd']
@@ -127,7 +127,7 @@ answer ['a', 'b', 'd']
 prompt
   Un exercice demande de développer $f$.
   Quelle correction refuse $(x - 1)(x + 1)$ pour $f = x^2 - 1$ ?
-choices { both: tex`\texttt{attempt.isExpanded() \&\& attempt.isEqual(f)}`, equal: tex`\texttt{attempt.isEqual(f)}`, expand: tex`\texttt{attempt.expand().isEqual(f)}` }
+choices { both: tex`\texttt{attempt.isExpanded() \&\& attempt == f}`, equal: tex`\texttt{attempt == f}`, expand: tex`\texttt{attempt.expand() == f}` }
 answer 'both'
 ```
 

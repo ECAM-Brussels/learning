@@ -217,8 +217,8 @@ const tests: Record<string, () => Promise<void>> = {
     )
     const grade = tokens.find((token) => token.c === 'grade')
     assert.match(grade?.t ?? '', /keyword\.control\.step/)
-    const isEqual = tokens.find((token) => token.c === 'isEqual')
-    assert.match(isEqual?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+    const abs = tokens.find((token) => token.c === 'abs')
+    assert.match(abs?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
     const coordinates = tokens.find((token) => token.c === 'coordinates')
     assert.match(coordinates?.t ?? '', /markup\.math\.inline\.step/)
     const reversed = tokens.find((token) => token.c === 'reversed')
@@ -309,7 +309,7 @@ const tests: Record<string, () => Promise<void>> = {
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('[added] attempt.isEqual(coordinateQ') + '[added] '.length
+    const at = document.getText().indexOf('[added] attempt == (coordinateQ') + '[added] '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,
@@ -469,8 +469,7 @@ const tests: Record<string, () => Promise<void>> = {
   async "reads a page's step block as a step: a name's type on hover, a mistake underlined as it is typed"() {
     const document = await openInRepository('content/doc/steps/files.mdx')
     // The page shows the block's code, then the block itself, which the page asks.
-    const grade =
-      document.getText().lastIndexOf('\ngrade attempt.isEqual(expected)') + '\ngrade '.length
+    const grade = document.getText().lastIndexOf('\ngrade attempt == expected') + '\ngrade '.length
     const hover = async () =>
       (
         await vscode.commands.executeCommand<vscode.Hover[]>(
@@ -482,22 +481,24 @@ const tests: Record<string, () => Promise<void>> = {
         .flatMap((each) => each.contents.map(readContent))
         .join('\n')
     assert.match(await until(hover, (shown) => shown.includes('Expr'), 60), /attempt: Expr/)
-    const at = grade + 'attempt.'.length
+    const at = grade + 'attempt == '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,
-      new vscode.Range(document.positionAt(at), document.positionAt(at + 'isEqual'.length)),
-      'isEqul',
+      new vscode.Range(document.positionAt(at), document.positionAt(at + 'expected'.length)),
+      'expeted',
     )
     await vscode.workspace.applyEdit(edit)
     try {
       const found = await until(
         () =>
-          vscode.languages.getDiagnostics(document.uri).filter((d) => d.message.includes('isEqul')),
+          vscode.languages
+            .getDiagnostics(document.uri)
+            .filter((d) => d.message.includes('expeted')),
         (diagnostics) => diagnostics.length > 0,
         60,
       )
-      assert.equal(document.getText(found[0]!.range), 'isEqul')
+      assert.equal(document.getText(found[0]!.range), 'expeted')
     } finally {
       await vscode.commands.executeCommand('workbench.action.files.revert')
     }
@@ -518,13 +519,13 @@ const tests: Record<string, () => Promise<void>> = {
     assert.ok(
       tokens.some(
         (token) =>
-          token.c === 'isEqual' &&
-          /meta\.embedded\.expression\.step.*entity\.name\.function/.test(token.t),
+          token.c.trim() === '==' &&
+          /meta\.embedded\.expression\.step.*keyword\.operator/.test(token.t),
       ),
     )
     // The block the page shows, not the samples of its code.
     const fence = document.getText().indexOf('ce qui donne\u00a0:\n\n```step SineDerivative\n') + 16
-    const grade = document.getText().indexOf('\ngrade attempt.isEqual(expected)', fence) + 1
+    const grade = document.getText().indexOf('\ngrade attempt == expected', fence) + 1
     const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
       'vscode.executeHoverProvider',
       document.uri,

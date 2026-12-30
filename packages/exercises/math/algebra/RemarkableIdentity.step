@@ -35,7 +35,7 @@ step RemarkableIdentity
     Trouve $#letters[0]$ et $#letters[1]$ tels que $#expr = #inLetters$.
     attempt $#letters[0] =$ [attemptA], $#letters[1] =$ [attemptB]
 
-  grade identity.subs({ a: attemptA, b: attemptB }).isEqual(expr)
+  grade identity.subs({ a: attemptA, b: attemptB }) == expr
 
   feedback
     wrong = diagnoseIdentity(identity, expr, attemptA, attemptB)

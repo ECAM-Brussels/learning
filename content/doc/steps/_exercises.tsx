@@ -24,7 +24,7 @@ export const ExponentBranch = () => (
       \`\`\`step CubeDerivative
       prompt
         Dérive $f(x) = x^3$.
-      grade attempt.isEqual($3x^2$)
+      grade attempt == $3x^2$
 
       feedback
         say La dérivée de $x^n$ est $n x^{n-1}$.
@@ -34,7 +34,9 @@ export const ExponentBranch = () => (
     checks={{
       'Une branche `[exponent]`': (page) => stepCode(page).includes('if[exponent]'),
       'Elle reconnaît la réponse `x^2`': (page) =>
-        stepCode(page).includes('[exponent]attempt.isEqual($x^2$)'),
+        ['attempt==$x^2$', '$x^2$==attempt', 'attempt.isEqual($x^2$)'].some((condition) =>
+          stepCode(page).includes(`[exponent]${condition}`),
+        ),
       'Son exemple est `x^2`': (page) => stepCode(page).includes('example{attempt:$x^2$}'),
       'Les autres réponses gardent le message, sous `else`': (page) => {
         const code = stepCode(page)

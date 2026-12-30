@@ -19,7 +19,7 @@ step CommonFactor
     expr: expr
   inputs
     attempt: polynomial
-    require !attempt.isEqual(0)
+    require attempt != 0
       0 n'est un facteur d'aucun terme.
   greatest = expr.termsGcd()
 
@@ -27,10 +27,10 @@ step CommonFactor
     Quel est le plus grand facteur commun à tous les termes de $#expr$ ?
     attempt [attempt]
 
-  grade attempt.isEqual(greatest) || attempt.isEqual(greatest.negate())
+  grade attempt == greatest || attempt == -greatest
 
   feedback
-    bracket = expr.divide(attempt).expand()
+    bracket = (expr / attempt).expand()
     exampleData { expr: $6x^2 + 4x$ }
 
     if [too-small] keepsCommonFactor(bracket)

@@ -27,7 +27,7 @@ height = f.subs({ x: a })
 
 prompt
   Donne l'équation de la tangente au graphe de $f(x) = #f$ en $x = #a$.
-grade attempt.lhs().isEqual($y$) && attempt.rhs().isEqual(slope.multiply($x$.subtract(a)).add(height))
+grade attempt.lhs() == $y$ && attempt.rhs() == slope * ($x$ - a) + height
 ```
 ````
 
@@ -167,7 +167,7 @@ La clé du choix est enregistrée, et le texte peut contenir une formule.
 Un exercice qui attend plusieurs réponses place chacune dans l'énoncé,
 `[attemptX]` et `[attemptY]` sur leur ligne de réponse,
 et `grade` les juge ensemble :
-`grade attemptX.isEqual(expectedX) && attemptY.isEqual(expectedY)`.
+`grade attemptX == expectedX && attemptY == expectedY`.
 
 ### Une réponse qui commence remplie
 

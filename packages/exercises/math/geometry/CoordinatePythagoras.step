@@ -36,7 +36,7 @@ step CoordinatePythagoras
       A and B on a parallel to an axis make no triangle: change a coordinate
   inputs
     attempt: exact
-  AB = B.subtract(A).norm()
+  AB = (B - A).norm()
 
   prompt
     Dans un repère orthonormé, on donne les points $A#A.coordinates()$ et $B#B.coordinates()$.
@@ -45,7 +45,7 @@ step CoordinatePythagoras
       <AxesFigure from={A.N()} to={B.N()} names="ABC" triangle={triangle} legs={legs} />
     attempt $AB =$ [attempt]
 
-  grade attempt.isEqual(AB)
+  grade attempt == AB
 
   feedback
     // The hypotenuse goes from A to B: `buildRightTriangle` reads its ends by these names, which `VectorNorm` shares.

@@ -23,13 +23,13 @@ step Quotient
     Complète la factorisation :
     attempt $#expr = #factor.asFactor() \cdot \Big($ [attempt] $\Big)$
 
-  grade attempt.multiply(factor).isEqual(expr)
+  grade attempt * factor == expr
 
   feedback
     example { expr: $x^2 - 5x + 6$, factor: $x - 2$, attempt: $x + 3$ }
     say
       <p>En développant ce produit, on obtient</p>
-      $$#(factor.multiply(attempt).expand().steps())$$
+      $$#((factor * attempt).expand().steps())$$
       <p>et non $#expr$.</p>
     again
   migration rename quotient to attempt

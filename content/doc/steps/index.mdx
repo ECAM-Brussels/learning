@@ -22,7 +22,7 @@ Un exercice s'écrit dans la page, dans un bloc `step` qui le nomme :
 ```step SineDerivative
 prompt
   Dérive $f(x) = \sin(3x)$.
-grade attempt.isEqual($3\cos(3x)$)
+grade attempt == $3\cos(3x)$
 ```
 ````
 
@@ -31,7 +31,7 @@ grade attempt.isEqual($3\cos(3x)$)
 - `grade` dit quand la réponse est juste.
   `attempt` est la réponse de l'étudiant·e,
   `$3\cos(3x)$` une expression,
-  et `isEqual` demande au calcul formel si elles sont égales.
+  et `==` demande au calcul formel si elles sont égales.
   `3\cos(3x)`, `\cos(3x) \cdot 3` et `3\cos(x \cdot 3)` sont donc tous justes.
 
 :::remark
@@ -50,10 +50,10 @@ puis l'étudiant·e réessaie (`again`) :
 ```step SineDerivative
 prompt
   Dérive $f(x) = \sin(3x)$.
-grade attempt.isEqual($3\cos(3x)$)
+grade attempt == $3\cos(3x)$
 
 feedback
-  if [inside] attempt.isEqual($\cos(3x)$)
+  if [inside] attempt == $\cos(3x)$
     example { attempt: $\cos(3x)$ }
     say Tu as dérivé le sinus. Et son intérieur, $3x$ ?
     again
@@ -108,11 +108,11 @@ expected = f.subs({ x: a })
 prompt
   Calcule $f(#a)$ pour $f(x) = #f$.
   attempt $f(#a) =$ [attempt]
-grade attempt.isEqual(expected)
+grade attempt == expected
 
 feedback
   answer { attempt: expected }
-  if [doubled] attempt.isEqual(a.multiply(2).add(1))
+  if [doubled] attempt == a * 2 + 1
     example { attempt: $7$ }
     say As-tu calculé $#a^2$ comme $2 \cdot #a$ ?
     mistake

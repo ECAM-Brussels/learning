@@ -27,7 +27,7 @@ issues = attempt.diagnose(expected)
 prompt
   Écris la formule de #name.
   attempt [attempt]
-grade attempt.isEqual(expected)
+grade attempt == expected
 
 feedback
   if [charge] issues[0]?.code === 'charge'
@@ -61,7 +61,7 @@ Sans `^`, un nombre avant le signe est un indice, comme dans mhchem :
 
 ### Comparer et diagnostiquer
 
-`attempt.isEqual(expected)` demande la même formule, quelle que soit la notation ;
+`attempt == expected` demande la même formule, quelle que soit la notation ;
 `attempt.hasSameComposition(expected)` les mêmes atomes et la même charge, même écrits autrement,
 `C2H4O2` pour `CH3COOH`.
 Choisissez celle qui correspond à ce que l'exercice demande.
@@ -144,7 +144,7 @@ des coefficients fractionnaires ou qu'on peut encore simplifier.
 prompt
   Un exercice demande la formule semi-développée de l'acide acétique, `CH3COOH`.
   Quelle correction refuse `C2H4O2` ?
-choices { equal: 'attempt.isEqual(expected)', composition: 'attempt.hasSameComposition(expected)' }
+choices { equal: 'attempt == expected', composition: 'attempt.hasSameComposition(expected)' }
 answer 'equal'
 ```
 

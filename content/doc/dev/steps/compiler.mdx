@@ -27,6 +27,15 @@ Le `.step.tsx` à côté d'un fichier `.step` est pour TypeScript et ESLint seul
 ne le modifiez ni ne le committez jamais.
 :::
 
+## Les opérateurs
+
+`operators.ts` écrit `a + b` comme `$operators.add(a, b)`,
+et `$operators` (`expr/operators.ts` de `@learning/core`) calcule selon ce que sont `a` et `b` :
+deux nombres comme JavaScript, deux expressions, vecteurs ou grandeurs par leurs méthodes.
+Le compilateur ne connaît pas les types : ce sont ceux de `$operators` qui refusent `u * v`,
+avec un message qui dit quoi écrire.
+Il laisse à JavaScript `===`, `<`, `%`, et ce qu'il voit être un nombre ou un texte, `names.length - 1`.
+
 ## Les erreurs
 
 Le compilateur lève une `StepError` à la première erreur du fichier,

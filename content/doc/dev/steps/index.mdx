@@ -25,12 +25,12 @@ step Length
     b: exact = $4$
   inputs
     attempt: exact
-  expected = b.subtract(a).abs()
+  expected = (b - a).abs()
 
   prompt
     Calcule la longueur entre $#a$ et $#b$.
     attempt $AB =$ [attempt]
-  grade attempt.isEqual(expected)
+  grade attempt == expected
 ```
 
 ```tsx

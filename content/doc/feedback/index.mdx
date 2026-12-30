@@ -34,10 +34,10 @@ expected = derivative.subs({ x: a })
 prompt
   Quelle est la pente de la tangente au graphe de $f(x) = #f$ en $x = #a$ ?
   attempt $m =$ [attempt]
-grade attempt.isEqual(expected)
+grade attempt == expected
 
 feedback
-  if [value] attempt.isEqual(f.subs({ x: a }))
+  if [value] attempt == f.subs({ x: a })
     example { attempt: $0$ }
     say C'est la valeur de $f$ en $#a$, pas la pente de sa tangente.
     again

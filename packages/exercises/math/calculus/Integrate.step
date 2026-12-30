@@ -25,7 +25,7 @@ step Antiderivative
     variable: variable of expr
   inputs
     attempt: expr
-  isAntiderivative = attempt.diff(variable).isEqual(expr)
+  isAntiderivative = attempt.diff(variable) == expr
   withConstant = hasConstant(expr, attempt, variable)
 
   prompt
@@ -36,7 +36,7 @@ step Antiderivative
 
   feedback
     wrongFactor = findWrongFactor(expr, attempt, variable)
-    answer { attempt: expr.integrate(variable).add($C$) }
+    answer { attempt: expr.integrate(variable) + $C$ }
     accept { expr: $x^3$, attempt: $\frac{1}{4}x^4 + K$ }
 
     if [constant] isAntiderivative && !withConstant
@@ -183,8 +183,8 @@ step LinearInside
   factor = findFactor(f, variable)
   outside = findOuter(f, variable)
   // The derivative of a primitive of the outside at the inside: the function times the slope.
-  factorFirst = attemptFactor.isEqual(factor) && attemptPrimitive.diff(variable).isEqual(f.multiply(slope))
-  swapped = attemptPrimitive.isEqual(factor) && attemptFactor.diff(variable).isEqual(f.multiply(slope))
+  factorFirst = attemptFactor == factor && attemptPrimitive.diff(variable) == f * slope
+  swapped = attemptPrimitive == factor && attemptFactor.diff(variable) == f * slope
 
   prompt
     L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
@@ -193,7 +193,7 @@ step LinearInside
   grade factorFirst || swapped
 
   feedback
-    if [factor] !attemptFactor.isEqual(factor) && !attemptPrimitive.isEqual(factor)
+    if [factor] attemptFactor != factor && attemptPrimitive != factor
       example { f: $\cos(3x)$, attemptFactor: $3$, attemptPrimitive: $\sin(3x)$ }
       say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
       again
@@ -241,22 +241,22 @@ step Integrate
     Calcule l'<strong>intégrale définie</strong> suivante :
     attempt $$\int_{#low}^{#high} #expr \, \mathrm{d}#variable =$$ [attempt]
 
-  grade attempt.isEqual(expected)
+  grade attempt == expected
 
   feedback
     accept { expr: $x$, low: $1$, high: $2$, attempt: $1.5$ }
 
-    if [bounds-swapped] attempt.isEqual(primitiveAtLow.subtract(primitiveAtHigh))
+    if [bounds-swapped] attempt == primitiveAtLow - primitiveAtHigh
       example { expr: $x$, low: $0$, high: $2$, attempt: $-2$ }
       say Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
       again
 
-    else if [lower-forgotten] !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh)
+    else if [lower-forgotten] primitiveAtLow != 0 && attempt == primitiveAtHigh
       example { expr: $x$, low: $1$, high: $2$, attempt: $2$ }
       say Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
       again
 
-    else if [lower-added] !primitiveAtLow.isEqual(0) && attempt.isEqual(primitiveAtHigh.add(primitiveAtLow))
+    else if [lower-added] primitiveAtLow != 0 && attempt == primitiveAtHigh + primitiveAtLow
       example { expr: $x$, low: $1$, high: $2$, attempt: $\frac{5}{2}$ }
       say On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
       again
