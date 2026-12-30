@@ -37,6 +37,12 @@ A step added there needs its snippet to be read without a mistake: `templates.te
 
 ## The editor
 
+- `Editor.tsx` (a page) and `StepEditor.tsx` (a `.step` file) show `Code`, which chooses Monaco or, on a phone, CodeMirror,
+  and loads the tools of that one only: `pageMonaco.ts` and `stepServer.ts`, or `codeMirror.ts`.
+  Never create an editor here, nor import `monaco-editor` in a module that a phone loads: `e2e/playground.test.ts` checks it.
+  What both editors complete is in `complete.ts`, and what `@learning/mdx/language` and `lintProse.ts` say, both show.
+  CodeMirror has neither hovers, nor TypeScript and ESLint, megabytes that a phone would load:
+  it underlines what the server finds (`inEditor` included), and the components nothing defines (`unknownNames.ts`).
 - Monaco checks a page's code with TypeScript, against the platform's own types:
   `types.vite.ts` serves `virtual:playground-types`, the source files that `globals.ts` and `components.ts` reach,
   those of the database, auth and editors stubbed.
@@ -45,7 +51,7 @@ A step added there needs its snippet to be read without a mistake: `templates.te
   with a map from each place of the shadow to the page;
   `typescript.ts` asks TypeScript about it for errors, completion, hover and signatures.
 - `lint.ts` runs ESLint's JavaScript and Solid rules on the shadow,
-  and the site's prose rules on the rest (`prose.js`, which `eslint/french-typography.js` and `eslint/inclusive-writing.js` import).
+  and `lintProse.ts` the site's prose rules on the rest (`prose.js`, which `eslint/french-typography.js` and `eslint/inclusive-writing.js` import).
   Change those rules there, so that the playground says what the site's lint says;
   it stays in this package, which the site's image copies, unlike `eslint/`.
   ESLint's build for the browser reads `process` (`process.ts`) and `require`s `esquery` (the alias in `apps/ecam/vite.config.ts`).

@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { lintCode, lintProse } from './lint'
+import { lintCode } from './lint'
+import { lintProse } from './lintProse'
 import { buildShadow } from './shadow'
 import { templates } from './templates'
 
 /** What the editor underlines in a page, each report with the text it underlines. */
 function lint(source: string) {
   const shadow = buildShadow(source)
-  return [...lintCode(shadow), ...lintProse(source, shadow)].map((report) => ({
+  return [...lintCode(source, shadow), ...lintProse(source, shadow)].map((report) => ({
     text: source.slice(report.start, report.end),
     message: report.message,
   }))
@@ -70,6 +71,15 @@ describe('The code of a page', () => {
         text: 'inutile',
         message: "'inutile' is assigned a value but never used. (no-unused-vars)",
       },
+    ])
+  })
+
+  test('may import what only its `step` blocks use, but not what nothing uses', () => {
+    const page = (code: string) =>
+      `import { describeNumericIssue } from '@learning/core'\n\n\`\`\`step A\n${code}\n\`\`\``
+    expect(lint(page('feedback\n  say #describeNumericIssue(issue)'))).toEqual([])
+    expect(lint(page('feedback\n  say Non.')).map(({ text }) => text)).toEqual([
+      'describeNumericIssue',
     ])
   })
 

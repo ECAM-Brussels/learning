@@ -5,7 +5,7 @@ import { providedNames, snippets, type Snippet } from './snippets.ts'
 
 /**
  * What an editor knows of a page's MDX beyond its grammar, as plain functions of its source:
- * VS Code's extension (`packages/vscode`) and the playground's Monaco (`packages/playground`) adapt them,
+ * VS Code's extension (`packages/vscode`) and the playground's editors (`packages/playground`) adapt them,
  * each to its own positions, which count from the start of the source here.
  */
 

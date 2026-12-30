@@ -1,11 +1,11 @@
 import { faDownload, faEraser, faShareNodes, faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { Fa, FileTabs, tw } from '@learning/components'
+import { Fa, FileTabs, tw, type EditorHandle } from '@learning/components'
 import { findHeading } from '@learning/mdx/language'
 import { useLocation, useNavigate } from '@solidjs/router'
 import 'client-only'
 import { createEffect, createMemo, createSignal, For, Show, untrack } from 'solid-js'
 import { allowed } from './components'
-import Editor, { type EditorHandle } from './Editor'
+import Editor from './Editor'
 import {
   adoptStepPlayground,
   answersAddress,
@@ -476,11 +476,9 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                       path={`/playground/${id}/index.mdx`}
                       value={untrack(() => playground.current().source)}
                       onChange={(source) => playground.edit(source)}
-                      issues={page
-                        .issues()
-                        .filter((issue) => issue.file === undefined && !issue.inEditor)}
+                      issues={page.issues().filter((issue) => issue.file === undefined)}
                       declarations={page.declarations()}
-                      ref={(handle) => (editor = handle)}
+                      onHandle={(handle) => (editor = handle)}
                       onTopLine={setTopLine}
                     />
                   </div>
@@ -494,9 +492,7 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                           path={`/playground/${id}/${untrack(() => file().name)}`}
                           value={file().source}
                           onChange={(source) => playground.editFile(file().name, source)}
-                          issues={page
-                            .issues()
-                            .filter((issue) => issue.file === file().name && !issue.inEditor)}
+                          issues={page.issues().filter((issue) => issue.file === file().name)}
                         />
                       </div>
                     )}

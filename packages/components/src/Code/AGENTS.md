@@ -24,5 +24,12 @@ a name's help opens below it (`hover.above`), and a call's signature shows in a 
 whose height stays when it is empty, rather than in Monaco's box; CodeMirror shows it there too (`followSignature`).
 `patches/monaco-editor@*.patch` fixes how Monaco measures the room below a line on a scrolled page, for hovers and completions,
 which it always found too small: carry it over, or drop it once fixed upstream, when Monaco is upgraded.
+`Code` is the site's only way to an editor, a page of the playground included:
+it chooses Monaco or, on a phone or a tablet, CodeMirror, and nothing else creates one, or a phone would get Monaco, which it can't use.
+Code that is part of a larger box is a `pane`, without a frame, as tall as its text (`grow`) or as its box (`fill`).
+What helps with a language that only its caller knows goes in its `tools` (`tools.ts`), one for each editor, loaded once `Code` has chosen:
+only a module that `tools.monaco` loads may import `monaco-editor` outside this folder.
+Whatever the page around an editor asks of it (`onHandle`, `issues`, `onTopLine`) works in both.
+CodeMirror has no grammar for MDX nor `.step` files: Shiki colours them there too (`codeMirrorColours.ts`).
 An editor of several files shows them in tabs (`FileTabs.tsx`), which know neither the language nor the editor:
-the playground's page and its `.step` files use it with Monaco, and exercises of several files will, with Monaco or CodeMirror.
+the playground's page and its `.step` files use it, and exercises of several files will.

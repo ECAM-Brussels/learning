@@ -1,22 +1,13 @@
-import { setUpMonaco } from '@learning/components/src/Code/monacoSetup'
 import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
-import {
-  describeKeyword,
-  describeText,
-  listDefaultClauses,
-  listKeywords,
-  listTexts,
-} from '@learning/step/keywords'
+import { describeKeyword, describeText, listDefaultClauses } from '@learning/step/keywords'
 import { indentsAfter, stepLanguageConfiguration } from '@learning/step/language'
 import { readPageSteps } from '@learning/step/page'
 import { activateAutoInsertion, activateMarkers, registerProviders } from '@volar/monaco'
 import type { WorkerLanguageService } from '@volar/monaco/worker'
 import 'client-only'
 import * as monaco from 'monaco-editor'
+import { completeStep } from './complete'
 
-setUpMonaco()
-// Monaco knows no `.step` language: Shiki colours only those it knows.
-monaco.languages.register({ id: 'step', extensions: ['.step'] })
 monaco.languages.setLanguageConfiguration('step', {
   ...stepLanguageConfiguration,
   surroundingPairs: stepLanguageConfiguration.surroundingPairs.map(([open, close]) => ({
@@ -38,17 +29,6 @@ const readStepSource = (model: monaco.editor.ITextModel, offset: number) =>
 
 // The platform's sources, which a definition opens (`openSources`).
 monaco.languages.register({ id: 'tsx' })
-
-/** Its value's placeholders, as a snippet: `squareHint(side)` gives `squareHint(${1:side})`. */
-const toSnippet = (signature: string) =>
-  signature.replace(
-    /\(([^()]*)\)/,
-    (_, params: string) =>
-      `(${params
-        .split(',')
-        .map((param, i) => `\${${i + 1}:${param.trim()}}`)
-        .join(', ')})`,
-  )
 
 // What VS Code's extension adds to the language server (`packages/vscode/src/extension.ts`), in `.step` files and pages' blocks:
 // what a keyword does and what a shared text says on hover (`@learning/step/keywords`),
@@ -74,7 +54,6 @@ monaco.languages.registerCompletionItemProvider(LANGUAGES, {
   provideCompletionItems(model, position) {
     const source = readStepSource(model, model.getOffsetAt(position))
     if (source === undefined) return undefined
-    const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1)
     const word = model.getWordUntilPosition(position)
     const range = new monaco.Range(
       position.lineNumber,
@@ -82,25 +61,17 @@ monaco.languages.registerCompletionItemProvider(LANGUAGES, {
       position.lineNumber,
       word.endColumn,
     )
-    // After `#`, the texts the file shares, which TypeScript doesn't know: the language server offers the rest.
-    if (/(?:^|[^\\])#\w*$/.test(line))
-      return {
-        suggestions: listTexts(source).map((text) => ({
-          label: text.signature,
-          kind: monaco.languages.CompletionItemKind.Text,
-          insertText: toSnippet(text.signature),
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          documentation: { value: `${text.doc ?? ''}\n\n${text.said}` },
-          range,
-        })),
-      }
-    if (!/^\s*[a-z]*$/.test(line)) return undefined
+    const line = model.getLineContent(position.lineNumber).slice(0, position.column - 1)
     return {
-      suggestions: listKeywords(source, model.getOffsetAt(position)).map((keyword) => ({
-        label: keyword.name,
-        kind: monaco.languages.CompletionItemKind.Keyword,
-        insertText: keyword.name,
-        documentation: { value: keyword.summary },
+      suggestions: completeStep(source, model.getOffsetAt(position), line).map((item) => ({
+        label: item.label,
+        kind:
+          item.kind === 'text'
+            ? monaco.languages.CompletionItemKind.Text
+            : monaco.languages.CompletionItemKind.Keyword,
+        insertText: item.snippet,
+        insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+        documentation: { value: item.documentation },
         range,
       })),
     }

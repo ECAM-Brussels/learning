@@ -1,0 +1,156 @@
+// A page written in the playground, and an example of the documentation edited, on a phone and on a computer.
+import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
+import { devices, type Browser, type Page } from 'playwright-core'
+import { eventually, openPage, test, useChrome } from './browser'
+import { startSite, type Site } from './site'
+
+setDefaultTimeout(5 * 60_000)
+
+/**
+ * A phone whose browser doesn't say it is Android: there, CodeMirror expects the events of an on-screen keyboard,
+ * and loses its place with the keys that Playwright presses.
+ */
+const phone = {
+  ...devices['Galaxy S8'],
+  userAgent: devices['Galaxy S8'].userAgent.replace(/Android [\d.]+/, 'X11'),
+}
+
+let site: Site
+let browser: Browser
+
+beforeAll(async () => {
+  site = await startSite()
+  browser = await useChrome()
+})
+
+afterAll(async () => {
+  await site.stop()
+})
+
+/** The scripts a page loads whose address names Monaco, which a phone does without. */
+function followMonaco(page: Page) {
+  const loaded: string[] = []
+  page.on('request', (request) => {
+    if (/monaco/i.test(new URL(request.url()).pathname)) loaded.push(request.url())
+  })
+  return loaded
+}
+
+/** The playground's saved source of the page shown. */
+const readSource = (page: Page) =>
+  page.evaluate(() => {
+    const pages = JSON.parse(localStorage.getItem('playground:pages') ?? '[]') as {
+      source: string
+    }[]
+    return pages[0]?.source ?? ''
+  })
+
+/** Replaces the whole text of the editor, as someone who types. */
+async function write(page: Page, editor: string, text: string) {
+  await page.locator(editor).locator('visible=true').first().click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.press('Delete')
+  for (const [i, line] of text.split('\n').entries()) {
+    if (i > 0) await page.keyboard.press('Enter')
+    await page.keyboard.type(line)
+  }
+}
+
+test('on a phone, a teacher writes a page with an exercise in CodeMirror', async () => {
+  const { page, errors, close } = await openPage(browser, site, undefined, phone)
+  const monaco = followMonaco(page)
+  await page.goto('/playground')
+  await page.locator('.cm-editor').waitFor()
+
+  // A component completed from its first letters, its example written with it.
+  await write(page, '.cm-content', '# Essai\n\n<Fact')
+  await page.locator('.cm-tooltip-autocomplete [role="option"]', { hasText: /^Factor$/ }).tap()
+  await eventually(
+    async () => (await readSource(page)).split('\n').at(-1),
+    '<Factor id="factoriser" expr="x^2 - 5x + 6" />',
+  )
+  await page.getByRole('tab', { name: 'Aperçu' }).tap()
+  await page.frameLocator('iframe').getByRole('heading', { name: 'Essai' }).waitFor()
+
+  // A block inserted from the menu, below the line the cursor is on, which shows the code again.
+  await page.getByRole('combobox', { name: 'Insérer' }).selectOption({ label: 'Root' })
+  await page.locator('.cm-editor:visible').waitFor()
+  await eventually(async () => (await readSource(page)).includes('<Root id="racine"'), true)
+
+  // A component nothing defines, and a rule of French typography, underlined.
+  await write(page, '.cm-content', '# Essai\n\nVoyez ceci: <Inconnu />')
+  await page.locator('.cm-lintRange-error').first().waitFor()
+  await page.locator('.cm-lintRange-warning').first().waitFor()
+
+  expect(monaco).toEqual([])
+  // The page beside runs without the component too, and says so.
+  expect(errors.filter((error) => !error.includes('Inconnu'))).toEqual([])
+  await close()
+})
+
+test('on a phone, a teacher writes a `.step` file, its keywords completed and its mistakes underlined', async () => {
+  const { page, errors, close } = await openPage(browser, site, undefined, phone)
+  const monaco = followMonaco(page)
+  await page.goto('/playground')
+  await page.locator('.cm-editor').waitFor()
+  page.on('dialog', (dialog) => void dialog.accept('Racine.step'))
+  await page.getByRole('button', { name: 'Nouveau fichier .step' }).tap()
+  const file = page.locator('.cm-editor:visible')
+  await file.getByText('step Racine').waitFor()
+
+  // Enter goes one level deeper below a clause that opens a block.
+  await write(page, '.cm-content', 'step Racine\ninp')
+  await page.locator('.cm-tooltip-autocomplete [role="option"]', { hasText: /^inputs$/ }).tap()
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('attempt: exprr')
+  await eventually(
+    () => file.locator('.cm-line').allTextContents(),
+    ['step Racine', '  inputs', '    attempt: exprr'],
+  )
+  await file.locator('.cm-lintRange-error').first().waitFor()
+
+  expect(monaco).toEqual([])
+  expect(errors).toEqual([])
+  await close()
+})
+
+test('on a computer, a teacher writes a page in Monaco, checked by TypeScript', async () => {
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto('/playground')
+  await page.locator('.monaco-editor .view-line').first().waitFor()
+  await write(page, '.monaco-editor .view-lines', '# Essai\n\n{expr(1).isEqal(2)}')
+  await page.locator('.monaco-editor .squiggly-error').first().waitFor()
+  await page.getByRole('combobox', { name: 'Insérer' }).selectOption({ label: 'Root' })
+  await eventually(async () => (await readSource(page)).includes('<Root id="racine"'), true)
+  // The mistake runs too, in the page beside.
+  expect(errors.filter((error) => !error.includes('isEqal'))).toEqual([])
+  await close()
+})
+
+for (const [name, device, editor] of [
+  ['a phone', phone, '.cm-content'],
+  ['a computer', {}, '.monaco-editor'],
+] as const) {
+  test(`on ${name}, an example of the documentation shows its code, and its editor once clicked`, async () => {
+    const { page, errors, close } = await openPage(browser, site, undefined, device)
+    await page.goto('/doc/steps/physics')
+    const code = page.getByRole('textbox', { name: 'Code' }).filter({ hasText: 'TrainDistance' })
+    await code.scrollIntoViewIfNeeded()
+    expect(await page.locator(editor).count()).toBe(0)
+    await code.getByText('Un train roule').click()
+    await page.locator(editor).first().waitFor()
+    await page.keyboard.type('Mais ')
+    await page.locator('iframe').first().contentFrame().getByText('Mais').waitFor()
+    if (editor === '.monaco-editor') {
+      // An import that only the exercise's block uses isn't unused: ESLint reports a real one, typed beside it, alone.
+      await page.locator(editor).getByText('describeNumericIssue').first().click()
+      await page.keyboard.press('Home')
+      await page.keyboard.type("import { expr as unused } from '@learning/core'")
+      await page.keyboard.press('Enter')
+      await page.locator('.squiggly-error').first().waitFor()
+      expect(await page.locator('.squiggly-error').count()).toBe(1)
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+}

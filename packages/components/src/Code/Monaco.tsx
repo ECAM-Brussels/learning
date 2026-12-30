@@ -1,13 +1,14 @@
 import type { JavaScriptFramework } from '@learning/repl'
 import 'client-only'
 import * as monaco from 'monaco-editor'
-import { createEffect, createSignal, deep, onSettled } from 'solid-js'
+import { createEffect, createSignal, deep, onSettled, untrack } from 'solid-js'
 import { CODE_PADDING, highlightedLine, LINE_NUMBERS } from './frame'
 import { CODE_THEME } from './highlighter'
-import type { CodeLang, EditorProps } from './index'
+import { isText, type EditorLang, type EditorProps } from './index'
 import { colourMonaco, setUpMonaco } from './monacoSetup'
 import { followSignature, registerPython } from './python'
 import { lintPython } from './pythonLint'
+import type { CodeIssue, EditorHandle } from './tools'
 import {
   apiFiles,
   collectTypes,
@@ -40,8 +41,18 @@ for (const defaults of DEFAULTS) {
   })
 }
 
-// Shiki colours the code, as it does the code shown highlighted, rather than Monaco's own grammars.
-const colours = colourMonaco(['python', 'javascript', 'typescript'])
+// Monaco knows no `.step` language: Shiki colours only those it knows.
+monaco.languages.register({ id: 'step', extensions: ['.step'] })
+
+const coloured = new Map<string, Promise<void>>()
+/** Shiki colours the code, as it does the code shown highlighted, rather than Monaco's own grammars. */
+function colour(lang: EditorLang) {
+  // A page's grammar holds those of its blocks, which most pages with an editor have no use for.
+  const languages = isText(lang) ? [lang] : ['python', 'javascript', 'typescript']
+  const key = languages.join()
+  if (!coloured.has(key)) coloured.set(key, colourMonaco(languages))
+  return coloured.get(key)!
+}
 
 const typesLoaded = new Set<JavaScriptFramework>()
 /**
@@ -73,14 +84,57 @@ function useFramework(framework: JavaScriptFramework) {
 }
 
 /** Monaco's language, and the extension that tells TypeScript whether a file has JSX. */
-const LANGUAGES: Record<CodeLang, [language: string, extension: string]> = {
+const LANGUAGES: Record<EditorLang, [language: string, extension: string]> = {
   python: ['python', 'py'],
   javascript: ['javascript', 'js'],
   typescript: ['typescript', 'ts'],
   jsx: ['javascript', 'jsx'],
   tsx: ['typescript', 'tsx'],
+  mdx: ['mdx', 'mdx'],
+  step: ['step', 'step'],
 }
 let models = 0
+
+/** What a page or a `.step` file asks of Monaco, text more than code. */
+const TEXT_OPTIONS = {
+  wordWrap: 'on',
+  wrappingIndent: 'same',
+  tabSize: 2,
+  // Words of the page would only repeat its text.
+  wordBasedSuggestions: 'off',
+  // French typography puts them before `:`, `?` and `!`.
+  unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
+} satisfies monaco.editor.IStandaloneEditorConstructionOptions
+
+const toMarker = ({ message, severity, position }: CodeIssue): monaco.editor.IMarkerData => ({
+  message,
+  severity: severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+  startLineNumber: position.line,
+  startColumn: position.column,
+  endLineNumber: position.endLine,
+  endColumn: position.endColumn,
+})
+
+/** What the page around the editor may ask it, as CodeMirror answers it. */
+const createHandle = (editor: monaco.editor.IStandaloneCodeEditor): EditorHandle => ({
+  reveal(line) {
+    editor.revealLineNearTop(line)
+    editor.setPosition({ lineNumber: line, column: 1 })
+    editor.focus()
+  },
+  insert(snippet) {
+    const model = editor.getModel()!
+    const { lineNumber } = editor.getPosition()!
+    const empty = model.getLineContent(lineNumber).trim() === ''
+    const end = model.getLineMaxColumn(lineNumber)
+    editor.setPosition({ lineNumber, column: empty ? 1 : end })
+    editor.focus()
+    const controller = editor.getContribution('snippetController2') as {
+      insert: (template: string) => void
+    } | null
+    controller?.insert(empty ? `${snippet}\n` : `\n\n${snippet}\n`)
+  },
+})
 
 /**
  * Display the Monaco editor (used in VSCode)
@@ -94,6 +148,7 @@ export default function Code(props: EditorProps) {
   let editor: monaco.editor.IStandaloneCodeEditor | undefined
   let decorations: monaco.editor.IEditorDecorationsCollection | undefined
   let lint: monaco.IDisposable | undefined
+  let stopTools: (() => void) | undefined
   const signatures = followSignature((signature) => props.onSignature?.(signature))
   function showSignature() {
     const position = editor?.getPosition()
@@ -147,6 +202,14 @@ export default function Code(props: EditorProps) {
     },
   )
 
+  function mark(issues: readonly CodeIssue[] = []) {
+    const model = editor?.getModel()
+    if (!model) return
+    const found = issues.filter((issue) => !props.tools?.monaco || !issue.inEditor)
+    monaco.editor.setModelMarkers(model, 'code', found.map(toMarker))
+  }
+  createEffect(() => props.issues, mark)
+
   let visible = false
   let mounting = false
   // Once: an editor that mounts again, as it comes back on screen, leaves the focus where it is.
@@ -154,7 +217,7 @@ export default function Code(props: EditorProps) {
   async function mount() {
     if (editor || mounting || !container) return
     mounting = true
-    await colours
+    const [attachTools] = await Promise.all([props.tools?.monaco?.(), colour(props.lang)])
     mounting = false
     if (!visible) return
     const [language, extension] = LANGUAGES[props.lang]
@@ -166,7 +229,10 @@ export default function Code(props: EditorProps) {
     const model = monaco.editor.createModel(
       value(),
       language,
-      monaco.Uri.parse(`file://${folder}/${number}.${extension}`),
+      // A page's or a `.step` file's own address, whose neighbours it imports.
+      isText(props.lang)
+        ? monaco.Uri.file(props.path ?? `/page-${number}/index.${extension}`)
+        : monaco.Uri.parse(`file://${folder}/${number}.${extension}`),
     )
     // Brackets in the colour of the code around them, as highlighted code has them:
     // the editor's own option doesn't reach a model created apart.
@@ -212,13 +278,14 @@ export default function Code(props: EditorProps) {
       automaticLayout: true,
       minimap: { enabled: false },
       scrollbar: {
-        alwaysConsumeMouseWheel: false,
-        vertical: 'hidden',
+        alwaysConsumeMouseWheel: props.pane === 'fill',
+        vertical: props.pane === 'fill' ? 'auto' : 'hidden',
         horizontalScrollbarSize: CODE_PADDING - 2,
       },
       readOnly: props.readOnly ?? false,
       // Jedi completes Python: words of the page would only repeat its names.
       ...(props.lang === 'python' ? { wordBasedSuggestions: 'off' as const } : {}),
+      ...(isText(props.lang) ? TEXT_OPTIONS : {}),
     })
     editor.onDidChangeModelContent(() => setValue(editor!.getValue()))
     let cursorLine = 0
@@ -233,19 +300,29 @@ export default function Code(props: EditorProps) {
       editor.onDidBlurEditorText(showSignature)
     }
     editor.updateOptions({ scrollBeyondLastLine: false })
-    editor.onDidContentSizeChange(({ contentHeight }) => {
-      container.style.height = `${contentHeight}px`
-      editor!.layout()
-    })
+    if (props.pane === 'fill') {
+      const showTop = () =>
+        props.onTopLine?.((editor!.getVisibleRanges()[0]?.startLineNumber ?? 1) - 1)
+      editor.onDidScrollChange(showTop)
+      showTop()
+    } else {
+      editor.onDidContentSizeChange(({ contentHeight }) => {
+        container.style.height = `${contentHeight}px`
+        editor!.layout()
+      })
+      container.style.height = `${editor.getContentHeight()}px`
+    }
     decorations = editor.createDecorationsCollection()
     highlight(props.highlight)
-    container.style.height = `${editor.getContentHeight()}px`
     editor.layout()
+    stopTools = attachTools?.(editor)
+    mark(props.issues)
     if (start) {
       editor.setPosition({ lineNumber: start.line, column: start.column })
       editor.focus()
       start = undefined
     }
+    props.onHandle?.(createHandle(editor))
     props.onReady?.()
   }
 
@@ -253,6 +330,8 @@ export default function Code(props: EditorProps) {
     const model = editor?.getModel()
     lint?.dispose()
     lint = undefined
+    stopTools?.()
+    stopTools = undefined
     signatures.stop()
     editor?.dispose()
     model?.dispose()
@@ -261,6 +340,16 @@ export default function Code(props: EditorProps) {
 
   onSettled(() => {
     if (!container) return
+    // One of a page's files, hidden while another shows: it keeps its undo history and its cursor,
+    // and the language server reads it for the others.
+    if (props.pane === 'fill') {
+      visible = true
+      void untrack(mount)
+      return () => {
+        visible = false
+        unmount()
+      }
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? false

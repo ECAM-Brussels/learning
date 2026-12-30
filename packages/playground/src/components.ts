@@ -23,7 +23,7 @@ export type Allowed = {
   props: () => Promise<string[] | undefined>
   /** What it takes inside, if anything. */
   children?: boolean
-  /** What the menu « Insérer » writes, and Monaco's completion: `$1` is where the cursor goes. */
+  /** What the menu « Insérer » writes, and the editors' completion: `$1` is where the cursor goes. */
   snippet: string
 }
 

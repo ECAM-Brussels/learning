@@ -11,6 +11,8 @@ export type CodeLinesProps = {
   lang?: string | undefined
   /** The lines to highlight, counted from 1, or from the end when negative. */
   highlight?: number[] | undefined
+  /** Goes on below a line longer than the box, as the editor of a page does, rather than scrolls. */
+  wrap?: boolean | undefined
 }
 
 /** A token's colour and Shiki's font style: 1 italic, 2 bold, 4 underlined, 8 struck through. */
@@ -57,7 +59,13 @@ export function CodeLines(props: CodeLinesProps) {
         {(line, index) => (
           <span
             data-line={index() + 1}
-            class={cn('block min-h-lh pr-4', highlighted().has(index() + 1) && highlightedLine)}
+            class={cn(
+              'block min-h-lh pr-4',
+              highlighted().has(index() + 1) && highlightedLine,
+              // Its number beside its first line: those of the column on the left are all one line apart.
+              props.wrap &&
+                'relative wrap-break-word whitespace-pre-wrap before:absolute before:right-full before:mr-4 before:text-[#1b1f234d] before:content-[attr(data-line)]',
+            )}
           >
             <For each={line}>
               {(token) => <span style={styleToken(token)}>{token.content}</span>}
@@ -71,7 +79,11 @@ export function CodeLines(props: CodeLinesProps) {
     <div class="flex" style={{ 'padding-block': `${CODE_PADDING}px` }}>
       <div
         aria-hidden="true"
-        class="shrink-0 text-right text-[#1b1f234d] select-none"
+        class={[
+          'shrink-0 text-right text-[#1b1f234d] select-none',
+          // It only keeps its width.
+          { 'invisible h-0': props.wrap },
+        ]}
         style={{
           'min-width': `${LINE_NUMBERS.minDigits}ch`,
           'margin-right': `${LINE_NUMBERS.gap}px`,
@@ -79,7 +91,12 @@ export function CodeLines(props: CodeLinesProps) {
       >
         <For each={plain()}>{(_, index) => <div>{index() + 1}</div>}</For>
       </div>
-      <pre class="min-w-0 grow overflow-x-auto font-[inherit] text-[length:inherit] leading-[inherit] text-[#24292e]">
+      <pre
+        class={[
+          'min-w-0 grow font-[inherit] text-[length:inherit] leading-[inherit] text-[#24292e]',
+          { 'overflow-x-auto': !props.wrap },
+        ]}
+      >
         <Loading fallback={lines(plain())}>{lines(tokens())}</Loading>
       </pre>
     </div>
