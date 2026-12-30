@@ -26,9 +26,12 @@ export default {
       )
       if (core) return [fixer.insertTextAfter(core.specifiers.at(-1), ', tex')]
       const line = "import { tex } from '@learning/core'\n"
+      if (imports.length) return [fixer.insertTextAfter(imports.at(-1), `\n${line.trimEnd()}`)]
+      // Below the frontmatter, which must stay the page's first lines to be read as such.
+      const frontmatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(sourceCode.text)?.[0].length ?? 0
       return [
-        imports.length
-          ? fixer.insertTextAfter(imports.at(-1), `\n${line.trimEnd()}`)
+        frontmatter
+          ? fixer.insertTextAfterRange([0, frontmatter], `\n${line}`)
           : fixer.insertTextBeforeRange([0, 0], `${line}\n`),
       ]
     }
