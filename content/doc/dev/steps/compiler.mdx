@@ -37,6 +37,12 @@ avec un message qui dit quoi écrire.
 Il écrit `!(a < b)` comme `a >= b`, pour qu'un ordre que SymAPI ne sait pas décider ne rende pas son contraire vrai.
 Il laisse à JavaScript `===`, et ce qu'il voit être un nombre ou un texte, `names.length - 1`.
 
+## Les grandeurs
+
+`quantities.ts` écrit `30 km` comme `$quantity('30', 'km')`, et son LaTeX dans un exemple.
+Un nombre suivi d'un nom est une erreur en JavaScript : aucun code valable ne change de sens.
+Ce que Compute Engine lit mal, `N/m`, `s^-1` ou `J/kg/K`, est refusé, avec ce qu'il faut écrire.
+
 ## Les erreurs
 
 Le compilateur lève une `StepError` à la première erreur du fichier,

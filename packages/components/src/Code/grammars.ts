@@ -474,7 +474,7 @@ function declaration(keywords: string) {
 
 /**
  * A formula in a step's code, `attempt.isEqual($\\cos(3x)$)`, a value written in LaTeX (`writeFormulas` in `packages/step`),
- * wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
+ * or a quantity, `9.81 m/s^2` (`writeQuantities`), wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
  */
 export const stepFormula: LanguageRegistration = {
   name: 'step-formula',
@@ -491,6 +491,15 @@ export const stepFormula: LanguageRegistration = {
       endCaptures: { 0: { name: 'constant.character.math.tex' } },
       contentName: 'meta.embedded.math.step',
       patterns: [{ include: 'text.tex.latex' }],
+    },
+    {
+      match:
+        '(?<![\\w$.])(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+(?!\\d)|\\d+)((?:\\.\\d+)?(?:e[+-]?\\d+)?)[ \\u00a0\\u202f]+(?!(?:as|in|instanceof|of|satisfies)\\b)([A-Za-z]+(?:\\^-?\\d+)?(?:[*/](?:[A-Za-z]+|\\([^()\\s]+\\))(?:\\^-?\\d+)?)*)',
+      captures: {
+        1: { name: 'constant.numeric.step' },
+        2: { name: 'constant.numeric.step' },
+        3: { name: 'keyword.other.unit.step' },
+      },
     },
   ],
 }

@@ -1,4 +1,4 @@
-import { type Definition, listProperties, readDefinition, readInputNames, skillId } from './code'
+import { type Definition, readDefinition, readInputNames, skillId } from './code'
 import type { Context } from './context'
 import type { DataCompiler } from './data'
 import { type ExerciseCompiler, type Prop, pythonKeywords } from './exercise'
@@ -7,6 +7,7 @@ import type { InputsCompiler } from './inputs'
 import { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
+import { listProperties } from './quantities'
 import { readWrittenScope } from './scope'
 import { readValue } from './text'
 

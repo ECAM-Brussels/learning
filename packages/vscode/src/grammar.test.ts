@@ -42,6 +42,23 @@ describe('The colours of a .step file', () => {
     },
   )
 
+  test('show a quantity as a number and its unit, and not a value it is divided by', async () => {
+    await loadLanguage('step')
+    const { tokens } = (await loadHighlighter()).codeToTokens(
+      'step S\n  speed = 3 000 m/s^2 / t\n  grade attempt == speed\n',
+      { lang: 'step', theme: 'github-light', includeExplanation: true },
+    )
+    const pieces = tokens[1]!.flatMap((token) => token.explanation ?? [])
+    const findScopes = (text: string) =>
+      pieces
+        .find((piece) => piece.content.trim() === text)
+        ?.scopes.map((scope) => scope.scopeName)
+        .join(' ')
+    expect(findScopes('3 000')).toContain('constant.numeric.step')
+    expect(findScopes('m/s^2')).toContain('keyword.other.unit.step')
+    expect(pieces.filter((piece) => JSON.stringify(piece.scopes).includes('unit'))).toHaveLength(1)
+  })
+
   test('show a branch whose name starts with from as named', async () => {
     const source =
       'step S\n  feedback\n    if [from-roots] !equal\n      say Cherchons une racine.\n      again\n'

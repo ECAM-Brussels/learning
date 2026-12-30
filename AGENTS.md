@@ -220,6 +220,7 @@ These rules hold whatever the task:
   which editors show after the step's name (`listDefaultClauses`).
   In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);
   `==`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/`, `%`, `**` and `@` (the dot product) compute on expressions, vectors and quantities (`writeOperators`, `operators` in `@learning/core`):
+  a quantity is written with its unit, `30 km` or `9.81 m/s^2`, no space in the unit (`writeQuantities`);
   write `attempt == a - b`, not `attempt.isEqual(a.subtract(b))`, but the methods in TypeScript, `helpers` included;
   feedback with branches ending in `mistake` gives the right `answer`, which rules out a mistake that gives it.
   A branch a helper makes names the values it adds, `if [trig-sign] from diagnosis gives part` (`caseValues` checks them),

@@ -1,5 +1,6 @@
 import ts from 'typescript'
-import { isComparisonCall, writeFormulas } from './code'
+import { isComparisonCall, scanCode, writeFormulas } from './code'
+import { writeQuantities } from './quantities'
 
 /** The operators that compute on expressions, vectors and quantities as on numbers, each by its name in `operators` of `@learning/core`. */
 const operators = new Map<ts.SyntaxKind, string>([
@@ -25,61 +26,15 @@ const contraries = new Map([
 const equalities = new Set(['equals', 'differs'])
 
 /**
- * Where code writes `@` between two operands, outside strings, comments and regular expressions.
+ * Where code writes `@` between two operands.
  * In the text of an element, such as `a@b`, it is found too: only the parsed code tells it from an operator.
  */
 function findDots(code: string) {
   const found = new Set<number>()
-  let i = 0
-  let previous = ''
-  const skipQuoted = (quote: string) => {
-    for (i++; i < code.length && code[i] !== quote && code[i] !== '\n'; i++)
-      if (code[i] === '\\') i++
-    i++
-  }
-  const skipTemplate = () => {
-    i++
-    while (i < code.length && code[i] !== '`') {
-      if (code[i] === '\\') i += 2
-      else if (code.startsWith('${', i)) {
-        i += 2
-        previous = ''
-        scan(true)
-      } else i++
-    }
-    i++
-  }
-  /** Reads the code to its end, or to the brace that closes a template's `${`. */
-  const scan = (nested: boolean) => {
-    let depth = 0
-    while (i < code.length) {
-      const c = code[i]!
-      if (c === "'" || c === '"') {
-        skipQuoted(c)
-        previous = c
-      } else if (c === '`') {
-        skipTemplate()
-        previous = c
-      } else if (code.startsWith('//', i))
-        i = code.includes('\n', i) ? code.indexOf('\n', i) : code.length
-      else if (code.startsWith('/*', i))
-        i = code.includes('*/', i) ? code.indexOf('*/', i) + 2 : code.length
-      else if (c === '/' && !/[\w$)\]}'"`]/.test(previous)) {
-        skipQuoted('/')
-        previous = '/'
-      } else {
-        if (c === '@' && /[\w$)\]}`]/.test(previous)) found.add(i)
-        if (c === '{') depth++
-        if (c === '}' && --depth < 0 && nested) {
-          i++
-          return
-        }
-        if (/\S/.test(c)) previous = c
-        i++
-      }
-    }
-  }
-  scan(false)
+  scanCode(code, (at, previous) => {
+    if (code[at] === '@' && /[\w$)\]}`]/.test(previous)) found.add(at)
+    return 0
+  })
   return found
 }
 
@@ -259,15 +214,33 @@ export function isComparison(code: string) {
   return isComparisonCall(unwrap(statement.expression))
 }
 
-/** Code of a step as TypeScript: its formulas values (`writeFormulas`), its operators theirs (`writeOperators`). */
-export function writeValues(code: string) {
-  const formulas = writeFormulas(code)
-  const operated = writeOperators(formulas.code)
+/** A step's code whose formulas are values already: its quantities (`writeQuantities`), then its operators (`writeOperators`). */
+export function writeComputed(code: string) {
+  const quantities = writeQuantities(code)
+  const operated = writeOperators(quantities.code)
   return {
     code: operated.code,
     toInput: (offset: number) => {
       const at = operated.toInput(offset)
+      return at === undefined ? undefined : quantities.toInput(at)
+    },
+    mistakes: quantities.mistakes,
+  }
+}
+
+/** Code of a step as TypeScript: its formulas values (`writeFormulas`), then its quantities and its operators theirs. */
+export function writeValues(code: string) {
+  const formulas = writeFormulas(code)
+  const computed = writeComputed(formulas.code)
+  return {
+    code: computed.code,
+    toInput: (offset: number) => {
+      const at = computed.toInput(offset)
       return at === undefined ? undefined : formulas.toInput(at)
     },
+    mistakes: computed.mistakes.map(({ message, at }) => ({
+      message,
+      at: formulas.toInput(at) ?? 0,
+    })),
   }
 }
