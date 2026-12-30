@@ -27,6 +27,19 @@ test('tex writes vectors between the parentheses MathNotation asks for, and LaTe
   )
 })
 
+test('tex writes a chemical formula and an equation as chemistry, not as the text they were read from', async () => {
+  const { formula } = await import('../chem/formula')
+  const { reaction } = await import('../chem/reaction')
+  render(() => (
+    <p data-testid="chemistry">{tex`${formula('SO4^2-')} \quad ${reaction('Fe + O2 -> Fe2O3')}`}</p>
+  ))
+  await waitFor(() =>
+    expect(screen.getByTestId('chemistry').textContent).toBe(
+      `${formula('SO4^2-').latex()} \\quad ${reaction('Fe + O2 -> Fe2O3').latex()}`,
+    ),
+  )
+})
+
 test('a list of lines in a displayed formula is a calculation, aligned on its equals signs, with what the formula writes around it', async () => {
   render(() => (
     <p data-testid="calculation">{tex.display`${expr('2 \\cdot 2 + 1').steps()} \neq 0`}</p>
