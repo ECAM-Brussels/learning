@@ -39,8 +39,10 @@ Une page peut avoir des fichiers `.step`, chacun dans un onglet,
 qu'elle importe comme une page de cours, `import { Factor } from './Factor.step'`.
 Le serveur les compile avec la page (`compileProject`) ;
 un fichier fautif n'empêche la page de tourner que si elle l'utilise.
-Chaque fichier a son éditeur, qui fait tourner dans un worker le même serveur de langage que VS Code :
+Chaque fichier a son éditeur, que `Code` choisit comme partout sur le site.
+Sur un ordinateur, Monaco fait tourner dans un worker le même serveur de langage que VS Code :
 complétions, survols et erreurs viennent d'un seul endroit, `packages/step`.
+Sur un téléphone, CodeMirror complète les mots du langage et montre les erreurs que trouve le serveur.
 
 ## `MdxCode`
 

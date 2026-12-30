@@ -30,11 +30,11 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@codemirror/autocomplete": "^6.20.4",
-    "@codemirror/language": "^6.13.1",
-    "@codemirror/lint": "^6.9.8",
-    "@codemirror/state": "^6.7.4",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/autocomplete": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/lint": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
     "@eslint/js": "catalog:",
     "@fortawesome/free-solid-svg-icons": "catalog:",
     "@learning/components": "workspace:*",

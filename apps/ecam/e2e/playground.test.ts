@@ -19,7 +19,7 @@ let site: Site
 let browser: Browser
 
 beforeAll(async () => {
-  site = await startSite('down')
+  site = await startSite()
   browser = await useChrome()
 })
 
