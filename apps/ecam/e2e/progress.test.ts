@@ -57,7 +57,7 @@ test('a student finds on their profile what they got right and what to review', 
 
   const resume = page.locator('section').filter({ hasText: 'Reprendre là où vous en étiez' })
   await resume.getByRole('link', { name: /Placer un exercice/ }).waitFor()
-  await resume.getByRole('link', { name: /Générer des questions aléatoires/ }).waitFor()
+  await resume.getByRole('link', { name: /Les questions aléatoires/ }).waitFor()
   const review = page.locator('section').filter({ hasText: 'À revoir' })
   // The badge leads to the exercise itself, on its page.
   const badge = review.getByRole('link', { name: 'demo-choix-multiple' })
