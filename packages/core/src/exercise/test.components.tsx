@@ -12,7 +12,7 @@ await mock.module('@learning/components', async () => {
   const { Scope } = await import('../../../components/src/Scope')
   const { Attempt } = await import('../../../components/src/Attempt')
   const { CheckMark } = await import('../../../components/src/CheckMark')
-  const { Question } = await import('../../../components/src/Environment')
+  const environments = await import('../../../components/src/Environment')
   const { Coach } = await import('../../../components/src/Coach')
   const { Modal } = await import('../../../components/src/Modal')
   const { Table } = await import('../../../components/src/Table')
@@ -61,7 +61,7 @@ await mock.module('@learning/components', async () => {
     Attempt,
     Board,
     CheckMark,
-    Question,
+    ...environments,
     Coach,
     Boundary,
     Pending,
