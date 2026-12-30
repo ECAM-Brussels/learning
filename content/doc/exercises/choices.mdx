@@ -1,0 +1,102 @@
+---
+title: Les choix multiples
+---
+
+# Les choix multiples
+
+`MultipleChoice` pose une question, et l'étudiant·e choisit parmi des réponses.
+Chaque choix a une clé, et `answer` donne la clé du bon.
+Le plus lisible est de l'écrire dans un bloc `exercise`,
+qui le nomme d'après ce qu'il demande :
+
+````mdx playground
+import { tex } from '@learning/core'
+
+```exercise EvenFunction from MultipleChoice
+prompt
+  Quelle fonction est paire ?
+choices { a: tex`x^2`, b: tex`x^3`, c: tex`\sin x` }
+answer 'a'
+shuffle true
+```
+````
+
+Un choix est un texte, `'Oui'`, ou une formule écrite avec `tex`.
+`shuffle` mélange les choix, dans un ordre propre à chaque étudiant·e,
+qui reste le même d'une visite à l'autre.
+`MultipleChoice` s'emploie sans import, et `tex` s'importe de `@learning/core`.
+
+## Plusieurs bonnes réponses
+
+Avec une liste de clés, les choix deviennent des cases à cocher,
+et la réponse n'est juste que si les cases cochées sont exactement les bonnes :
+
+````mdx playground
+import { tex } from '@learning/core'
+
+```exercise EvenFunctions from MultipleChoice
+prompt
+  Lesquelles de ces fonctions sont paires ?
+choices { a: tex`x^2`, b: tex`x^3`, c: tex`\cos x`, d: tex`|x|` }
+answer ['a', 'c', 'd']
+```
+````
+
+Quand ce qui est juste ne tient pas dans une liste,
+comme « au moins deux des trois »,
+`grade` reçoit les clés cochées et décide,
+et `single` montre des boutons radio quand un seul choix se coche.
+
+## Comme une balise
+
+Un choix multiple s'écrit aussi comme une balise,
+son énoncé dans `prompt` :
+
+```mdx
+<MultipleChoice
+  id="parite"
+  prompt={<p>Quelle fonction est paire ?</p>}
+  choices={{ a: tex`x^2`, b: tex`x^3`, c: tex`\sin x` }}
+  answer="a"
+/>
+```
+
+Dans une séquence, il s'écrit comme les autres exercices, ses données en retrait.
+
+## Des choix calculés
+
+Pour poser la même sorte de question sur d'autres données,
+écrivez un exercice dérivé de `MultipleChoice`,
+dont les choix et la bonne réponse se calculent à partir des données
+([Où écrire un exercice](/doc/steps/files)).
+Le calcul formel peut décider de la bonne réponse,
+comme le font les choix de $u$ d'une substitution.
+Pour poser une question tirée au hasard, voir [Les questions aléatoires](/doc/exercises/random).
+
+## De bons choix
+
+:::tip[De bons choix]
+
+- Les mauvais choix sont les erreurs que font les étudiant·es,
+  pas des réponses au hasard :
+  un mauvais choix qui ne tente personne ne mesure rien.
+- La question est dans `prompt`, entière,
+  même quand un message du coach la précède :
+  un choix multiple sans question est refusé.
+- Deux choix ne doivent jamais être égaux,
+  ce qu'il faut vérifier pour toutes les données quand ils sont calculés.
+- Un choix multiple se réussit aussi par élimination :
+  pour la maîtrise d'une compétence, il ne compte que s'il est réussi du premier coup.
+
+:::
+
+:::question[Vérifiez]
+
+```exercise WrongChoices from MultipleChoice
+prompt
+  Que doivent être les mauvais choix d'un choix multiple ?
+choices { mistakes: 'Les erreurs que font les étudiant·es', random: 'Des réponses au hasard', close: 'Des nombres proches de la bonne réponse' }
+answer 'mistakes'
+```
+
+:::

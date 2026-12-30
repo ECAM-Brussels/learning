@@ -1,0 +1,37 @@
+---
+title: L'extension VS Code
+---
+
+# L'extension VS Code
+
+`packages/vscode` est l'extension du dépôt, que le conteneur de développement installe.
+
+| Ce qu'elle fait                                         | D'où elle le tient                                        |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| colore les formules, les directives et `` tex`…` ``     | les grammaires du site                                    |
+| montre une formule au survol                            | MathJax la dessine ; KaTeX dit si le site sait l'afficher |
+| aperçu d'une page à côté de sa source                   | le serveur de développement                               |
+| complétions, compétences au survol, ids en double, plan | `@learning/mdx/language`                                  |
+| les composants et leurs extraits                        | `@learning/mdx/snippets`                                  |
+| les fichiers `.step`                                    | le serveur de langage de `@learning/step`                 |
+
+:::warning[Un seul endroit]
+Ce qu'un éditeur doit savoir d'une page va dans `@learning/mdx`,
+ce qu'il doit savoir d'un fichier `.step` dans `@learning/step` :
+jamais dans un seul éditeur.
+Le bac à sable lit les mêmes modules, et dit donc la même chose que VS Code.
+:::
+
+L'extension se reconstruit quand ces paquets changent ;
+`bun run test:vscode` dans `packages/vscode` la teste dans VS Code lui-même.
+
+:::question[Vérifiez]
+
+```exercise WhereCompletion from MultipleChoice
+prompt
+  Vous voulez que les éditeurs complètent un nouvel attribut d'un composant. Où l'ajouter ?
+choices { snippets: 'Dans @learning/mdx/snippets, que lisent l’extension et le bac à sable', vscode: 'Dans packages/vscode', playground: 'Dans le bac à sable' }
+answer 'snippets'
+```
+
+:::

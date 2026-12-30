@@ -28,6 +28,14 @@ export async function writeLatex(promised: Substitution, notation?: Notation) {
   if (typeof value === 'string') return greekLetters.has(value) ? `\\${value}` : value
   if (typeof value === 'number') return value
   if (!value) return ''
+  // A value that writes itself and is no expression, such as a chemical formula, whose `rawInput` is chemistry, not LaTeX.
+  if (
+    typeof value === 'object' &&
+    !('json' in value) &&
+    'latex' in value &&
+    typeof value.latex === 'function'
+  )
+    return value.latex(notation)
   if (typeof value === 'object' && 'rawInput' in value && typeof value.rawInput === 'string')
     return value.rawInput
   // Its own latex first: a set writes its intervals in French, a vector as a column.

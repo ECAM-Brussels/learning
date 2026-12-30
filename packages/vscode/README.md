@@ -24,7 +24,7 @@ comme le fait l'éditeur du bac à sable (`/playground`) :
   le serveur éteint, « Lancer le serveur » lance la tâche « Development server » (ou `learning.serverCommand`),
   et l'aperçu montre la page dès qu'il répond.
 
-Pour les exercices écrits en fichier `.step` (`packages/step`, `/doc/step-files`) :
+Pour les exercices écrits en fichier `.step` (`packages/step`, `/doc/steps`) :
 
 - les clauses, le TypeScript et les formules colorés ;
 - un serveur de langage à lui (`packages/step/server.ts`),

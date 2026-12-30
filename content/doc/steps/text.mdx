@@ -1,0 +1,143 @@
+---
+title: L'énoncé et les textes
+---
+
+import { tex } from '@learning/core'
+
+# L'énoncé et les textes
+
+L'énoncé d'un exercice, `prompt`, s'écrit en Markdown, en retrait sous le mot,
+comme le texte d'une page :
+des paragraphes, du **gras**, des listes, des formules entre dollars.
+Les textes du coach, `say`, `tip` ou `description`, s'écrivent de même,
+sur leur ligne ou en retrait en dessous.
+
+## Les valeurs dans un texte
+
+`#` suivi d'un nom écrit la valeur de ce nom :
+`#a` dans une formule, `$f(#a)$`, l'écrit en LaTeX ;
+dans le texte, une valeur qui n'est pas une formule s'écrit telle quelle.
+`#` lit aussi un élément, `#vertices[2]`, ou un appel, `#describeRounding(decimals)`.
+
+````mdx playground
+```step Hypotenuse
+data
+  a: exact = $2$
+  b: exact = $3$
+  exact: boolean = true
+expected = a.multiply(a).add(b.multiply(b)).sqrt()
+
+prompt
+  Les côtés de l'angle droit d'un triangle rectangle mesurent $#a$ et $#b$.
+  if exact
+    Calcule la valeur **exacte** de son hypoténuse.
+  else
+    Calcule son hypoténuse, arrondie au centième.
+  attempt $c =$ [attempt]
+grade
+  if exact
+    attempt.isEqual(expected)
+  else
+    attempt.isRoundingOf(expected, 2)
+```
+````
+
+:::exercise[À essayer]
+Répondez `3.61`, puis `\sqrt{13}`.
+Changez ensuite `exact: boolean = true` en `false`, et répondez `3.61`.
+:::
+
+:::definition[Une valeur écrite]
+Une formule qui vient d'une valeur, comme `$#a$`, s'écrit telle qu'elle est :
+la plateforme ne la simplifie pas,
+et {tex`\frac{6}{4}`} reste {tex`\frac{6}{4}`}.
+Pour l'écrire simplifiée, déclarez une valeur, `simple = a.simplify()`, et écrivez `$#simple$`.
+:::
+
+## La ligne de réponse
+
+Une ligne qui commence par `attempt` place la réponse :
+ce qui la précède sur la ligne, comme `$c =$`, s'écrit devant,
+et chaque nom entre crochets place le champ de cette réponse,
+`[attempt]`, ou `[attemptX]` et `[attemptY]` pour un exercice qui en attend plusieurs.
+Sans ligne `attempt`, le champ suit l'énoncé.
+
+## Choisir des lignes
+
+`if`, dans un texte, choisit les lignes écrites en dessous :
+celles sous `if` quand la condition tient,
+celles sous `else` sinon.
+La condition lit les données et les valeurs, comme `grade`.
+L'énoncé ci-dessus demande ainsi une valeur exacte ou arrondie avec un seul exercice.
+
+:::tip
+Plutôt que deux exercices presque pareils, écrivez-en un avec une donnée qui les distingue,
+`exact` ici, et laissez l'énoncé et la correction la lire.
+:::
+
+## Une figure dans l'énoncé
+
+Une ligne qui commence par `<` est une balise, comme dans une page,
+dont les données sont des valeurs de l'exercice entre accolades :
+
+```step example
+  prompt
+    Le triangle $#vertices$ est rectangle en $#vertices[2]$.
+    <RightTriangleFigure a={a} b={b} c={c} vertices={vertices} />
+    attempt $\widehat{#angle} =$ [attempt]
+```
+
+Une figure fixe sert de figure de l'énoncé ([Les figures](/doc/pages/figures)) ;
+une balise s'étend sur plusieurs lignes, en retrait.
+
+## Un texte dit plusieurs fois
+
+`text`, hors de l'exercice, nomme un texte que le coach dit en plusieurs endroits,
+et `#` suivi de son nom le dit :
+
+```step example
+text checkTip
+  Vérifie ta réponse en la dérivant :
+  tu dois retrouver la fonction de départ.
+
+step Antiderivative
+  …
+  feedback
+    if [wrong] …
+      tip #checkTip
+```
+
+Un texte qui ne change qu'un mot d'une branche à l'autre se répète moins bien qu'il ne s'écrit deux fois :
+réservez `text` à ce qui se dit vraiment pareil.
+
+## La typographie
+
+Les textes d'un exercice suivent les règles des pages :
+espaces insécables, écriture inclusive ([Le texte et les formules](/doc/pages)).
+L'éditeur les vérifie dans un fichier `.step` comme dans une page,
+et les tests de la plateforme échouent sur une faute.
+
+:::warning
+Dans un `.step`, une formule qui contient des accolades s'écrit entre dollars, sans `tex` :
+`$\frac{1}{x}$`. Les accolades n'y ont pas de sens à part, contrairement à une page.
+:::
+
+:::question[Vérifiez]
+
+```exercise ValueInText from MultipleChoice
+prompt
+  Une donnée `a` vaut $\frac{6}{4}$.
+  Qu'écrit un énoncé qui insère `a` dans une formule ?
+choices { written: tex`\frac{6}{4}`, simplified: tex`\frac{3}{2}`, decimal: tex`1{,}5` }
+answer 'written'
+```
+
+```exercise ChoosingLines from MultipleChoice
+prompt
+  Un exercice demande une valeur exacte ou arrondie selon ses données.
+  Que faut-il écrire ?
+choices { one: 'Un exercice, dont l’énoncé et la correction choisissent avec if', two: 'Deux exercices, un par sorte de réponse', page: 'Deux énoncés dans la page, autour du même exercice' }
+answer 'one'
+```
+
+:::

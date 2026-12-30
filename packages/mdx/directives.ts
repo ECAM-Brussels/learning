@@ -5,9 +5,12 @@ export const environments = [
   'example',
   'exercise',
   'info',
+  'method',
   'proposition',
   'question',
   'remark',
+  'tip',
+  'warning',
 ] as const
 export type EnvironmentType = (typeof environments)[number]
 

@@ -7,4 +7,4 @@ and `expr` checks dimensions (`dimension`, `hasDimension`) and diagnoses wrong n
 A formula or reaction written in the code is checked by the compiler, element by element:
 keep them literal strings, and parse students' answers with `parseFormula` and `parseReaction`.
 Their feedback in French comes from the `describe…Issue` functions;
-both are documented for teachers in `content/doc/chemistry` and `content/doc/physics`.
+both are documented for teachers in `content/doc/steps/chemistry.mdx` and `content/doc/steps/physics.mdx`.

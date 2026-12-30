@@ -1,116 +1,99 @@
 ---
-title: Ajouter des exercices
+title: Placer un exercice
 ---
 
-import { Expand } from '@learning/exercises/math/algebra/Expand'
-import * as Demo from './_demo'
+import { tex } from '@learning/core'
+import { Factor } from '@learning/exercises/math/algebra/Factor'
 
-# Ajouter des exercices
+# Placer un exercice
 
-## Un exercice est une balise
+Un exercice se place dans le texte, là où l'étudiant·e doit le rencontrer.
+Il existe déjà, comme ceux de cette page,
+ou vous l'écrivez ([Écrire un exercice](/doc/steps)) :
+il se place de la même façon.
 
-Sur la plateforme, un exercice s'ajoute comme une balise dans le texte.
-La balise porte le nom de l'exercice,
-et ses attributs donnent les données de la question :
+## Un exercice et ses données
 
-```mdx
-import { Expand } from '@learning/exercises/math/algebra/Expand'
+Un exercice est une balise :
+son nom, puis ses données, qui font la question.
+`Factor` demande de factoriser l'expression `expr` :
 
-<Expand id="developpement" expr="(x + 1)(x - 3)" />
+```mdx playground
+Factorise avant de chercher les racines.
+
+<Factor id="trinome" expr="x^2 - 5x + 6" />
 ```
 
-<Expand id="demo-developpement" expr="(x + 1)(x - 3)" />
+Une expression s'écrit en LaTeX, entre guillemets.
+La ligne `import`, en tête de la page, dit où trouver l'exercice ;
+l'éditeur l'écrit quand il complète son nom :
 
-La ligne `import` en haut du fichier indique où trouver l'exercice.
-Les expressions mathématiques s'écrivent en LaTeX, entre guillemets, comme `expr="\sin(2x)"`.
-L'attribut `id` identifie l'exercice pour sauvegarder les réponses des étudiant·es :
-donnez-en un à chaque exercice qui n'est pas dans une séquence.
-Sans `id`, ni le sien ni celui de sa séquence, l'exercice ne s'affiche pas :
-une erreur le remplace.
+```mdx
+import { Factor } from '@learning/exercises/math/algebra/Factor'
+```
 
-## Les exercices prêts à l'emploi
+:::definition[L'`id` d'un exercice]
+Le nom de l'exercice dans la page :
+les réponses des étudiant·es sont enregistrées sous l'adresse de la page et cet `id`.
+Chaque exercice en a un, unique dans sa page,
+à moins d'être dans une séquence, qui a le sien.
+Un exercice sans `id` affiche une erreur à sa place.
+:::
 
-| Exercice                                             | Importé depuis                                            | Attributs                                                                   |
-| ---------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [`Expand`](/doc/gallery/algebra)                     | `@learning/exercises/math/algebra/Expand`                 | `expr`                                                                      |
-| [`Factor`](/doc/gallery/algebra)                     | `@learning/exercises/math/algebra/Factor`                 | `expr`, `variable`                                                          |
-| [`CommonFactor`](/doc/gallery/algebra)               | `@learning/exercises/math/algebra/CommonFactor`           | `expr`                                                                      |
-| [`Quotient`](/doc/gallery/algebra)                   | `@learning/exercises/math/algebra/Quotient`               | `expr`, `factor`                                                            |
-| [`RemarkableIdentity`](/doc/gallery/algebra)         | `@learning/exercises/math/algebra/RemarkableIdentity`     | `expr`, `identity`                                                          |
-| [`FactorFromRoot`](/doc/gallery/algebra)             | `@learning/exercises/math/algebra/FactorFromRoot`         | `root`, `variable`                                                          |
-| [`Root`](/doc/gallery/algebra)                       | `@learning/exercises/math/algebra/Root`                   | `expr`, `variable`                                                          |
-| [`CompleteSquare`](/doc/gallery/algebra)             | `@learning/exercises/math/algebra/CompleteSquare`         | `expr`                                                                      |
-| [`Pythagoras`](/doc/gallery/geometry)                | `@learning/exercises/math/geometry/Pythagoras`            | `a`, `b`, `c` (deux des trois), `names` ou `vertices`, `rotation`           |
-| [`CoordinatePythagoras`](/doc/gallery/geometry)      | `@learning/exercises/math/geometry/CoordinatePythagoras`  | `A`, `B`, `figure`, `triangle`, `legs`                                      |
-| [`VectorNorm`](/doc/gallery/geometry)                | `@learning/exercises/math/geometry/VectorNorm`            | `components` ou `A` et `B`, `figure`, `triangle`, `legs`                    |
-| [`VectorFromPoints`](/doc/gallery/geometry)          | `@learning/exercises/math/geometry/VectorComponents`      | `A`, `B`, `figure`                                                          |
-| [`RightTriangleAngle`](/doc/gallery/geometry)        | `@learning/exercises/math/geometry/RightTriangleAngle`    | `a`, `b`, `c`, `angle`, `unit`, `decimals`, `exact`, `vertices`, `rotation` |
-| [`AngleRelation`](/doc/gallery/geometry)             | `@learning/exercises/math/geometry/TrigonometricRatios`   | `a`, `b`, `c`, `angle`, `vertices`, `rotation`                              |
-| [`Derivative`](/doc/gallery/calculus)                | `@learning/exercises/math/calculus/Derivative`            | `f`, `notation`, `variable`                                                 |
-| [`ChainRule`](/doc/gallery/calculus)                 | `@learning/exercises/math/calculus/DerivativeRules`       | `f`, `notation`, `variable`                                                 |
-| [`ProductRule`](/doc/gallery/calculus)               | `@learning/exercises/math/calculus/DerivativeRules`       | `f`, `notation`, `variable`                                                 |
-| [`QuotientRule`](/doc/gallery/calculus)              | `@learning/exercises/math/calculus/DerivativeRules`       | `f`, `notation`, `variable`                                                 |
-| [`DerivativeAtPoint`](/doc/gallery/calculus)         | `@learning/exercises/math/calculus/DerivativeAtPoint`     | `f`, `x`, `variable`                                                        |
-| [`Antiderivative`](/doc/gallery/calculus)            | `@learning/exercises/math/calculus/Integrate`             | `expr`, `variable`                                                          |
-| [`LinearInside`](/doc/gallery/calculus)              | `@learning/exercises/math/calculus/Integrate`             | `f`, `variable`                                                             |
-| [`IntegrationTechnique`](/doc/gallery/calculus)      | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`Substitution`](/doc/gallery/calculus)              | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`IntegrationByParts`](/doc/gallery/calculus)        | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`PartialFractions`](/doc/gallery/calculus)          | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`                                                                      |
-| [`TrigonometricRewrite`](/doc/gallery/calculus)      | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`CyclicParts`](/doc/gallery/calculus)               | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`TrigonometricSubstitution`](/doc/gallery/calculus) | `@learning/exercises/math/calculus/IntegrationTechniques` | `expr`, `variable`                                                          |
-| [`Integrate`](/doc/gallery/calculus)                 | `@learning/exercises/math/calculus/Integrate`             | `expr`, `low`, `high`, `variable`                                           |
-| `DifferentialQuotient`                               | `@learning/exercises/numerical/DifferentialQuotient`      | `f`, `x`, `h`, `type`                                                       |
-| `Calculator`                                         | `@learning/exercises/numerical/Calculator`                | `prompt`, `answer`, `inexact`, `rounded`                                    |
-| `Representable`                                      | `@learning/exercises/numerical/Representable`             | `x`                                                                         |
-| `NumericalIntegral`                                  | `@learning/exercises/numerical/NumericalIntegral`         | `prompt`, `f`, `a`, `b`, `n`, `method`, `average`                           |
-| `DualMultiplication`                                 | `@learning/exercises/numerical/DualNumbers`               | `z1`, `z2`                                                                  |
-| `FunctionExtension`                                  | `@learning/exercises/numerical/DualNumbers`               | `expr`, `a`, `b`                                                            |
-| `DiffAtPoint`                                        | `@learning/exercises/numerical/AutomaticDifferentiation`  | `expr`, `a`, `check`                                                        |
-| `SecondDerivative`                                   | `@learning/exercises/numerical/AutomaticDifferentiation`  | `f`                                                                         |
-| `NewtonRaphson`                                      | `@learning/exercises/numerical/NewtonRaphson`             | `expr`, `x0`, `n`, `loop`, `prompt`                                         |
-| `Optimisation`                                       | `@learning/exercises/numerical/Optimisation`              | `f`, `error`, `method`                                                      |
-| `Maclaurin`                                          | `@learning/exercises/numerical/Maclaurin`                 | `f`, `N`, `I`                                                               |
-| `MultipleChoice`                                     | `@learning/exercises/MultipleChoice`                      | voir ci-dessous                                                             |
-| [`Simple`](/doc/gallery)                             | `@learning/exercises/math/Simple`                         | voir ci-dessous                                                             |
-| `PythonCode`                                         | `@learning/exercises/python/Code`                         | voir [Exercices Python](/doc/python)                                        |
-| `Print`                                              | `@learning/exercises/python/Print`                        | `message`, `initialCode`                                                    |
-| `Variables`                                          | `@learning/exercises/python/Variables`                    | `vars`, `calculate`, `answer`                                               |
-| `LinearCombination`                                  | `@learning/exercises/python/Numpy`                        | `c`, `v`                                                                    |
-| `VectorProduct`                                      | `@learning/exercises/python/Numpy`                        | `type`, `v`                                                                 |
-| `Vectorization`                                      | `@learning/exercises/python/Numpy`                        | `x`, `fn`, `latex`                                                          |
-| `Norm`                                               | `@learning/exercises/python/Numpy`                        | `x`                                                                         |
+L'éditeur complète les données d'un exercice,
+souligne celle qui manque ou qu'il ne prend pas,
+et montre au survol ce que chacune attend.
 
-La [galerie des exercices](/doc/gallery) montre les exercices de mathématiques en action,
-chacun après quelques réponses, bonnes ou fausses.
+## Un exercice écrit une fois
 
-Plusieurs exercices guident l'étudiant·e qui se trompe.
-Par exemple, après une mauvaise factorisation,
-`Factor` guide selon l'erreur et selon le polynôme :
-il fait factoriser d'abord un facteur qui peut encore l'être,
-puis demande le facteur commun, les termes $a$ et $b$ d'un produit remarquable,
-ou une racine et le facteur qui lui correspond,
-et enfin le quotient du polynôme par ce facteur.
-Le polynôme peut contenir d'autres symboles que sa variable, comme des paramètres :
-`variable` nomme alors celle dont il cherche les racines,
-`<Factor expr="x^2 - (a + 1)x + a" variable="x" />` ;
-sans elle, c'est son seul symbole ;
-s'il en a plusieurs, l'exercice ne demande pas de racine et repose la question.
-`RemarkableIdentity` montre d'où vient l'identité par un découpage de carrés,
-en lettres après une erreur,
-et avec les $a$ et $b$ de l'étudiant·e quand sa réponse est juste.
+Un exercice dont les données sont longues,
+comme un énoncé, des choix ou du code,
+s'écrit dans un bloc `exercise`.
+Le bloc le nomme d'après ce qu'il demande,
+dit de quel exercice il est fait (`from`),
+puis donne ses données une par ligne :
+
+````mdx
+```exercise DerivativeOfExp from MultipleChoice id="demo-choix-multiple"
+prompt
+  Quelle fonction est égale à sa dérivée ?
+choices { A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }
+answer 'B'
+shuffle true
+```
+````
+
+```exercise DerivativeOfExp from MultipleChoice id="demo-choix-multiple"
+prompt
+  Quelle fonction est égale à sa dérivée ?
+choices { A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }
+answer 'B'
+shuffle true
+```
+
+Une donnée tient sur sa ligne,
+ou, comme `prompt`, s'écrit en dessous, en retrait, en Markdown.
+Sur sa ligne, une valeur s'écrit comme dans du code :
+un texte entre guillemets simples, `'B'`, un nombre, `true`, ou une formule.
+:::remark[Les formules d'un bloc]
+Une formule entre dollars y est son LaTeX tel quel :
+`expr $x^2 - 9$` donne à `Factor` le même polynôme que `expr="x^2 - 9"`.
+Pour qu'elle s'affiche comme une formule, comme un choix ici, écrivez-la avec `tex`.
+:::
+
+Les réponses s'enregistrent sous `id`,
+ou sinon sous le nom du bloc en minuscules et en tirets, `derivative-of-exp`.
+Les exercices Python s'écrivent ainsi, leur code tel quel ([Python](/doc/code)).
 
 ## Les séquences
 
-Une séquence regroupe des exercices, avec une pagination et une barre de progression.
-Elle s'écrit dans un bloc `sequence`, son `id` après le mot `sequence`,
-chaque exercice au début d'une ligne, ses attributs en retrait en dessous :
+Une séquence enchaîne des exercices,
+avec une pagination et une barre de progression.
+Elle s'écrit dans un bloc `sequence`, son `id` après le mot,
+puis chaque exercice au début d'une ligne, ses données en retrait en dessous :
 
 ````mdx
-import { Factor } from '@learning/exercises/math/algebra/Factor'
-
-```sequence factorisation
+```sequence demo-factorisation
 Factor
   expr $x^2 - 5x + 6$
 
@@ -122,237 +105,79 @@ Factor
 ```
 ````
 
-<Demo.Factorisation />
+```sequence demo-factorisation
+Factor
+  expr $x^2 - 5x + 6$
 
-Les réponses sont sauvegardées par séquence et par position dans la séquence.
-[Écrire un exercice en fichier `.step`](/doc/step-files#une-séquence-dans-la-page) détaille ce bloc,
-où un exercice Python s'écrit tel quel.
-Une page écrit `Sequence` sans l'importer,
-comme les composants que tous les cours emploient :
-`MultipleChoice`, `Board`, `Figure`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
-Les autres, comme `Factor`, s'importent en tête de la page,
-où l'éditeur replie les imports.
+Factor
+  expr $x^2 - 9$
 
-:::info[Une fois les exercices utilisés par les étudiant·es]
+Factor
+  expr $2x^2 + 4x + 2$
+```
+
+Les exercices d'une séquence n'ont pas d'`id` :
+la séquence enregistre leurs réponses sous le sien, par position.
+Un exercice que la page importe déjà construit, sans données, tient en son nom, `Square`.
+
+:::warning[Une fois les réponses arrivées]
 Ne changez plus l'`id` d'une séquence,
 et n'insérez ni ne déplacez d'exercice à l'intérieur :
-les réponses déjà données seraient associées au mauvais exercice.
-Ajoutez plutôt les nouveaux exercices à la fin, ou dans une nouvelle séquence.
+les réponses déjà données iraient à un autre exercice.
+Ajoutez les nouveaux à la fin, ou dans une autre séquence.
 :::
-
-## Les choix multiples
-
-`MultipleChoice` reçoit l'énoncé (`prompt`), les choix (`choices`) et la bonne réponse (`answer`) :
-
-```tsx
-<MultipleChoice
-  id="derivee-exponentielle"
-  prompt={<p>Quelle fonction est égale à sa dérivée ?</p>}
-  choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x`, D: tex`\sin x` }}
-  answer="B"
-  shuffle
-/>
-```
-
-<Demo.ChoixMultiple />
-
-Avec une seule bonne réponse, les choix sont des boutons radio ;
-avec plusieurs, écrivez `answer={['A', 'C']}` et les choix deviennent des cases à cocher.
-`shuffle` mélange les choix, dans un ordre propre à chaque étudiant·e.
-
-## Les réponses libres
-
-`Simple` pose une question dont la réponse est une expression,
-et `grade` décide si la réponse est juste :
-
-```tsx
-<Simple
-  id="integrale"
-  prompt={<p>Que vaut {tex`\displaystyle \int_0^1 x^2 \, \mathrm{d}x`} ?</p>}
-  label="\int_0^1 x^2 \, \mathrm{d}x ="
-  grade={(attempt) => attempt.isEqual('\\frac{1}{3}')}
-/>
-```
-
-<Demo.ReponseLibre />
-
-`attempt` est la réponse de l'étudiant·e,
-et `isEqual` vérifie qu'elle est mathématiquement égale à $\frac 1 3$ :
-`0.333` serait refusé, mais `\frac{2}{6}` accepté.
-Dans les chaînes de caractères du code, les barres obliques inverses se doublent : `'\\frac{1}{3}'`.
-La page [Manipuler des expressions](/doc/symbolic) présente les autres vérifications possibles.
 
 ## Après une bonne réponse
 
-Ce qui est placé entre les balises d'un exercice n'apparaît qu'après une bonne réponse :
+Ce qui est placé entre les balises d'un exercice n'apparaît qu'une fois la réponse juste :
 une explication, ou un exercice qui va plus loin.
 
-```mdx
-<Factor id="difference-de-carres" expr="x^2 - 9">
-  Vous avez reconnu une différence de carrés : $a^2 - b^2 = (a - b)(a + b)$.
+```mdx playground
+<Factor id="difference" expr="x^2 - 9">
+  C'est une différence de carrés : $a^2 - b^2 = (a - b)(a + b)$.
 </Factor>
 ```
 
 ## Les options
 
-L'attribut `options` règle le comportement d'un exercice,
-et la clause `options`, avant son premier exercice, celui d'une séquence :
+Les options règlent ce que l'étudiant·e peut faire d'un exercice.
+Un exercice les prend par `options`, une séquence dans sa clause `options`, avant son premier exercice,
+et un cours entier dans son `_layout.tsx`, par `ExerciseOptions` :
+
+```mdx
+<Factor id="trinome" expr="x^2 - 5x + 6" options={{ allowResubmissions: true }} />
+```
 
 ````mdx
 ```sequence factorisation
-options { allowResubmissions: true, video: 'https://www.youtube.com/watch?v=…' }
-```
-````
-
-| Option               | Effet                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `allowResubmissions` | L'étudiant·e peut corriger sa réponse et la soumettre à nouveau (non par défaut)         |
-| `allowResets`        | Le bouton « Recommencer l'exercice », qui vide la réponse, est affiché (oui par défaut)  |
-| `showFeedback`       | La correction est affichée, éventuellement à partir d'une date : `'2026-12-15 08:00'`    |
-| `readOnly`           | Plus aucune réponse n'est acceptée, éventuellement à partir d'une date                   |
-| `video`              | Une vidéo YouTube, qu'un bouton sous la question affiche tant qu'elle n'est pas répondue |
-
-Pour régler tous les exercices d'un cours,
-utilisez la balise `ExerciseOptions` dans son [`_layout.tsx`](/doc/structure).
-
-## Un test à heure fixe
-
-Pour un test ou un examen,
-entourez ses exercices de la balise `Exam`, avec son heure de début et de fin :
-
-```tsx
-import { Exam, Sequence } from '@learning/core'
-
-export const DiagnosticTest = () => (
-  <Exam start="2026-10-09 12:45" end="2026-10-09 13:45">
-    <Sequence id="diagnostic-test-algebra">…</Sequence>
-  </Exam>
-)
-```
-
-Les étudiant·es connecté·es voient le test à partir de `start`,
-y répondent jusqu'à `end`,
-et n'en voient la correction qu'après `end`.
-Avant, la page annonce l'heure de début.
-Vous, enseignant·e, voyez le test à tout moment,
-pouvez toujours y répondre,
-et pouvez cocher « Montrer la correction » pour la vérifier.
-
-Le test ci-dessous a eu lieu le 1er décembre 2026, de 8 h à 9 h :
-connecté·e comme étudiant·e, vous le voyez corrigé et fermé.
-
-<Demo.Examen />
-
-## Tester avec une solution
-
-La clause `solution` d'un bloc `exercise`, ou l'attribut du même nom, donne à un exercice une réponse juste,
-que les tests du site corrigent à chaque changement de la plateforme,
-pour vérifier que l'exercice l'accepte toujours :
-une mise à jour de la plateforme ou de SymAPI ne peut plus refuser les bonnes réponses sans qu'on le voie.
-Les étudiant·es ne la voient jamais :
-elle n'est pas enregistrée,
-et le site la retire de ce qu'il envoie au navigateur.
-
-````mdx
-```exercise Square from PythonCode id="carre"
-…
-solution
-  def carre(x):
-      return x * x
-```
-````
-
-Dans un exercice écrit en JSX, elle est un attribut : ``solution={{ code: dedent /* python */ `…` }}``.
-
-La solution a la forme de la réponse de l'étudiant·e :
-`code` pour un exercice Python,
-et pour les autres les champs qu'il ou elle remplit, que l'éditeur propose.
-Écrivez-la comme un·e étudiant·e, sans reprendre la réponse attendue ni le modèle des tests :
-elle ne vérifierait alors que l'accord de la correction avec elle-même.
-Écrivez-la directement dans le bloc ou l'attribut, et non dans une constante :
-seuls eux sont retirés du navigateur.
-
-`bun run test:solutions`, dans `apps/ecam`, affiche chaque page qui donne des solutions,
-répond à ses séquences dans l'ordre, une bonne réponse après l'autre,
-et corrige chaque solution avec Python et SymAPI :
-il échoue sur une solution refusée.
-`PAGES_ONLY=MN1M/01` ne teste que les pages dont le chemin contient ce texte.
-Chaque pull request le lance, dans la vérification « Model answers ».
-
-## Les erreurs de correction
-
-Sous un exercice corrigé,
-un·e étudiant·e connecté·e peut cliquer sur « Signaler une erreur de correction » :
-il ou elle explique pourquoi sa réponse lui semble mal corrigée,
-et la plateforme garde une copie de la réponse telle qu'elle a été corrigée.
-
-Les enseignant·es du cours,
-celles et ceux listé·es dans `teachers="…"` sur le `Meta` de son [`_layout.tsx`](/doc/structure),
-retrouvent ces signalements dans le menu de leur nom, « Signalements »,
-et sous chaque exercice signalé, dans le bouton « Recorriger », mis en évidence :
-
-1. « Tester la correction actuelle » corrige à nouveau la réponse signalée,
-   pour voir ce que la correction en dit maintenant.
-2. Si la correction se trompe, corrigez-la dans le code de l'exercice, puis déployez-la.
-   Une erreur dans les données de l'exercice, comme une mauvaise réponse attendue écrite dans la page,
-   se corrige de la même façon.
-3. Sur la page déployée, « Corriger à nouveau (aperçu) » applique la nouvelle correction
-   à toutes les réponses soumises à l'exercice, signalées ou non.
-   Rien n'est encore enregistré :
-   la liste montre les réponses dont la note changerait,
-   et vous pouvez décocher celles à laisser telles quelles.
-4. « Enregistrer » change ces notes, et ferme les signalements de l'exercice.
-   Chaque étudiant·e qui avait signalé sa réponse voit sous l'exercice si sa note a changé.
-
-Un signalement peut aussi être refusé, avec une explication que l'étudiant·e voit sous l'exercice.
-
-Dans une séquence générée, comme une banque de questions,
-la re-correction porte sur toutes les réponses à la même question,
-quelle que soit leur place dans la séquence de chaque étudiant·e.
-Les réponses à d'autres questions sont ignorées.
-La correction s'exécute dans votre navigateur,
-qui doit rester ouvert jusqu'à la fin de l'aperçu.
-
-## Ranger les exercices d'une page
-
-La page montre ce que vous choisissez :
-ses séquences, les exercices qu'elles posent, dans leur ordre, et leurs données quand elles s'écrivent simplement.
-Vous les lisez et les changez dans la page elle-même :
-
-````mdx
-```sequence factorisation
-Factor
-  expr $x^2 - 5x + 6$
+options { allowResubmissions: true }
 
 Factor
   expr $x^2 - 9$
 ```
 ````
 
-Un exercice écrit une seule fois avec ses propres attributs, comme un exercice Python, s'y écrit de même,
-dans sa séquence, ou, hors d'une séquence, dans un bloc `exercise` nommé d'après ce qu'il demande
-([un exercice dans la page](/doc/step-files#un-exercice-dans-la-page)) :
-son énoncé en Markdown, ses vérifications en mots et sa solution en Python tel quel.
+| Option               | Effet                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `allowResubmissions` | L'étudiant·e corrige sa réponse et la soumet à nouveau (non par défaut)                 |
+| `allowResets`        | « Recommencer l'exercice » vide la réponse (oui par défaut)                             |
+| `showFeedback`       | La correction s'affiche, dès une date si on la donne, `'2027-01-15 08:00'`              |
+| `readOnly`           | Plus aucune réponse n'est acceptée, dès une date si on la donne                         |
+| `video`              | Une vidéo YouTube, qu'un bouton sous la question montre tant qu'elle n'est pas répondue |
 
-````mdx
-import { Variables } from '@learning/exercises/python/Variables'
+## Les composants de toute page
 
-```sequence variables
-Variables
-  vars { c: 5 }
-  answer 25
-  calculate <>l'aire du carré de côté <code>c</code></>
-  solution
-    c = 5
-    c**2
+Une page emploie sans les importer les composants que tous les cours emploient :
+`Sequence`, `MultipleChoice`, `Figure`, `Board`, `Coach`, `Youtube`, `Video`, `Geogebra`, `Card`, `Fact` et `Facts`.
+Les autres s'importent en tête de la page, où l'éditeur replie les imports.
+
+:::question[Vérifiez]
+
+```exercise AddToSequence from MultipleChoice
+prompt
+  Une séquence a déjà reçu des réponses. Où ajouter un nouvel exercice ?
+choices { end: 'À la fin de la séquence, ou dans une autre', start: 'Au début, pour qu’on le voie d’abord', anywhere: 'N’importe où : les réponses suivent' }
+answer 'end'
 ```
-````
 
-Ce qui se calcule ou se construit va dans un fichier du dossier de la page, nommé d'après son sujet et commençant par `_`,
-comme `python/_variables.tsx` pour la page `python/index.mdx` :
-un exercice créé avec `createStep`, une figure, des erreurs que plusieurs exercices partagent,
-ou des exercices construits à partir d'une liste de données.
-La page importe ce qu'elle en emploie.
-
-Déplacer un exercice entre la page et ses fichiers, ou l'écrire en bloc, garde ses réponses,
-tant que ses données, son `id` et sa place dans la séquence ne changent pas.
+:::

@@ -1,0 +1,75 @@
+---
+title: La conception de la plateforme
+---
+
+# La conception de la plateforme
+
+Trois choix portent l'essentiel de la plateforme.
+Chacun explique des règles qui, prises seules, paraîtraient arbitraires.
+
+## Un exercice est une conversation
+
+Ailleurs, un exercice est une question, une réponse et une correction.
+Ici, c'est une **étape**, dont le guidage pose d'autres étapes,
+qui ont chacune leur propre guidage.
+
+:::definition[Étape]
+Une question, ses données, sa correction et ce qui suit selon la réponse.
+Elle s'enregistre, se teste et se réutilise seule ;
+posée par le guidage d'une autre, elle en devient une partie.
+:::
+
+Cela explique pourquoi une remédiation pose une étape plutôt que d'écrire un texte :
+la question plus simple est un exercice à part entière,
+avec ses erreurs reconnues et sa propre aide,
+qu'un autre exercice pourra poser à son tour.
+Cela explique aussi pourquoi le guidage s'enregistre avant de se jouer :
+les outils lisent la conversation sans la jouer,
+pour en rejouer les exemples ou proposer les erreurs à reconnaître.
+
+## Le calcul s'écrit comme des mathématiques
+
+Une réponse est une expression, que la plateforme compare comme un·e enseignant·e le ferait :
+$(x - 2)(x - 3)$ est égal à $x^2 - 5x + 6$, sans liste de réponses acceptées.
+La correction de `Factor` tient en une ligne :
+la réponse est égale au polynôme, et elle est factorisée.
+
+Les étapes écrivent donc ce qu'elles demandent, pas comment le calculer :
+le calcul est dans `expr`, testé une fois, utilisé partout.
+Une expression garde ce qui est écrit, pour juger aussi la forme d'une réponse.
+
+## Tout s'écrit en texte typé
+
+Les cours, les exercices et leur guidage sont des fichiers texte,
+dans le même dépôt que le code, vérifiés par TypeScript, ESLint et les tests.
+Une erreur se voit avant les étudiant·es, chaque changement est relu,
+et un assistant de programmation peut écrire et vérifier un exercice.
+
+:::remark[Le langage des étapes]
+Les fichiers `.step` existent pour que les enseignant·es lisent un exercice comme une spécification.
+Le langage se lit comme une suite d'instructions, de haut en bas,
+mais chaque valeur et chaque texte y est réactif :
+une donnée qui change met à jour la question, comme une formule de tableur.
+Il reste mince : sa lisibilité vient des noms et des fonctions auxiliaires, pas d'une syntaxe en prose.
+:::
+
+## Ce qui en découle
+
+| Choix                        | Règle qu'il explique                                                |
+| ---------------------------- | ------------------------------------------------------------------- |
+| une étape s'enregistre seule | jamais d'enveloppe autour d'une étape ; les noms sont permanents    |
+| le guidage est enregistré    | des branches avec exemples, jamais de JSX produit par des fonctions |
+| le calcul est dans `expr`    | pas de mathématiques dans le fichier d'une étape                    |
+| tout est typé                | un refus de forme dans le schéma, pas dans `grade`                  |
+| tout est relu                | une branche par cours, les paquets dans des commits à part          |
+
+:::question[Vérifiez]
+
+```exercise WhyStepAsk from MultipleChoice
+prompt
+  Pourquoi une remédiation pose-t-elle une étape (`ask`) plutôt qu'un long texte ?
+choices { step: 'L’étape a ses propres erreurs reconnues et sa propre aide, et sert ailleurs', short: 'Un texte serait trop long à écrire', saved: 'Seules les étapes sont enregistrées' }
+answer 'step'
+```
+
+:::

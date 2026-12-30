@@ -1,0 +1,75 @@
+---
+title: Écrire un bon guidage
+---
+
+# Écrire un bon guidage
+
+Le langage dit comment écrire un guidage ;
+cette page, ce qui le rend utile.
+Elle rassemble ce que les relectures des exercices de la plateforme ont appris.
+
+## Le coach
+
+Le coach est la personne dessinée qui parle à l'étudiant·e.
+Une page le choisit dans son en-tête, `coach: amina`,
+un cours dans son `_layout.tsx`, `<Meta coach="amina" …>`.
+Ils sont huit : `amina`, `thomas`, `lea`, `karim`, `mei`, `kofi`, `ines` et `marc`.
+
+:::remark
+Sans choix, chaque page a le sien, tiré de son adresse :
+le même à chaque visite, et un autre d'une page à l'autre.
+Un cours qui préfère une seule voix la choisit dans son `_layout.tsx`.
+:::
+
+## Ce qu'il dit
+
+:::method[Les règles d'un bon guidage]
+
+1. **Nommez une erreur de forme aussitôt.**
+   Un arrondi trop grossier, une valeur approchée au lieu d'exacte, la calculatrice en radians :
+   ce ne sont pas des erreurs de raisonnement, et les nommer suffit.
+2. **Donnez un indice pour une réponse presque juste.**
+   Une racine oubliée, une soustraction à l'envers :
+   montrez l'endroit sans nommer l'erreur, et laissez réessayer.
+3. **Construisez quand l'indice ne suffit pas**,
+   en partant de là où est l'erreur ([Construire la réponse](/doc/feedback/scaffolding)).
+4. **Une fois la réponse juste, faites nommer l'erreur, puis conseillez**,
+   avec `description` et `tip` ([Les erreurs fréquentes](/doc/feedback/mistakes)).
+   :::
+
+- **Une question, une idée.**
+  Un texte du coach tient en une ou deux phrases ;
+  une explication plus longue se montre, par une figure ou un calcul pas à pas.
+- **Parlez de la réponse de l'étudiant·e**, pas de la vôtre :
+  « Ta réponse est négative » plutôt que « La longueur est 3 ».
+- **Ne donnez pas la réponse** avant d'avoir épuisé les questions,
+  et dites-la alors franchement, avec `move on`.
+- **Tutoyez ou vouvoyez comme le cours**, et toujours de même :
+  le fichier `AGENTS.md` du cours le dit à l'assistant.
+
+:::warning[Ce que le coach ne doit jamais faire]
+Proposer une erreur que l'étudiant·e n'a pas faite.
+Une erreur qui donnerait la bonne réponse avec ces données est écartée par `answer` ;
+une erreur impossible avec ces données, par `possible if`.
+:::
+
+## Les erreurs à prévoir
+
+Partez des copies :
+les réponses fausses les plus fréquentes d'un exercice se comptent sur les doigts d'une main.
+Pour chacune, demandez-vous ce que l'étudiant·e a pensé,
+et écrivez-le comme il ou elle le dirait, dans `description`.
+Une erreur que vous ne savez pas décrire ainsi n'en est pas une :
+c'est une réponse au hasard, que `else` guide.
+
+:::question[Vérifiez]
+
+```exercise RoundingFeedback from MultipleChoice
+prompt
+  L'étudiant·e répond $53{,}13$ quand on demande l'angle arrondi à une décimale.
+  Que doit faire le coach ?
+choices { name: 'Le dire aussitôt : il faut arrondir à une décimale', hint: 'Donner un indice sur la trigonométrie', build: 'Construire le calcul de l’angle pas à pas' }
+answer 'name'
+```
+
+:::

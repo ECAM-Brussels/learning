@@ -1,0 +1,79 @@
+---
+title: Intégration et déploiement
+---
+
+# Intégration et déploiement
+
+## Ce que vérifie une pull request
+
+| Vérification      | Ce qu'elle lance                                                               |
+| ----------------- | ------------------------------------------------------------------------------ |
+| JavaScript        | `bun run test`, et les tests de « Course scope » et des règles ESLint du dépôt |
+| Model answers     | `bun run test:solutions`                                                       |
+| Solid diagnostics | `bun run test:diagnostics`                                                     |
+| Hydration         | le site construit, puis chaque page hydratée dans Chrome                       |
+| End to end        | les scénarios Playwright                                                       |
+| VS Code extension | l'extension dans VS Code                                                       |
+| SymAPI            | les tests de SymAPI                                                            |
+| Docker            | les images du site et de SymAPI                                                |
+| Lint, Typecheck   | `bun run lint:check`, `bun run typecheck`                                      |
+| Course scope      | ce que le code d'un cours fait au-delà d'une leçon                             |
+
+Une pull request entre dans la file de fusion une fois ses vérifications passées et sa relecture faite ;
+la file relance les tests sur `main` à jour avant de fusionner.
+
+## Les aperçus
+
+:::definition[Aperçu]
+Chaque pull request d'une branche du dépôt est déployée à `https://pr-<numéro>.preview.nguyen.me.uk`,
+avec sa propre base de données, vide au départ.
+Elle montre la pull request fusionnée dans sa base, et se met à jour à chaque push.
+:::
+
+Sur un aperçu, « Se connecter » connecte sous n'importe quelle identité, sans Microsoft (`PREVIEW=1`) :
+comme étudiant·e, enseignant·e ou administrateur·rice.
+Un test de bout en bout vérifie que cela n'arrive jamais sur le vrai site.
+Fermer la pull request, ou lui donner l'étiquette `no-preview`, retire l'aperçu et sa base.
+
+:::warning[Ce que le serveur exécute]
+Le serveur lance `preview/` depuis `main`, jamais depuis la pull request,
+dont le code pourrait sinon prendre la main sur le serveur :
+un changement de ces fichiers ne prend effet qu'une fois fusionné.
+Une pull request venue d'un fork n'a pas d'aperçu.
+:::
+
+## La production
+
+Un push sur `main` déploie le site une fois les tests, le linter et les types passés :
+la CI construit les images Docker, les publie, tagguées du commit,
+et le serveur les tire, rend les vidéos nouvelles,
+puis remplace ses conteneurs une fois leurs contrôles de santé passés.
+
+:::method[Revenir à une version précédente]
+Sur le serveur, dans le dépôt :
+`IMAGE_TAG=<commit> docker compose --profile prod up -d --no-build --wait`,
+tant qu'aucune migration depuis n'a changé ce que cette version lit.
+Les images des vingt derniers déploiements sont gardées.
+:::
+
+Le site se connecte à la base avec un rôle qui ne peut que lire et écrire des lignes ;
+seul le propriétaire de la base applique les migrations.
+Chaque conteneur ne reçoit du `.env` du serveur que les variables que `docker-compose.yaml` lui donne :
+ajoutez-y une nouvelle variable.
+
+:::warning[Les adresses que le site atteint]
+`apps/ecam/csp.ts` liste les sites d'où une page charge et vers lesquels elle envoie.
+Un composant qui en a besoin d'un autre l'ajoute à la directive qu'il lui faut, jamais `https:` ni `*` ;
+une image, une police ou un script d'un autre site va plutôt dans le dépôt.
+:::
+
+:::question[Vérifiez]
+
+```exercise PreviewScript from MultipleChoice
+prompt
+  Une pull request change `preview/preview.sh`. Quand le changement prend-il effet ?
+choices { merged: 'Une fois fusionné dans main', push: 'Au prochain push de la pull request', never: 'Jamais : le script ne change pas' }
+answer 'merged'
+```
+
+:::

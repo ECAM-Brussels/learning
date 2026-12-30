@@ -1,0 +1,151 @@
+---
+title: En chimie
+---
+
+# En chimie
+
+La plateforme lit les formules et les équations chimiques comme les étudiant·es les tapent,
+les compare, les équilibre,
+et dit ce qui ne va pas dans une réponse fausse, sans donner la réponse.
+
+## Une formule
+
+Une réponse `formula` est une formule chimique tapée comme du texte :
+`SO4^2-`, `SO4^{2-}` ou `SO₄²⁻` se lisent de même.
+
+````mdx playground
+import { describeFormulaIssue } from '@learning/core'
+
+```step WriteFormula
+data
+  name: string = "l'ion sulfate"
+  expected: formula = 'SO4^2-'
+inputs
+  attempt: formula
+issues = attempt.diagnose(expected)
+
+prompt
+  Écris la formule de #name.
+  attempt [attempt]
+grade attempt.isEqual(expected)
+
+feedback
+  if [charge] issues[0]?.code === 'charge'
+    example { attempt: 'SO4' }
+    say #describeFormulaIssue(issues[0])
+    again
+  else
+    say #describeFormulaIssue(issues[0])
+    again
+```
+````
+
+:::exercise[À essayer]
+Répondez `SO4`, `So4^2-`, `S04^2-`, puis `SO₄²⁻`.
+:::
+
+| Écriture                                  | Ce qu'elle dit                             |
+| ----------------------------------------- | ------------------------------------------ |
+| `H2O`, `H₂O`, `H_2O`                      | une formule                                |
+| `Fe2(SO4)3`, `K4[Fe(CN)6]`                | des groupes, entre parenthèses ou crochets |
+| `SO4^2-`, `SO4^{2-}`, `SO₄²⁻`             | un ion, la charge après `^`                |
+| `Na+`, `Cl-`                              | une charge de $1$, sans `^`                |
+| `CuSO4·5H2O`, `CuSO4.5H2O`                | un hydrate                                 |
+| `NaCl(aq)`, `H2O(l)`, `CO2(g)`, `AgCl(s)` | un état physique                           |
+
+:::warning[`Fe3+` n'est pas `Fe^3+`]
+Sans `^`, un nombre avant le signe est un indice, comme dans mhchem :
+`Fe3+` se lit Fe₃⁺.
+`diagnose` le signale, sous le code `charge-without-caret`, quand l'étudiant·e voulait écrire Fe³⁺.
+:::
+
+### Comparer et diagnostiquer
+
+`attempt.isEqual(expected)` demande la même formule, quelle que soit la notation ;
+`attempt.hasSameComposition(expected)` les mêmes atomes et la même charge, même écrits autrement,
+`C2H4O2` pour `CH3COOH`.
+Choisissez celle qui correspond à ce que l'exercice demande.
+
+`attempt.diagnose(expected)` liste ce qui diffère, et `describeFormulaIssue` en fait une phrase :
+
+| `code`                 | Ce qui ne va pas                                      |
+| ---------------------- | ----------------------------------------------------- |
+| `case`                 | les mêmes lettres, d'autres éléments : `CO` pour `Co` |
+| `charge-without-caret` | la charge écrite sans `^`, lue comme un indice        |
+| `writing`              | les bons atomes, écrits autrement                     |
+| `composition`          | des atomes en trop ou en moins, élément par élément   |
+| `charge`               | la charge                                             |
+| `state`                | l'état physique                                       |
+
+Une formule donne aussi `molarMass()`, en g/mol,
+et la quantité de matière d'une masse, `amount(quantity('36', 'g'))`.
+
+:::remark
+Une formule écrite dans l'exercice, `expected: formula = 'SO4^2-'`, est vérifiée par l'éditeur :
+un élément inconnu, `Xy2`, est souligné avant même d'ouvrir la page.
+:::
+
+## Une équation
+
+Une réponse `reaction` est une équation, ses espèces séparées par `+`, ses membres par `->` :
+
+````mdx playground
+import { describeReactionIssue } from '@learning/core'
+
+```step BalanceRust
+data
+  unbalanced: reaction = 'Fe + O2 -> Fe2O3'
+inputs
+  attempt: reaction
+issues = attempt.diagnose(unbalanced.balance())
+
+prompt
+  Équilibre l'équation $#unbalanced$.
+  attempt [attempt]
+grade attempt.isEquivalent(unbalanced.balance()) && attempt.isSimplest()
+
+feedback
+  if [changed] issues[0]?.code === 'changed-formula'
+    example { attempt: 'Fe + O2 -> FeO2' }
+    say #describeReactionIssue(issues[0])
+    again
+  else
+    say #describeReactionIssue(issues[0])
+    again
+```
+````
+
+:::exercise[À essayer]
+Répondez `Fe + O2 -> FeO2`, puis `2Fe + O2 -> Fe2O3`, puis `8Fe + 6O2 -> 4Fe2O3`.
+:::
+
+| Opération             | Ce qu'elle donne                                                      |
+| --------------------- | --------------------------------------------------------------------- |
+| `r.isBalanced()`      | vrai si chaque élément, et la charge, sont équilibrés                 |
+| `r.balance()`         | l'équation équilibrée, avec les plus petits coefficients entiers      |
+| `r.isEquivalent(s)`   | vrai si les espèces sont les mêmes et les coefficients proportionnels |
+| `r.isSimplest()`      | vrai si les coefficients sont entiers, sans facteur commun            |
+| `r.coefficient('O2')` | le coefficient d'une espèce                                           |
+
+`diagnose` reconnaît une formule changée pour équilibrer (`changed-formula`),
+une espèce du mauvais côté (`wrong-side`), manquante ou en trop,
+une équation non équilibrée (`unbalanced`),
+des coefficients fractionnaires ou qu'on peut encore simplifier.
+
+:::tip
+« Équilibrée » n'est pas « juste » :
+`8Fe + 6O2 -> 4Fe2O3` est équilibrée, mais ses coefficients se simplifient.
+`isEquivalent` et `isSimplest` ensemble demandent la réponse attendue.
+:::
+
+:::question[Vérifiez]
+
+```exercise SameComposition from MultipleChoice
+prompt
+  Un exercice demande la formule semi-développée de l'acide acétique, `CH3COOH`.
+  Quelle correction refuse `C2H4O2` ?
+choices { equal: 'attempt.isEqual(expected)', composition: 'attempt.hasSameComposition(expected)' }
+answer 'equal'
+```
+
+:::

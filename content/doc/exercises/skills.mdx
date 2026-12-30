@@ -1,0 +1,171 @@
+---
+title: Les compétences
+---
+
+import { FactoringGraph } from './_skills'
+
+# Les compétences
+
+:::definition[Compétence]
+Ce qu'un exercice entraîne, un concept plutôt qu'une question,
+enregistré avec chacune de ses réponses.
+:::
+
+Chaque exercice entraîne une **compétence**.
+Les compétences forment un graphe que partagent tous les cours :
+une flèche va de ce qu'il faut savoir vers ce qui en a besoin,
+et une compétence se déplie en celles qui la composent.
+
+<FactoringGraph />
+
+Le graphe se lit de gauche à droite, dans l'ordre où l'on apprend.
+Le survol d'une compétence montre le chemin qui y mène et ce qu'elle ouvre,
+et son nom mène à sa page.
+La page [des compétences](/skills) montre tout le graphe, domaine par domaine.
+
+## Ce qu'en voit l'étudiant·e
+
+:::definition[Compétence maîtrisée]
+Une compétence est **maîtrisée** quand les cinq derniers exercices qui l'entraînent sont justes,
+ou, si aucun entraînement aléatoire du cours ne porte sur elle, quand tous ses exercices du cours le sont.
+:::
+Corriger une réponse ne coûte rien :
+essayer, se tromper et corriger font partie de l'exercice.
+Seul un choix multiple compte s'il est juste du premier coup,
+puisqu'il se réussit aussi par élimination.
+Les questions d'un guidage et les tests ne comptent pas,
+et une aide demandée compte comme une erreur.
+
+Un cours montre les compétences qu'il enseigne, séance par séance,
+chacune menant à la séance qui l'enseigne,
+et à chaque étudiant·e connecté·e où il ou elle en est :
+pas commencée, en cours ou maîtrisée,
+celles dont tous les prérequis sont maîtrisés mises en avant, à travailler ensuite.
+La page d'accueil de [MN1M](/MN1M) en est un exemple.
+
+## La compétence d'un exercice
+
+Un exercice dit lui-même ce qu'il entraîne :
+`Expand` le développement, `Pythagoras` le théorème de Pythagore.
+Certains la trouvent d'après leurs données, comme `Factor`,
+qui choisit selon le polynôme le facteur commun, un produit remarquable ou les racines.
+Une compétence donnée dans la page l'emporte,
+pour un exercice général qui ne peut pas la deviner :
+
+```mdx
+<MultipleChoice id="regle-des-puissances" skill="analysis/derivatives" … />
+```
+
+L'éditeur complète `skill="…"`, donne le nom de la compétence au survol,
+et souligne un identifiant qui n'existe pas.
+`SkillContext` donne une compétence à tous les exercices qu'il entoure,
+sauf à ceux qui en trouvent une plus précise, qui en fait partie :
+
+```mdx
+import { SkillContext } from '@learning/core'
+
+<SkillContext value="algebra/factoring">
+  <Factor id="f1" expr="x^2 - 9" />
+  <Factor id="f2" expr="x^2 - 5x + 6" />
+</SkillContext>
+```
+
+Les questions d'un guidage gardent leur propre compétence.
+:::remark
+Changer la compétence d'un exercice ne change pas celle des réponses déjà enregistrées.
+:::
+
+## Le graphe
+
+Le graphe s'écrit dans `packages/skills`, un fichier par domaine :
+
+```ts
+export const algebra = defineSkills({
+  'algebra/completing-the-square': {
+    label: { fr: 'Compléter le carré', en: 'Completing the square' },
+    requires: ['algebra/remarkable-identities'],
+    children: {
+      'algebra/completing-the-square/monic': {
+        label: { fr: 'Polynôme unitaire', en: 'Monic polynomial' },
+      },
+      'algebra/completing-the-square/general': {
+        label: { fr: 'Cas général', en: 'General case' },
+        requires: ['algebra/completing-the-square/monic'],
+      },
+    },
+  },
+})
+```
+
+| Champ      | Ce qu'il dit                                                                          |
+| ---------- | ------------------------------------------------------------------------------------- |
+| la clé     | l'identifiant, enregistré avec les réponses : il ne change jamais                     |
+| `label`    | le nom que lisent les étudiant·es, en français et en anglais                          |
+| `requires` | les compétences à savoir avant, de n'importe quel domaine                             |
+| `children` | les compétences qui la composent                                                      |
+| `tracks`   | les années du programme de la Fédération Wallonie-Bruxelles qui l'enseignent, `'6M4'` |
+
+:::tip[Un bon graphe]
+Une compétence est un concept, pas une question :
+plusieurs questions la partagent,
+et elle n'a d'enfants que si l'on peut maîtriser l'un sans l'autre.
+Elle n'a qu'un parent :
+ce dont beaucoup d'autres ont besoin, comme le calcul de fractions,
+est leur prérequis, pas leur parent.
+Écrivez un prérequis au niveau le plus précis où il est vrai ;
+la flèche remonte d'elle-même quand la compétence est repliée.
+:::
+
+:::warning
+L'identifiant d'une compétence est enregistré avec les réponses : il ne change jamais.
+:::
+Un identifiant mal écrit ou une traduction oubliée sont signalés par la vérification des types.
+
+## Les compétences d'un cours
+
+Un cours choisit ses compétences avec `defineView`,
+par années du programme ou par compétences,
+une compétence nommée comprenant celles qui la composent :
+
+```ts
+export const skills = defineView({
+  tracks: ['6M4'],
+  skills: ['algebra/completing-the-square'],
+  remove: ['algebra/factoring/from-roots'],
+})
+```
+
+`defineCourse` associe chaque séance aux compétences qu'elle enseigne :
+
+```ts
+export const course = defineCourse({
+  '01-python': ['python/floating-point', 'python/numpy'],
+  '02-plots': ['python/functions', 'python/numpy/linspace', 'python/plotting'],
+})
+```
+
+La première séance enseigne tout `python/numpy` sauf `linspace`, que la deuxième nomme.
+`CourseSkillMap` en fait une carte et `SkillsBySession` une liste :
+les fichiers `_sessions.ts` et `_skills.tsx` de `content/MN1M` en sont le modèle,
+à copier dans un autre cours.
+
+## La page d'une compétence
+
+Chaque compétence a sa page, comme [`/skills/algebra/factoring`](/skills/algebra/factoring),
+qui montre son nom, ses prérequis, ce qui en a besoin et ce qui la compose.
+Pour y ajouter une explication ou des exercices,
+écrivez une page dans `content/skills`, au chemin de son identifiant :
+`content/skills/algebra/factoring/index.mdx` pour `algebra/factoring`.
+Elle n'a pas besoin de titre, que le graphe lui donne.
+Une compétence déjà enseignée dans un cours peut renvoyer à son chapitre plutôt que le recopier.
+
+:::question[Vérifiez]
+
+```exercise WhenMastered from MultipleChoice
+prompt
+  Quand une compétence entraînée par un entraînement aléatoire est-elle maîtrisée ?
+choices { five: 'Quand ses cinq derniers exercices sont justes', once: 'Dès un exercice juste', all: 'Quand tous ses exercices ont été faits' }
+answer 'five'
+```
+
+:::

@@ -42,7 +42,7 @@ test('a student finds on their profile what they got right and what to review', 
   await addStudent(email, 'Éloïse Martin')
   const { page, errors, close } = await openPage(browser, site, email)
   await answerMultipleChoice(page, 'A')
-  await page.goto('/doc/random-questions')
+  await page.goto('/doc/exercises/random')
   const practice = page.locator('#exercise-demo-entrainement')
   await practice.locator('[data-choice="right"]').filter({ visible: true }).check()
   await practice.getByRole('button', { name: 'Soumettre' }).click()
@@ -56,8 +56,8 @@ test('a student finds on their profile what they got right and what to review', 
   expect(await figure(page, 'cours suivi')).toBe('1')
 
   const resume = page.locator('section').filter({ hasText: 'Reprendre là où vous en étiez' })
-  await resume.getByRole('link', { name: /Ajouter des exercices/ }).waitFor()
-  await resume.getByRole('link', { name: /Générer des questions aléatoires/ }).waitFor()
+  await resume.getByRole('link', { name: /Placer un exercice/ }).waitFor()
+  await resume.getByRole('link', { name: /Les questions aléatoires/ }).waitFor()
   const review = page.locator('section').filter({ hasText: 'À revoir' })
   // The badge leads to the exercise itself, on its page.
   const badge = review.getByRole('link', { name: 'demo-choix-multiple' })
@@ -205,7 +205,7 @@ test('the home page lists every course, those a student works on first', async (
   await save('/MN1M/01-python', pages['/MN1M/01-python'].sequences[0]!.id, true, '2026-10-01')
   await save('/SA4T/01-divide-and-conquer', 'dc-merge-by-hand', true, '2026-11-01')
   // Answered since, but in the documentation and a skill's page, which are no course.
-  await save('/doc/design', pages['/doc/design'].sequences[0]!.id, true, '2026-11-15')
+  await save('/doc/exercises', pages['/doc/exercises'].sequences[0]!.id, true, '2026-11-15')
   await save(
     '/skills/algebra/factoring',
     pages['/skills/algebra/factoring'].sequences[0]!.id,

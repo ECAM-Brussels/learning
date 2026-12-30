@@ -1,0 +1,258 @@
+---
+title: Géométrie
+---
+
+import { tex } from '@learning/core'
+import * as Demo from './_geometry'
+
+# Géométrie
+
+Pythagore, distances, vecteurs, angles d'un triangle rectangle.
+:::info[Les exemples]
+Les exemples répondent à la place de l'étudiant·e, sans rien enregistrer,
+puis attendent votre réponse.
+:::
+
+:::method[Comment ces exercices guident]
+
+- Une réponse dont seule la **forme** est fausse,
+  un arrondi trop grossier, une valeur approchée quand la valeur exacte est demandée, la calculatrice dans l'autre unité,
+  reçoit une remarque qui nomme l'erreur, puis la question à nouveau.
+- Une réponse **presque juste**,
+  la racine carrée oubliée, une soustraction à l'envers, le rapport au lieu de l'angle,
+  reçoit un indice qui la montre sans la nommer, et l'étudiant·e réessaie ;
+  une deuxième réponse presque juste mène à la construction.
+- Toute autre réponse fait **construire** la solution pas à pas,
+  chaque étape avec son propre guidage, puis répondre à nouveau.
+
+:::
+
+Une fois la réponse juste, quand une erreur fréquente donnait la première,
+l'étudiant·e dit d'où elle venait,
+parmi des erreurs nommées comme on les fait, « J'ai calculé (−3)² = −9 »,
+puis reçoit un conseil.
+:::remark
+Une erreur qui donnerait la bonne réponse avec ces données n'est jamais proposée.
+:::
+
+## Le théorème de Pythagore : `Pythagoras`
+
+```mdx
+<Pythagoras id="hypotenuse" a="3" b="4" />
+<Pythagoras id="cathete" a="5" c="13" names="pqr" />
+<Pythagoras id="tourne" a="8" c="17" vertices="PQR" rotation={135} />
+```
+
+`a` et `b` sont les côtés de l'angle droit, `c` l'hypoténuse :
+on en donne deux, et l'exercice demande la valeur exacte du troisième,
+sous une figure à l'échelle.
+`names` nomme les côtés par trois lettres, l'hypoténuse en dernier,
+pour qu'elle ne soit pas toujours $c$ ;
+`vertices` nomme plutôt les sommets, l'angle droit au dernier,
+et `rotation` tourne la figure, pour que l'hypoténuse soit reconnue où qu'elle soit.
+
+La racine carrée oubliée ou négative reçoit un indice :
+
+:::example
+
+<Demo.PythagorasNear />
+:::
+
+Une fois juste, l'étudiant·e dit d'où venait sa première réponse :
+
+:::example
+
+<Demo.PythagorasReflect />
+:::
+
+Toute autre réponse fait écrire le théorème dans ce triangle.
+Un côté de l'angle droit pris pour l'hypoténuse fait regarder la figure,
+puis, si l'erreur revient, demander quel côté est opposé à l'angle droit :
+
+:::example
+
+<Demo.PythagorasHypotenuse />
+:::
+
+Une autre égalité fausse, les longueurs au lieu de leurs carrés par exemple,
+montre le théorème avec de l'eau :
+les carrés construits sur les côtés de l'angle droit,
+retournés, remplissent exactement celui de l'hypoténuse.
+:::remark
+Ce n'est pas une preuve, mais le sens du théorème : il parle d'aires.
+:::
+
+:::example
+
+<Demo.PythagorasWater />
+:::
+
+Avec le théorème juste, l'étudiant·e calcule le carré du côté cherché, puis le côté :
+
+:::example
+
+<Demo.PythagorasNamed />
+:::
+
+Quand les sommets sont nommés, $PQ$ ne s'écrit pas comme un seul symbole :
+l'étudiant·e choisit l'égalité parmi quatre.
+
+:::example
+
+<Demo.PythagorasVertices />
+:::
+
+## La distance entre deux points : `CoordinatePythagoras`
+
+```mdx
+<CoordinatePythagoras id="distance" A={['-1', '2']} B={['2', '6']} triangle legs />
+<CoordinatePythagoras id="distance-coordonnees" A={['-3', '1']} B={['2', '-1']} figure={false} />
+```
+
+L'exercice demande la valeur exacte de $AB$,
+l'hypoténuse du triangle rectangle dont les autres côtés sont parallèles aux axes.
+Ce qu'il montre fait partie de ses données :
+les points dans un repère, ou leurs seules coordonnées (`figure={false}`),
+le triangle tracé (`triangle`), la longueur de ses côtés (`legs`).
+Des coordonnées en lettres ne se dessinent pas, et le guidage passe alors à `Pythagoras`.
+
+Après une réponse fausse, l'étudiant·e construit ce que la figure ne montre pas encore :
+le sommet de l'angle droit, qu'il ou elle place
+(les deux sommets possibles sont justes),
+
+:::example
+
+<Demo.CoordinatePythagorasDraw />
+:::
+
+la longueur de chaque côté de l'angle droit,
+
+:::example
+
+<Demo.CoordinatePythagorasLegs />
+:::
+
+puis $AB$ par le théorème, avant la question à nouveau.
+
+:::example
+
+<Demo.CoordinatePythagorasPythagoras />
+:::
+
+Une fois juste, il ou elle dit d'où venait sa première réponse :
+
+:::example
+
+<Demo.CoordinatePythagorasReflect />
+:::
+
+## La norme d'un vecteur : `VectorNorm`
+
+```mdx
+<VectorNorm id="norme" components={['-2', '5']} triangle legs />
+<VectorNorm id="norme-ab" A={['-1', '2']} B={['2', '6']} />
+```
+
+Le vecteur est donné par ses composantes,
+ou comme {tex`\overrightarrow{AB}`} par les coordonnées de `A` et `B`.
+La figure et le guidage sont ceux de `CoordinatePythagoras`, la flèche étant l'hypoténuse.
+Donné par ses composantes, le vecteur part de l'origine,
+que le coach appelle $A$ :
+
+:::example
+
+<Demo.VectorNormPoints />
+:::
+
+Sans figure, l'étudiant·e trace d'abord la flèche, en plaçant son extrémité :
+
+:::example
+
+<Demo.VectorNormArrow />
+:::
+
+:::example
+
+<Demo.VectorNormPythagoras />
+:::
+
+## Les composantes d'un vecteur : `VectorFromPoints`
+
+```mdx
+<VectorFromPoints id="composantes" A={['1', '-2']} B={['4', '2']} figure />
+```
+
+L'étudiant·e calcule les composantes de {tex`\overrightarrow{AB}`}.
+Après une soustraction dans le mauvais ordre, il ou elle réessaie ;
+après une autre réponse, la flèche est dessinée et le coach demande de la suivre de $A$ à $B$.
+
+:::example
+
+<Demo.VectorFromPointsMistake />
+:::
+
+## Un angle d'un triangle rectangle : `RightTriangleAngle`
+
+```mdx
+<RightTriangleAngle id="angle" a="4" b="3" angle="A" />
+<RightTriangleAngle id="angle-exact" a="1" c="2" angle="A" exact />
+<RightTriangleAngle id="angle-radians" b="5" c="13" angle="B" unit="radians" decimals={2} />
+```
+
+Le triangle $ABC$ est rectangle en $C$, ses côtés `a`, `b` et `c` étant $BC$, $AC$ et $AB$ ;
+on en donne deux, et `angle` nomme l'angle à calculer.
+La réponse est en degrés, ou en radians (`unit="radians"`),
+arrondie à `decimals` décimales (une par défaut), ou exacte ;
+avec `exact`, seule la valeur exacte est juste.
+`vertices` et `rotation` valent comme pour `Pythagoras`.
+
+Une réponse proche fait arrondir comme il faut,
+et l'angle dans l'autre unité vérifier le mode de la calculatrice :
+
+:::example
+
+<Demo.AngleApproximate />
+:::
+
+:::example
+
+<Demo.AngleUnit />
+:::
+
+Si la même erreur revient, la remarque se fait plus concrète.
+Un angle arrondi trop tôt, à partir du rapport déjà arrondi, est nommé :
+
+:::example
+
+<Demo.AngleRounded />
+:::
+
+Le rapport donné à la place de l'angle reçoit un indice :
+
+:::example
+
+<Demo.AngleRatio />
+:::
+
+Toute autre réponse fait choisir le côté opposé à l'angle, l'hypoténuse,
+puis l'égalité qu'ils donnent, avant la question à nouveau :
+
+:::example
+
+<Demo.AngleSides />
+:::
+
+## Le rapport d'un angle : `AngleRelation`
+
+```mdx
+<AngleRelation id="relation" a="4" b="3" angle="A" />
+```
+
+L'étudiant·e choisit l'égalité qui relie l'angle aux deux côtés connus,
+parmi le bon rapport, les deux autres, et le bon les côtés inversés.
+Après un mauvais choix, il ou elle choisit le côté opposé et l'hypoténuse, puis l'égalité à nouveau :
+
+:::example
+
+<Demo.AngleRelationMistake />
+:::

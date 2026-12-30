@@ -15,7 +15,7 @@ describe('the check lets through', () => {
       "import answers from '../documents/answers.pdf?url'",
       "import { Practice } from './_limits'\n",
       '# Limites\n',
-      'Soit $\\frac{a}{b}$ et {tex`\\frac{a}{b}`}, [le corrigé](/doc/setup).\n',
+      'Soit $\\frac{a}{b}$ et {tex`\\frac{a}{b}`}, [le corrigé](/doc/start/setup).\n',
       '```python run\nimport os\nprint(eval("1"))\n```\n',
       '::::div[grid gap-8]\n\n<Practice id="limits" />\n\n::::\n',
     ].join('\n')

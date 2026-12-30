@@ -1,0 +1,64 @@
+---
+title: Le compilateur des fichiers .step
+---
+
+# Le compilateur des fichiers `.step`
+
+`packages/step` compile un fichier `.step` en TypeScript.
+Rien d'autre ne le lit :
+Vite et les tests chargent le TypeScript qu'il écrit,
+et les éditeurs le lisent pour souligner les erreurs et compléter les noms.
+
+## Du fichier au module
+
+:::method[Ce qui se passe à l'import de `./Factor.step`]
+
+1. `load.ts` lit le fichier, ou les blocs `step` d'une page (`./index.mdx?step`, `readPageSteps`).
+2. `compile.ts` le découpe en blocs ; le TypeScript du fichier reste tel quel.
+3. Chaque bloc `step` devient un `createStep` ou un `createDerivedStep`, chaque `fragment` un fragment :
+   `data.ts`, `inputs.ts`, `prompt.ts`, `feedback.ts` et `exercise.ts` en écrivent chacun une partie.
+4. Le résultat garde, pour chaque caractère écrit, d'où il vient (`map.ts`) :
+   une erreur de TypeScript s'affiche à sa place dans le fichier.
+   :::
+
+:::warning[Le `.step.tsx` à côté]
+Le `.step.tsx` à côté d'un fichier `.step` est pour TypeScript et ESLint seulement.
+`bun run steps`, l'extension VS Code et `bun run lint` l'écrivent ; git l'ignore :
+ne le modifiez ni ne le committez jamais.
+:::
+
+## Les erreurs
+
+Le compilateur lève une `StepError` à la première erreur du fichier,
+avec sa ligne et sa colonne ;
+une erreur qui laisse le reste entier, comme un `#` sans valeur, est signalée sans arrêter la compilation.
+Les messages disent ce qu'il faut écrire, en anglais, à la manière d'une règle :
+« Write the wrong answer below it, as the right one is written ».
+
+## Les éditeurs
+
+| Où                       | Ce qui le fournit                                                         |
+| ------------------------ | ------------------------------------------------------------------------- |
+| VS Code                  | `packages/vscode`, un serveur de langage Volar (`volar.ts`, `service.ts`) |
+| le bac à sable           | les mêmes services, dans Monaco                                           |
+| survol d'un mot-clé      | `keywords.ts` : son résumé, ce qu'il devient, un exemple                  |
+| indentation après Entrée | `language.ts`                                                             |
+| complétion dans une page | `@learning/mdx/language`, partagé par les deux éditeurs                   |
+
+:::tip[Ajouter une clause]
+Une nouvelle clause s'ajoute dans `keywords.ts`, avec son résumé et sa forme compilée,
+puis dans le module qui l'écrit.
+Un exemple de `keywordExamples.ts` la montre en entier : les tests les compilent tous.
+Ce que les éditeurs doivent savoir d'une page va dans `@learning/mdx`, jamais dans un seul éditeur.
+:::
+
+:::question[Vérifiez]
+
+```exercise StepTsx from MultipleChoice
+prompt
+  Une erreur s'affiche dans un fichier `Factor.step.tsx`. Que faites-vous ?
+choices { source: 'Je corrige Factor.step, dont il est compilé', edit: 'Je corrige Factor.step.tsx et je le committe', ignore: 'J’ajoute un commentaire eslint-disable' }
+answer 'source'
+```
+
+:::

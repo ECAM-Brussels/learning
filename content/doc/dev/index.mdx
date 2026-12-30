@@ -1,0 +1,74 @@
+---
+title: Vue d’ensemble
+---
+
+# Vue d’ensemble
+
+Cette partie est pour qui change la plateforme elle-même :
+ses exercices, son langage, son site.
+Les enseignant·es qui écrivent un cours n'en ont pas besoin.
+Elle explique comment les pièces tiennent ensemble ;
+les règles de détail sont dans les fichiers `AGENTS.md` du dépôt, à côté du code qu'elles régissent,
+que l'assistant lit aussi.
+
+## Les pièces
+
+| Dossier               | Ce qu'il contient                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `content`             | les cours, cette documentation et les pages des compétences : un fichier, une page  |
+| `apps/ecam`           | le site : SolidJS, Vite, son routeur, son serveur, ses propres pages (`src/routes`) |
+| `apps/symapi`         | SymAPI, un service FastAPI qui répond avec SymPy à ce que le navigateur ne sait pas |
+| `packages/core`       | le moteur des exercices : étapes, guidage, séquences, banques, expressions, chimie  |
+| `packages/step`       | le langage des fichiers `.step` et son compilateur vers TypeScript                  |
+| `packages/exercises`  | les exercices partagés, par matière                                                 |
+| `packages/components` | les composants de l'interface, figures et JSXGraph compris                          |
+| `packages/mdx`        | la chaîne MDX : directives, formules, blocs, présentations, aide des éditeurs       |
+| `packages/playground` | le bac à sable et `MdxCode`                                                         |
+| `packages/repl`       | Python (Pyodide) et JavaScript exécutés dans le navigateur                          |
+| `packages/skills`     | le graphe des compétences, que tous les cours partagent                             |
+| `packages/db`, `auth` | le schéma de la base (Drizzle) et la connexion (Better Auth)                        |
+| `packages/video`      | les vidéos commentées, rendues avec Manim                                           |
+| `packages/vscode`     | l'extension VS Code du dépôt                                                        |
+
+## Le chemin d'une réponse
+
+:::method[D'une page à la base]
+
+1. Le serveur rend la page ; les exercices n'y sont que des emplacements,
+   que le navigateur remplit quand ils approchent de l'écran.
+2. L'exercice lit ses données à travers le schéma de son étape,
+   et les réponses enregistrées de la page, que le routeur a chargées avec elle (`pages.json`).
+3. L'étudiant·e répond : le schéma refuse une réponse qui n'a pas la forme demandée,
+   `grade` corrige les autres, en demandant à SymAPI ce que Compute Engine ne sait pas.
+4. La réponse est enregistrée avec les données de l'étape, son nom, sa version et sa compétence ;
+   le guidage commence si elle est fausse.
+5. La progression et la maîtrise se calculent sur le serveur, contre `pages.json`.
+   :::
+
+:::warning[Ce qui est permanent]
+Le nom d'une étape, l'id d'une compétence et celui d'une question de banque
+sont enregistrés avec chaque réponse : ils ne changent jamais.
+Ce qu'une étape enregistre ne change que par une migration
+([Les réponses enregistrées](/doc/dev/steps/saving)).
+:::
+
+## Deux publics, un dépôt
+
+Les cours et le code vivent dans le même dépôt, et se publient ensemble.
+Un·e enseignant·e travaille sur une branche, celle de son cours,
+qui porte aussi le code partagé dont le cours a besoin ;
+un·e mainteneur·e relit chaque pull request avant sa fusion
+([Travailler sur le dépôt](/doc/dev/workflow)).
+La vérification « Course scope » montre au relecteur ce que le code d'un cours fait au-delà d'une leçon.
+
+:::question[Vérifiez]
+
+```exercise WhereSaved from MultipleChoice
+prompt
+  Une réponse est enregistrée avec le nom de son étape.
+  Que se passe-t-il si l'on renomme l'étape ?
+choices { lost: 'Les réponses déjà enregistrées appartiennent à un autre exercice : la page repose la question', kept: 'Les réponses suivent le nouveau nom', migrated: 'Une migration les renomme d’elle-même' }
+answer 'lost'
+```
+
+:::

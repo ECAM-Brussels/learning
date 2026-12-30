@@ -1,12 +1,15 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-common-types'
 import {
   faBook,
+  faCircleCheck,
   faCircleExclamation,
   faCircleInfo,
   faCircleQuestion,
   faLightbulb,
+  faListOl,
   faPencil,
   faScaleBalanced,
+  faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons'
 import type { EnvironmentType } from '@learning/mdx/directives'
 import type { JSX } from '@solidjs/web'
@@ -57,6 +60,24 @@ const config = {
     icon: faScaleBalanced,
     box: tw`border-violet-700/20 border-l-violet-700/40`,
     heading: tw`bg-violet-50 text-violet-900`,
+  },
+  method: {
+    label: { fr: 'Méthode', en: 'Method' },
+    icon: faListOl,
+    box: tw`border-indigo-700/20 border-l-indigo-700/40`,
+    heading: tw`bg-indigo-50 text-indigo-900`,
+  },
+  tip: {
+    label: { fr: 'Conseil', en: 'Tip' },
+    icon: faCircleCheck,
+    box: tw`border-emerald-700/20 border-l-emerald-700/40`,
+    heading: tw`bg-emerald-50 text-emerald-900`,
+  },
+  warning: {
+    label: { fr: 'Attention', en: 'Warning' },
+    icon: faTriangleExclamation,
+    box: tw`border-rose-700/20 border-l-rose-700/40`,
+    heading: tw`bg-rose-50 text-rose-900`,
   },
   // Every box a directive may name (`packages/mdx/directives.ts`, which ESLint checks pages against).
 } as const satisfies Record<
@@ -117,5 +138,11 @@ export const Remark = makeEnvironment('remark')
 export const Question = makeEnvironment('question')
 /** Information, such as a tip, in a box. In MDX: `:::info[Un titre]`, the text, then `:::`. */
 export const Info = makeEnvironment('info')
+/** A method, the steps of a procedure, in a box. In MDX: `:::method[Un titre]`, the steps, then `:::`. */
+export const Method = makeEnvironment('method')
+/** Advice, what helps, in a box. In MDX: `:::tip[Un titre]`, the advice, then `:::`. */
+export const Tip = makeEnvironment('tip')
+/** A warning, what breaks or can't be undone, in a box. In MDX: `:::warning[Un titre]`, the warning, then `:::`. */
+export const Warning = makeEnvironment('warning')
 /** A proposition, in a box. In MDX: `:::proposition[Un titre]`, the statement, then `:::`. */
 export const Proposition = makeEnvironment('proposition')

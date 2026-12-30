@@ -49,6 +49,8 @@ async function serveDev() {
         '../../content/**/*.tsx',
         '../../packages/*/src/**/*.tsx',
         '../../packages/*/*.tsx',
+        // Workers, which pages load with `?worker` and the scan doesn't follow, such as the editor's for `.step` files.
+        '../../packages/*/src/**/*.worker.ts',
         // Tests import Bun, which the scan can't resolve. A negation applies to the patterns of its own prefix.
         '!src/**/*.test.tsx',
         '!../../**/*.test.tsx',

@@ -1,0 +1,164 @@
+---
+title: Où écrire un exercice
+---
+
+# Où écrire un exercice
+
+Un exercice s'écrit là où il sert :
+dans sa page s'il n'y sert qu'une fois,
+dans un fichier du cours si plusieurs pages le posent,
+dans la plateforme si plusieurs cours en ont besoin.
+Il s'écrit dans le même langage partout ;
+seul change qui peut le poser.
+
+| Où                                          | Pour                                      | La page le pose par           |
+| ------------------------------------------- | ----------------------------------------- | ----------------------------- |
+| un bloc ` ```step ` de la page              | un exercice que seule sa page pose        | le bloc lui-même              |
+| un bloc ` ```exercise X from Y ` de la page | un exercice existant, aux données longues | le bloc lui-même              |
+| un fichier `_derivatives.step` du cours     | un exercice que plusieurs pages posent    | `<SineDerivative id="…" … />` |
+| `packages/exercises`                        | un exercice utile à plusieurs cours       | `<Factor id="…" … />`         |
+
+## Dans la page
+
+Un bloc ` ```step ` est montré là où il est écrit,
+et ses réponses sont enregistrées sous son `id`, ou sous son nom en minuscules et en tirets,
+`sine-derivative` pour `SineDerivative`.
+Ses données ont toutes une valeur par défaut, ou il n'en a pas :
+il pose une seule question.
+La page peut aussi le placer ailleurs, ou dans une séquence,
+en l'important d'elle-même : `import { SineDerivative } from './index.mdx?step'`.
+
+:::example[Un bloc dans la page]
+Le bloc
+
+````mdx
+```step SineDerivative
+expected = $3\cos(3x)$
+
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual(expected)
+```
+````
+
+ce qui donne :
+
+```step SineDerivative
+expected = $3\cos(3x)$
+
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual(expected)
+```
+
+:::
+
+:::tip
+Commencez par un bloc dans la page.
+Quand une deuxième page en a besoin, déplacez-le dans un fichier, sans rien y changer d'autre.
+:::
+
+## Dans un fichier du cours
+
+Un fichier `.step` se range à côté des pages qui le posent, son nom commençant par `_`.
+Il contient un ou plusieurs exercices, et ce qu'ils partagent :
+des données, des textes (`text`), des morceaux de guidage (`fragment`), du code (`helpers`).
+Les pages l'importent par son nom, sans son extension :
+
+```mdx
+import { SineDerivative } from './_derivatives'
+
+<SineDerivative id="derivee-sin" k="3" />
+```
+
+Un fichier `.step` importe ce qu'il emploie, en tête :
+un autre exercice pour son guidage (`import { Derivative } from '@learning/exercises/math/calculus/Derivative'`),
+ou une figure.
+
+:::remark
+VS Code écrit à côté de chaque fichier `.step` un fichier `.step.tsx`,
+qui sert à l'éditeur seul.
+Git l'ignore : ne le modifiez pas.
+:::
+
+## Dans la plateforme
+
+Un exercice que plusieurs cours peuvent poser, comme `Factor` ou `Pythagoras`,
+s'écrit dans `packages/exercises`, avec ses tests,
+et rejoint le [catalogue](/doc/exercises/catalog).
+Dans le doute, demandez à l'équipe :
+un exercice de la plateforme demande plus de soin,
+puisque toute modification touche tous les cours.
+
+## Ce qui ne change plus
+
+Les réponses des étudiant·es sont enregistrées avec le **nom** de l'exercice, ses données et ses réponses.
+Elles sont relues, chaque fois qu'on les affiche ou les recorrige,
+par la version actuelle de l'exercice.
+
+:::definition[Le nom d'un exercice]
+Le nom permanent de l'exercice, écrit sous `name`,
+enregistré avec chacune de ses réponses :
+le chemin de son fichier et son nom, `MA1M/derivatives/SineDerivative`.
+Un exercice écrit dans une page n'en a pas besoin : son `id` suffit.
+:::
+
+:::warning[Une fois que l'exercice a des réponses]
+
+- Ne changez jamais son `name`.
+- Ne renommez pas une donnée ni une réponse sans le dire à l'exercice, par `migration` :
+  `migration rename length to attempt` lit les anciennes réponses `length` comme des `attempt`.
+- Ne rendez pas obligatoire une donnée qui ne l'était pas.
+
+Une modification qui change ce qui est juste,
+comme accepter une forme jusqu'ici refusée,
+demande de [recorriger](/doc/exercises/exams) les réponses déjà données.
+:::
+
+Ajouter une donnée avec une valeur par défaut, une branche au guidage, un texte, une figure
+ne demande rien :
+les anciennes réponses se lisent comme les nouvelles.
+Une migration plus complexe qu'un renommage s'écrit en TypeScript
+([Les réponses enregistrées](/doc/dev/steps/saving)).
+
+## Vérifier un exercice
+
+Les tests de la plateforme vérifient chaque exercice :
+chaque `example` mène à sa branche,
+chaque `accept` est accepté,
+et une `solution` est juste.
+
+:::definition[`solution`]
+Une bonne réponse, écrite comme un·e étudiant·e l'écrirait,
+que les tests soumettent à l'exercice.
+Elle n'est ni enregistrée ni envoyée au navigateur.
+Les exercices de programmation en ont toujours une ([Python](/doc/code)).
+:::
+
+:::method[Avant de publier un exercice]
+
+1. Répondez juste, puis faux de chaque façon que le guidage prévoit, dans l'aperçu.
+2. Lancez `bun run test` dans `content`, qui rejoue les exemples des exercices du cours.
+3. Lancez `bun run test` dans `apps/ecam` si la page a gagné ou perdu un exercice,
+   et joignez la liste des exercices mise à jour ([Organiser un cours](/doc/start/courses)).
+   :::
+
+:::question[Vérifiez]
+
+```exercise SecondPage from MultipleChoice
+prompt
+  Un exercice écrit dans un bloc `step` d'une page sert maintenant à une deuxième page.
+  Que faire ?
+choices { file: 'Le déplacer dans un fichier .step du cours, que les deux pages importent', copy: 'Le copier dans la deuxième page', exercises: 'L’écrire dans packages/exercises' }
+answer 'file'
+```
+
+```exercise RenameInput from MultipleChoice
+prompt
+  Un exercice qui a déjà des réponses appelle sa réponse `length`.
+  Vous voulez l'appeler `attempt`. Que faut-il ?
+choices { migration: 'Renommer, et ajouter migration rename length to attempt', rename: 'Renommer, simplement', never: 'Rien : on ne peut plus la renommer', name: 'Changer aussi le name de l’exercice' }
+answer 'migration'
+```
+
+:::

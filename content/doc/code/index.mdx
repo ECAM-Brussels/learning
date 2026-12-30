@@ -1,0 +1,195 @@
+---
+title: Python
+---
+
+import { PythonCode } from '@learning/exercises/python/Code'
+
+# Python
+
+Dans un exercice Python, l'étudiant·e écrit du code dans la page,
+l'exécute dans son navigateur,
+et la plateforme le corrige en vérifiant une liste de **vérifications**,
+chacune affichée avec une coche ou une croix.
+Python s'exécute dans le navigateur, sans serveur :
+le premier exercice de la page prend quelques secondes, le temps de le charger.
+
+## Un exercice
+
+Un exercice Python s'écrit dans un bloc `exercise`, qui dit qu'il est un `PythonCode`,
+son code tel quel, en retrait :
+
+````mdx
+import { PythonCode } from '@learning/exercises/python/Code'
+
+```exercise Mean from PythonCode id="demo-moyenne"
+prompt
+  Définissez une fonction `moyenne(l)` qui renvoie la moyenne des nombres de la liste `l`.
+initialCode
+  def moyenne(l):
+      pass
+reference
+  def moyenne(l):
+      return sum(l) / len(l)
+check `moyenne` donne la moyenne
+  moyenne([2, 4, 6])
+  moyenne([1, 2])
+  mistake Une division entière, `//`, arrondit vers le bas : utilise `/`.
+    def moyenne(l):
+        return sum(l) // len(l)
+mistake La moyenne divise la somme par le nombre d'éléments, `len(l)`.
+  when code doesn't call len
+solution
+  def moyenne(l):
+      return sum(l) / len(l)
+```
+````
+
+:::example[Une moyenne]
+
+```exercise Mean from PythonCode id="demo-moyenne"
+prompt
+  Définissez une fonction `moyenne(l)` qui renvoie la moyenne des nombres de la liste `l`.
+initialCode
+  def moyenne(l):
+      pass
+reference
+  def moyenne(l):
+      return sum(l) / len(l)
+check `moyenne` donne la moyenne
+  moyenne([2, 4, 6])
+  moyenne([1, 2])
+  mistake Une division entière, `//`, arrondit vers le bas : utilise `/`.
+    def moyenne(l):
+        return sum(l) // len(l)
+mistake La moyenne divise la somme par le nombre d'éléments, `len(l)`.
+  when code doesn't call len
+solution
+  def moyenne(l):
+      return sum(l) / len(l)
+```
+
+:::
+
+:::exercise[À essayer]
+Écrivez `return sum(l) // len(l)`, puis `return sum(l) / 3`, puis la bonne réponse.
+:::
+
+| Clause        | Ce qu'elle dit                                                                               |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `prompt`      | l'énoncé, en Markdown ; le code s'écrit entre accents graves                                 |
+| `initialCode` | le code de départ, qui s'exécute aussitôt                                                    |
+| `reference`   | une solution juste, que les vérifications prennent pour modèle ; l'étudiant·e ne la voit pas |
+| `given`       | du code exécuté avant celui de l'étudiant·e et la référence, comme des imports               |
+| `check …`     | une vérification, sa description sur la ligne, ce qu'elle vérifie en dessous                 |
+| `mistake …`   | une erreur fréquente : ce que dit le coach, puis comment la reconnaître                      |
+| `solution`    | une bonne réponse, écrite comme un·e étudiant·e, que les tests vérifient                     |
+
+:::warning[Le code de départ s'exécute]
+`initialCode` s'exécute dès que l'exercice s'affiche :
+une fonction encore vide contient `pass`, sinon Python refuse le code.
+:::
+
+## Les vérifications
+
+Sous `check`, chaque ligne vérifie quelque chose :
+
+| Ligne                             | Vraie si…                                                          |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `moyenne([1, 2])`                 | l'appel donne ce que donne la `reference`                          |
+| `moyenne([1, 2]) returns 1.5`     | l'appel renvoie `1.5`                                              |
+| `racine(-1) raises ValueError`    | l'appel lève une `ValueError`                                      |
+| `shows 42`                        | le code renvoie ou affiche `42`                                    |
+| `prints Bonjour`                  | le code affiche `Bonjour`                                          |
+| `output equals fib(20) / fib(19)` | ce que le code donne vaut ce que ce calcul donne avec la référence |
+| `plots np.sin(x) on [0, 10]`      | le graphique trace cette courbe sur cet intervalle                 |
+| `moyenne exists`                  | le code définit `moyenne`                                          |
+| `code calls np.linalg.solve`      | le code appelle cette fonction                                     |
+| `code doesn't use for`            | le code n'a pas de boucle `for`                                    |
+
+`within 1e-6` sous une vérification accepte une erreur sur les nombres,
+qui sont sinon comparés comme le fait `math.isclose`, `0.1 + 0.2` valant `0.3`.
+`checker` remplace la référence quand plusieurs réponses sont justes,
+comme n'importe quel plus court chemin :
+une fonction Python qui renvoie un message quand le résultat est faux.
+
+:::tip[Ne vérifiez que ce que l'énoncé demande]
+« numpy est importé » ou « le code s'exécute sans erreur » n'aident pas
+quand la valeur est déjà vérifiée,
+et refusent des réponses justes, comme `from numpy import sqrt`.
+Vérifiez le code lui-même seulement quand l'exercice l'impose,
+par exemple pour interdire `np.linalg.norm` quand il demande de la refaire.
+:::
+
+:::tip[`shows` plutôt que `returns`]
+Les étudiant·es affichent souvent leur réponse avec `print` au lieu de la renvoyer :
+`shows` accepte l'un et l'autre.
+Réservez `returns` aux exercices qui portent sur la valeur renvoyée.
+:::
+
+## Les erreurs fréquentes
+
+Une erreur se reconnaît à la valeur fausse qu'elle donne,
+ou au code lui-même.
+
+- Sous un `check`, `mistake` suivi de ce que dit le coach, puis, en retrait, la réponse fausse écrite comme la bonne :
+  une fonction fausse pour des appels, comme `moyenne` avec `//`,
+  une valeur fausse pour `shows` ou `output equals`.
+- Hors d'un `check`, `mistake` suivi de ce que dit le coach, puis de `when` et de ce qui se lit dans le code :
+  `when code uses for`, `when code doesn't call sum`.
+
+Le coach nomme l'erreur quand le code de l'étudiant·e la commet et que sa réponse est fausse :
+un code juste écrit autrement n'est jamais repris.
+Les tests de la plateforme donnent chaque réponse fausse comme code de l'étudiant·e,
+et échouent si le coach ne reconnaît pas son erreur.
+
+:::warning[Une solution pour chaque exercice]
+Écrivez une `solution` à chaque exercice Python, comme un·e étudiant·e l'écrirait,
+pas en copiant la `reference` :
+les tests vérifient qu'elle est acceptée, ce qui attrape une vérification trop stricte.
+:::
+
+## Les options
+
+`math` ajoute NumPy et affiche les graphiques Matplotlib,
+`mode 'manual'` n'exécute le code que sur demande, pour un calcul long,
+`layout 'side'` place le résultat à droite de l'éditeur,
+et `explainErrors false` montre l'erreur de Python sans l'explication du coach.
+
+## Pour d'autres données
+
+Un exercice Python posé sur des données que la page donne s'écrit avec `step … from PythonCode`,
+ses données dans `data`, ses vérifications répétées par `each` et choisies par `if` :
+
+```step example
+step SumOfSquares from PythonCode
+  data
+    large: boolean
+  prompt
+    Écris `total(n)`, la somme des carrés de 1 à `n`.
+  each n in [3, 10]
+    check total(#n) est correct
+      total(n) returns #{n * (n + 1) * (2 * n + 1) / 6}
+  if large
+    mistake Pour un grand n, la formule va plus vite qu'une boucle.
+      when code uses for
+```
+
+:::question[Vérifiez]
+
+```exercise WhichCheck from MultipleChoice
+prompt
+  Un exercice demande d'afficher la moyenne d'une liste.
+  Quelle vérification accepte `print(m)` comme une dernière ligne `m` ?
+choices { shows: 'shows 4.0', returns: 'moyenne([2, 6]) returns 4.0', prints: 'prints 4.0' }
+answer 'shows'
+```
+
+```exercise EmptyBody from MultipleChoice
+prompt
+  Le code de départ définit une fonction que l'étudiant·e complétera.
+  Que contient son corps ?
+choices { pass: 'pass', nothing: 'Rien', comment: 'Un commentaire # à compléter' }
+answer 'pass'
+```
+
+:::

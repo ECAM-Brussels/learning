@@ -256,6 +256,9 @@ class Chrome {
     })) as { sessionId: string }
     await this.send('Runtime.enable', {}, sessionId)
     await this.send('Page.enable', {}, sessionId)
+    // Several tabs load at once, and Chrome hides all but one: a hidden tab draws no frame,
+    // so its `IntersectionObserver` never tells that an exercise is near. This keeps each one visible.
+    await this.send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId)
     // To tell, when a page stalls, which requests it still waits for.
     await this.send('Network.enable', {}, sessionId)
     const evaluate = async (expression: string) =>

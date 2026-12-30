@@ -323,19 +323,175 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/chemistry/";
+      path: "/doc/code";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/code/_layout"), Extract<"default", keyof typeof import("../../content/doc/code/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/code/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/contributing";
+      path: "/doc/code/javascript";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/design";
+      path: "/doc/dev";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/deployment";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/design";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/expressions";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/site/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/site/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site/components";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site/playground";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site/rendering";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/site/vscode";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/steps";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/steps/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/steps/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/steps/compiler";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/steps/feedback";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/steps/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/steps/saving";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/testing";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/dev/workflow";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/exercises/_layout"), Extract<"default", keyof typeof import("../../content/doc/exercises/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/catalog";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/exercises/catalog/_layout"), Extract<"default", keyof typeof import("../../content/doc/exercises/catalog/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/catalog/algebra";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/catalog/calculus";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/catalog/geometry";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/catalog/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/choices";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/exercises/exams";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -347,37 +503,49 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/figures/";
+      path: "/doc/exercises/random";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/gallery";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/gallery/_layout"), Extract<"default", keyof typeof import("../../content/doc/gallery/_layout")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/doc/gallery/algebra";
+      path: "/doc/exercises/skills";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/gallery/calculus";
+      path: "/doc/feedback";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/feedback/_layout"), Extract<"default", keyof typeof import("../../content/doc/feedback/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/feedback/advice";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/gallery/geometry";
+      path: "/doc/feedback/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/gallery/";
+      path: "/doc/feedback/mistakes";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/feedback/scaffolding";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/feedback/testing";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -389,25 +557,43 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/javascript/";
+      path: "/doc/pages";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/pages/_layout"), Extract<"default", keyof typeof import("../../content/doc/pages/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/pages/blocks";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/new-exercise/";
+      path: "/doc/pages/code";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/physics/";
+      path: "/doc/pages/figures";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/playground";
+      path: "/doc/pages/";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/pages/slides";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/pages/videos";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -419,73 +605,97 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/doc/python/";
+      path: "/doc/start";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/start/_layout"), Extract<"default", keyof typeof import("../../content/doc/start/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/start/assistant";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/random-questions/";
+      path: "/doc/start/courses";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/reactivity/";
+      path: "/doc/start/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/remediation/";
+      path: "/doc/start/playground";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/setup";
+      path: "/doc/start/publishing";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/skills/";
+      path: "/doc/start/setup";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/slides";
+      path: "/doc/steps";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/steps/_layout"), Extract<"default", keyof typeof import("../../content/doc/steps/_layout")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/steps/chemistry";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/step-files/";
+      path: "/doc/steps/data";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/structure";
+      path: "/doc/steps/expressions";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/symbolic";
+      path: "/doc/steps/files";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/videos/";
+      path: "/doc/steps/";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
     },
     {
-      path: "/doc/writing";
+      path: "/doc/steps/physics";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/steps/text";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/doc/steps/values";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -537,34 +747,10 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/setup";
-          id: "/setup";
+          path: "/dev";
+          id: "/dev";
           page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/design";
-          id: "/design";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/slides";
-          id: "/slides";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/gallery";
-          id: "/gallery";
-          page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/gallery/_layout"), Extract<"default", keyof typeof import("../../content/doc/gallery/_layout")>>>;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/_layout")>>>;
           $$route?: undefined;
           children: readonly [
             {
@@ -576,24 +762,130 @@ declare module "virtual:file-routes" {
               children?: undefined;
             },
             {
-              path: "/algebra";
-              id: "/algebra";
+              path: "/site";
+              id: "/site";
+              page: true;
+              $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/site/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/site/_layout")>>>;
+              $$route?: undefined;
+              children: readonly [
+                {
+                  path: "/";
+                  id: "/";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/vscode";
+                  id: "/vscode";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/rendering";
+                  id: "/rendering";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/components";
+                  id: "/components";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/playground";
+                  id: "/playground";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                }
+              ];
+            },
+            {
+              path: "/steps";
+              id: "/steps";
+              page: true;
+              $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/dev/steps/_layout"), Extract<"default", keyof typeof import("../../content/doc/dev/steps/_layout")>>>;
+              $$route?: undefined;
+              children: readonly [
+                {
+                  path: "/";
+                  id: "/";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/saving";
+                  id: "/saving";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/compiler";
+                  id: "/compiler";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/feedback";
+                  id: "/feedback";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                }
+              ];
+            },
+            {
+              path: "/design";
+              id: "/design";
               page: true;
               $component: FileRouteLazyRef;
               $$route?: undefined;
               children?: undefined;
             },
             {
-              path: "/calculus";
-              id: "/calculus";
+              path: "/testing";
+              id: "/testing";
               page: true;
               $component: FileRouteLazyRef;
               $$route?: undefined;
               children?: undefined;
             },
             {
-              path: "/geometry";
-              id: "/geometry";
+              path: "/workflow";
+              id: "/workflow";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/deployment";
+              id: "/deployment";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/expressions";
+              id: "/expressions";
               page: true;
               $component: FileRouteLazyRef;
               $$route?: undefined;
@@ -602,152 +894,359 @@ declare module "virtual:file-routes" {
           ];
         },
         {
-          path: "/python/";
-          id: "/python/";
+          path: "/code";
+          id: "/code";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/code/_layout"), Extract<"default", keyof typeof import("../../content/doc/code/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/javascript";
+              id: "/javascript";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
-          path: "/skills/";
-          id: "/skills/";
+          path: "/pages";
+          id: "/pages";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/pages/_layout"), Extract<"default", keyof typeof import("../../content/doc/pages/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/code";
+              id: "/code";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/blocks";
+              id: "/blocks";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/slides";
+              id: "/slides";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/videos";
+              id: "/videos";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/figures";
+              id: "/figures";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
-          path: "/videos/";
-          id: "/videos/";
+          path: "/start";
+          id: "/start";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/start/_layout"), Extract<"default", keyof typeof import("../../content/doc/start/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/setup";
+              id: "/setup";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/courses";
+              id: "/courses";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/assistant";
+              id: "/assistant";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/playground";
+              id: "/playground";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/publishing";
+              id: "/publishing";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
-          path: "/writing";
-          id: "/writing";
+          path: "/steps";
+          id: "/steps";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/steps/_layout"), Extract<"default", keyof typeof import("../../content/doc/steps/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/data";
+              id: "/data";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/text";
+              id: "/text";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/files";
+              id: "/files";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/values";
+              id: "/values";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/physics";
+              id: "/physics";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/chemistry";
+              id: "/chemistry";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/expressions";
+              id: "/expressions";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
-          path: "/figures/";
-          id: "/figures/";
+          path: "/feedback";
+          id: "/feedback";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/feedback/_layout"), Extract<"default", keyof typeof import("../../content/doc/feedback/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/advice";
+              id: "/advice";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/testing";
+              id: "/testing";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/mistakes";
+              id: "/mistakes";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/scaffolding";
+              id: "/scaffolding";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
-          path: "/physics/";
-          id: "/physics/";
+          path: "/exercises";
+          id: "/exercises";
           page: true;
-          $component: FileRouteLazyRef;
+          $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/exercises/_layout"), Extract<"default", keyof typeof import("../../content/doc/exercises/_layout")>>>;
           $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/symbolic";
-          id: "/symbolic";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/structure";
-          id: "/structure";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/chemistry/";
-          id: "/chemistry/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/exercises/";
-          id: "/exercises/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/playground";
-          id: "/playground";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/javascript/";
-          id: "/javascript/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/reactivity/";
-          id: "/reactivity/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/step-files/";
-          id: "/step-files/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/contributing";
-          id: "/contributing";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/remediation/";
-          id: "/remediation/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/new-exercise/";
-          id: "/new-exercise/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
+          children: readonly [
+            {
+              path: "/";
+              id: "/";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/exams";
+              id: "/exams";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/random";
+              id: "/random";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/skills";
+              id: "/skills";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            },
+            {
+              path: "/catalog";
+              id: "/catalog";
+              page: true;
+              $component: FileRouteLazyRef<Pick<typeof import("../../content/doc/exercises/catalog/_layout"), Extract<"default", keyof typeof import("../../content/doc/exercises/catalog/_layout")>>>;
+              $$route?: undefined;
+              children: readonly [
+                {
+                  path: "/";
+                  id: "/";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/algebra";
+                  id: "/algebra";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/calculus";
+                  id: "/calculus";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                },
+                {
+                  path: "/geometry";
+                  id: "/geometry";
+                  page: true;
+                  $component: FileRouteLazyRef;
+                  $$route?: undefined;
+                  children?: undefined;
+                }
+              ];
+            },
+            {
+              path: "/choices";
+              id: "/choices";
+              page: true;
+              $component: FileRouteLazyRef;
+              $$route?: undefined;
+              children?: undefined;
+            }
+          ];
         },
         {
           path: "/presentation/";
           id: "/presentation/";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/random-questions/";
-          id: "/random-questions/";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

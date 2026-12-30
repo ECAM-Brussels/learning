@@ -107,7 +107,7 @@ test('a teacher finds a report on the reports page, refuses it, and the student 
   await report.getByText('« A et B disent la même chose. »').waitFor()
   expect(await report.getByText('Ouvert', { exact: true }).count()).toBe(1)
   const exercise = page.getByRole('link', {
-    name: 'Ajouter des exercices, exercice « demo-choix-multiple »',
+    name: 'Placer un exercice, exercice « demo-choix-multiple »',
   })
   await exercise.click()
   await page.waitForURL(`**${url}#exercise-${sequenceId}`)

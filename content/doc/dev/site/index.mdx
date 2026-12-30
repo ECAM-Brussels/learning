@@ -1,0 +1,111 @@
+---
+title: La réactivité
+---
+
+# La réactivité
+
+Le site est écrit avec SolidJS 2.
+Solid n'est pas React : un composant ne s'exécute **qu'une fois**,
+pour construire la page,
+et ce sont les **signaux** qui la mettent à jour, à l'endroit précis qui les lit.
+Les habitudes de React y sont des erreurs.
+
+## Les signaux
+
+```mdx playground
+import { createSignal } from 'solid-js'
+
+export const Counter = () => {
+  const [count, setCount] = createSignal(0, { name: 'count' })
+  return (
+    <button class="rounded-sm bg-sky-100 px-3 py-1" onClick={() => setCount(count() + 1)}>
+      Cliqué {count()} fois
+    </button>
+  )
+}
+
+<Counter />
+```
+
+:::definition[Signal]
+Une valeur qu'on lit en l'appelant, `count()`, et qu'on remplace, `setCount(1)`.
+Lire un signal dit à Solid qui le lit ;
+le changer met à jour ceux-là, et eux seuls.
+:::
+
+## Une fois, ou à chaque changement
+
+Le corps d'un composant s'exécute une fois.
+Une expression entre accolades du JSX, `{count()}`, est recalculée à chaque changement de ce qu'elle lit ;
+une lecture faite dans le corps ne l'est jamais :
+
+```mdx playground
+import { createSignal } from 'solid-js'
+
+export const Frozen = () => {
+  const [count, setCount] = createSignal(0, { name: 'count' })
+  const label = `Cliqué ${count()} fois`
+  return (
+    <button class="rounded-sm bg-rose-100 px-3 py-1" onClick={() => setCount(count() + 1)}>
+      {label}
+    </button>
+  )
+}
+
+<Frozen />
+```
+
+:::exercise[À essayer]
+Le bouton affiche toujours 0.
+Faites de `label` une fonction, `` () => `Cliqué ${count()} fois` ``, et affichez `{label()}`.
+:::
+
+:::warning[Les attributs]
+Les attributs d'un composant se lisent comme des signaux, `props.f`, là où ils servent :
+ne les déstructurez jamais, `({ f }) =>`, ce qui les lirait une fois.
+Un attribut qui peut contenir du JSX se lit une seule fois
+(`Show` et son rappel, ou `children(() => props.title)`) :
+chaque lecture crée son JSX à nouveau.
+:::
+
+## Les memos et les effets
+
+| Outil                                   | Ce qu'il fait                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `createMemo(() => n() * n())`           | une valeur calculée, gardée, recalculée quand ce qu'elle lit change       |
+| `createMemo(async () => …)`             | une valeur qui s'attend : la lire attend sous le `Loading` le plus proche |
+| `createEffect(() => n(), (value) => …)` | suit `n()`, puis agit hors de Solid, sur une bibliothèque, le DOM         |
+| `onSettled(() => …)`                    | une fois la page construite, par exemple pour JSXGraph                    |
+| `untrack(() => …)`                      | une lecture voulue une seule fois, à justifier en commentaire             |
+
+Un effet a deux temps en Solid 2 :
+ce qu'il suit, puis ce qu'il fait de la valeur.
+Il ne sert qu'à sortir de Solid ;
+une valeur tirée d'une autre est un memo, jamais un effet qui écrit dans un signal.
+
+:::warning[Une valeur qui s'attend]
+Lire un memo asynchrone attend sous le `Loading` le plus proche, sans jamais donner une valeur vide.
+Ne l'entourez de `Show` que si sa valeur elle-même peut manquer, jamais pour l'attendre.
+Dans un memo asynchrone, lisez les attributs avant le premier `await`,
+sinon le memo peut y lire leur valeur précédente.
+:::
+
+## Nommer et diagnostiquer
+
+Nommez chaque signal, memo et effet, `{ name: 'count' }` :
+en développement, Solid signale une erreur, comme une écriture dans un signal depuis un memo,
+avec le nom de ce qui l'a faite.
+Chaque code de diagnostic a sa correction dans
+`node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`,
+et `bun run test:diagnostics` fait échouer un test qui en déclenche un.
+
+:::question[Vérifiez]
+
+```exercise WhyFrozen from MultipleChoice
+prompt
+  Un composant écrit `const total = props.a + props.b`, puis affiche `{total}`. Que se passe-t-il quand `props.a` change ?
+choices { frozen: 'Rien : total a été calculé une fois, à la construction', updates: 'Le total se met à jour', rerender: 'Le composant s’exécute à nouveau' }
+answer 'frozen'
+```
+
+:::

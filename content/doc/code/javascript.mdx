@@ -1,0 +1,169 @@
+---
+title: JavaScript et MDX
+---
+
+import * as Demo from './_exercises'
+
+# JavaScript et MDX
+
+Un exercice JavaScript fonctionne comme un exercice Python :
+l'étudiant·e écrit du code dans la page, le lance dans son navigateur,
+et des vérifications le corrigent.
+Il s'écrit en TypeScript, dans un fichier `_` de la page,
+puis s'affiche dans la page comme un composant.
+
+## Une fonction
+
+```tsx
+import { JavaScriptCode } from '@learning/exercises/javascript/Code'
+import { dedent } from 'es-toolkit/string'
+
+export const Largest = () => (
+  <JavaScriptCode
+    id="demo-js-plus-grand"
+    prompt={
+      <p>
+        Définissez une fonction <code>plusGrand(t)</code> qui renvoie le plus grand nombre du
+        tableau <code>t</code>, sans <code>Math.max</code>.
+      </p>
+    }
+    initialCode={dedent /* javascript */ `
+      function plusGrand(t) {
+      }
+    `}
+    tests={(expect) => ({
+      '`plusGrand` donne le plus grand nombre': expect
+        .function('plusGrand')
+        .toBehaveLike('const plusGrand = (t) => t.reduce((a, b) => (a > b ? a : b))', [
+          [[3, 9, 4]],
+          [[-5, -2, -8]],
+          [[7]],
+        ]),
+      'Sans `Math.max`': expect.code.not.toCall('Math.max'),
+    })}
+  />
+)
+```
+
+:::example[Le plus grand]
+
+<Demo.Largest />
+:::
+
+`tests` donne à chaque vérification une description, affichée avec une coche ou une croix.
+`toBehaveLike` appelle la fonction sur chaque liste d'arguments,
+`[[3, 9, 4]]` pour `plusGrand([3, 9, 4])`,
+et compare ses réponses à celles du modèle.
+
+:::remark
+Les vérifications portent les mêmes noms qu'en Python, écrits en TypeScript :
+`shows 42` s'écrit `expect.toShow(42)`, `f(2) returns 4` `expect.with('f(2)').toReturn(4)`,
+`code doesn't call max` `expect.code.not.toCall('max')`.
+Survolez une méthode de `expect` dans l'éditeur pour sa description.
+:::
+
+## Une page que le code construit
+
+Le code s'exécute dans une page à part, isolée du site,
+qui s'affiche sous l'éditeur dès que le code y met quelque chose.
+`html` donne ce qu'elle contient au départ,
+et `expect.dom` vérifie ce que le code y a construit :
+
+:::example[Une liste construite]
+
+<Demo.Fruits />
+:::
+
+## Un composant
+
+`framework="solid"` ou `"react"` demande un composant, `App`,
+que la page affiche une fois le code exécuté ;
+les vérifications peuvent cliquer et écrire dedans :
+
+:::example[Un compteur en Solid]
+
+<Demo.Counter />
+:::
+
+| Attribut    | Ce qu'il dit                                                         |
+| ----------- | -------------------------------------------------------------------- |
+| `lang`      | `'typescript'` permet d'écrire des types, retirés sans être vérifiés |
+| `html`      | ce que contient la page du code au départ                            |
+| `framework` | `'solid'` ou `'react'` : l'étudiant·e écrit un composant             |
+| `root`      | le composant affiché, `App` par défaut                               |
+| `api`       | un serveur que le code importe de `./api`, pour charger des données  |
+| `mode`      | `'manual'` n'exécute le code que sur demande                         |
+| `layout`    | `'side'` place la page et la console à droite de l'éditeur           |
+
+:::warning[Ce que le code ne peut pas faire]
+Le code ne voit ni la page du cours ni les données de l'étudiant·e.
+`fetch` n'atteint que le site, esm.sh et jsDelivr :
+pour des données, donnez un serveur à l'exercice, `api`.
+Un code qui tourne plus de 10 secondes est arrêté.
+:::
+
+## Une page en MDX
+
+`MdxCode` demande d'écrire une page en MDX :
+l'étudiant·e la voit s'afficher à côté de son code,
+et des vérifications lisent ce qu'elle contient.
+C'est ainsi que cette documentation vérifie qu'un exercice a été compris,
+comme à la fin de [Encadrés et mise en page](/doc/pages/blocks).
+
+Chaque vérification est une fonction qui reçoit la page écrite
+et répond `true`, `false`, ou `{ passed, message }` pour dire ce qui manque :
+
+```tsx
+import { MdxCode } from '@learning/playground/MdxCode'
+
+export const DiscriminantBox = () => (
+  <MdxCode
+    id="encadre-discriminant"
+    prompt={<p>Écrivez la définition du discriminant dans un encadré intitulé « Discriminant ».</p>}
+    initialCode={'## Le discriminant\n\n'}
+    checks={{
+      'Un encadré de définition': (page) => page.boxes('definition').length === 1,
+      'Intitulé « Discriminant »': (page) => page.boxes('definition')[0]?.title === 'Discriminant',
+    }}
+  />
+)
+```
+
+| Ce que lit `page`         | Ce qu'il donne                                                   |
+| ------------------------- | ---------------------------------------------------------------- |
+| `page.source`             | le texte de la page, tel qu'écrit                                |
+| `page.text`               | son texte affiché, sans les formules                             |
+| `page.headings(2)`        | les titres de niveau 2                                           |
+| `page.boxes('remark')`    | les encadrés de ce type, chacun avec `type`, `title` et `text`   |
+| `page.components('Plot')` | les composants de ce nom, avec leurs `attributes` et leur `text` |
+| `page.fences('step')`     | les blocs de code de ce langage, avec leur `info` et leur `code` |
+| `page.issues`             | les erreurs de la page, celles de ses exercices comprises        |
+
+:::definition[La première vérification]
+« La page s'affiche sans erreur » précède toujours celles de l'exercice :
+une page qui ne se compile pas, ou un exercice mal écrit, n'est jamais juste.
+:::
+
+Rien de la page n'est exécuté :
+le serveur la compile, et les vérifications lisent ce qu'elle contient.
+La page s'affiche comme dans le bac à sable, qui n'a pas Python :
+un exercice Python ne s'y demande pas.
+
+:::question[Vérifiez]
+
+```exercise WhereJavaScript from MultipleChoice
+prompt
+  Où s'écrit un exercice JavaScript ?
+choices { file: 'Dans un fichier _ de la page, en TypeScript', block: 'Dans un bloc exercise de la page, comme en Python', script: 'Dans une balise script de la page' }
+answer 'file'
+```
+
+```exercise WhatMdxRuns from MultipleChoice
+prompt
+  Une vérification de `MdxCode` lit `page.components('Plot')`.
+  Le graphique de l'étudiant·e est-il tracé pour la vérifier ?
+choices { no: 'Non : la page est compilée, rien n’est exécuté', yes: 'Oui, dans le navigateur de l’étudiant·e', server: 'Oui, sur le serveur' }
+answer 'no'
+```
+
+:::

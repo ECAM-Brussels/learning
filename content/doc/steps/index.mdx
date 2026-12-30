@@ -1,0 +1,188 @@
+---
+title: Un premier exercice
+---
+
+import { ExponentBranch } from './_exercises'
+
+# Un premier exercice
+
+Quand aucun exercice du [catalogue](/doc/exercises/catalog) ne pose votre question,
+vous l'écrivez, dans le **langage des exercices**.
+Un exercice y tient en quelques lignes, une idée par ligne :
+ce qu'il demande, ce qui est juste,
+et ce que dit le coach quand la réponse ne l'est pas.
+Il se lit comme on décrirait l'exercice à un·e collègue,
+et l'éditeur vérifie chaque ligne pendant que vous l'écrivez.
+
+## Une question et sa correction
+
+Un exercice s'écrit dans la page, dans un bloc `step` qui le nomme :
+
+````mdx playground
+```step SineDerivative
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual($3\cos(3x)$)
+```
+````
+
+- `step SineDerivative` nomme l'exercice, en anglais, en un mot qui commence par une majuscule.
+- `prompt` est l'énoncé, en Markdown, en retrait en dessous.
+- `grade` dit quand la réponse est juste.
+  `attempt` est la réponse de l'étudiant·e,
+  `$3\cos(3x)$` une expression,
+  et `isEqual` demande au calcul formel si elles sont égales.
+  `3\cos(3x)`, `\cos(3x) \cdot 3` et `3\cos(x \cdot 3)` sont donc tous justes.
+
+:::remark
+Sans autre ligne, l'exercice demande une expression,
+dans un champ sous l'énoncé.
+Une réponse fausse est marquée d'une croix, et c'est tout.
+:::
+
+## Après une réponse fausse
+
+`feedback` dit ce qui suit une réponse fausse.
+Le coach y parle (`say`),
+puis l'étudiant·e réessaie (`again`) :
+
+````mdx playground
+```step SineDerivative
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual($3\cos(3x)$)
+
+feedback
+  if [inside] attempt.isEqual($\cos(3x)$)
+    example { attempt: $\cos(3x)$ }
+    say Tu as dérivé le sinus. Et son intérieur, $3x$ ?
+    again
+  else
+    say Une composée se dérive de l'extérieur vers l'intérieur.
+    again
+```
+````
+
+:::exercise[À essayer]
+Répondez `\cos(3x)`, puis `3\cos(x)`.
+:::
+
+`if` choisit ce que dit le coach selon la réponse,
+et `else` couvre toutes les autres.
+:::definition[Branche]
+Un cas de `feedback`, avec un nom entre crochets, `[inside]`,
+et un exemple de réponse qui y mène :
+les tests de la plateforme rejouent chaque exemple,
+et échouent s'il mène ailleurs,
+par exemple parce qu'une branche écrite au-dessus le prend.
+:::
+
+:::warning[Chaque chemin finit]
+Chaque chemin finit par où va l'étudiant·e :
+`again` repose la question,
+`move on` passe à la suite de la page,
+et `mistake` reconnaît une erreur fréquente ([Guider l'étudiant·e](/doc/feedback)).
+:::
+
+:::question[Vérifiez]
+
+<ExponentBranch />
+:::
+
+## Des données
+
+Un exercice qui sert plusieurs fois prend des **données**,
+que la page lui donne comme à `Factor`.
+Il les déclare sous `data`, avec leur sorte,
+et les lit par leur nom :
+
+````mdx playground
+```step Evaluation
+data
+  f: expr = $x^2 + 1$
+  a: exact = $3$
+inputs
+  attempt: exact
+expected = f.subs({ x: a })
+
+prompt
+  Calcule $f(#a)$ pour $f(x) = #f$.
+  attempt $f(#a) =$ [attempt]
+grade attempt.isEqual(expected)
+
+feedback
+  answer { attempt: expected }
+  if [doubled] attempt.isEqual(a.multiply(2).add(1))
+    example { attempt: $7$ }
+    say As-tu calculé $#a^2$ comme $2 \cdot #a$ ?
+    mistake
+      description J'ai doublé au lieu d'élever au carré
+  else
+    say Remplace $x$ par $#a$ dans $#f$, puis calcule.
+    again
+```
+````
+
+- `data` déclare les données : `f` une expression, `a` une valeur exacte.
+  Ici, chacune a une valeur par défaut, après `=`, que l'exercice prend quand la page ne la donne pas.
+- `inputs` déclare la réponse, `attempt`, et sa sorte.
+- `expected = …` est une **valeur** que l'exercice calcule, ici $f(a)$.
+- Dans un texte, `#a` insère une valeur, comme dans `$f(#a)$`.
+- `attempt` dans l'énoncé place la ligne de réponse, `[attempt]` son champ.
+
+:::example[Poser l'exercice avec d'autres données]
+Dans une page de cours, cet exercice irait dans un fichier,
+que les pages importent pour le poser avec leurs données
+([Où écrire un exercice](/doc/steps/files)) :
+
+```mdx
+<Evaluation id="image" f="x^3 - x" a="2" />
+```
+
+:::
+
+## Comment le langage se lit
+
+Un exercice a deux parties, qui ne se lisent pas de la même façon.
+
+:::definition[Le haut de l'exercice décrit]
+Les données, les réponses, les valeurs, l'énoncé et la correction
+sont des cellules, comme celles d'un tableur, qui dépendent les unes des autres :
+`expected` se calcule dès que les données sont là,
+et `grade` dès qu'une réponse arrive.
+L'ordre des lignes n'est pas celui d'un calcul :
+une valeur s'écrit à côté de ce qui la lit,
+et l'exercice calcule chacune au moment où il en a besoin.
+:::
+
+:::definition[`feedback` raconte]
+C'est le script d'une conversation,
+dont les lignes se jouent dans l'ordre, après chaque réponse fausse :
+le coach dit, montre, pose d'autres exercices,
+et `if` choisit la première branche qui tient.
+Rien n'y change de valeur, et rien n'y boucle, sauf `each`, qui parcourt une liste.
+Parce que ce script est écrit, et non exécuté pas à pas,
+la plateforme peut le lire :
+elle rejoue ses exemples, vérifie que chaque chemin finit,
+et montre au survol ce que lit chaque nom.
+:::
+
+## L'éditeur
+
+Dans VS Code et dans le bac à sable, l'éditeur connaît le langage.
+
+- La souris sur un mot du langage, `grade`, `mistake`, dit ce qu'il fait, en anglais, avec un exemple.
+- La souris sur un nom, `expected`, `f`, donne sa sorte et d'où il vient.
+- `#` dans un texte propose les noms de l'exercice, et `#f.` ce qu'on peut faire de `f`.
+- Une faute de frappe, un nom inconnu, une branche sans fin ou sans exemple sont soulignés là où ils sont.
+- Le français des textes est relu, comme dans une page : l'espace avant `?`, l'écriture inclusive.
+
+## La suite
+
+Les pages suivantes détaillent chaque partie :
+[les données et les réponses](/doc/steps/data),
+[l'énoncé et les textes](/doc/steps/text),
+[les valeurs et la correction](/doc/steps/values),
+[le calcul formel](/doc/steps/expressions) qu'elles emploient,
+et [où écrire un exercice](/doc/steps/files) pour qu'il serve et dure.
+[Guider l'étudiant·e](/doc/feedback) détaille `feedback`.

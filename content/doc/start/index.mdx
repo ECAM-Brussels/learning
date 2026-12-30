@@ -1,0 +1,130 @@
+---
+title: Premiers pas
+---
+
+# Premiers pas
+
+Cette page fait le tour de la plateforme en trois exemples,
+du plus simple au plus riche.
+Chacun est un bac à sable :
+le code de la page à gauche, ce qu'elle affiche à droite.
+Modifiez le code, et la page suit.
+Rien n'est enregistré, et rien n'est à installer.
+
+## Une page
+
+Une page s'écrit en Markdown :
+un titre commence par `#`,
+un paragraphe est un bloc de lignes,
+et une formule s'écrit en LaTeX entre dollars.
+
+```mdx playground
+# Les polynômes du second degré
+
+Un polynôme du second degré s'écrit $ax^2 + bx + c$, avec $a \neq 0$.
+Ses racines sont les solutions de
+
+$$
+ax^2 + bx + c = 0.
+$$
+
+:::definition[Discriminant]
+Le discriminant du polynôme est le nombre $\Delta = b^2 - 4ac$.
+:::
+```
+
+:::exercise[À essayer]
+Changez la formule de l'encadré,
+ou son type, `definition`, en `remark`.
+:::
+
+## Un exercice qui existe
+
+La plateforme a des exercices prêts à l'emploi,
+qui se placent dans le texte comme une balise :
+son nom, puis ses données.
+`Factor` demande de factoriser l'expression qu'on lui donne.
+
+```mdx playground
+Factorise ce polynôme avant d'en chercher les racines.
+
+<Factor id="factorisation" expr="x^2 - 5x + 6" />
+```
+
+:::exercise[À essayer]
+Répondez `(x - 3)(x - 2)`, puis, dans un nouvel essai, `(x - 1)(x - 6)`.
+:::
+
+L'ordre des facteurs ne compte pas,
+car la réponse est corrigée par calcul formel.
+Après une réponse fausse,
+l'exercice ne se contente pas de dire que c'est faux :
+il demande une racine du polynôme,
+puis le facteur qui lui correspond,
+puis ce qui reste.
+
+:::definition[Guidage]
+Ce qui suit une réponse fausse : une conversation avec le coach.
+Chacune de ses questions est elle-même un exercice,
+qui peut à son tour guider.
+:::
+
+## Un exercice à soi
+
+Quand aucun exercice ne convient,
+on écrit le sien dans un bloc `step`,
+dans le langage des exercices :
+ce qu'il demande (`prompt`),
+ce qui est juste (`grade`),
+et ce que dit le coach après une réponse fausse (`feedback`).
+
+````mdx playground
+```step SineDerivative
+prompt
+  Dérive $f(x) = \sin(3x)$.
+grade attempt.isEqual($3\cos(3x)$)
+
+feedback
+  if [inside] attempt.isEqual($\cos(3x)$)
+    example { attempt: $\cos(3x)$ }
+    say Tu as dérivé le sinus, mais pas l'intérieur, $3x$.
+    again
+  else
+    say Une composée se dérive de l'extérieur vers l'intérieur.
+    again
+```
+````
+
+:::exercise[À essayer]
+Répondez `\cos(3x)`, puis `3\cos(x)`, puis la bonne réponse.
+:::
+
+Chaque ligne se lit comme une phrase :
+si la réponse est égale à $\cos(3x)$, le coach dit ceci,
+puis l'étudiant·e réessaie (`again`).
+`example` donne une réponse qui mène à cette branche,
+que les tests de la plateforme rejouent pour vérifier qu'elle y mène bien.
+
+## Et ensuite
+
+Le reste de cette documentation suit le même ordre.
+[Rédiger des pages](/doc/pages) détaille le texte, les encadrés, le code, les figures et les présentations.
+[Poser des exercices](/doc/exercises) présente ceux qui existent et la façon de les placer.
+[Écrire un exercice](/doc/steps) apprend le langage des exercices,
+et [Guider l'étudiant·e](/doc/feedback) la conversation qui suit une erreur.
+
+Pour essayer davantage sans rien installer,
+le [bac à sable](/doc/start/playground) garde vos pages dans votre navigateur.
+Pour écrire un cours,
+[installez la plateforme](/doc/start/setup) sur votre ordinateur.
+
+:::question[Vérifiez]
+
+```exercise AfterWrong from MultipleChoice
+prompt
+  Que se passe-t-il après une réponse fausse à un exercice de la plateforme ?
+choices { guide: 'Le coach guide l’étudiant·e, puis repose la question', answer: 'La bonne réponse s’affiche', next: 'La page passe à l’exercice suivant' }
+answer 'guide'
+```
+
+:::

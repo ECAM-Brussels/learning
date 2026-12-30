@@ -24,7 +24,7 @@ test('a student answers an exam during its hour, and sees the correction once it
   const email = '24006@ecam.be'
   const { page, errors, close } = await openPage(browser, site, email)
   await page.clock.install({ time: at('07:30') })
-  await page.goto('/doc/exercises')
+  await page.goto('/doc/exercises/exams')
   await page.getByText('Ce test sera disponible à partir du').waitFor()
   const exam = page.locator('#exercise-demo-examen')
   // Its question: a placeholder may stay, which the server rendered by its own clock, already past the start.

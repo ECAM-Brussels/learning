@@ -1,0 +1,80 @@
+---
+title: Les composants
+---
+
+# Les composants
+
+`packages/components` contient l'interface que les pages et les exercices partagent :
+encadrés, figures, éditeurs de code, présentations, pages d'accueil.
+Un composant de ce paquet est une pièce qu'une leçon nomme ;
+ce qui ne sert qu'à un exercice reste dans son fichier.
+
+## Les classes
+
+Le site utilise Tailwind 4, dont le thème est `apps/ecam/src/style.css`.
+Un composant qui ajoute l'attribut `class` de son appelant à ses propres classes les joint avec `cn`,
+pour que la classe de l'appelant remplace celle avec laquelle elle entre en conflit :
+
+```mdx playground
+import { cn } from '@learning/components'
+
+export const Badge = (props) => (
+  <span class={cn('rounded-sm bg-sky-100 px-2 py-1 text-sky-800', props.class)}>
+    {props.children}
+  </span>
+)
+
+<Badge>Par défaut</Badge> <Badge class="bg-amber-100 text-amber-800">Remplacé</Badge>
+```
+
+:::warning[Ce que Tailwind ne trouve pas]
+Tailwind lit les classes dans le code, là où il sait chercher :
+`class`, un attribut dont le nom finit par `Class`, `cn(…)`, et `` tw`…` `` partout ailleurs.
+Ne construisez jamais un nom de classe par morceaux, `` `bg-${color}-100` `` :
+associez chaque cas à sa classe entière, `{ ok: tw`bg-green-100`, ko: tw`bg-red-100` }`.
+:::
+
+Sur un téléphone, un élément de flex ou de grille ne rétrécit pas sous son contenu :
+nommez la seule colonne d'une grille qui s'empile (`grid-cols-1 md:grid-cols-2`),
+et donnez `min-w-0` à un élément de flex qui tient une figure ou du code.
+`apps/ecam/e2e/mobile.test.ts` vérifie chaque page sur un téléphone.
+
+## Figures
+
+:::method[Choisir l'outil d'une figure]
+
+1. Une figure que l'étudiant·e ne bouge pas et qui ne trace aucune fonction est une `Figure`,
+   du SVG fait de ses parties : `Grid`, `Axes`, `Polygon`, `Arrow`, `RightAngle`, `Length`…
+2. Ce qui bouge, se déplace, ou trace des courbes est un `Board`, de JSXGraph,
+   avec ses composants déclaratifs, ou `Board.Custom` pour une construction unique
+   (la compétence `jsxgraph-figure`).
+3. Un graphe ou un arbre, comme en algorithmique, est un `GraphDiagram` ou un `TreeDiagram` :
+   ses sommets gardent leur place d'une étape de l'algorithme à la suivante.
+   :::
+
+Un exercice compose ces parties, sans jamais dessiner de SVG lui-même :
+une pièce que plusieurs figures pourraient vouloir devient une partie de `Figure`,
+nommée d'après ce qu'elle veut dire dans une leçon.
+
+## Ajouter un composant pour les pages
+
+:::method[Un composant que les enseignant·es écrivent]
+
+1. Écrivez-le dans `packages/components`, ses attributs documentés : les éditeurs les montrent au survol.
+2. Ajoutez son extrait à `@learning/mdx/snippets` : VS Code et le bac à sable le proposent.
+3. Ajoutez-le à `packages/playground/src/components.ts` s'il peut tourner dans le bac à sable.
+4. Documentez-le dans la partie des enseignant·es, avec un exemple qu'on peut modifier.
+   :::
+
+Un composant qui charge un autre site l'ajoute à la directive qu'il lui faut dans `apps/ecam/csp.ts`.
+
+:::question[Vérifiez]
+
+```exercise WhichFigure from MultipleChoice
+prompt
+  Une page montre un triangle rectangle et ses côtés, que l'étudiant·e ne déplace pas. Avec quoi le dessiner ?
+choices { figure: 'Figure et ses parties', board: 'Board, de JSXGraph', svg: 'Du SVG écrit dans l’exercice' }
+answer 'figure'
+```
+
+:::

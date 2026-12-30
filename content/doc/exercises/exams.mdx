@@ -1,0 +1,87 @@
+---
+title: Tests et corrections
+---
+
+import { PastExam } from './_exam'
+
+# Tests et corrections
+
+## Un test à heure fixe
+
+`Exam` entoure les exercices d'un test, avec son heure de début et de fin :
+
+```mdx
+import { Exam } from '@learning/core'
+
+<Exam start="2027-01-15 08:30" end="2027-01-15 10:30">
+  <DiagnosticTest />
+</Exam>
+```
+
+Avant `start`, la page annonce l'heure du test, sans rien en montrer.
+Entre `start` et `end`, les étudiant·es connecté·es répondent, sans voir de correction.
+Après `end`, le test est fermé, et sa correction s'affiche.
+Les enseignant·es du cours le voient à tout moment, y répondent pour l'essayer,
+et cochent « Montrer la correction » pour la vérifier.
+Les exercices d'un test ne comptent dans la progression qu'à partir de son début,
+et pas dans la maîtrise des compétences.
+
+:::example[Un test passé]
+Ce test a eu lieu le 1er décembre 2026, de 8 h à 9 h :
+connecté·e comme étudiant·e, vous le voyez fermé et corrigé.
+
+<PastExam />
+:::
+
+Pour un devoir plutôt qu'un test,
+les [options](/doc/exercises) `readOnly` et `showFeedback` prennent aussi une date :
+les réponses ferment à l'une, la correction s'affiche à l'autre.
+
+## Les signalements
+
+Sous un exercice corrigé, un·e étudiant·e connecté·e peut cliquer sur « Signaler une erreur de correction »,
+et dire pourquoi sa réponse lui semble juste.
+La plateforme garde sa réponse telle qu'elle a été corrigée.
+
+Les enseignant·es du cours, celles et ceux que liste `teachers` dans son `_layout.tsx`,
+trouvent les signalements dans le menu de leur nom, « Signalements »,
+et sous chaque exercice signalé, dans le bouton « Recorriger ».
+Un signalement se refuse avec une explication, que l'étudiant·e lit sous l'exercice,
+ou mène à une correction.
+
+## Recorriger
+
+Quand la correction se trompait, on la corrige,
+puis on recorrige toutes les réponses déjà données.
+
+:::method[Recorriger un exercice]
+
+1. « Tester la correction actuelle » corrige à nouveau la réponse signalée.
+2. Si elle se trompe encore, corrigez l'exercice, ou ses données dans la page, et publiez.
+3. Sur la page publiée, « Corriger à nouveau (aperçu) » applique la correction
+   à toutes les réponses de l'exercice, signalées ou non, sans rien enregistrer :
+   la liste montre celles dont la note changerait,
+   et vous décochez celles à laisser telles quelles.
+4. « Enregistrer » change ces notes et ferme les signalements.
+   Chaque étudiant·e qui avait signalé sa réponse voit sous l'exercice si sa note a changé.
+
+:::
+
+:::warning
+La recorrection s'exécute dans votre navigateur : gardez la page ouverte jusqu'à la fin de l'aperçu.
+:::
+Dans une banque de questions,
+elle porte sur toutes les réponses à la même question, où qu'elle ait été posée.
+Un changement d'un exercice qui change ce qui est juste
+demande aussi une recorrection ([Où écrire un exercice](/doc/steps/files)).
+
+:::question[Vérifiez]
+
+```exercise WhereRegrade from MultipleChoice
+prompt
+  Où s'exécute la recorrection des réponses d'un exercice ?
+choices { browser: 'Dans votre navigateur, page ouverte jusqu’à la fin', server: 'Sur le serveur, en arrière-plan', ci: 'Dans les tests de GitHub' }
+answer 'browser'
+```
+
+:::

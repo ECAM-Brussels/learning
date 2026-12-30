@@ -1,0 +1,290 @@
+---
+title: Les figures
+---
+
+import * as Demo from './_figures'
+
+# Les figures
+
+Une figure se dessine plutôt qu'elle ne s'importe :
+elle reste nette à toute taille et à l'impression,
+ses étiquettes sont des formules,
+et elle se change en changeant un nombre.
+Il y en a de deux sortes.
+
+- Une **figure fixe**, `Figure`, est un dessin que l'étudiant·e regarde :
+  un triangle, un vecteur, des aires.
+- Une **figure interactive**, `Board`, se manipule :
+  un point qu'on déplace, un curseur, une courbe qui suit.
+
+:::tip
+Choisissez d'abord une figure fixe :
+elle s'affiche à l'instant, sans charger de bibliothèque.
+:::
+
+## Une figure fixe
+
+`Figure` reçoit les points qu'elle doit montrer (`fit`), puis ses éléments,
+dans les unités de la figure, l'axe des ordonnées vers le haut :
+
+```mdx playground
+<Figure
+  fit={[
+    [0, 0],
+    [4, 3],
+  ]}
+  margin={1}
+  wholeUnits
+  label="Un vecteur et ses composantes"
+>
+  <Figure.Grid />
+  <Figure.Axes />
+  <Figure.Polygon
+    points={[
+      [0, 0],
+      [4, 0],
+      [4, 3],
+    ]}
+    open
+    dashed
+    sides={['4', '3']}
+  />
+  <Figure.RightAngle
+    at={[4, 0]}
+    towards={[
+      [0, 0],
+      [4, 3],
+    ]}
+    size={8}
+  />
+  <Figure.Arrow from={[0, 0]} to={[4, 3]} label="\vec v" labelAwayFrom={[4, 0]} />
+</Figure>
+```
+
+`margin` ajoute des unités autour des points,
+`wholeUnits` arrondit le cadre aux unités entières, pour la grille,
+et `unit` donne la taille d'une unité en pixels.
+`label` dit ce que la figure montre, pour qui ne la voit pas.
+
+| Élément      | Ce qu'il dessine                                                    |
+| ------------ | ------------------------------------------------------------------- |
+| `Grid`       | Un quadrillage                                                      |
+| `Axes`       | Les axes, gradués                                                   |
+| `Point`      | Un point, avec son nom                                              |
+| `Segment`    | Un segment, `dashed` ou `thick`                                     |
+| `Arrow`      | Une flèche, avec son étiquette                                      |
+| `Polygon`    | Un polygone, le nom de ses sommets (`names`) et ses côtés (`sides`) |
+| `RightAngle` | La marque d'un angle droit                                          |
+| `Angle`      | Un angle marqué                                                     |
+| `Rectangle`  | Un rectangle                                                        |
+| `Length`     | Une longueur écrite le long d'un côté                               |
+| `Label`      | Une étiquette en un point                                           |
+| `Water`      | De l'eau qui remplit une part (`level`) d'un polygone               |
+
+Une étiquette est du LaTeX, ou n'importe quel élément de page,
+et se place d'elle-même sans chevaucher ce qu'elle désigne.
+
+## Une figure interactive
+
+`Board` est un repère où l'on manipule ce qu'on dessine,
+construit avec [JSXGraph](https://jsxgraph.org).
+Il s'écrit dans un fichier du dossier de la page,
+avec le sujet qu'il illustre,
+et la page l'importe : `import { Sine } from './_sine'`, puis `<Sine />`.
+
+```tsx
+import { Board } from '@learning/components'
+
+export const Sine = () => (
+  <Board axis boundingBox={[-7, 2, 7, -2]}>
+    <Board.Plot fn={Math.sin} />
+    <Board.Point position={[Math.PI / 2, 1]} name="A" />
+  </Board>
+)
+```
+
+<Demo.Sine />
+
+`axis` montre les axes, et `boundingBox` la partie visible du plan :
+$x$ minimal, $y$ maximal, $x$ maximal, $y$ minimal.
+
+:::exercise[À essayer]
+Déplacez le point $A$.
+:::
+
+Un élément qui en porte d'autres les reçoit comme une fonction :
+ici, le point $P$ glisse sur la courbe, et la tangente le suit.
+
+```tsx
+<Board.Plot fn={Math.sin}>
+  {(curve) => (
+    <Board.Glider on={curve} position={[1, Math.sin(1)]} name="P">
+      {(P) => <Board.Tangent at={P} strokeColor="orange" />}
+    </Board.Glider>
+  )}
+</Board.Plot>
+```
+
+<Demo.SineTangent />
+
+Les éléments les plus courants :
+
+| Élément                                        | Ce qu'il dessine                  |
+| ---------------------------------------------- | --------------------------------- |
+| `Plot`, `Curve`, `PolarCurve`, `ImplicitCurve` | Une courbe                        |
+| `Point`, `Glider`                              | Un point, libre ou sur une courbe |
+| `Segment`, `Line`, `Arrow`, `Polygon`          | Des segments et des polygones     |
+| `Circle`, `Arc`, `Sector`, `Angle`             | Des cercles et des angles         |
+| `Tangent`, `Normal`, `Derivative`              | Ce qu'on déduit d'une courbe      |
+| `Integral`, `RiemannSum`                       | Une aire sous une courbe          |
+| `SlopeField`, `VectorField`, `Inequality`      | Des champs et des régions         |
+| `Slider`, `Text`                               | Un curseur, un texte              |
+| `View3D` et ses éléments `…3D`                 | Une vue en trois dimensions       |
+
+L'éditeur donne au survol les attributs de chacun, avec un exemple.
+Un nom de point s'écrit en LaTeX, `name="x_0"`.
+
+### Une figure qui réagit
+
+Pour qu'un élément en change un autre, la valeur qui change se garde dans un **signal**,
+que la figure suit :
+
+```tsx
+import { Board } from '@learning/components'
+import { createMemo, createSignal } from 'solid-js'
+
+export function Parabola() {
+  const [a, setA] = createSignal(1)
+  const f = createMemo(() => {
+    const k = a()
+    return (x: number) => k * x * x
+  })
+  return (
+    <Board axis boundingBox={[-5, 5, 5, -5]}>
+      <Board.Slider
+        from={[-4, 4]}
+        to={[0, 4]}
+        min={-2}
+        max={2}
+        value={a()}
+        onChange={setA}
+        name="a"
+      />
+      <Board.Plot fn={f()} />
+    </Board>
+  )
+}
+```
+
+<Demo.Parabola />
+
+`createSignal(1)` crée le signal : `a()` le lit, et le curseur le change par `setA`.
+La courbe doit être une nouvelle fonction chaque fois que $a$ change :
+`createMemo` lit `a()`, puis construit la fonction.
+
+:::warning
+Écrire `fn={(x) => a() * x * x}` ne redessinerait pas la courbe,
+car la figure ne voit pas que la fonction lit `a`.
+:::
+`onFrame` anime une figure, appelée à chaque image avec le temps écoulé :
+`onFrame={(dt) => setT(t() + dt)}` fait avancer un temps `t` que la figure suit.
+
+## Un point que l'étudiant·e place
+
+`PointInput` est un point à placer dans un repère quadrillé,
+en le glissant ou en tapant ses coordonnées,
+ce qui le rend utilisable au clavier.
+Il s'arrête sur les nombres entiers, et ce qui en dépend le suit :
+
+```tsx
+export function Triangle() {
+  const [C, setC] = createSignal<[number, number]>()
+  return (
+    <PointInput name="C" boundingBox={[-2, 7, 6, -2]} start={[1, 1]} value={C()} onChange={setC}>
+      {(C) => <Board.Polygon points={[[0, 0], [4, 5], C]} />}
+    </PointInput>
+  )
+}
+```
+
+<Demo.Triangle />
+
+Dans un exercice, le point est une réponse de l'étudiant·e :
+`<PointInput bind="attempt" … />` le relie à la réponse `attempt`
+([Données et réponses](/doc/steps/data)).
+
+## Graphes et arbres
+
+Un graphe ou un arbre, comme en algorithmique, se dessine comme un schéma.
+`GraphDiagram` prend les voisins de chaque sommet, comme un dictionnaire Python, et leurs positions :
+
+```tsx
+<GraphDiagram
+  graph={{ A: ['B', 'C'], B: ['A', 'D'], C: ['A', 'D'], D: ['B', 'C'] }}
+  positions={{ A: [60, 100], B: [200, 30], C: [200, 170], D: [340, 100] }}
+  colors={{ A: 'orange', B: 'blue', C: 'blue' }}
+  highlighted={[
+    ['A', 'B'],
+    ['A', 'C'],
+  ]}
+  labels={{ A: 0, B: 1, C: 1 }}
+  list={{ label: 'File', items: ['B', 'C'] }}
+/>
+```
+
+<Demo.Network />
+
+`directed` dessine des flèches,
+`colors` colore des sommets (bleu, orange ou gris),
+`highlighted` épaissit des arêtes,
+`labels` écrit au-dessus d'un sommet, comme sa distance,
+et `list` ajoute une file ou une pile sous le graphe.
+Un graphe pondéré donne pour chaque sommet le poids de ses arêtes, `{ A: { B: 4, C: 2 } }`.
+
+`TreeDiagram` prend un arbre nœud par nœud, ses enfants de gauche à droite,
+et le place seul :
+
+```tsx
+<TreeDiagram
+  tree={{
+    label: '+',
+    children: [
+      { label: '×', children: [{ label: 2 }, { label: 'x' }] },
+      { label: 1, color: 'orange' },
+    ],
+  }}
+/>
+```
+
+<Demo.Expression />
+
+Un nœud peut porter `edge`, un texte sur l'arête qui le relie à son parent ;
+`shape="box"` dessine des rectangles pour des étiquettes longues,
+`complete` place les nœuds comme dans un tas,
+et `width` et `depth` réservent la place des étapes suivantes.
+:::tip
+Les sommets et les nœuds gardent leur place d'une figure à l'autre :
+une suite de figures, une par diapositive, montre les étapes d'un algorithme.
+:::
+
+## Demander à l'assistant
+
+Décrivez ce que la figure montre, ce que l'étudiant·e déplace, et ce qui suit :
+
+:::example[Une demande]
+Trace sin(x) sur [-2π, 2π], avec un point qu'on déplace sur la courbe,
+la tangente en ce point, et sa pente écrite à côté.
+:::
+
+L'assistant sait quels éléments existent, et choisit une figure fixe quand elle suffit.
+
+:::question[Vérifiez]
+
+```exercise MovingPoint from MultipleChoice
+prompt
+  L'étudiant·e déplace un point pour voir la tangente changer. Avec quoi l'écrire ?
+choices { board: 'Un Board, de JSXGraph', figure: 'Une Figure et ses parties', image: 'Une image' }
+answer 'board'
+```
+
+:::

@@ -1,5 +1,5 @@
-// Steps that run JavaScript or TypeScript take the same props as the Python ones.
-const otherLanguage = /^(JavaScript|TypeScript)/
+// Steps that run JavaScript or TypeScript, or ask for a page in MDX, take the same props as the Python ones.
+const otherLanguage = /^(JavaScript|TypeScript|Mdx)/
 /** Functions whose first argument is Python: `expect`'s (`packages/repl/python/expect.ts`) and Pyodide's. */
 const pythonFunctions = new Set([
   'plot',

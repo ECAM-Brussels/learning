@@ -1,0 +1,211 @@
+---
+title: Algèbre
+---
+
+import * as Demo from './_algebra'
+
+# Algèbre
+
+Développer, factoriser, chercher une racine, compléter le carré.
+:::info[Les exemples]
+Les exemples répondent à la place de l'étudiant·e, sans rien enregistrer,
+puis attendent votre réponse.
+:::
+
+## Développer : `Expand`
+
+```mdx
+<Expand id="developpement" expr="(x + 2)^2" />
+```
+
+La réponse doit être égale à l'expression et développée, ses termes dans n'importe quel ordre.
+Une réponse fausse, ou égale mais pas développée, repose la question.
+
+:::example
+
+<Demo.ExpandWrong />
+:::
+
+:::example
+
+<Demo.ExpandRight />
+:::
+
+## Factoriser : `Factor`
+
+```mdx
+<Factor id="factorisation" expr="x^2 - 5x + 6" />
+```
+
+La réponse doit être égale au polynôme et factorisée complètement.
+`variable` nomme la variable quand le polynôme contient d'autres lettres,
+`<Factor expr="x^2 - (a + 1)x + a" variable="x" />`.
+
+Le guidage dépend de la réponse et du polynôme.
+Une réponse qui ne lui est pas égale est d'abord développée, étape par étape, pour le montrer.
+Puis l'exercice choisit la technique que le polynôme appelle.
+Par les racines, il demande une racine, le facteur qui lui correspond, puis le quotient :
+
+:::example
+
+<Demo.FactorRoots />
+:::
+
+Une fois ces trois questions réussies, il repose la factorisation :
+
+:::example
+
+<Demo.FactorRootsDone />
+:::
+
+Quand les termes ont un facteur commun, il le demande d'abord :
+
+:::example
+
+<Demo.FactorCommon />
+:::
+
+Pour une différence de carrés ou un carré parfait,
+il rappelle l'identité et demande ses $a$ et $b$ :
+
+:::example
+
+<Demo.FactorSquares />
+:::
+
+Une réponse juste dont un facteur se factorise encore fait d'abord factoriser ce facteur :
+
+:::example
+
+<Demo.FactorReducible />
+:::
+
+## Le facteur commun : `CommonFactor`
+
+```mdx
+<CommonFactor id="facteur-commun" expr="6x^2 + 4x" />
+```
+
+Après une réponse fausse, il montre la factorisation qu'elle donne, la parenthèse soulignée.
+Un facteur commun qui n'est pas le plus grand
+lui fait demander si la parenthèse en a encore un :
+
+:::example
+
+<Demo.CommonFactorTooSmall />
+:::
+
+Un facteur qui ne divise pas tous les termes laisse une fraction dans la parenthèse,
+et il demande s'il est un facteur de chacun :
+
+:::example
+
+<Demo.CommonFactorNotCommon />
+:::
+
+## Le quotient : `Quotient`
+
+```mdx
+<Quotient id="quotient" expr="x^2 - 5x + 6" factor="x - 2" />
+```
+
+L'étudiant·e complète la factorisation, entre parenthèses.
+Une fraction est refusée pendant qu'elle est tapée : il faut un polynôme.
+Après une réponse fausse, le produit est développé pour le comparer au polynôme :
+
+:::example
+
+<Demo.QuotientWrong />
+:::
+
+## Les produits remarquables : `RemarkableIdentity`
+
+```mdx
+<RemarkableIdentity id="identite" expr="x^2 - 9" identity="a^2 - b^2" />
+```
+
+L'étudiant·e donne $a$ et $b$.
+Après une réponse fausse, l'identité est calculée avec ses $a$ et $b$,
+le coach dit lequel ne convient pas,
+et une figure de carrés montre d'où vient l'identité, en lettres :
+
+:::example
+
+<Demo.IdentityWrong />
+:::
+
+Après une bonne réponse, la figure reprend ses valeurs :
+
+:::example
+
+<Demo.IdentityRight />
+:::
+
+## Une racine : `Root`
+
+```mdx
+<Root id="racine" expr="x^2 - 5x + 6" />
+```
+
+Après une réponse fausse, la valeur du polynôme en ce nombre est calculée, étape par étape,
+et le coach dit où chercher une racine d'un polynôme à coefficients entiers :
+parmi les diviseurs du terme constant,
+
+:::example
+
+<Demo.RootDivisors />
+:::
+
+parmi les fractions $p/q$ quand le coefficient dominant n'est pas $\pm 1$,
+
+:::example
+
+<Demo.RootFractions />
+:::
+
+ou en $0$, quand le terme constant est nul.
+
+:::example
+
+<Demo.RootZero />
+:::
+
+## Le facteur d'une racine : `FactorFromRoot`
+
+```mdx
+<FactorFromRoot id="facteur" root="2" variable="x" />
+```
+
+Un facteur qui ne s'annule pas en la racine est évalué en elle :
+
+:::example
+
+<Demo.FactorFromRootNotZero />
+:::
+
+Un facteur d'un autre degré fait rappeler qu'il doit être du premier :
+
+:::example
+
+<Demo.FactorFromRootDegree />
+:::
+
+## Compléter le carré : `CompleteSquare`
+
+```mdx
+<CompleteSquare id="carre" expr="2(x - 1)^2 + 3" />
+```
+
+Le polynôme est montré développé,
+et la réponse doit lui être égale en ne contenant $x$ qu'une fois.
+Une réponse fausse repose la question, sans autre guidage :
+
+:::example
+
+<Demo.CompleteSquareWrong />
+:::
+
+:::example
+
+<Demo.CompleteSquareRight />
+:::

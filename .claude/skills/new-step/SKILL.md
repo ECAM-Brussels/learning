@@ -27,7 +27,7 @@ Ask the teacher for whatever the request leaves out.
    `data` maps the new step's props to the base step's;
    only the new props are saved, so it must be pure.
    Any other prop given beside them replaces that part of the base, such as `feedback` or `children`.
-   Example: `content/doc/new-exercise/_demo.tsx`.
+   Example: `step PythagorasTheorem from MultipleChoice` in `packages/exercises/math/geometry/Pythagoras.step`.
    Derive because it fits, not because it can be done:
    if the derivation needs several patches to bend the base into shape, `createStep` is clearer.
    It's a judgment call: when the teacher prefers `createStep`, use it, without arguing for derivation.
@@ -45,7 +45,7 @@ Ask the teacher for whatever the request leaves out.
 4. **Python**: a `PythonCode` step, or one derived from it.
    A Python exercise that a page asks once is a ` ```exercise Name from PythonCode ` block of that page, or an exercise of its sequence block,
    its checks written in words (`f(2) returns 4`, `plots np.sin(x) on [0, 2]`, `code calls np.arange`) and its model answer as plain Python
-   (`content/doc/step-files/index.mdx`, "Un exercice dans la page" and "Un exercice Python").
+   (`content/doc/steps/files.mdx`, "Dans la page", and `content/doc/code/index.mdx`).
    In TypeScript, it is tested with `tests={(expect) => ({ 'description': expect.toShow(42) })}`.
    Write Python, `initialCode` and models included, as ``dedent /* python */ `…` `` from `es-toolkit/string`,
    so that VS Code highlights it, with `pass` in an empty body: the starting code runs at once.
@@ -59,7 +59,7 @@ Ask the teacher for whatever the request leaves out.
    and `withInput(…)` feeds `input()`.
    Test only what the prompt asks: no « numpy est importé » or « s'exécute sans erreur » beside a check of the value,
    which the coach already explains and which refuses right answers (`from numpy import sqrt`).
-   The full list, for teachers, is `content/doc/python/index.mdx`.
+   The full list, for teachers, is `content/doc/code/index.mdx`.
    Never the deprecated `Matplotlib` or `PythonFunction`.
    Give its frequent mistakes, from the most frequent, each what the coach says keyed to the wrong answer that makes it,
    in the settings of the check that reads that answer, written as its right answer is:
@@ -86,7 +86,7 @@ a model used with different data is a step of its own, made with `createStep` or
 An exercise that appears once is the step itself, with all its props, `id` included:
 in its page, short JSX, or an ` ```exercise Name from Base ` block when its props hold code, checks or prose,
 and, in a sequence, an exercise of its ` ```sequence ` block, `Calculator` and its props indented below, without a name
-(`content/doc/step-files/index.mdx`, "Une séquence dans la page").
+(`content/doc/exercises/index.mdx`, "Les séquences").
 A step of its own that only one page asks may be a ` ```step Name ` block of that page, where it shows (section 5).
 
 ## 3. Choose where it goes
@@ -121,7 +121,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 ## 5. Write it
 
 - A step with a `prompt`, a `grade` and a `feedback()` of cases may be written as a `.step` file
-  (`packages/step`, `content/doc/step-files/index.mdx`), as `AxisLength.step` is:
+  (`packages/step`, `content/doc/steps`), as `AxisLength.step` is:
   its expressions read the flat scope by name, and its prose is a page's, but for values, `#` as in Typst: `$#names =$`, `#(a + b)`;
   the answer's line places an input's box as its name in brackets, `attempt $AB =$ [attempt]`.
   Name values for a teacher who reads the file, not a programmer:
@@ -183,7 +183,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - An integral in a sentence is written in display style, `` tex`\displaystyle \int …` ``, as is one beside a field;
   `` tex.display`…` `` for a formula on its own line.
 - In `feedback`, `<ctx.Self />` asks the same question again;
-  other steps inside it build the remediation (`content/doc/remediation/index.mdx`).
+  other steps inside it build the remediation (`content/doc/feedback`).
   Its props replace the step's, `data` included: `<ctx.Self data={{ expr: factor }}>` asks it about other data
   (`Factor`'s nested factoring), and its children follow once that is answered.
 - What a step computes, above all what it asks SymAPI, is `compute`, a chain of named values:
@@ -244,7 +244,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the same in black and white and for colour-blind students.
 - A remediation, as the teachers agreed in reviewing geometry.
   A step writes its feedback with `feedback({ answer, steps: (f) => … })`
-  (`feedback` from `@learning/core`, `content/doc/remediation/index.mdx`), as the steps of `packages/exercises` that remediate do,
+  (`feedback` from `@learning/core`, `content/doc/feedback`), as the steps of `packages/exercises` that remediate do,
   or, better, in a `.step` file, whose `feedback` compiles to it.
   A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
   Every function of a branch reads one flat scope, the data, the inputs and the step's values by name,
@@ -391,7 +391,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 - `bun run typecheck` (it covers MDX) and `bun run lint`.
 - If the change affects what teachers write or see (a new package step, new props),
   update `content/doc` and its live examples (`_demo.tsx`) in the same change.
-- Keep the gallery (`content/doc/gallery`) in step with
+- Keep the gallery (`content/doc/exercises/catalog`) in step with
   the maths steps of `packages/exercises`:
   it has a page for each folder of `packages/exercises/math` (`geometry.mdx`, examples in `_geometry.tsx`),
   listed on its home page (`index.mdx`) with their steps, and linked to the previous and next one at their foot;

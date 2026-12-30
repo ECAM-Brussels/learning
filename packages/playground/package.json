@@ -10,6 +10,7 @@
   "exports": {
     "./Playground": "./src/Playground.tsx",
     "./Example": "./src/Example.tsx",
+    "./MdxCode": "./src/MdxCode.tsx",
     "./Frame": "./src/Frame.tsx",
     "./types.vite": "./types.vite.ts",
     "./Loading": "./src/Loading.tsx",

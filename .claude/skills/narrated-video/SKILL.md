@@ -6,7 +6,7 @@ description: Create or change a narrated video on the learning platform, a `.vid
 # Narrated videos
 
 A narrated video is a TypeScript script beside its page, `_difference-of-squares.video.ts`,
-whose default export is `video(title, (v) => …)` from `@learning/video` (`content/doc/videos` documents it):
+whose default export is `video(title, (v) => …)` from `@learning/video` (`content/doc/pages/videos.mdx` documents it):
 `v.say` is a sentence, and an action placed in it, `${v.highlight('x^2')}`, happens at the word that follows.
 Compute a figure's points from its data, `const [a, b] = [2, 3]`, rather than write them out,
 and keep elements in constants named for what they are.
@@ -29,4 +29,4 @@ A word a voice misreads is respelled in what it says only, never in the captions
 in `pronunciation.ts` when the mistake is general (« a plus b » said « plusse »),
 or in the script, `${v.said("f'(x)", 'f prime de x')}`, for one sentence.
 
-`content/doc/videos` documents scripts for teachers: update it with any change to what a script can do.
+`content/doc/pages/videos.mdx` documents scripts for teachers: update it with any change to what a script can do.

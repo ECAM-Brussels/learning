@@ -1,0 +1,70 @@
+---
+title: Le rendu sur le serveur
+---
+
+# Le rendu sur le serveur
+
+Le serveur rend chaque page, puis le navigateur l'**hydrate** :
+il reprend les éléments du serveur au lieu de les recréer,
+en les retrouvant par des clés que les deux côtés numérotent dans l'ordre où ils créent les composants.
+
+:::definition[Écart d'hydratation]
+Ce que le navigateur crée autrement que le serveur.
+L'élément reste détaché, ses gestionnaires d'événement morts,
+et Solid le signale dans la console : `Hydration key miss`, `INVALID_HTML_NESTING`.
+`bun run test:hydration` hydrate chaque page dans Chrome et échoue sur un tel signalement.
+:::
+
+## Ce qui ne s'affiche que dans le navigateur
+
+- **Les étapes et les séquences** : le serveur rend un emplacement (`ClientOnly`) qui porte l'ancre de l'exercice ;
+  dans une page, l'exercice se construit quand son emplacement approche de l'écran (`whenNear`).
+  Une adresse avec une ancre, l'impression et `PageRecorder` les construisent tous d'un coup.
+- **Ce qui demande un navigateur**, Pyodide, Monaco, CodeMirror, MathLive :
+  un module à part, chargé par `clientOnly(() => import('./Monaco'))`,
+  qui commence par `import 'client-only'`.
+  La construction du serveur échoue sur un module marqué `client-only` qu'elle atteint encore.
+- **Ce qui ne doit jamais atteindre le navigateur**, la base, les secrets :
+  un module qui commence par `import 'server-only'`, utilisé seulement dans une fonction `'use server'`.
+
+## Les règles
+
+:::method[Rendre la même chose des deux côtés]
+
+1. Masquez ce qui n'est pas montré (`hidden`) plutôt que de l'omettre d'un côté.
+2. Ne mettez jamais un bloc (`div`, `p`) dans un `p` : le navigateur le déplace.
+3. Ne créez jamais de JSX au niveau du module, dans une constante : faites-en une fonction.
+4. Appelez les fonctions de Solid des deux côtés : `onSettled` prend une clé d'hydratation sur le serveur aussi.
+5. Gardez les préchargements du serveur ; ce qui vient du navigateur, comme `localStorage`, s'ajoute par-dessus.
+   :::
+
+:::warning[Pendant l'hydratation]
+
+- Un élément qu'`onSettled` passe à une bibliothèque, reveal.js ou JSXGraph,
+  est gardé dans une variable en plus d'un signal :
+  l'écriture d'une ref dans un signal n'y est pas encore visible.
+- Un memo asynchrone que le serveur a résolu s'exécute jusqu'à son premier `await`, puis prend la valeur du serveur :
+  placez un import coûteux après un `await`.
+- Testez une promesse par sa méthode `then`, jamais par `instanceof Promise` :
+  Solid remplace la `Promise` globale pendant l'hydratation.
+  :::
+
+## L'attente
+
+Un composant qui attend quelque chose qui lui est propre,
+comme une étape sa réponse enregistrée, a son propre `Boundary` :
+la page autour s'affiche pendant ce temps.
+Le `Boundary` dit ce qui se charge, `loading="Chargement du test"`, à côté d'un indicateur ;
+un grand bloc, comme une liste, attend sous un `Skeleton` de sa forme ;
+une erreur affiche `ErrorFallback`, qui dit ce qui a échoué et réessaie.
+
+:::question[Vérifiez]
+
+```exercise WhereMonaco from MultipleChoice
+prompt
+  Un composant affiche l'éditeur Monaco. Comment l'importer ?
+choices { client: 'clientOnly(() => import(…)), le module commençant par client-only', direct: 'Un import ordinaire en haut du fichier', show: 'Un import ordinaire, affiché dans un Show qui attend le navigateur' }
+answer 'client'
+```
+
+:::

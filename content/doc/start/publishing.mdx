@@ -1,0 +1,139 @@
+---
+title: Publier ses modifications
+---
+
+# Publier ses modifications
+
+Ce que vous écrivez reste sur votre ordinateur jusqu'à ce que vous le proposiez.
+Un·e responsable de la plateforme relit alors vos modifications,
+puis elles sont publiées sur le site.
+
+## Le chemin d'une modification
+
+:::method[De votre ordinateur au site]
+
+1. Vous écrivez sur votre copie du site, et vérifiez le résultat dans l'aperçu.
+2. Vous **proposez** vos modifications :
+   elles partent sur GitHub, dans une _pull request_,
+   une demande de publication que l'on peut relire et commenter.
+3. La plateforme les vérifie, et en fait un **aperçu**,
+   une copie du site à une adresse à part, `https://pr-<numéro>.preview.nguyen.me.uk`,
+   où vous et la personne qui relit voyez vos pages comme sur le site.
+4. Un·e responsable **relit**, et approuve ou laisse des remarques.
+5. Vos modifications sont **publiées** sur le site.
+
+:::
+
+:::definition[La branche d'un cours]
+Chaque cours a une seule branche, nommée d'après son code, comme `MA1M`,
+et une seule pull request à la fois :
+vos modifications suivantes s'y ajoutent jusqu'à sa publication.
+:::
+
+## Demander à l'assistant
+
+Vous n'avez pas besoin de connaître Git.
+Demandez à l'assistant de programmation « publie mon cours » :
+il enregistre vos modifications sur la branche du cours,
+ouvre ou met à jour sa pull request,
+et vous donne l'adresse de l'aperçu.
+« Mets à jour mon cours » récupère les modifications de vos collègues et de la plateforme,
+sans perdre les vôtres,
+et « où en est mon cours ? » dit ce qui reste avant la publication,
+même dans une nouvelle conversation.
+
+## À la main
+
+Le panneau **Source Control** de VS Code (l'icône des branches, à gauche) fait la même chose.
+
+:::method[Publier depuis VS Code]
+
+1. Placez-vous sur la branche du cours,
+   par le nom de la branche en bas à gauche de la fenêtre.
+2. Relisez les fichiers modifiés dans le panneau,
+   écrivez un message qui dit ce que vous avez fait,
+   comme « Les exercices sur les limites »,
+   et cliquez sur **Commit**.
+3. **Sync Changes** envoie vos modifications sur GitHub.
+4. Sur [GitHub](https://github.com/ECAM-Brussels/learning/pulls), ouvrez la pull request de la branche,
+   si elle n'existe pas encore, en décrivant ce qu'elle apporte.
+
+:::
+
+Avant chaque enregistrement, la plateforme met vos fichiers en forme et cherche les erreurs :
+un enregistrement refusé dit pourquoi.
+
+:::tip
+Copiez le message à l'assistant si vous ne voyez pas comment le corriger.
+:::
+
+## Les vérifications
+
+Sur GitHub, la pull request lance les tests de la plateforme :
+chaque page est affichée, chaque exercice est vérifié avec ses solutions et ses exemples,
+et une coche verte dit que tout passe.
+Une croix rouge mène au message qui dit ce qui échoue.
+
+La vérification **Course scope** lit en plus le code de votre cours,
+pour la personne qui relit.
+Elle signale ce dont une page de cours n'a pas besoin,
+et qui pourrait servir à nuire au site ou à ses visiteur·ses :
+une requête vers un autre site, la lecture des cookies, du HTML brut, un `<script>` ou un `<iframe>`,
+un paquet que les cours n'utilisent pas, ou un fichier d'un autre cours.
+Si votre page en a vraiment besoin, l'approbation d'un·e responsable lève la vérification.
+
+:::tip
+Pour une vidéo YouTube ou une figure GeoGebra, les composants de la plateforme suffisent :
+`Youtube` et `Geogebra` ne demandent aucune exception.
+:::
+
+:::remark
+Une modification de la plateforme dont votre cours a besoin,
+un composant ou un exercice partagé, va dans la même pull request,
+dans un enregistrement à part, que la personne qui relit lit séparément.
+:::
+
+## Ce qui ne change plus pendant l'année
+
+Les réponses des étudiant·es sont enregistrées avec ce qui identifie leur exercice.
+
+:::warning[Une fois qu'un exercice a reçu des réponses]
+Pendant l'année académique :
+
+- ne changez pas l'`id` d'un exercice ou d'une séquence ;
+- n'insérez ni ne déplacez d'exercice dans une séquence :
+  ajoutez les nouveaux à la fin, ou dans une autre séquence ;
+- ne changez pas l'identifiant d'une compétence ou d'une question aléatoire,
+  ni le nom d'un exercice que vous avez écrit (son `name`).
+
+Sinon, les réponses déjà données ne retrouvent plus leur exercice.
+:::
+
+Pour changer les données ou les réponses d'un exercice déjà utilisé,
+une migration récrit les anciennes réponses
+([Où écrire un exercice](/doc/steps/files)).
+Les réponses sont effacées au début de chaque année académique.
+
+## La licence
+
+Les cours, tout ce qui est dans `content`, sont publiés sous licence
+[Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) :
+chacun peut les réutiliser et les adapter,
+en citant l'ECAM Brussels et en partageant ses adaptations sous la même licence.
+:::warning
+N'y mettez que ce que vous avez le droit de partager ainsi :
+une image ou un exercice d'un livre ou d'un autre site n'y entre qu'avec une licence qui le permet,
+et en citant sa source.
+:::
+Le code de la plateforme est sous licence [GNU AGPL](https://www.gnu.org/licenses/agpl-3.0.html), version 3 ou ultérieure.
+
+:::question[Vérifiez]
+
+```exercise NextChanges from MultipleChoice
+prompt
+  La pull request de votre cours est encore ouverte. Où vont vos modifications suivantes ?
+choices { same: 'Sur la même branche, dans la même pull request', other: 'Sur une nouvelle branche, avec sa propre pull request', main: 'Directement sur le site' }
+answer 'same'
+```
+
+:::

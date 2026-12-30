@@ -1,0 +1,164 @@
+---
+title: Une conversation
+---
+
+# Une conversation
+
+Une réponse fausse n'est pas une fin.
+Après elle, le coach parle à l'étudiant·e :
+il dit ce qui ne va pas, montre une figure, pose une question plus simple,
+puis repose la question.
+C'est le **guidage**, que `feedback` écrit comme le script d'une conversation.
+
+:::definition[Guidage]
+Ce qui suit une réponse fausse :
+une suite d'**étapes**, `say`, `show`, `ask`,
+choisies selon la réponse par des **branches**, `if`,
+et qui finissent chacune par où va l'étudiant·e, `again`, `move on` ou `mistake`.
+:::
+
+## Un exemple
+
+````mdx playground
+import { Derivative } from '@learning/exercises/math/calculus/Derivative'
+
+```step TangentSlope
+data
+  f: expr = $\sin(3x)$
+  a: exact = $0$
+inputs
+  attempt: exact
+derivative = f.diff()
+expected = derivative.subs({ x: a })
+
+prompt
+  Quelle est la pente de la tangente au graphe de $f(x) = #f$ en $x = #a$ ?
+  attempt $m =$ [attempt]
+grade attempt.isEqual(expected)
+
+feedback
+  if [value] attempt.isEqual(f.subs({ x: a }))
+    example { attempt: $0$ }
+    say C'est la valeur de $f$ en $#a$, pas la pente de sa tangente.
+    again
+  else [derivative]
+    example { attempt: $1$ }
+    say La pente de la tangente est la dérivée en $#a$. Commençons par la dérivée.
+    ask Derivative { f, variable: 'x' } as found
+    say Tu as trouvé $f'(x) = #found.attempt$. Calcule maintenant $f'(#a)$.
+    again
+
+  correct
+    say C'est la dérivée, $#derivative$, calculée en $#a$.
+```
+````
+
+:::exercise[À essayer]
+Répondez $0$, puis $1$.
+Dans la dérivée que le coach pose, répondez d'abord $\cos(3x)$ :
+elle a son propre guidage.
+:::
+
+## Les étapes
+
+| Étape                        | Ce qu'elle fait                                                        |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `say …`                      | le coach dit un texte, sur sa ligne ou en retrait en dessous           |
+| `show <Figure … />`          | le coach montre ce qui n'est pas du texte, comme une figure            |
+| `ask Derivative { f }`       | le coach pose un autre exercice, avec ses données, avant de continuer  |
+| `ask … as found`             | et garde la réponse, que les étapes suivantes lisent, `#found.attempt` |
+| `use checkByDifferentiating` | joue les étapes d'un `fragment`                                        |
+| `each term in terms`         | joue les étapes en dessous pour chaque élément d'une liste             |
+
+Les données d'un exercice posé par `ask` s'écrivent comme celles d'une page :
+`{ f: $3x$, variable: 'x' }`, ou `{ f }` pour donner la valeur de même nom.
+
+:::remark
+Un exercice posé par `ask` a son propre guidage :
+une réponse fausse à la dérivée ouvre une conversation dans la conversation.
+C'est ainsi qu'un guidage descend, d'une question à une plus simple,
+sans que rien ne soit écrit deux fois.
+:::
+
+## Où va l'étudiant·e
+
+Chaque chemin du guidage finit par l'une de ces trois lignes :
+
+| Fin                 | Ce qui suit                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `again`             | la question est reposée                                                               |
+| `again { f: part }` | la même question est d'abord posée sur d'autres données, puis la question reposée     |
+| `move on`           | la page continue, sans reposer la question                                            |
+| `mistake`           | une [erreur fréquente](/doc/feedback/mistakes) est reconnue, puis la question reposée |
+
+:::warning
+Un chemin qui ne finit pas est une erreur de l'exercice,
+que l'éditeur souligne et que la page affiche à sa place.
+:::
+
+`move on` convient quand reposer la question n'apprendrait rien de plus,
+par exemple après avoir construit la réponse pas à pas.
+
+## Les branches
+
+`if` choisit les étapes selon la réponse, ses données et ses valeurs ;
+`else if` et `else` suivent, et la première branche qui tient est jouée.
+Une branche a un nom entre crochets, que l'étudiant·e ne voit pas,
+et un exemple de réponse qui y mène, que les tests rejouent ([Tester un guidage](/doc/feedback/testing)).
+
+Une branche peut en contenir d'autres,
+et une branche qui ne finit pas laisse jouer les suivantes :
+
+```step example
+  feedback
+    if [too-large] attempt.N() > 90
+      example { attempt: $127$ }
+      say Un angle aigu d'un triangle rectangle est plus petit que 90°.
+
+    if [not-rounded] attempt.isEqual(expected, 0.01)
+      …
+```
+
+Ici, une réponse plus grande que 90° reçoit la remarque, puis continue vers les branches suivantes.
+
+## Les textes qui se répètent
+
+`fragment` nomme une suite d'étapes que plusieurs branches jouent, par `use` ;
+`text` nomme un texte que le coach dit en plusieurs endroits, par `#`.
+Ils s'écrivent hors de l'exercice, dans le même fichier :
+
+```step example
+fragment checkByDifferentiating
+  say Vérifions ta réponse en la dérivant.
+  ask Derivative { f: attempt, variable }
+
+text checkTip
+  Dérive ta primitive : tu dois retrouver la fonction de départ.
+```
+
+## Après une bonne réponse
+
+`correct` dit ce que le coach ajoute après une bonne réponse,
+comme la valeur exacte d'une réponse arrondie ;
+`if` en dessous le réserve à certains cas.
+Sans `correct`, une bonne réponse est simplement marquée juste.
+
+:::question[Vérifiez]
+
+```exercise EndOfPath from MultipleChoice
+prompt
+  Après une réponse fausse, le coach construit la réponse pas à pas avec l'étudiant·e.
+  Reposer la question n'apprendrait rien de plus. Comment finit ce chemin ?
+choices { move: 'move on', again: 'again', nothing: 'Rien : la branche s’arrête là' }
+answer 'move'
+```
+
+```exercise NestedGuidance from MultipleChoice
+prompt
+  Le guidage pose `ask Derivative { f }`, et l'étudiant·e se trompe à cette dérivée.
+  Que se passe-t-il ?
+choices { nested: 'Derivative le guide à son tour, puis la conversation reprend', next: 'La conversation passe à l’étape suivante', end: 'Le guidage s’arrête' }
+answer 'nested'
+```
+
+:::

@@ -12,14 +12,12 @@ import { allKeyed } from 'es-toolkit'
 import { Match, Show, Switch } from 'solid-js'
 import * as v from 'valibot'
 import { Derivative } from './Derivative.step'
+import { notation, type Notation } from './notation'
 
 // The rules of differentiation, each asked in one step, the shape of the rule written out with a box for each derivative it needs:
 // the student who knows the parts' derivatives practises the rule itself, and goes down to a part only after getting it wrong.
 
-/** How a derivative is written: `'prime'`, `(x^3 - 2x)'`, by default, or `'leibniz'`, `\frac{d}{dx}(x^3 - 2x)`. */
-export const notation = v.optional(v.picklist(['prime', 'leibniz']), 'prime')
-
-export type Notation = v.InferOutput<typeof notation>
+export { notation, type Notation } from './notation'
 
 /** The derivative of `f` with respect to `variable`, as `notation` writes it, before what the student fills in. */
 export const DerivativeOf = (props: {

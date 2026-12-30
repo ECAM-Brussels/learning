@@ -1,0 +1,69 @@
+---
+title: Le bac à sable
+---
+
+# Le bac à sable
+
+`/playground` et les blocs `mdx playground` de la documentation montrent une page que le visiteur écrit.
+Cette page est celle de n'importe qui, ouverte par un lien :
+son code s'exécute, comme celui d'un cours, mais jamais sur l'origine du site.
+
+## Où une page s'exécute
+
+:::method[D'un texte à une page]
+
+1. Le serveur compile le texte avec la chaîne du site (`compile.server.ts`, par `parse.remote.ts`) :
+   satteri, le compilateur de Solid, puis `module.ts`, qui fait du module le corps d'une fonction.
+   Il n'en exécute rien.
+2. Le navigateur exécute cette fonction dans un cadre (`Frame.tsx`, à `/playground/frame`)
+   que le site sert avec `Content-Security-Policy: sandbox allow-scripts allow-forms` :
+   son origine est opaque, sans cookie, sans `localStorage`, sans accès à la page autour.
+3. Le cadre et la page parlent par un `MessageChannel` (`protocol.ts`) :
+   la page envoie ce qu'il faut exécuter et les réponses enregistrées,
+   le cadre sa hauteur, ses erreurs, les réponses à garder, et ses appels aux fonctions du serveur,
+   que la page envoie sans cookie.
+   :::
+
+:::warning[Ce qu'une page peut utiliser]
+Une page a sans import ce que `globals.ts` exporte (`expr`, `tex`, `createStep`…)
+et les composants de `components.ts` ;
+elle peut importer `@learning/core`, `@learning/components`, `solid-js` et les modules de ces composants.
+Un composant qui a besoin de ce que le cadre ne peut pas faire, un cookie, le stockage du site, n'y a pas sa place,
+pas plus que ce qui enregistre sur le serveur.
+Python n'y est pas : le worker de Pyodide n'est pas pour la page d'un visiteur.
+:::
+
+## Les fichiers d'une page
+
+Une page peut avoir des fichiers `.step`, chacun dans un onglet,
+qu'elle importe comme une page de cours, `import { Factor } from './Factor.step'`.
+Le serveur les compile avec la page (`compileProject`) ;
+un fichier fautif n'empêche la page de tourner que si elle l'utilise.
+Chaque fichier a son éditeur, qui fait tourner dans un worker le même serveur de langage que VS Code :
+complétions, survols et erreurs viennent d'un seul endroit, `packages/step`.
+
+## `MdxCode`
+
+`MdxCode` est un exercice qui demande une page en MDX.
+Il réutilise les deux moitiés du bac à sable :
+l'éditeur et l'aperçu, pour que l'étudiant·e voie sa page,
+et la compilation du serveur, `compilePage`, pour la corriger sans rien exécuter.
+`readWrittenPage` (`written.ts`) lit la compilation :
+ses titres, ses encadrés, ses composants, ses blocs, son texte,
+et ses erreurs, celles du compilateur et celles que l'aperçu trouve (`checkPage`).
+
+:::tip[Une règle de la documentation]
+Un exemple de la documentation est un bloc `mdx playground`, que le lecteur peut modifier,
+plutôt qu'un bloc de code figé suivi de son résultat.
+:::
+
+:::question[Vérifiez]
+
+```exercise SandboxCookie from MultipleChoice
+prompt
+  Le code d'une page du bac à sable peut-il lire le cookie de session du visiteur ?
+choices { no: 'Non : le cadre a une origine opaque, sans cookie', yes: 'Oui, comme toute page du site', signed: 'Seulement si le visiteur est connecté' }
+answer 'no'
+```
+
+:::
