@@ -1,6 +1,5 @@
 export { expr } from './expr'
-export { Expression, type Expr } from './expression'
-export { type ExprInput } from './input'
+export { Expression } from './expression'
 export { matrix, type Matrix } from './matrix'
 export {
   quantity,
@@ -12,5 +11,4 @@ export {
   type QuantityIssue,
   type QuantityLike,
 } from './quantity'
-export { set } from './set'
-export { vector, vectorFromField, type Notation, type Vector, type VectorLike } from './vector'
+export { vector, vectorFromField, type Vector } from './vector'
