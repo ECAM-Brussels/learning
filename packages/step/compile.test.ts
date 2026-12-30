@@ -498,7 +498,7 @@ describe('values', () => {
     expect(code).toContain(
       "compute: (v) => v.answered('found', (scope) => {\nconst found = scope.findFactor(scope.y)\nreturn found\n}),",
     )
-    expect(code).toContain("steps: (b) => b.when('found').say(")
+    expect(code).toContain("steps: (b) => b.when('found', (scope) => (scope.found)).say(")
     expect(code).toContain(
       "steps: (b) => b.when('arrow', (scope) => (scope.drawable ? scope.P : null)).say(",
     )
@@ -556,7 +556,7 @@ describe('values', () => {
       '    again',
     ])
     expect(code).toContain(
-      "f.cases([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.when('names').ask(Equation, (scope) => ({ names: scope.names })).again(),  }, { steps: (b) => b.say(",
+      "f.cases([{ when: (scope) => (scope.vertices === undefined), steps: (b) => b.when('names', (scope) => (scope.names)).ask(Equation, (scope) => ({ names: scope.names })).again(),  }, { steps: (b) => b.say(",
     )
   })
 
@@ -1242,7 +1242,7 @@ describe('what a .step file writes once', () => {
       ]),
     )
     expect(code).toContain(
-      "{ name: 'stuck', when: (scope) => (scope.previous.mistake), steps: (b) => b.when('mistake').use(check).again(), ",
+      "{ name: 'stuck', when: (scope) => (scope.previous.mistake), steps: (b) => b.when('mistake', (scope) => (scope.mistake)).use(check).again(), ",
     )
     expect(code).toContain("scope.previous.is('sign')")
     expect(code).toContain("scope.mistake?.name === 'twice'")
@@ -1484,10 +1484,10 @@ describe('a mistake a helper makes', () => {
       'S.step',
     ).code
     expect(code).toContain(
-      "$flatScope($caseValues($branchFrom(diagnosis, 'sign'), scope, ['part', ]), scope)",
+      "$flatScope($caseValues($branchFrom(diagnosis, 'sign'), scope, ($values) => ({ part: $values.part, })), scope)",
     )
     expect(code).toContain(
-      "b.withValues((scope) => ({ name: 'sign' as const, ...$caseValues($branchFrom(diagnosis, 'sign'), scope, ['part', ]) })).say(",
+      "b.withValues((scope) => ({ name: 'sign' as const, ...$caseValues($branchFrom(diagnosis, 'sign'), scope, ($values) => ({ part: $values.part, })) })).say(",
     )
   })
 

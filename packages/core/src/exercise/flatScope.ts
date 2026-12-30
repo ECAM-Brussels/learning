@@ -75,28 +75,26 @@ type CaseValues<Case> = Case extends { values: (scope: never) => infer V } ? V :
 
 /**
  * The names a `.step` file says a shared case gives, `mistake part-wrong from diagnosis gives part`, checked against its `values`:
- * each must be one, and none left out, so that the file says where each name its texts read comes from.
+ * reading a name it doesn't give is TypeScript's own error, and one it gives is refused when the file leaves it out,
+ * so that the file says where each name its texts read comes from.
  */
-type CheckGiven<Values, Given extends readonly string[]> = [
-  Exclude<Given[number], keyof Values>,
-] extends [never]
-  ? [Exclude<keyof Values & string, Given[number]>] extends [never]
-    ? unknown
-    : `The helper also gives ${Exclude<keyof Values & string, Given[number]>}: name it after \`gives\``
-  : `The helper gives no ${Exclude<Given[number], keyof Values>}: \`gives\` names only what it gives`
+type CheckGiven<Values, Given> = [Exclude<keyof Values & string, keyof Given>] extends [never]
+  ? unknown
+  : `The helper also gives ${Exclude<keyof Values & string, keyof Given>}: name it after \`gives\``
 
 /**
  * The values a case shared by several steps adds to its scope, such as where the mistake is,
  * which `mistake name from helper gives part` in a `.step` file names and reads as its own: `{}` for a case without them.
+ * `given` picks them by name, `(values) => ({ part: values.part })`, so that the editor gives each name's type where the file writes it.
  * The code `.step` files compile to gives them to the case's texts and its steps (`withValues`).
  */
-export function caseValues<Case extends object, const Given extends readonly string[]>(
+export function caseValues<Case extends object, Given extends object>(
   shared: Case,
   scope: Case extends { values: (scope: infer Scope) => unknown } ? Scope : unknown,
-  _given: Given & CheckGiven<CaseValues<Case>, Given>,
-): CaseValues<Case> {
+  given: (values: CaseValues<Case>) => Given & CheckGiven<CaseValues<Case>, Given>,
+): Given {
   const values = (shared as { values?: (scope: unknown) => unknown }).values
-  return (values ? values(scope) : {}) as CaseValues<Case>
+  return given((values ? values(scope) : {}) as CaseValues<Case>)
 }
 
 /**
