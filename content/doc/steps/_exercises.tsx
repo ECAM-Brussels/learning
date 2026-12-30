@@ -20,7 +20,7 @@ export const ExponentBranch = () => (
         autres réponses.
       </p>
     }
-    initialCode={dedent /* python */ `
+    initialCode={dedent /* mdx */ `
       \`\`\`step CubeDerivative
       prompt
         Dérive $f(x) = x^3$.
