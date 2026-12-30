@@ -1,5 +1,6 @@
 import { awaitOperands, awaits, type Definition, writeFormulas } from './code'
 import { Builder } from './map'
+import { writeValues } from './operators'
 import { clauseText, lastLine, type Line, StepError } from './parse'
 import { readScope } from './scope'
 
@@ -168,13 +169,13 @@ export function createContext(
     test = false,
     toText: (offset: number) => number | undefined = (offset) => offset,
   ) => {
-    const formulas = writeFormulas(text)
+    const values = writeValues(text)
     const awaited = test
-      ? awaitOperands(formulas.code)
-      : { code: formulas.code, toOriginal: (offset: number) => offset }
+      ? awaitOperands(values.code)
+      : { code: values.code, toOriginal: (offset: number) => offset }
     const toSource = (offset: number) => {
-      const formula = formulas.toInput(awaited.toOriginal(offset))
-      const at = formula === undefined ? undefined : toText(formula)
+      const written = values.toInput(awaited.toOriginal(offset))
+      const at = written === undefined ? undefined : toText(written)
       return at === undefined ? undefined : start + at
     }
     if (c.block.unscoped) {
@@ -194,12 +195,15 @@ export function createContext(
     })
   }
 
+  /** Whether an expression awaits, or a test does for its operands: its function is then `async`. */
+  const isAsync = (text: string, test = false) => {
+    const { code } = writeValues(text)
+    return awaits(test ? awaitOperands(code).code : code)
+  }
+
   /** A function of the scope that gives an expression, or decides a test, which awaits its operands. */
   const scopeFunction = (text: string, start: number, test = false) => {
-    c.out.emit(
-      awaits(test ? awaitOperands(text).code : text) ? 'async (scope) => (' : '(scope) => (',
-      start,
-    )
+    c.out.emit(isAsync(text, test) ? 'async (scope) => (' : '(scope) => (', start)
     expression(text, start, test)
     c.out.emit(')')
   }
@@ -251,9 +255,7 @@ export function createContext(
   const computed = (value: Definition, moment: 'asked' | 'answered') => {
     c.out.emit(`.${moment}('${value.name}', `, value.line.start)
     c.out.emit(
-      awaits(awaitOperands(value.text).code)
-        ? 'async (scope) => {\nconst '
-        : '(scope) => {\nconst ',
+      isAsync(value.text, true) ? 'async (scope) => {\nconst ' : '(scope) => {\nconst ',
       value.start,
     )
     valueName(value).emit(' = ')
@@ -275,6 +277,7 @@ export function createContext(
     raw,
     readScopeOf,
     expression,
+    isAsync,
     scopeFunction,
     withCaseValues,
     sharedValues,

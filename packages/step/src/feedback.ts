@@ -1,6 +1,4 @@
 import {
-  awaitOperands,
-  awaits,
   type Definition,
   listProperties,
   readDefinition,
@@ -629,7 +627,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       return { ...rewriteHistory(text, names, fail, start), start }
     })
     c.out.emit(
-      several || read.some(({ code }) => awaits(awaitOperands(code).code))
+      several || read.some(({ code }) => c.isAsync(code, true))
         ? 'async (scope) => ('
         : '(scope) => (',
     )

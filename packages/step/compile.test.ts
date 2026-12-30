@@ -43,7 +43,7 @@ describe('proseToJsx', () => {
   test('reads a value up to what no longer reads from it, so that a sentence ends after it', () => {
     expect(
       proseToJsx('Les #axes[axis].coordinate. Et #P.coordinates() puis #(a + b)!', 'tex').code,
-    ).toBe('Les {axes[axis].coordinate}. Et {P.coordinates()} puis {(a + b)}!')
+    ).toBe('Les {axes[axis].coordinate}. Et {P.coordinates()} puis {($operators.add(a, b))}!')
   })
 
   test('leaves braces to LaTeX in a formula, and to the text outside one', () => {
@@ -99,13 +99,15 @@ describe('compileStep', () => {
   test('writes a step as a createStep whose functions read the scope', () => {
     const code = compileStep(source, 'Twice.step').code
     expect(code).toContain('export const Twice = $createStep({')
-    expect(code).toContain('return (scope.y.isEqual(2 * scope.x)\n)')
-    expect(code).toContain('answer: (scope) => ({ y: String(2 * scope.x) })')
+    expect(code).toContain('return (scope.y.isEqual($operators.multiply(2, scope.x))\n)')
+    expect(code).toContain('answer: (scope) => ({ y: String($operators.multiply(2, scope.x)) })')
   })
 
   test('maps the generated code back to the .step file', () => {
     const compiled = compileStep(source, 'Twice.step')
-    const at = compiled.code.indexOf('isEqual(2 * scope.x)') + 'isEqual(2 * scope.'.length
+    const at =
+      compiled.code.indexOf('isEqual($operators.multiply(2, scope.x)') +
+      'isEqual($operators.multiply(2, scope.'.length
     expect(locate(source, compiled.toSource(at))).toEqual({ line: 8, column: 22 })
     expect(source[compiled.toSource(at)]).toBe('x')
   })
@@ -115,7 +117,10 @@ describe('compileStep', () => {
     const mappings = compiled.createMappings(source)
     const name = source.indexOf('grade y') + 'grade '.length
     const mapping = mappings.find(
-      (m) => m.sourceOffsets[0]! <= name && name < m.sourceOffsets[0]! + m.lengths[0]!,
+      (m) =>
+        m.data.semantic &&
+        m.sourceOffsets[0]! <= name &&
+        name < m.sourceOffsets[0]! + m.lengths[0]!,
     )!
     const generated = mapping.generatedOffsets[0]! + (name - mapping.sourceOffsets[0]!)
     expect(compiled.code.slice(generated - 'scope.'.length, generated + 1)).toBe('scope.y')
@@ -124,9 +129,20 @@ describe('compileStep', () => {
     expect(
       mappings.some(
         (m) =>
-          m.generatedOffsets[0]! <= inserted && inserted < m.generatedOffsets[0]! + m.lengths[0]!,
+          m.data.semantic &&
+          m.generatedOffsets[0]! <= inserted &&
+          inserted < m.generatedOffsets[0]! + m.lengths[0]!,
       ),
     ).toBe(false)
+  })
+
+  test('reports on a name what TypeScript finds wrong with the scope’s reading of it, `scope.y`', () => {
+    const compiled = compileStep(source, 'Twice.step')
+    const inserted = compiled.code.indexOf('scope.y.isEqual')
+    const mapping = compiled
+      .createMappings(source)
+      .find((m) => m.generatedOffsets[0] === inserted && m.data.verification)
+    expect(source.slice(mapping!.sourceOffsets[0]).startsWith('y.isEqual')).toBe(true)
   })
 
   test('reports a clause it does not know where it is', () => {
@@ -473,7 +489,7 @@ describe('values', () => {
       "grade y.isEqual(expected) || far.isZero() || name === ''",
     ])
     expect(code).toContain(
-      "compute: (v) => v.asked('expected', (scope) => {\nconst expected = scope.x * 2\nreturn expected\n}).answered('gap', (scope) => {\nconst gap = scope.y.subtract(scope.expected)\nreturn gap\n}).answered('far', (scope) => {\nconst far = scope.gap.abs()\nreturn far\n}).asked('name', (scope) => {\nconst name = scope.names[0]\nreturn name\n}),",
+      "compute: (v) => v.asked('expected', (scope) => {\nconst expected = $operators.multiply(scope.x, 2)\nreturn expected\n}).answered('gap', (scope) => {\nconst gap = scope.y.subtract(scope.expected)\nreturn gap\n}).answered('far', (scope) => {\nconst far = scope.gap.abs()\nreturn far\n}).asked('name', (scope) => {\nconst name = scope.names[0]\nreturn name\n}),",
     )
     expect(code).toContain('name: "math/S"')
   })

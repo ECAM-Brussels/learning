@@ -1,4 +1,3 @@
-import { awaitOperands, awaits } from './code'
 import type { Context } from './context'
 import type { FieldCompiler, FieldLine } from './fields'
 import { lastLine, type Line, StepError } from './parse'
@@ -102,8 +101,7 @@ export function createInputsCompiler(
       const own = checks.filter((check) => check.input === f.name)
       field(f, () => false, { checked: own.length > 0, choice })
       for (const check of own) {
-        const tested = awaitOperands(check.line.rest).code
-        const async = awaits(tested)
+        const async = c.isAsync(check.line.rest, true)
         c.out.emit(async ? '\n.requireAsync(async ' : '\n.require(', check.line.start)
         c.out.emit(`(${f.name}) => {\nconst scope = { ${f.name} }\nreturn (`)
         expression(check.line.rest, check.line.restStart, true)

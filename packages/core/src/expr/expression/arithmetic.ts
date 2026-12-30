@@ -111,6 +111,13 @@ export function buildArithmetic({ json, evaluateLocally }: Context) {
      */
     negate: () => node(['Negate', json]),
     /**
+     * The expression raised to a power, as a new expression.
+     *
+     * @example
+     * expr('x + 1').pow(2) // (x + 1)^2
+     */
+    pow: (exponent: MathInput) => node(['Power', json, readJson(exponent)]),
+    /**
      * The angle in degrees, as a new expression, the expression being one in radians, exactly:
      * `\\frac{\\pi}{6}` gives 30, and `\\arctan(\\frac{4}{3})` stays exact.
      *

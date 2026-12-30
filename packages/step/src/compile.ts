@@ -35,6 +35,7 @@ const imports = {
     'field',
     'schemas',
     'flatScope',
+    'operators',
     'type Expanded',
     'type Fragment',
     'tex',

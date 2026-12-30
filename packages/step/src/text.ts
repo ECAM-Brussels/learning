@@ -6,6 +6,7 @@ import {
   spaceNames,
 } from '@learning/playground/prose'
 import { Builder } from './map'
+import { writeOperators } from './operators'
 
 /** Spaces that Solid's compiler turns into normal ones in JSX text, written as expressions instead. */
 const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\\u202f'}" }
@@ -110,6 +111,28 @@ export function proseToJsx(
   let math: 'inline' | 'display' | undefined
   let code: number | undefined
   let bold: number | undefined
+  const emitExpression = (start: number, end: number) => {
+    const written = writeOperators(text.slice(start, end))
+    out.emitMapped(written.code, (offset) => {
+      const at = written.toInput(offset)
+      return at === undefined ? undefined : start + at
+    })
+  }
+  /** A piece of a tag as it is written, the code of its attributes, `{…}`, read as a value is. */
+  const emitTag = (start: number, end: number) => {
+    let from = start
+    for (let at = start; at < end; at++) {
+      if (text[at] === '"' || text[at] === "'") at = findStringEnd(text, at)
+      else if (text[at] === '{') {
+        const close = findClosing(text, at)
+        out.emit(text.slice(from, at + 1), from, true)
+        emitExpression(at + 1, close)
+        from = close
+        at = close
+      }
+    }
+    out.emit(text.slice(from, end), from, true)
+  }
   while (i < text.length) {
     const c = text[i]!
     const next = text[i + 1]
@@ -148,10 +171,9 @@ export function proseToJsx(
       out.emit(next, i + 1, true)
       i += 2
     } else if (value) {
-      out
-        .emit(math ? '${' : '{', i)
-        .emit(text.slice(value.start, value.end), value.start, true)
-        .emit('}', value.end - 1)
+      out.emit(math ? '${' : '{', i)
+      emitExpression(value.start, value.end)
+      out.emit('}', value.end - 1)
       i = value.end
     } else if (c === '#') {
       report(new ProseError('A # starts a value, such as #names: write \\# for the sign itself', i))
@@ -182,14 +204,14 @@ export function proseToJsx(
       let from = i
       for (const bound of text.slice(i, end + 1).matchAll(/(?<=\s)bind="([A-Za-z_]\w*)"/g)) {
         const at = i + bound.index
-        out.emit(text.slice(from, at), from, true)
+        emitTag(from, at)
         out
           .emit('{...bind(', at)
           .emit(`'${bound[1]}'`, at + 5, true)
           .emit(')}', at + bound[0].length - 1)
         from = at + bound[0].length
       }
-      out.emit(text.slice(from, end + 1), from, true)
+      emitTag(from, end + 1)
       i = end + 1
     } else if (
       c === '\n' &&

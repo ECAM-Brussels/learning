@@ -1,0 +1,240 @@
+import ts from 'typescript'
+import { writeFormulas } from './code'
+
+/** The operators that compute on expressions, vectors and quantities as on numbers, each by its name in `operators` of `@learning/core`. */
+const operators = new Map<ts.SyntaxKind, string>([
+  [ts.SyntaxKind.PlusToken, 'add'],
+  [ts.SyntaxKind.MinusToken, 'subtract'],
+  [ts.SyntaxKind.AsteriskToken, 'multiply'],
+  [ts.SyntaxKind.SlashToken, 'divide'],
+  [ts.SyntaxKind.AsteriskAsteriskToken, 'power'],
+  [ts.SyntaxKind.EqualsEqualsToken, 'equals'],
+  [ts.SyntaxKind.ExclamationEqualsToken, 'differs'],
+])
+const comparisons = new Set(['equals', 'differs'])
+
+/**
+ * Where code writes `@` between two operands, outside strings, comments and regular expressions.
+ * In the text of an element, such as `a@b`, it is found too: only the parsed code tells it from an operator.
+ */
+function findDots(code: string) {
+  const found = new Set<number>()
+  let i = 0
+  let previous = ''
+  const skipQuoted = (quote: string) => {
+    for (i++; i < code.length && code[i] !== quote && code[i] !== '\n'; i++)
+      if (code[i] === '\\') i++
+    i++
+  }
+  const skipTemplate = () => {
+    i++
+    while (i < code.length && code[i] !== '`') {
+      if (code[i] === '\\') i += 2
+      else if (code.startsWith('${', i)) {
+        i += 2
+        previous = ''
+        scan(true)
+      } else i++
+    }
+    i++
+  }
+  /** Reads the code to its end, or to the brace that closes a template's `${`. */
+  const scan = (nested: boolean) => {
+    let depth = 0
+    while (i < code.length) {
+      const c = code[i]!
+      if (c === "'" || c === '"') {
+        skipQuoted(c)
+        previous = c
+      } else if (c === '`') {
+        skipTemplate()
+        previous = c
+      } else if (code.startsWith('//', i))
+        i = code.includes('\n', i) ? code.indexOf('\n', i) : code.length
+      else if (code.startsWith('/*', i))
+        i = code.includes('*/', i) ? code.indexOf('*/', i) + 2 : code.length
+      else if (c === '/' && !/[\w$)\]}'"`]/.test(previous)) {
+        skipQuoted('/')
+        previous = '/'
+      } else {
+        if (c === '@' && /[\w$)\]}`]/.test(previous)) found.add(i)
+        if (c === '{') depth++
+        if (c === '}' && --depth < 0 && nested) {
+          i++
+          return
+        }
+        if (/\S/.test(c)) previous = c
+        i++
+      }
+    }
+  }
+  scan(false)
+  return found
+}
+
+const unwrap = (node: ts.Expression): ts.Expression =>
+  ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node
+
+/** Whether an expression is text by its form alone, which `+` joins. */
+function isText(wrapped: ts.Expression): boolean {
+  const node = unwrap(wrapped)
+  return (
+    ts.isStringLiteralLike(node) ||
+    ts.isTemplateExpression(node) ||
+    (ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+      (isText(node.left) || isText(node.right)))
+  )
+}
+
+/** Whether an expression reads `Math`: `Math.PI`, `Math.abs`. */
+const isMath = (node: ts.Expression) =>
+  ts.isPropertyAccessExpression(node) &&
+  ts.isIdentifier(node.expression) &&
+  node.expression.text === 'Math'
+
+/** Whether an expression is a JavaScript number by its form alone: `2`, `names.length`, `Math.abs(x)`. */
+function isPlainNumber(wrapped: ts.Expression): boolean {
+  const node = unwrap(wrapped)
+  if (ts.isNumericLiteral(node)) return true
+  if (ts.isPrefixUnaryExpression(node)) return isPlainNumber(node.operand)
+  if (ts.isCallExpression(node)) return isMath(node.expression)
+  if (ts.isPropertyAccessExpression(node)) return node.name.text === 'length' || isMath(node)
+  return ts.isBinaryExpression(node) && isPlainNumber(node.left) && isPlainNumber(node.right)
+}
+
+const isNothing = (wrapped: ts.Expression) => {
+  const node = unwrap(wrapped)
+  return (
+    node.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(node) && node.text === 'undefined')
+  )
+}
+
+/**
+ * Code whose operators compute on expressions, vectors and quantities as on numbers:
+ * `a + b` becomes `$operators.add(a, b)`, whose types say what each may be given,
+ * `a == b` the comparison of what they mean, and `u @ v`, as in Python, the dot product.
+ * `===` and `<` stay JavaScript's, as do operators on what is a number or a text by its form.
+ */
+export function writeOperators(code: string) {
+  const unchanged = { code, toInput: (offset: number) => offset as number | undefined }
+  if (!/[-+*/@]|[!=]=/.test(code)) return unchanged
+  const dots = findDots(code)
+  // Read as `%`, which is as long and binds as Python's `@` does.
+  const parsed = code.split('')
+  for (const at of dots) parsed[at] = '%'
+  const prefix = '('
+  const file = ts.createSourceFile(
+    'x.tsx',
+    `${prefix}${parsed.join('')}\n)`,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  let result = ''
+  /** Each character of the result, by where the code holds it. */
+  const from: (number | undefined)[] = []
+  const copy = (start: number, end: number) => {
+    // Offsets of the parsed file, whose first character is the prefix's.
+    for (
+      let at = Math.max(start - prefix.length, 0);
+      at < Math.min(end - prefix.length, code.length);
+      at++
+    ) {
+      from.push(at)
+      result += code.charAt(at)
+    }
+  }
+  /** Writes a call, its name standing for the operator, where a mistake about its operands is reported. */
+  const call = (name: string, operator: number, operands: (() => void)[]) => {
+    const object = '$operators.'
+    const opening = `${object}${name}(`
+    for (let i = 0; i < opening.length; i++)
+      from.push(i === object.length ? operator - prefix.length : undefined)
+    result += opening
+    operands.forEach((operand, i) => {
+      if (i > 0) {
+        from.push(undefined, undefined)
+        result += ', '
+      }
+      operand()
+    })
+    // As its name, so that a mistake about the whole call has both ends.
+    from.push(operator - prefix.length)
+    result += ')'
+  }
+  const findName = (node: ts.BinaryExpression) => {
+    const { kind } = node.operatorToken
+    if (kind === ts.SyntaxKind.PercentToken)
+      return dots.has(node.operatorToken.getStart(file) - prefix.length) ? 'dot' : undefined
+    const name = operators.get(kind)
+    if (!name) return undefined
+    if (comparisons.has(name))
+      return isNothing(node.left) || isNothing(node.right) ? undefined : name
+    if (name === 'add' && (isText(node.left) || isText(node.right))) return undefined
+    return isPlainNumber(node.left) && isPlainNumber(node.right) ? undefined : name
+  }
+  const isMinus = (node: ts.Node): node is ts.PrefixUnaryExpression =>
+    ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken
+  const write = (node: ts.Node): void => {
+    if (ts.isTypeNode(node)) return copy(node.pos, node.end)
+    if (ts.isBinaryExpression(node)) {
+      const { left, right } = node
+      const name = findName(node)
+      const operator = node.operatorToken.getStart(file)
+      // `-a ** 2`, which JavaScript refuses, is the opposite of the square, as in mathematics and in Python.
+      if (node.operatorToken.kind === ts.SyntaxKind.AsteriskAsteriskToken && isMinus(left)) {
+        copy(node.pos, node.getStart(file))
+        return call('negate', left.getStart(file), [
+          () =>
+            call('power', operator, [() => writeTrimmed(left.operand), () => writeTrimmed(right)]),
+        ])
+      }
+      if (name) {
+        copy(node.pos, node.getStart(file))
+        return call(name, operator, [() => writeTrimmed(left), () => writeTrimmed(right)])
+      }
+    }
+    if (isMinus(node) && !isPlainNumber(node.operand)) {
+      copy(node.pos, node.getStart(file))
+      return call('negate', node.getStart(file), [() => writeTrimmed(node.operand)])
+    }
+    let at = node.pos
+    const children: ts.Node[] = []
+    ts.forEachChild(node, (child) => void children.push(child))
+    for (const child of children.sort((a, b) => a.pos - b.pos)) {
+      if (child.pos < at) continue
+      copy(at, child.pos)
+      write(child)
+      at = child.end
+    }
+    copy(at, node.end)
+  }
+  /** An operand whose leading space and comments are written already. */
+  const writeTrimmed = (node: ts.Node) => {
+    const [length, offsets] = [result.length, from.length]
+    write(node)
+    const leading = node.getStart(file) - node.pos
+    result = result.slice(0, length) + result.slice(length + leading)
+    from.splice(offsets, leading)
+  }
+  write(file)
+  if (result === code) return unchanged
+  return {
+    code: result,
+    toInput: (offset: number) => (offset < from.length ? from[offset] : code.length),
+  }
+}
+
+/** Code of a step as TypeScript: its formulas values (`writeFormulas`), its operators theirs (`writeOperators`). */
+export function writeValues(code: string) {
+  const formulas = writeFormulas(code)
+  const operated = writeOperators(formulas.code)
+  return {
+    code: operated.code,
+    toInput: (offset: number) => {
+      const at = operated.toInput(offset)
+      return at === undefined ? undefined : formulas.toInput(at)
+    },
+  }
+}

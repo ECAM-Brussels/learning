@@ -17,6 +17,12 @@ const copied: CodeInformation = {
 /** What it reads through code the compiler writes for a keyword: only the errors, reported on the keyword. */
 const written: CodeInformation = { verification: true }
 
+/**
+ * What the compiler writes before a name it copies: `scope.`, and the `$operators.` of an operator's function.
+ * TypeScript reports a mistake about the whole, `scope.length`, from there: unmapped, the editor and the type check would drop it.
+ */
+const writtenBefore = /(?:scope|\$operators)\.$/
+
 /** Generated code, built piece by piece, and where each piece comes from in the source. */
 export class Builder {
   code = ''
@@ -58,6 +64,9 @@ export class Builder {
       if (src !== undefined && run && src === run.src + run.length) run.length++
       else if (src === undefined) run = undefined
       else {
+        const before = writtenBefore.exec(text.slice(Math.max(0, i - 12), i))?.[0].length ?? 0
+        if (before > 0 && toSource(i - 1) === undefined)
+          this.segments.push({ gen: start + i - before, length: before, src, exact: false })
         run = { gen: start + i, length: 1, src, exact: true }
         this.segments.push(run)
       }

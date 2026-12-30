@@ -73,6 +73,7 @@ export {
   Expression,
   expr,
   matrix,
+  operators,
   quantity,
   vector,
   type Dimension,
