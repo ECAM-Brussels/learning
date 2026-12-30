@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@solidjs/testing-library'
 import { expect, test } from 'bun:test'
 
-await import('./exercise/test.mocks')
+await import('../exercise/test.mocks')
 const { tex } = await import('./tex')
 const { expr } = await import('./expr')
 

@@ -17,8 +17,8 @@ await mock.module('@solidjs/web', () => ({
 await mock.module('@solidjs/web/server-functions', () => ({ live: <T>(fn: T) => fn }))
 await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@example.com'] } }))
 
-const remote = await import('../src/annotations.remote')
-const { registerPageSources } = await import('../src/pageSources')
+const remote = await import('../src/pages/annotations.remote')
+const { registerPageSources } = await import('../src/pages/sources')
 
 const presenter = { email: 'prof@ecam.be', name: 'Prof' }
 const assistant = { email: 'assistant@ecam.be', name: 'Assistant' }

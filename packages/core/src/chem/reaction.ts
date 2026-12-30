@@ -1,4 +1,4 @@
-import { type Quantity, type QuantityLike, quantity } from '../expr'
+import { type Quantity, type QuantityLike, quantity } from '../expr/expr'
 import type { Element } from './elements'
 import { type AnyFormula, type FormulaSyntaxIssue, parseFormula } from './formula'
 import { Fraction, computeGcd, computeLcm } from './fraction'

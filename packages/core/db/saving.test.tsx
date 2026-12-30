@@ -45,7 +45,7 @@ const { createStep } = await import('../src/exercise/createStep')
 const { Sequence } = await import('../src/exercise/sequence')
 const { SkillContext } = await import('../src/exercise/context')
 const { MyPageProgress } = await import('../src/exercise/progress')
-const { registerPages } = await import('../src/pages')
+const { registerPages } = await import('../src/pages/pages')
 
 const Hint = createStep({
   schema: { data: { n: 'number' }, inputs: { answer: 'string' } },

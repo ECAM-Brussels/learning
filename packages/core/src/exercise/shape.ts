@@ -1,6 +1,6 @@
 import { mapValues } from 'es-toolkit'
 import * as v from 'valibot'
-import type { Expression } from '../expr'
+import type { Expression } from '../expr/expr'
 import { CustomSchemas } from './schemas'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Valibot's generics: with unknown or GenericSchema, a step's types lose the keys of its data and inputs. */

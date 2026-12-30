@@ -1,4 +1,4 @@
-import { type Quantity, type QuantityLike, quantity } from '../expr'
+import { type Quantity, type QuantityLike, quantity } from '../expr/expr'
 import { ELEMENTS, type Element, isElement } from './elements'
 import type { CheckFormula, Composition, ElementsOf, State } from './types'
 

@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, test } from 'bun:test'
-import type { Expression } from '../expr'
-import { tex } from '../tex'
+import type { Expression } from '../expr/expr'
+import { tex } from '../expr/tex'
 import { createStep } from './createStep'
 import { feedback, fragment } from './feedback'
 import { schemas } from './schemas'

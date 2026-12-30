@@ -2,7 +2,7 @@ import { Boundary, PageRecorder } from '@learning/components'
 import type { JSX } from '@solidjs/web'
 import { createMemo, createSignal, onSettled, refresh, Show, useContext } from 'solid-js'
 import { getUser } from '../auth'
-import { hasPermissions } from '../permissions'
+import { hasPermissions } from '../auth/permissions'
 import { ExerciseOptions } from './options'
 
 /**

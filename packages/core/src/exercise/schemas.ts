@@ -16,7 +16,7 @@ import {
   vectorFromField,
   type QuantityLike,
   type Vector,
-} from '../expr'
+} from '../expr/expr'
 import { omitFromJSON } from '../validation'
 
 /**

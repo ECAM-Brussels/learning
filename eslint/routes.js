@@ -99,7 +99,7 @@ export function closestAddress(address, addresses) {
 }
 
 // `lang` on the `<Meta>` of a layout, read from its source like the teachers
-// (packages/core/src/pageSources.ts). `=>` lets the match pass arrow functions in attributes.
+// (packages/core/src/pages/sources.ts). `=>` lets the match pass arrow functions in attributes.
 const metaLang = /<Meta\b(?:[^>]|=>)*?\blang=["'](\w+)["']/
 const folderLangs = new Map()
 

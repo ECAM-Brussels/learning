@@ -18,7 +18,7 @@ await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: ['admin@ex
 
 const remote = await import('../src/exercise/context.remote')
 const grading = await import('../src/exercise/grading.remote')
-const { registerPageSources } = await import('../src/pageSources')
+const { registerPageSources } = await import('../src/pages/sources')
 
 const student = { email: 'alice@student.ecam.be', name: 'Alice' }
 const other = { email: 'bob@student.ecam.be', name: 'Bob' }

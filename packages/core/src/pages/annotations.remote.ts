@@ -11,8 +11,8 @@ import { live } from '@solidjs/web/server-functions'
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 import { noop } from 'es-toolkit'
 import * as v from 'valibot'
-import { findTeachers } from './pageSources'
-import { getRole } from './permissions'
+import { getRole } from '../auth/permissions'
+import { findTeachers } from './sources'
 
 const DeckKey = v.object({ url: v.pipe(v.string(), v.maxLength(500)), deck: v.string() })
 type DeckKey = v.InferOutput<typeof DeckKey>

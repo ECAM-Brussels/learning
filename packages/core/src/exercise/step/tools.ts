@@ -7,7 +7,7 @@ import {
   useContext,
   type Accessor,
 } from 'solid-js'
-import { hasPermissions } from '../../permissions'
+import { hasPermissions } from '../../auth/permissions'
 import { AnswerStorage, type ExerciseContext } from '../context'
 import type { Options } from '../options'
 import type { StepSchema } from '../stepProps'

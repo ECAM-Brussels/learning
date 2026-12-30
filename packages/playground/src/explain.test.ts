@@ -166,7 +166,7 @@ describe('where TypeScript puts a mistake', () => {
 
 describe('the documentation a global of the playground shows', () => {
   const files = {
-    'packages/core/src/expr.ts':
+    'packages/core/src/expr/expr.ts':
       '/** Unrelated. */\nconst a = 1\n/** A mathematical expression. */\nexport function expr(input: string) {}',
     'packages/exercises/math/algebra/Factor.tsx':
       '/**\n * Asks to factor a polynomial.\n */\nexport const Factor = createStep({})',

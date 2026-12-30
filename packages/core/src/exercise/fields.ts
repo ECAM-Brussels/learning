@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web'
 import * as v from 'valibot'
-import type { Expression } from '../expr'
+import type { Expression } from '../expr/expr'
 import { omitFromJSON } from '../validation'
 import { CustomSchemas } from './schemas'
 import { RawObjectSchema, type RawShape, type ResolveSchema } from './shape'

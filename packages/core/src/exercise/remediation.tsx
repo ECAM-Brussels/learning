@@ -1,7 +1,7 @@
 import { Coach } from '@learning/components'
 import type { JSX } from '@solidjs/web/jsx-runtime'
 import { createContext, Show } from 'solid-js'
-import type { Expression, Vector } from '../expr'
+import type { Expression, Vector } from '../expr/expr'
 import { MultipleChoice } from './MultipleChoice'
 
 /**

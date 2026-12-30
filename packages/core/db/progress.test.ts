@@ -19,7 +19,7 @@ await mock.module('virtual:solid-env/server', () => ({ env: { ADMINS: [admin.ema
 const { getCourseProgress, getMyMastery, getMyProgress, getStudentProgress, getStudents } =
   await import('../src/exercise/progress.remote')
 const { saveStep } = await import('../src/exercise/context.remote')
-const { registerPages } = await import('../src/pages')
+const { registerPages } = await import('../src/pages/pages')
 
 registerPages({
   '/C/limits': {

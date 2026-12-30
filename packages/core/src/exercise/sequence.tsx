@@ -13,7 +13,7 @@ import {
   type Component,
 } from 'solid-js'
 import * as v from 'valibot'
-import { hasPermissions } from '../permissions'
+import { hasPermissions } from '../auth/permissions'
 import {
   AnswerStorage,
   exerciseAnchor,
