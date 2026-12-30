@@ -24,7 +24,7 @@ import { clientOnly } from '@solidjs/web'
 import { Show } from 'solid-js'
 import { paths } from './router'
 
-// Monaco and the page it writes need a browser: the server shows the example's code.
+// The editor and the page it writes need a browser: the server shows the example's code.
 const PlaygroundExample = clientOnly(() => import('@learning/playground/Example'), { lazy: true })
 
 /**

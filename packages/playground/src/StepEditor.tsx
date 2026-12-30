@@ -1,118 +1,40 @@
-import { CODE_PADDING, LINE_NUMBERS } from '@learning/components/src/Code/frame'
-import { CODE_THEME } from '@learning/components/src/Code/highlighter'
-import { colourMonaco, setUpMonaco } from '@learning/components/src/Code/monacoSetup'
+import { Code, type CodeIssue, type EditorTools } from '@learning/components'
 import 'client-only'
-import * as monaco from 'monaco-editor'
-import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js'
-import { CodeSkeleton } from './Loading'
-import { startLanguageServer } from './stepServer'
-import type { Issue } from './tree'
 
-setUpMonaco()
-const colours = colourMonaco(['step'])
+const tools: EditorTools = {
+  // The language server finds the file's model by its address: nothing to do for each editor.
+  async monaco() {
+    const { startLanguageServer } = await import('./stepServer')
+    return () => {
+      void startLanguageServer()
+      return () => undefined
+    }
+  },
+  codemirror: async () => (await import('./codeMirror')).helpWith('step'),
+}
 
 /**
- * A `.step` file in Monaco, coloured, completed, checked and described on hover as VS Code does,
- * by the same language server (`startLanguageServer`).
+ * A `.step` file in the editor that `Code` chooses: Monaco colours, completes, checks and describes it on hover as VS Code does,
+ * by the same language server (`startLanguageServer`), and CodeMirror completes its keywords and underlines the server's mistakes.
  * Its address is `path`, such as `/playground/<page>/Factor.step`:
  * the language server reads the files of one folder as those of one page, which import each other.
- * `issues` are what the server finds that the language server doesn't, such as a module the frame doesn't have.
  */
 export default function StepEditor(props: {
   path: string
   value: string
   onChange: (value: string) => void
-  issues?: Issue[]
+  issues?: readonly CodeIssue[]
 }) {
-  let container!: HTMLDivElement
-  let editor: monaco.editor.IStandaloneCodeEditor | undefined
-  const [loaded, setLoaded] = createSignal(false, { name: 'step-editor-loaded' })
-
-  createEffect(
-    () => props.value,
-    (value) => {
-      if (editor && editor.getValue() !== value) editor.setValue(value)
-    },
-  )
-
-  const mark = (issues: readonly Issue[]) => {
-    const model = editor?.getModel()
-    if (!model) return
-    monaco.editor.setModelMarkers(
-      model,
-      'playground',
-      issues.map((issue) => ({
-        message: issue.message,
-        severity:
-          issue.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
-        startLineNumber: issue.position.line,
-        startColumn: issue.position.column,
-        endLineNumber: issue.position.endLine,
-        endColumn: issue.position.endColumn,
-      })),
-    )
-  }
-  createEffect(() => props.issues ?? [], mark)
-
-  onSettled(() => {
-    let disposed = false
-    void colours.then(() => {
-      if (disposed) return
-      const font = getComputedStyle(container)
-      editor = monaco.editor.create(container, {
-        // The source as it is now: the effect above follows it from here.
-        // A file of its own, `.step`, which the language server reads as one.
-        model: monaco.editor.createModel(
-          untrack(() => props.value),
-          'step',
-          monaco.Uri.file(untrack(() => props.path)),
-        ),
-        theme: CODE_THEME,
-        fontFamily: font.fontFamily,
-        fontSize: Number.parseFloat(font.fontSize),
-        lineHeight: Number.parseFloat(font.lineHeight),
-        padding: { top: CODE_PADDING, bottom: CODE_PADDING },
-        lineNumbersMinChars: LINE_NUMBERS.minDigits,
-        lineDecorationsWidth: LINE_NUMBERS.gap,
-        glyphMargin: false,
-        tabSize: 2,
-        wordWrap: 'on',
-        wrappingIndent: 'same',
-        minimap: { enabled: false },
-        automaticLayout: true,
-        fixedOverflowWidgets: true,
-        scrollBeyondLastLine: false,
-        renderLineHighlightOnlyWhenFocus: true,
-        overviewRulerLanes: 0,
-        hover: { above: false },
-        wordBasedSuggestions: 'off',
-        // French typography puts them before `:`, `?` and `!`.
-        unicodeHighlight: { allowedCharacters: { '\u00a0': true, '\u202f': true } },
-      })
-      setLoaded(true)
-      void startLanguageServer()
-      editor.onDidChangeModelContent(() => props.onChange(editor!.getValue()))
-      // Those found while Monaco loaded: the effect above marks the next ones.
-      mark(untrack(() => props.issues ?? []))
-    })
-    return () => {
-      disposed = true
-      const model = editor?.getModel()
-      editor?.dispose()
-      model?.dispose()
-      editor = undefined
-    }
-  })
-
   return (
-    <div
-      ref={container}
-      class="h-full bg-white font-mono text-sm/normal [&_.monaco-editor]:[--vscode-editor-background:var(--color-white)]! [&_.monaco-editor]:[--vscode-editorGutter-background:var(--color-white)]!"
+    <Code
+      lang="step"
+      pane="fill"
+      path={props.path}
+      issues={props.issues}
+      tools={tools}
+      onChange={(value) => props.onChange(value)}
     >
-      {/* Until Monaco is there, which then adds its own elements beside it. */}
-      <Show when={!loaded()}>
-        <CodeSkeleton />
-      </Show>
-    </div>
+      {props.value}
+    </Code>
   )
 }

@@ -1,7 +1,7 @@
 /**
  * A page's code as TypeScript reads it: its `import` and `export` blocks, its `{…}` expressions,
  * and the opening tags of its components, with their props, each copied as it is written,
- * so that the editor completes, explains and checks them as it would code (`Editor.tsx`).
+ * so that the editor completes, explains and checks them as it would code (`pageMonaco.ts`).
  * The Markdown around them, code blocks and formulas are left out.
  * Built anew at each keystroke, in the browser: completion can't wait for the server's compiler.
  */

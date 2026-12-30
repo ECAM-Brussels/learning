@@ -1,6 +1,6 @@
 /**
  * How an editor edits a `.step` file, in VS Code's form (`language-configuration.json`):
- * VS Code's extension writes it as its file (`packages/vscode/build.ts`), the playground gives it to Monaco,
+ * VS Code's extension writes it as its file (`packages/vscode/build.ts`), the playground gives it to Monaco and CodeMirror,
  * and both indent a page's `step` block by its `onEnterRules` (`indentsAfter`).
  */
 export const stepLanguageConfiguration = {

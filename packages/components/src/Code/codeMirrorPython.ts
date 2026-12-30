@@ -1,7 +1,7 @@
 import { autocompletion, type CompletionSource } from '@codemirror/autocomplete'
 import { linter, type Diagnostic } from '@codemirror/lint'
-import type { Text } from '@codemirror/state'
 import { tw } from '../classes'
+import { findOffset } from './codeMirrorIssues'
 import { completePython } from './python'
 import { checkPython, LINT_DELAY } from './pythonLint'
 
@@ -37,12 +37,6 @@ const completeWithJedi: CompletionSource = async (context) => {
     })),
     validFor: /^\w*$/,
   }
-}
-
-/** A position Ruff gives, its line and column counted from 1, as an offset in the document. */
-function findOffset(doc: Text, position: { line: number; column: number }) {
-  const line = doc.line(Math.min(Math.max(position.line, 1), doc.lines))
-  return Math.min(line.from + position.column - 1, line.to)
 }
 
 /**

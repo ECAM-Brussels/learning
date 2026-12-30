@@ -74,22 +74,25 @@ export type Token = { content: string; color?: string | undefined; fontStyle?: n
 const highlighted = new Map<string, Promise<Token[][]>>()
 
 /** The lines of some code, cut into coloured tokens: only what the view reads, which the server serializes. */
+export async function tokenize(code: string, lang: string) {
+  const name = await loadLanguage(lang)
+  // LaTeX's grammar only for code that has a template of it: most code shown has none.
+  if (code.includes('tex`') && (name === 'typescript' || name === 'javascript'))
+    await loadTexTemplate()
+  const shiki = await loadHighlighter()
+  return shiki
+    .codeToTokens(code, { lang: name, theme: CODE_THEME })
+    .tokens.map((line) =>
+      line.map(({ content, color, fontStyle }): Token => ({ content, color, fontStyle })),
+    )
+}
+
+/** `tokenize`, once for each piece of code: not for code as it is typed, which would keep every version of it. */
 export function highlightCode(code: string, lang: string) {
   const key = `${lang}\n${code}`
   let tokens = highlighted.get(key)
   if (!tokens) {
-    tokens = (async () => {
-      const name = await loadLanguage(lang)
-      // LaTeX's grammar only for code that has a template of it: most code shown has none.
-      if (code.includes('tex`') && (name === 'typescript' || name === 'javascript'))
-        await loadTexTemplate()
-      const shiki = await loadHighlighter()
-      return shiki
-        .codeToTokens(code, { lang: name, theme: CODE_THEME })
-        .tokens.map((line) =>
-          line.map(({ content, color, fontStyle }): Token => ({ content, color, fontStyle })),
-        )
-    })()
+    tokens = tokenize(code, lang)
     highlighted.set(key, tokens)
   }
   return tokens
