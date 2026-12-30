@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { expr, vector } from './expr'
+import { expr, vector } from '.'
 import { writeLatex } from './substitution'
 
 describe('writeLatex, what tex writes of a value', () => {

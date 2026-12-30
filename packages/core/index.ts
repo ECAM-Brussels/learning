@@ -1,16 +1,7 @@
-export { annotations } from './src/annotations.remote'
 export * from './src/auth'
+export * from './src/auth/permissions'
 export * from './src/chem'
-export { CONSTANTS, constant, type ConstantName } from './src/constants'
 export { Encrypted, decrypt, encrypt } from './src/crypto'
-export {
-  diagnoseDerivative,
-  findDerivativeRule,
-  listDerivativeMistakes,
-  type DerivativeMistake,
-  type DerivativeMistakeCode,
-  type DerivativeRule,
-} from './src/derivatives'
 export * from './src/exercise/bank'
 export { Choices } from './src/exercise/Choices'
 export {
@@ -93,6 +84,15 @@ export {
   type QuantityIssue,
   type Vector,
 } from './src/expr'
+export { CONSTANTS, constant, type ConstantName } from './src/expr/constants'
+export {
+  diagnoseDerivative,
+  findDerivativeRule,
+  listDerivativeMistakes,
+  type DerivativeMistake,
+  type DerivativeMistakeCode,
+  type DerivativeRule,
+} from './src/expr/derivatives'
 export {
   diagnoseAntiderivative,
   findLinearInside,
@@ -100,20 +100,20 @@ export {
   listAntiderivativeMistakes,
   type AntiderivativeMistake,
   type AntiderivativeMistakeCode,
-} from './src/integrals'
-export { isMathJsonFunction } from './src/mathjson'
-export { normalizeUrl, registerPages, type PageEntry } from './src/pages'
-export { registerPageSources } from './src/pageSources'
-export * from './src/permissions'
+} from './src/expr/integrals'
+export { isMathJsonFunction } from './src/expr/mathjson'
 export {
   describeDimensionIssue,
   describeNumericIssue,
   describeRounding,
   diagnoseNumber,
   type DimensionVector,
-} from './src/physics'
+} from './src/expr/physics'
+export { default as symapi } from './src/expr/symapi'
+export * from './src/expr/tex'
+export { annotations } from './src/pages/annotations.remote'
+export { normalizeUrl, registerPages, type PageEntry } from './src/pages/pages'
+export { registerPageSources } from './src/pages/sources'
 export * from './src/py'
 export * from './src/random'
-export { default as symapi } from './src/symapi'
-export * from './src/tex'
 export * from './src/validation'

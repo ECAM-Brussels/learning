@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 
 import { isEqual } from 'es-toolkit'
 import * as v from 'valibot'
-import { takeSymapiRequests } from '../symapi.testing'
-import { decrypt } from './crypto'
-import { Expression, expr, matrix, quantity, vector } from './expr'
+import { Expression, expr, matrix, quantity, vector } from '.'
+import { takeSymapiRequests } from '../../symapi.testing'
+import { decrypt } from '../crypto'
 import { withDecimalComma } from './form'
 import { writeLatex } from './substitution'
 

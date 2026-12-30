@@ -95,7 +95,7 @@ describe("the check refuses a page's code that", () => {
     ['loads a module as it runs', "export const a = import('node:fs')"],
     ['loads a module with require', "export const a = require('node:fs')"],
     ['gives on a module of Node', "export * from 'node:fs'"],
-    ['loads a file of a package', "import { a } from '../../../packages/core/src/roles'"],
+    ['loads a file of a package', "import { a } from '../../../packages/core/src/auth/roles'"],
     ['loads another course', "import { a } from '../../MN1M/_graphs'"],
     ['loads a test, which is not checked', "import { a } from './_limits.test'"],
     ['loads what tests share', "import { a } from './test.helpers'"],

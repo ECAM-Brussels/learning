@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { expr } from './expr'
+import { expr } from '.'
 import { diagnoseAntiderivative, integrateByTable, listAntiderivativeMistakes } from './integrals'
 
 const codes = (f: string, answer: string) =>

@@ -5,7 +5,7 @@
  * rejects as circular and reads as `any`. SymAPI's MathJSON is Compute Engine's, which validates
  * it at runtime: it takes Compute Engine's type. Any other such schema becomes a recursive alias.
  */
-const file = new URL('./src/symapi.d.ts', import.meta.url)
+const file = new URL('./src/expr/symapi.d.ts', import.meta.url)
 // openapi-typescript writes double quotes, which prettier only turns into single ones afterwards.
 let source = (await Bun.file(file).text()).replace(/"([^"\n]*)"/g, "'$1'")
 const aliases: string[] = []

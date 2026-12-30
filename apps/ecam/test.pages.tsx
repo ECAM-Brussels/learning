@@ -32,7 +32,7 @@ await mock.module(`${core}/auth`, () => ({
   login: () => {},
   logout: () => {},
 }))
-await mock.module(`${core}/permissions`, () => ({
+await mock.module(`${core}/auth/permissions`, () => ({
   hasPermissions: async () => true,
   getRole: async () => 'teacher',
 }))
@@ -56,7 +56,7 @@ await mock.module(`${core}/exercise/progress.remote`, () => ({
   getStudentProgress: async () => null,
   getCourseProgress: async () => ({ pages: [], students: [] }),
 }))
-await mock.module(`${core}/annotations.remote`, () => ({ annotations: {} }))
+await mock.module(`${core}/pages/annotations.remote`, () => ({ annotations: {} }))
 await mock.module(`${core}/exercise/grading.remote`, () => ({
   canRegrade: async () => false,
   getMyReport: async () => null,

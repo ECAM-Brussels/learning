@@ -1,6 +1,7 @@
 /** What `tex` accepts between `${` and `}`, kept apart from the component so that it loads without the renderer. */
 import type { MathJsonExpression } from '@cortex-js/compute-engine'
-import { expr, type Notation } from './expr'
+import { expr } from './expr'
+import type { Notation } from './vector'
 
 type MaybePromise<T> = T | Promise<T>
 

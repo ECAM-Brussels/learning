@@ -52,5 +52,5 @@ export const grading = {
   countOpenReports: query(() => countOpenReports(), 'countOpenReports'),
 }
 await mock.module('./grading.remote', () => grading)
-await mock.module('../permissions', () => ({ hasPermissions, getRole: async () => 'guest' }))
-await mock.module('../annotations.remote', () => ({ annotations: {} }))
+await mock.module('../auth/permissions', () => ({ hasPermissions, getRole: async () => 'guest' }))
+await mock.module('../pages/annotations.remote', () => ({ annotations: {} }))

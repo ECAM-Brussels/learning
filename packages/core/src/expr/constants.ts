@@ -1,4 +1,4 @@
-import { type Quantity, quantity } from './expr'
+import { type Quantity, quantity } from './quantity'
 
 /**
  * Physical constants, with their exact or CODATA 2018 values, in SI units,

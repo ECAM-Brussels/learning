@@ -3,8 +3,8 @@ import { query } from '@solidjs/router'
 import { getRequestEvent, respond } from '@solidjs/web'
 import { and, desc, eq, isNull, type SQL } from 'drizzle-orm'
 import * as v from 'valibot'
-import { findTeachers } from '../pageSources'
-import { ensurePermissions, getRole } from '../permissions'
+import { ensurePermissions, getRole } from '../auth/permissions'
+import { findTeachers } from '../pages/sources'
 import { notifyChange } from './context.remote'
 
 const reports = tables.gradingReports

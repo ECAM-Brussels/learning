@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { expr, quantity } from '.'
 import { constant } from './constants'
-import { expr, quantity } from './expr'
 import {
   describeDimensionIssue,
   describeNumericIssue,
