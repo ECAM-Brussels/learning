@@ -47,26 +47,29 @@ step VectorFromPoints
 
     question Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
-    mistake reversed if gaveVector({ attemptX, attemptY }, A - B)
+    if [reversed] gaveVector({ attemptX, attemptY }, A - B)
       example { attemptX: $-3$, attemptY: $-4$ }
       if previous is reversed
         use followTheArrow
       else
         say Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
-      description J'ai soustrait les coordonnées de $B$ de celles de $A$
-      tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
+      mistake
+        description J'ai soustrait les coordonnées de $B$ de celles de $A$
+        tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
 
-    else mistake added if gaveVector({ attemptX, attemptY }, A + B)
+    else if [added] gaveVector({ attemptX, attemptY }, A + B)
       example { attemptX: $5$, attemptY: $0$ }
       use followTheArrow
-      description J'ai additionné les coordonnées de $A$ et de $B$
-      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      mistake
+        description J'ai additionné les coordonnées de $A$ et de $B$
+        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
-    else mistake copied if gaveVector({ attemptX, attemptY }, B)
+    else if [copied] gaveVector({ attemptX, attemptY }, B)
       example { attemptX: $4$, attemptY: $2$ }
       use followTheArrow
-      description J'ai recopié les coordonnées de $B$
-      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      mistake
+        description J'ai recopié les coordonnées de $B$
+        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
     else [follow-the-arrow]
       example { attemptX: $1$, attemptY: $1$ }

@@ -7,12 +7,11 @@ title: Les erreurs fréquentes
 La plupart des réponses fausses viennent d'une poignée d'erreurs,
 toujours les mêmes, que l'enseignant·e reconnaît dans les copies.
 Un exercice les reconnaît aussi :
-une branche `mistake` nomme une erreur,
-la fait corriger,
+une branche qui finit par `mistake` fait corriger une erreur,
 puis demande à l'étudiant·e d'où venait sa première réponse.
 
 :::definition[Erreur fréquente]
-Une branche du guidage qui commence par `mistake` et le nom de l'erreur :
+Une branche du guidage qui finit par `mistake` :
 la réponse qui y mène vient d'un raisonnement faux connu,
 que l'étudiant·e reconnaît ensuite parmi d'autres, décrit à la première personne.
 :::
@@ -41,17 +40,19 @@ feedback
     say Tu t'es encore trompé·e de sens : $AB = #b - #a$.
     move on
 
-  else mistake reversed if attempt == a - b
+  else if [reversed] attempt == a - b
     example { attempt: $-3$ }
     say Une longueur peut-elle être négative ?
-    description J'ai soustrait dans le mauvais ordre
-    tip Soustrais toujours la plus petite valeur de la plus grande.
+    mistake
+      description J'ai soustrait dans le mauvais ordre
+      tip Soustrais toujours la plus petite valeur de la plus grande.
 
-  else mistake added if attempt == a + b
+  else if [added] attempt == a + b
     example { attempt: $5$ }
     say As-tu additionné les positions ? Compte les graduations entre $A$ et $B$.
-    description J'ai additionné les positions
-    tip La longueur est l'écart entre les deux positions.
+    mistake
+      description J'ai additionné les positions
+      tip La longueur est l'écart entre les deux positions.
 
   else [count]
     example { attempt: $2$ }
@@ -68,19 +69,20 @@ Recommencez avec $5$, puis $-3$, puis $3$.
 
 ## Ce qu'une erreur écrit
 
-`mistake reversed if attempt == a - b` nomme l'erreur, `reversed`, que l'étudiant·e ne voit pas,
-et dit quelles réponses la trahissent ;
-après d'autres branches, écrivez `else mistake`.
-En dessous, les étapes du coach d'abord, puis la description de l'erreur et son conseil :
+`if [reversed] attempt == a - b` nomme l'erreur, `reversed`, que l'étudiant·e ne voit pas,
+et dit quelles réponses la trahissent.
+En dessous, les étapes du coach, puis `mistake`, qui finit la branche,
+avec la description de l'erreur et son conseil :
 
 | Ligne           | Ce qu'elle dit                                                                  |
 | --------------- | ------------------------------------------------------------------------------- |
 | `say …`         | ce que le coach dit aussitôt : un indice, qui ne nomme pas l'erreur             |
+| `mistake`       | la fin de la branche, celle d'une erreur fréquente                              |
 | `description …` | l'erreur comme l'étudiant·e la dirait, « J'ai soustrait dans le mauvais ordre » |
 | `tip …`         | le conseil du coach, une fois l'erreur reconnue                                 |
 | `question …`    | en tête de `feedback`, la question finale, « D'où venait cette réponse ? »      |
 
-La question est ensuite reposée, sans qu'il faille écrire `again`.
+`mistake` repose la question, comme `again`.
 Une fois la bonne réponse trouvée,
 l'étudiant·e choisit la description de son erreur parmi celles des autres erreurs de l'exercice :
 reconnaître son erreur l'aide à ne plus la faire.
@@ -132,7 +134,7 @@ et enfin la construction pas à pas ([Construire la réponse](/doc/feedback/scaf
 
 Quand le calcul formel sait reconnaître des erreurs,
 `with` lui demande un diagnostic de la réponse,
-et chaque `mistake` en dessous n'a plus besoin de condition :
+et chaque `case` en dessous joue ses étapes quand la réponse vient de l'erreur qu'il nomme :
 
 ```step example
 import { diagnoseDerivative } from '@learning/core'
@@ -140,13 +142,15 @@ import { diagnoseDerivative } from '@learning/core'
 step Derivative
   feedback
     with { part } from diagnoseDerivative(f, attempt, variable)
-      mistake chain-inner-forgotten
+      case chain-inner-forgotten
         say Regarde $#part$ : as-tu dérivé l'intérieur ?
-        description J'ai oublié de dériver l'intérieur de $#part$
+        mistake
+          description J'ai oublié de dériver l'intérieur de $#part$
 
-      mistake trig-sign
+      case trig-sign
         say Vérifie le signe de la dérivée de $#part$.
-        description Je me suis trompé·e de signe en dérivant $#part$
+        mistake
+          description Je me suis trompé·e de signe en dérivant $#part$
 ```
 
 Le diagnostic est une liste des erreurs possibles avec ces données.
@@ -157,10 +161,14 @@ Pour $\sin(3x)$ dérivé en $\cos(3x)$, elle contient :
 | `chain-inner-forgotten` | oui    | `part` : $\sin(3x)$ |
 | `trig-sign`             | non    | `part` : $\sin(3x)$ |
 
-- `name` est le nom que reprend `mistake` ;
+- `name` est le nom que reprend `case` ;
 - `made` dit si la réponse vient de cette erreur : le coach joue alors ses étapes ;
 - les autres erreurs de la liste sont seulement proposées dans la question finale ;
 - `data` est ce que l'on sait de l'erreur, ici l'endroit où elle est faite.
+
+Un `case` finit comme toute branche :
+par `mistake`, ou par `again` pour une erreur que le coach commente
+sans la proposer dans la question finale.
 
 `with` nomme ce que les textes et les étapes lisent de `data` :
 

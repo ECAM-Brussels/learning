@@ -114,26 +114,29 @@ step RightTriangleAngle
         say Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
       again
 
-    else mistake opposite-adjacent if gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
+    else if [opposite-adjacent] gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
       example { attempt: $36.9$ }
       use findTheAngle
-      description J'ai confondu le côté opposé et le côté adjacent
-      tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
+      mistake
+        description J'ai confondu le côté opposé et le côté adjacent
+        tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
 
-    else mistake wrong-ratio if gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
+    else if [wrong-ratio] gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
       example { attempt: $48.6$ }
       use findTheAngle
-      description J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
-      tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
+      mistake
+        description J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
+        tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
 
-    else mistake ratio if gives(attempt, [ratio.value], { error: tolerance, except: expected })
+    else if [ratio] gives(attempt, [ratio.value], { error: tolerance, except: expected })
       example { attempt: $1.33$ }
       if previous is ratio
         use findTheAngle
       else
         say Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
-      description J'ai donné #ratio.the au lieu de l'angle
-      tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
+      mistake
+        description J'ai donné #ratio.the au lieu de l'angle
+        tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
 
     else [sides-of-angle]
       example { attempt: $40$ }

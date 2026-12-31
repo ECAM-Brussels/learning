@@ -31,7 +31,7 @@ test('the editor reads the mistakes of a diagnosis, `with { part } from diagnose
   const compiled = compileStep(source, 'Derivative.step', () => {})
   const branches = [
     ...source.matchAll(
-      /^[ \t]+with \{ part \} from diagnoseDerivative\(f, attempt, variable\)$|(?<=^[ \t]+mistake )([\w-]+)$/gm,
+      /^[ \t]+with \{ part \} from diagnoseDerivative\(f, attempt, variable\)$|(?<=^[ \t]+case )([\w-]+)$/gm,
     ),
   ]
   const cases = branches.map((match) => [match.index, match.index + match[0].length] as const)

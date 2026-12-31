@@ -307,7 +307,7 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
-    assert.match(await hoverAt('    mistake added', 4), /`mistake` is a branch that recognises/)
+    assert.match(await hoverAt('      mistake', 6), /`mistake` ends a path through the feedback/)
     assert.match(await hoverAt('    else [on-the-axis]', 4), /`else` is followed by the steps/)
   },
 

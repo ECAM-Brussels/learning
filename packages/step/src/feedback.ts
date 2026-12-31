@@ -1,4 +1,4 @@
-import { type Given, listMistakes, type NamedMistake } from './branches'
+import { type Case, type Given, readCases } from './branches'
 import { type Definition, readDefinition, writeStringsAsWritten } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
@@ -28,6 +28,9 @@ const existing =
 
 /** The commands that close a chain, each saying where the student goes next. */
 const closingKeywords = new Set(['again', 'move', 'mistake'])
+
+/** What the final question reads of a frequent mistake, below the `mistake` that ends its branch. */
+const mistakeTexts = new Set(['description', 'tip'])
 
 /** What a feedback says of every answer, written above what the coach does. */
 const feedbackHeader = new Set(['answer', 'accept', 'exampleData', 'question', 'example'])
@@ -68,15 +71,14 @@ type BranchHeader = {
   name?: { text: string; start: number }
   /** The condition, as written, and where it starts; none for an `else`. */
   condition?: { text: string; start: number }
-  /** The helper that makes the branch, a frequent mistake, or the diagnosis that lists it. */
-  from?: NamedMistake['mistake']['from']
-  diagnosis?: NamedMistake['mistake']['diagnosis']
+  /** The helper that makes the branch, a frequent mistake, or the diagnosis whose `case` it is. */
+  from?: { text: string; start: number }
+  diagnosis?: Case['case']['diagnosis']
 }
 
-/** Reads a branch's line: its name in brackets, then its condition. */
+/** Reads a branch's line: its name in brackets, then its condition, or the helper that makes it, `if [lengths] from distance.lengths`. */
 function readBranch(line: Line, first: boolean): BranchHeader | undefined {
-  const mistake = (line as Partial<NamedMistake>).mistake
-  if (mistake) return { line, ...mistake }
+  if ('case' in line) return { line, ...(line as Case).case }
   let rest = line.rest
   let at = line.restStart
   if (!first) {
@@ -92,12 +94,12 @@ function readBranch(line: Line, first: boolean): BranchHeader | undefined {
   }
   const named = /^\[([\w-]*)\]\s*/.exec(rest)
   const name = named ? { text: named[1]!, start: at + 1 } : undefined
-  const condition = named ? rest.slice(named[0].length) : rest
-  return {
-    line,
-    name,
-    condition: { text: condition, start: at + (named ? named[0].length : 0) },
-  }
+  const text = named ? rest.slice(named[0].length) : rest
+  const start = at + (named ? named[0].length : 0)
+  const helper = /^from\s+([A-Za-z_][\w.]*)\s*$/.exec(text)?.[1]
+  if (name && helper)
+    return { line, name, from: { text: helper, start: start + text.indexOf(helper, 4) } }
+  return { line, name, condition: { text, start } }
 }
 
 /** The lines of a chain that are steps of it, those that say which branch it is left out. */
@@ -125,7 +127,7 @@ function findGroupStart(lines: Line[]) {
 }
 
 /** Whether a branch has a condition, rather than being the last, `else`. */
-const isConditional = (line: Line) => 'mistake' in line || /^if(\s|$)/.test(line.rest)
+const isConditional = (line: Line) => 'case' in line || /^if(\s|$)/.test(line.rest)
 
 /** The branches that start at `lines[from]`, an `if`, up to its last `else`. */
 function findGroup(lines: Line[], from: number) {
@@ -171,7 +173,7 @@ function rewriteHistory(
     } else {
       if (!names.mistakes.has(name))
         fail(
-          `No mistake is named ${name}: \`mistake is\` names one of this feedback, \`mistake ${name} if condition\``,
+          `No mistake is named ${name}: \`mistake is\` names a branch of this feedback that ends with \`mistake\``,
           start + match.index,
         )
       code = `mistake?.name ${negated ? '!==' : '==='} '${name}'`
@@ -510,6 +512,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       }
       if (line.keyword === 'possible')
         fail('Write `possible if …`, first below the branch', line.start)
+      checkMistakeText(line)
       if (!chainKeywords.has(line.keyword))
         fail(`A chain of steps doesn't know \`${line.keyword}\``, line.start)
       const { text, start } = clause(line)
@@ -592,7 +595,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         case 'mistake':
           if (!branch || !names.mistakes.has(readBranchName(branch) ?? ''))
             fail(
-              'Name the mistake where its branch starts, `mistake name if condition`, with its `description` and its `tip` last below it',
+              'A branch that ends with `mistake` has a name and a condition: `if [name] condition`',
               line.start,
             )
           c.out.emit('.mistake()', line.start)
@@ -634,13 +637,21 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit('})')
   }
 
+  const checkMistakeText = (line: Line) => {
+    if (mistakeTexts.has(line.keyword))
+      fail(
+        `\`${line.keyword}\` goes below \`mistake\`, which ends the branch of a frequent mistake`,
+        line.start,
+      )
+  }
+
   /**
    * Branches chosen by conditions, `if`, then any `else if` and an optional `else`: the first that holds,
    * whose steps run, then what follows, unless they close. When each closes and the last is an `else` (`closes`),
    * the branches close the chain (`cases`). An operand of the condition that names a value,
    * `if arrow = arrowToDraw(…)` or `if names`, holds when it exists, and the steps read it narrowed.
-   * `mistake name from helper` is a branch that a helper shared by several steps makes,
-   * and one below a `with`, a mistake its diagnosis lists.
+   * `if [name] from helper` is a branch that a helper shared by several steps makes,
+   * and `case name`, below a `with`, a mistake its diagnosis lists.
    */
   const branches = (lines: Line[], closes: boolean) => {
     c.out.emit(closes ? '.cases([' : '.choose([', lines[0]!.start)
@@ -652,7 +663,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         fail('Write the name between the brackets: `if [ratio] …`', line.restStart)
       if (condition && /^from\s/.test(condition.text))
         fail(
-          'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with { part } from diagnose(…)` and each `mistake name` below it',
+          'A mistake that a helper finds is written `if [name] from helper`, and those of a diagnosis go below `with { part } from diagnose(…)`, each `case name`',
           condition.start,
         )
       if (condition?.text === '') fail('Write the condition: `if [name] condition`', line.start)
@@ -678,10 +689,13 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         emitName()
       } else if (diagnosis) {
         const mistake = `scope.${diagnosis.value}, '${name!.text}'`
+        // The final question offers it when the diagnosis lists it, made or not.
+        if (names.mistakes.has(name!.text))
+          c.out.emit(`possible: (scope) => !!$findMistake(${mistake}), `)
         c.out
-          .emit(`possible: (scope) => !!$findMistake(scope.${diagnosis.value}, '`)
+          .emit(`when: (scope) => !!$findMistake(scope.${diagnosis.value}, '`)
           .emit(name!.text, name!.start, true)
-          .emit(`'), when: (scope) => !!$findMistake(${mistake})?.made, `)
+          .emit(`')?.made, `)
         const { given } = diagnosis
         if (given)
           values = [
@@ -721,7 +735,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       if (possible.length > 0) {
         if (!names.mistakes.has(name?.text ?? ''))
           fail(
-            '`possible if` says whether a frequent mistake can happen: its branch closes with `mistake`',
+            '`possible if` says whether a frequent mistake can happen: its branch ends with `mistake`',
             possible[0]!.start,
           )
         if (diagnosis)
@@ -731,6 +745,13 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       const statements = listStatements(line.children)
       const closing = statements.at(-1)
       if (closing?.keyword === 'mistake') {
+        statements.forEach(checkMistakeText)
+        const other = closing.children.find((child) => !mistakeTexts.has(child.keyword))
+        if (other)
+          fail(
+            'Below `mistake` go its `description` and its `tip` only: write what the coach does above it',
+            other.start,
+          )
         // Its texts read the values its diagnosis gives and those it computes first, for every mistake the final question offers.
         const leading: Definition[] = []
         for (const statement of statements) {
@@ -743,7 +764,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         c.block.caseValues = []
         if (!from && !closing.children.some((child) => child.keyword === 'description'))
           fail(
-            "Write what the student did, as they would say it: `description J'ai oublié …` below the mistake",
+            "Write what the student did, as they would say it: `description J'ai oublié …` below `mistake`",
             line.start,
           )
       }
@@ -927,7 +948,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
                 header.name!.start,
               )
             all.add(name)
-            if ('mistake' in line) mistakes.add(name)
+            const ends = listStatements(line.children).at(-1)?.keyword === 'mistake'
+            if (ends && (line.keyword === 'if' || isConditional(line))) mistakes.add(name)
           }
           visit(line.children)
         } else if (line.keyword === 'each') visit(line.children)
@@ -961,7 +983,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           late.start,
         ),
       )
-    const lines = listMistakes(
+    const lines = readCases(
       block.children.filter((line) => line.keyword !== 'fragment'),
       fail,
       diagnoses,

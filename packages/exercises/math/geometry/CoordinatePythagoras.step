@@ -52,39 +52,46 @@ step CoordinatePythagoras
     exampleData { A: [$1$, $-2$], B: [$4$, $2$] }
     accept { attempt: $\sqrt{25}$ }
 
-    mistake lengths from distanceMistakes.lengthsAdded
+    if [lengths] from distanceMistakes.lengthsAdded
       example { attempt: $7$ }
       use rightTriangle
+      mistake
 
-    else mistake square from distanceMistakes.negativeSquare
+    else if [square] from distanceMistakes.negativeSquare
       example { A: [$1$, $1$], B: [$-2$, $5$], attempt: $\sqrt{7}$ }
       use rightTriangle
+      mistake
 
-    else mistake sum from distanceMistakes.coordinatesAdded
+    else if [sum] from distanceMistakes.coordinatesAdded
       example { attempt: $\sqrt{41}$ }
       use rightTriangle
+      mistake
 
-    else mistake root from distanceMistakes.rootForgotten
+    else if [root] from distanceMistakes.rootForgotten
       example { attempt: $25$ }
       if previous is mistake
         use rightTriangle
       else
         say <SquareHint name="AB" />
+      mistake
 
-    else mistake origin-B from distanceMistakes.originToB
+    else if [origin-B] from distanceMistakes.originToB
       example { attempt: $\sqrt{20}$ }
       use rightTriangle
+      mistake
 
-    else mistake origin-A from distanceMistakes.originToA
+    else if [origin-A] from distanceMistakes.originToA
       example { attempt: $\sqrt{5}$ }
       use rightTriangle
+      mistake
 
-    else mistake negative from distanceMistakes.negativeRoot
+    else if [negative] from distanceMistakes.negativeRoot
       example { attempt: $-5$ }
       if previous is mistake
         use rightTriangle
       else
         say <NegativeHint />
+      mistake
 
     else [right-triangle]
       example { attempt: $6$ }

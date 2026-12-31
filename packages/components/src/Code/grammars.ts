@@ -359,6 +359,18 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
   },
   {
+    // `if [lengths] from distance.lengths`, a mistake that a helper finds.
+    match: '^\\s+(if|else if)\\s+(\\[)([\\w-]+)(\\])\\s+(from)\\s+([A-Za-z_][\\w.]*)\\s*$',
+    captures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'punctuation.definition.tag.begin.step' },
+      3: { name: 'entity.name.function.step' },
+      4: { name: 'punctuation.definition.tag.end.step' },
+      5: { name: 'keyword.control.step' },
+      6: { name: 'entity.name.function.step' },
+    },
+  },
+  {
     // `if [chain-rule] condition` names its branch.
     begin: '^\\s+(if|else if|else)\\s+(\\[)([\\w-]+)(\\])',
     end: '$',
@@ -372,31 +384,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: 'source.tsx' }],
   },
   {
-    // `mistake reversed if attempt == a - b`, or `else mistake reversed if …` after other branches.
-    begin: '^\\s+(?:(else)\\s+)?(mistake)\\s+([\\w-]+)\\s+(if)\\b',
-    end: '$',
-    beginCaptures: {
-      1: { name: 'keyword.control.step' },
-      2: { name: 'keyword.control.step' },
-      3: { name: 'entity.name.function.step' },
-      4: { name: 'keyword.control.step' },
-    },
-    contentName: 'meta.embedded.expression.step',
-    patterns: [{ include: 'source.tsx' }],
-  },
-  {
-    // `mistake lengths from distance.lengths`, which a helper finds.
-    match: '^\\s+(?:(else)\\s+)?(mistake)\\s+([\\w-]+)\\s+(from)\\s+([\\w.]+)\\s*$',
-    captures: {
-      1: { name: 'keyword.control.step' },
-      2: { name: 'keyword.control.step' },
-      3: { name: 'entity.name.function.step' },
-      4: { name: 'keyword.control.step' },
-      5: { name: 'entity.name.function.step' },
-    },
-  },
-  {
-    // `with { part, factor: times } from diagnose(…)`: what the coach's words read of the data of the mistakes below it.
+    // `with { part, factor: times } from diagnose(…)`: what the coach's words read of the data of the cases below it.
     begin: '^\\s+(with)\\b(?:\\s+(?:(\\{[^}]*\\})|([A-Za-z_]\\w*))\\s+(from)\\b)?',
     end: '$',
     beginCaptures: {
@@ -414,8 +402,8 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: 'source.tsx' }],
   },
   {
-    // Below `with`, a mistake is its name; a Python exercise's `mistake` starts a sentence, with a capital.
-    match: '^\\s+(mistake)\\s+([a-z][\\w-]*)\\s*$',
+    // Below `with`, a mistake of the diagnosis.
+    match: '^\\s+(case)\\s+([\\w-]+)\\s*$',
     captures: {
       1: { name: 'keyword.control.step' },
       2: { name: 'entity.name.function.step' },
@@ -432,7 +420,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
   },
   {
-    match: '^\\s+(move on)\\s*$',
+    match: '^\\s+(move on|mistake)\\s*$',
     captures: { 1: { name: closingCommand } },
   },
   // `again { expr: factor }` asks about other data first.
