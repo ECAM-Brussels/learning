@@ -119,8 +119,25 @@ et `mistake` l'erreur que trahit la réponse actuelle :
 | `mistake again`        | une erreur fréquente après une autre, la même ou non |
 | `mistake is reversed`  | l'erreur reconnue est `[reversed]`                   |
 
-Ainsi, une erreur répétée reçoit une aide plus concrète,
-ou, comme dans l'exemple, la réponse elle-même.
+Avec `is not`, une branche s'écrit dans l'ordre où l'étudiant·e la vit,
+l'indice d'abord, puis l'aide si l'erreur revient :
+
+```step example
+  if [reversed] attempt == a - b
+    example { attempt: $-3$ }
+    if previous is not reversed
+      say Une longueur peut-elle être négative ?
+    else
+      use countTheTicks
+    mistake
+      description J'ai soustrait dans le mauvais ordre
+```
+
+Après une autre erreur, `previous is not reversed` donne encore l'indice,
+et `previous is not mistake`, l'aide plus concrète.
+
+Une branche en tête, `if [stuck] mistake again`, donne la même aide à toute erreur qui en suit une autre,
+ou, comme dans le premier exemple, la réponse elle-même.
 L'exemple d'une telle branche donne la branche d'avant, `previous: 'reversed'`.
 
 :::tip[D'un indice à la construction]

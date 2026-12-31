@@ -72,11 +72,11 @@ step PythagorasEquation
 
     if [hypotenuse] wroteRelation(triangle, relations.hypotenuseA) or wroteRelation(triangle, relations.hypotenuseB)
       example { attempt: $p^2 = q^2 + r^2$ }
-      if previous is hypotenuse
+      if previous is not hypotenuse
+        say Regarde bien la figure : quel côté est opposé à l'angle droit ?
+      else
         ask OppositeSide { a, b, c, names, rotation }
         say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
-      else
-        say Regarde bien la figure : quel côté est opposé à l'angle droit ?
       mistake
         description J'ai pris un côté de l'angle droit pour l'hypoténuse
         tip #markHypotenuse

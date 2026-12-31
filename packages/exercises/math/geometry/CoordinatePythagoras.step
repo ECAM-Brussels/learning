@@ -69,10 +69,10 @@ step CoordinatePythagoras
 
     else if [root] from distanceMistakes.rootForgotten
       example { attempt: $25$ }
-      if previous is mistake
-        use rightTriangle
-      else
+      if previous is not mistake
         say <SquareHint name="AB" />
+      else
+        use rightTriangle
       mistake
 
     else if [origin-B] from distanceMistakes.originToB
@@ -87,10 +87,10 @@ step CoordinatePythagoras
 
     else if [negative] from distanceMistakes.negativeRoot
       example { attempt: $-5$ }
-      if previous is mistake
-        use rightTriangle
-      else
+      if previous is not mistake
         say <NegativeHint />
+      else
+        use rightTriangle
       mistake
 
     else [right-triangle]
