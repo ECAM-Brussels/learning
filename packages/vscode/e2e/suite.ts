@@ -422,6 +422,25 @@ const tests: Record<string, () => Promise<void>> = {
     }
   },
 
+  async 'writes +- typed after == as ±, and gives it back when undone'() {
+    const document = await openInRepository(axisLength)
+    const editor = vscode.window.activeTextEditor!
+    const at = document.positionAt(document.getText().indexOf('  prompt\n'))
+    await editor.edit((edit) => edit.insert(at, '  grade attempt == 2 \n'))
+    const end = document.lineAt(at.line).range.end
+    editor.selection = new vscode.Selection(end, end)
+    const read = () => document.lineAt(at.line).text
+    try {
+      for (const text of '+-0.1') await vscode.commands.executeCommand('type', { text })
+      assert.equal(await until(read, (line) => line.includes('±')), '  grade attempt == 2 ±0.1')
+      await vscode.commands.executeCommand('undo')
+      await vscode.commands.executeCommand('undo')
+      assert.equal(await until(read, (line) => line.includes('+-')), '  grade attempt == 2 +-')
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.files.revert')
+    }
+  },
+
   async 'opens the preview with an MDX page, and not again once closed'() {
     await open('content/demo/index.mdx')
     const tab = await until(findPreviewTab, Boolean)

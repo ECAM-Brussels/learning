@@ -1,9 +1,10 @@
 import { type MathJsonExpression } from '@cortex-js/compute-engine'
-import type { Context } from '.'
+import type { Context, Expr } from '.'
 import { expression, hasInstructionOp, node, undecided } from '.'
 import { writtenDecimals } from '../form'
 import { MathInput, type MaybeAsync, readJson } from '../input'
 import { isMathJsonFunction } from '../mathjson'
+import { computeDistance, isWithin, type NumericTolerance } from '../physics'
 import symapi from '../symapi'
 
 const isEquation = (json: MathJsonExpression) => isMathJsonFunction(json, 2, ['Equal'])
@@ -33,7 +34,8 @@ export function buildComparison({ json, written }: Context) {
     /**
      * Whether the expression equals `other` mathematically, however each is written:
      * `(x - 2)(x - 3)` equals `(3 - x)(2 - x)` and `x^2 - 5x + 6`.
-     * With `error`, whether two numbers differ by at most `error`.
+     * With a `tolerance`, whether a number is that close to `other`: at most that far, or a percentage of `other`,
+     * `attempt == other ± 0.01` or `attempt == other ± 1%` in a `.step` file.
      * `other` is LaTeX or an expression, or a promise of one.
      * SymAPI decides, hence the promise.
      * Two equations are equal when they have the same solutions, as `isEquivalent` says,
@@ -41,18 +43,27 @@ export function buildComparison({ json, written }: Context) {
      *
      * @example
      * await expr('(x - 2)(x - 3)').isEqual('x^2 - 5x + 6') // true
-     * await expr('\\sqrt{2}').isEqual('1.414', 0.001) // true
+     * await expr('\\sqrt{2}').isEqual('1.414', { tolerance: 0.001 }) // true
+     * await expr('99').isEqual(100, { tolerance: '1%' }) // true
      * // In a step, the usual correction:
      * grade: (ctx) => ctx.inputs.attempt.isEqual(ctx.data.expr.diff())
      */
-    isEqual: async (other: MaybeAsync<MathInput>, error = 0) => {
-      if (error > 0) {
+    isEqual: async (
+      other: MaybeAsync<MathInput>,
+      options: { tolerance?: NumericTolerance | Expr } = {},
+    ) => {
+      const { tolerance: given = 0 } = options
+      const tolerance = typeof given === 'object' ? given.N() : given
+      if (tolerance !== 0) {
         const applied = async (e: {
           json: MathJsonExpression
           apply: () => Promise<{ json: MathJsonExpression }>
         }) => (hasInstructionOp(e.json) ? (await e.apply()).json : e.json)
         const [a, b] = await Promise.all([applied(node(json)), applied(expression(await other))])
-        return node(['Subtract', a, b]).abs().N() <= error
+        return isWithin(
+          node(['Subtract', a, b]).abs().N(),
+          typeof tolerance === 'number' ? tolerance : computeDistance(tolerance, node(b).abs().N()),
+        )
       }
       const second = readJson(await other)
       if (isEquation(json) && isEquation(second))

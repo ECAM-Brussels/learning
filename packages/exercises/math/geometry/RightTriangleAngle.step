@@ -79,7 +79,7 @@ step RightTriangleAngle
     accept { b: $5$, c: $13$, angle: 'B', unit: 'radians', attempt: $\arcsin(\frac{5}{13})$ }
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
-    if [not-rounded] attempt.isEqual(expected, tolerance)
+    if [not-rounded] attempt == expected ± tolerance
       example { attempt: $53.13$ }
       if previous is not-rounded
         say
@@ -250,7 +250,7 @@ export async function findRatioRounding(data: Question, answer: Expression<'outp
     if (ratio === value || (data.ratio.fn !== '\\tan' && Math.abs(ratio) > 1)) continue
     const radians = expr(`${data.ratio.inverse}\\left(x\\right)`).subs({ x: expr(ratio) })
     const angle = data.unit === 'degrees' ? radians.toDegrees() : radians
-    if (!(await angle.isEqual(data.expected, error)) && (await answer.isEqual(angle, error)))
+    if (!(await angle.isEqual(data.expected, { tolerance: error })) && (await answer.isEqual(angle, { tolerance: error })))
       return k
   }
 }

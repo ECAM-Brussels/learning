@@ -223,7 +223,18 @@ export type NumericIssue<Suspect extends string = never> =
   /** None of the above. */
   | { code: 'unknown' }
 
+/** How far from the expected number another may be: a distance, or a percentage of the expected number. */
 export type NumericTolerance = number | `${number}%`
+
+/** The distance a tolerance allows around the expected number. */
+export const computeDistance = (tolerance: NumericTolerance, expected: number) =>
+  typeof tolerance === 'number'
+    ? tolerance
+    : (Number(tolerance.slice(0, -1)) / 100) * Math.abs(expected)
+
+/** Whether a difference is within a distance, its limit included, which rounding errors would otherwise leave out: 0.4 is 0.3 ± 0.1. */
+export const isWithin = (difference: number, distance: number) =>
+  Math.abs(difference) <= distance * (1 + 1e-9)
 
 const FACTORS = [2, 1 / 2, 4, 1 / 4, Math.PI, 1 / Math.PI, 2 * Math.PI, 1 / (2 * Math.PI)]
 

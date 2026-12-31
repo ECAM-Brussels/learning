@@ -40,6 +40,8 @@ Il laisse à JavaScript `===`, et ce qu'il voit être un nombre ou un texte, `na
 ## Les grandeurs
 
 `quantities.ts` écrit `30 km` comme `$quantity('30', 'km')`, et son LaTeX dans un exemple.
+`a == b ± 1%` devient `$operators.equals(a, b, { tolerance: '1%' })` (`findMargins`, puis `writeOperators`) :
+un `±` ailleurs est une erreur.
 Un nombre suivi d'un nom est une erreur en JavaScript : aucun code valable ne change de sens.
 Ce que Compute Engine lit mal, `N/m`, `s^-1` ou `J/kg/K`, est refusé, avec ce qu'il faut écrire.
 

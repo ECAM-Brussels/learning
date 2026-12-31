@@ -11,10 +11,12 @@ import { node } from './expression'
 import { significantFigures } from './form'
 import { ce, extractPrompts, hasErrorNode, MathInput, readJson } from './input'
 import {
+  computeDistance,
   diagnoseNumber,
   type DimensionIssue,
   DIMENSIONLESS,
   type DimensionVector as Dimensions,
+  isWithin,
   type NumericIssue,
   type NumericTolerance,
   sameDimension,
@@ -361,7 +363,7 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * false when the units measure different things,
      * undefined when Compute Engine cannot tell (e.g. symbolic magnitudes).
      * The tolerance is in the unit of `other` unless it has its own,
-     * or relative to `other`, as a percentage such as `'2%'`.
+     * or relative to `other`, as a percentage such as `'2%'`: `attempt == other ± 2%` in a `.step` file.
      *
      * @example
      * await quantity('9.81', 'm/s^2').isEqual(['10', 'm/s^2'], { tolerance: 0.5 }) // true
@@ -374,11 +376,8 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
     ): Promise<boolean | undefined> => {
       const other = v.parse(QuantityValue, rawOther)
       if (!compatible(other)) return false
-      const relative = (percentage: string) =>
-        createQuantity(
-          (Math.abs(node(other[1]).N()) * Number(percentage.slice(0, -1))) / 100,
-          other[2],
-        )
+      const relative = (percentage: `${number}%`) =>
+        createQuantity(computeDistance(percentage, node(other[1]).N()), other[2])
       const given = options.tolerance ?? 0
       const isPercentage = (t: typeof given): t is `${number}%` =>
         typeof t === 'string' && t.endsWith('%')
@@ -394,7 +393,7 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
         )
       const difference = apply('Subtract', json, other).convert(tolerance.unit).magnitude.abs().N()
       if (Number.isNaN(difference)) return undefined
-      return difference <= tolerance.magnitude.N()
+      return isWithin(difference, tolerance.magnitude.N())
     },
     /**
      * Whether the quantity is greater than or equal to another, in any unit that measures the same thing:

@@ -1,7 +1,8 @@
 import { expr } from './expr'
 import type { Expr } from './expression'
 import { brand } from './input'
-import type { Quantity } from './quantity'
+import { computeDistance, isWithin, type NumericTolerance } from './physics'
+import type { Quantity, QuantityLike } from './quantity'
 import type { Vector } from './vector'
 
 type Comparable = { isEqual: (...args: never[]) => unknown }
@@ -107,7 +108,9 @@ const refusals = {
   dot: '`@` is the dot product of two vectors',
   order:
     '`<` compares two numbers, two expressions or two quantities: for a value between two others, write `a < x && x < b`',
-  equals: '`==` compares two values of the same kind: for a tolerance, write `a.isEqual(b, …)`',
+  equals: '`==` compares two values of the same kind: for a tolerance, write `a == b ± 0.01`',
+  tolerance:
+    '`±` compares two numbers, two expressions or two quantities, within `0.01` or `1%`, or two vectors, within `0.01`',
 } as const
 type Refusals = typeof refusals
 
@@ -237,25 +240,53 @@ type Compares<A, B> = [Equality<A, B>] extends [never]
       ? Missing
       : B
 
+/** What `±` takes after `a == b`, or, when they have no tolerance, what to write instead, as TypeScript's error. */
+type Within<A, B> = {
+  tolerance: 'quantity' extends Kind<A> | Kind<B>
+    ? NumericTolerance | QuantityLike
+    : 'vector' extends Kind<A> | Kind<B>
+      ? number | Expr
+      : 'expr' extends Kind<A> | Kind<B>
+        ? NumericTolerance | Expr
+        : [Kinds<A, B>] extends ['number number']
+          ? NumericTolerance | Expr
+          : Refusals['tolerance']
+}
+
 /**
  * Whether two values are the same, `a == b` in a `.step` file:
  * expressions however each is written, vectors, quantities in any unit, or formulas, as their `isEqual` says,
  * and numbers and texts as `===` does.
- * For a tolerance, write `a.isEqual(b, …)`.
+ * `a == b ± t` allows a tolerance, a percentage being of `b`.
  */
-function equals<A, B>(a: A, b: Compares<A, B>): Equality<A, B>
-function equals(a: unknown, b: unknown): unknown {
+function equals<A, B>(a: A, b: Compares<A, B>, options?: Within<A, B>): Equality<A, B>
+function equals(a: unknown, b: unknown, options?: { tolerance: unknown }): unknown {
+  if (options) return isClose(a, b, options)
   if (isComparable(a)) return a.isEqual(b)
   return isComparable(b) ? b.isEqual(a) : a === b
+}
+
+/** Whether `a` is within a tolerance of `b`, on the side of `b` whichever has the method: a percentage is of `b`. */
+function isClose(a: unknown, b: unknown, options: { tolerance: unknown }): unknown {
+  if (typeof a === 'number' && typeof b === 'number') {
+    const { tolerance } = options as { tolerance: NumericTolerance | Expr }
+    const distance = isExpr(tolerance) ? tolerance.N() : computeDistance(tolerance, b)
+    return isWithin(a - b, distance)
+  }
+  const compared = isExpr(b) && !isComparable(a) ? expr(a as string | number) : a
+  if (!isExpr(compared) && !isVector(compared) && !isQuantity(compared)) return refuse('tolerance')
+  const compare = compared.isEqual as (other: unknown, options: unknown) => unknown
+  return compare(b, options)
 }
 
 /** Whether two values differ, `a != b` in a `.step` file: the contrary of `==`. */
 function differs<A, B>(
   a: A,
   b: Compares<A, B>,
+  options?: Within<A, B>,
 ): Equality<A, B> extends boolean ? boolean : Promise<boolean>
-function differs(a: unknown, b: unknown): unknown {
-  const same = (equals as (a: unknown, b: unknown) => unknown)(a, b)
+function differs(a: unknown, b: unknown, options?: unknown): unknown {
+  const same = (equals as (a: unknown, b: unknown, options: unknown) => unknown)(a, b, options)
   return typeof same === 'object' && same !== null && 'then' in same
     ? (same as Promise<boolean | undefined>).then((result) => !result)
     : !same

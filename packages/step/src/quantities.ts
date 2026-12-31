@@ -40,6 +40,44 @@ function findUnitMistake(text: string) {
 
 export type UnitMistake = { message: string; at: number }
 
+/** The number of a percentage after `±`, `1%` or `0.5 %`, rather than a remainder, `5 % n`. */
+const percentage = /([ \u00a0\u202f]*)(\d+(?:\.\d+)?)([ \u00a0\u202f]*%)(?!\s*[\w$(])/y
+
+/**
+ * Where code writes `±`, the tolerance of a comparison, `a == b ± 1%`, and the percentages after it, by the place of their `±`.
+ * `hide` writes code as long that TypeScript can parse: `|`, which binds less than `==`, for `±`,
+ * and a percentage as a number as long, its sign a digit.
+ */
+export function findMargins(code: string) {
+  const found = new Set<number>()
+  const percentages = new Map<number, string>()
+  const written: { at: number; text: string }[] = []
+  if (code.includes('±'))
+    scanCode(code, (at) => {
+      if (code[at] !== '±') return 0
+      found.add(at)
+      written.push({ at, text: '|' })
+      percentage.lastIndex = at + 1
+      const match = percentage.exec(code)
+      if (match) {
+        const [, space, number, sign] = match as unknown as [string, string, string, string]
+        percentages.set(at, number)
+        written.push({
+          at: at + 1 + space.length + number.length,
+          text: (number.includes('.') ? '0' : '.').padEnd(sign.length, '0'),
+        })
+      }
+      return 0
+    })
+  const hide = (text: string) => {
+    let hidden = text
+    for (const { at, text } of written)
+      hidden = hidden.slice(0, at) + text + hidden.slice(at + text.length)
+    return hidden
+  }
+  return { found, percentages, hide }
+}
+
 /**
  * Code whose quantities, `30 km` or `9.81 m/s^2`, are values, as are numbers whose digits go by three, `30 000`:
  * a number followed by a name or by digits is a mistake in JavaScript, whose own code thus stays as it is.
@@ -77,7 +115,7 @@ export function writeQuantities(code: string, asTyped = false) {
   })
   if (found.length === 0) return unchanged
   // The text of an element, `<p>3 km</p>`, stays text: only the parsed code tells it, each quantity a name in its place.
-  let parsed = code
+  let parsed = findMargins(code).hide(code)
   for (const { start, end } of found)
     parsed = parsed.slice(0, start) + '$'.padEnd(end - start, '_') + parsed.slice(end)
   const file = ts.createSourceFile('x.tsx', `(${parsed}\n)`, ts.ScriptTarget.Latest, true)

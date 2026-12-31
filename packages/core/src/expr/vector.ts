@@ -1,7 +1,7 @@
 import { type MathJsonExpression } from '@cortex-js/compute-engine'
 import { isEqual, mapAsync, range } from 'es-toolkit'
 import * as v from 'valibot'
-import { expression, node, writtenNode } from './expression'
+import { type Expr, expression, node, writtenNode } from './expression'
 import { ce, extractPrompts, MathInput, readJson } from './input'
 import { isZero, matrix, solveCombination } from './matrix'
 
@@ -131,13 +131,13 @@ function buildVector(rawInput: VectorLike) {
     },
     /**
      * Whether each component equals the other vector's, as `isEqual` of expressions,
-     * within `error` if given.
+     * at most `tolerance` from it if given.
      */
-    isEqual: async (rawOther: VectorLike, error = 0) => {
+    isEqual: async (rawOther: VectorLike, options: { tolerance?: number | Expr } = {}) => {
       const other = v.parse(VectorValue, rawOther)
       if (components.length !== other.length) return false
       const results = await mapAsync(range(components.length), async (i) =>
-        expression(components[i]!).isEqual(other[i]!, error),
+        expression(components[i]!).isEqual(other[i]!, options),
       )
       return results.every(Boolean)
     },

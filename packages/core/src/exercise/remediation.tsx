@@ -74,7 +74,7 @@ const isVector = (value: Value): value is Vector => 'components' in value
 
 /** Whether two answers are the same, numbers within `error`. */
 export const equal = async (a: Value, b: Value, error = 0) =>
-  isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b, error)
+  isVector(a) ? isVector(b) && a.isEqual(b) : !isVector(b) && a.isEqual(b, { tolerance: error })
 
 /**
  * Whether `answer` is one of `values`, numbers within `error`, leaving out those equal to `except`,

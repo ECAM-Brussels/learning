@@ -2,12 +2,13 @@ import { Code, type CodeIssue, type EditorTools } from '@learning/components'
 import 'client-only'
 
 const tools: EditorTools = {
-  // The language server finds the file's model by its address: nothing to do for each editor.
   async monaco() {
-    const { startLanguageServer } = await import('./stepServer')
-    return () => {
+    const { startLanguageServer, writePlusMinus } = await import('./stepServer')
+    return (editor) => {
+      // It finds the file's model by its address: nothing to do for each editor.
       void startLanguageServer()
-      return () => undefined
+      const writing = writePlusMinus(editor)
+      return () => writing.dispose()
     }
   },
   codemirror: async () => (await import('./codeMirror')).helpWith('step'),

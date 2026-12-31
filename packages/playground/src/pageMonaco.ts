@@ -12,7 +12,7 @@ import * as monaco from 'monaco-editor'
 import { completeProps } from './complete'
 import { showFormulas } from './formulaHover'
 import type { Report } from './lintProse'
-import { indentStepBlocks, startLanguageServer } from './stepServer'
+import { indentStepBlocks, startLanguageServer, writePlusMinus } from './stepServer'
 import { createPageTypes, loadTypes, resolveCompletion, type PageTypes } from './typescript'
 
 const suggestionKinds = {
@@ -279,7 +279,7 @@ export function helpWithPage(editor: monaco.editor.IStandaloneCodeEditor) {
 
   pageTypes.set(address, types)
   readSteps(model.getValue())
-  const indenting = indentStepBlocks(editor)
+  const typing = [indentStepBlocks(editor), writePlusMinus(editor)]
   showFormulas(editor)
   const changes = editor.onDidChangeModelContent(() => {
     // Their places are those of the text before: the next check finds them again.
@@ -297,7 +297,7 @@ export function helpWithPage(editor: monaco.editor.IStandaloneCodeEditor) {
     },
     stop() {
       clearTimeout(checking)
-      indenting.dispose()
+      for (const each of typing) each.dispose()
       changes.dispose()
       pageTypes.delete(address)
       fixes.delete(address)
