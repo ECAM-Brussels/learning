@@ -330,7 +330,7 @@ function withCoordinates(data: { A: Vector; B: Vector }, latex: string) {
  * Each is offered as the student computed it, « J'ai calculé (−3)² = −9 »,
  * with a tip that has them see the triangle instead.
  * A step names those it needs, its examples and what the coach says written there:
- * `mistake root from distanceMistakes.rootForgotten`.
+ * `if [root] from distanceMistakes.rootForgotten`.
  */
 export function makeDistanceMistakes<Data, Inputs>(
   points: (data: Data) => readonly [Vector, Vector],

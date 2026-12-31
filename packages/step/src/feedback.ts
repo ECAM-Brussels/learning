@@ -44,7 +44,7 @@ const formerKeywords: Record<string, string> = {
   explain: 'An explanation is what the feedback says first: `if condition`, then `say …` below it',
   scaffold: 'The scaffold is the branch of a student stuck: `if [stuck] mistake again`',
   when: 'Write the condition on the line of the `if`: `if [name] condition`',
-  hint: 'A hint is what the coach says: `say …`, below `mistake name if condition`, with its `description`',
+  hint: 'A hint is what the coach says: `say …`, in its branch, `if [name] condition`',
   tell: 'What the coach says is `say …`, then `again`',
   'tell again':
     'What the coach says when the same mistake comes back is a `say` below `if previous is name`',

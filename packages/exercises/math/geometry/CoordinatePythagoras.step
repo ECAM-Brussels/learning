@@ -114,7 +114,7 @@ helpers
  * `rootForgotten`, the square root forgotten;
  * `originToA` and `originToB`, the distance from the origin to one point;
  * `negativeRoot`, a negative distance.
- * `mistake root from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
+ * `if [root] from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
  */
 export const distanceMistakes = makeDistanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,
