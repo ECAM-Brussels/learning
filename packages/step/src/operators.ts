@@ -264,7 +264,7 @@ export function isComparison(code: string) {
 }
 
 /** A step's code whose formulas are values already: its quantities (`writeQuantities`), then its operators (`writeOperators`). */
-export function writeComputed(code: string) {
+function writeComputed(code: string) {
   const quantities = writeQuantities(code)
   const operated = writeOperators(quantities.code)
   return {
