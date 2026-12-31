@@ -52,9 +52,16 @@ const readSource = (page: Page) =>
 
 /** Replaces the whole text of the editor, as someone who types. */
 async function write(page: Page, editor: string, text: string) {
-  await page.locator(editor).locator('visible=true').first().click()
-  await page.keyboard.press(`${commandKey}+a`)
-  await page.keyboard.press('Delete')
+  const shown = page.locator(editor).locator('visible=true').first()
+  await shown.click()
+  // On a slow machine, CodeMirror may miss the first keys after the click.
+  await eventually(async () => {
+    await page.keyboard.press(`${commandKey}+a`)
+    await page.keyboard.press('Delete')
+    // On an iPhone, CodeMirror handles a deletion a quarter of a second later.
+    await page.waitForTimeout(300)
+    return (await shown.innerText()).trim()
+  }, '')
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) await page.keyboard.press('Enter')
     await page.keyboard.type(line)
