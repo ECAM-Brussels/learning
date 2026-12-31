@@ -640,6 +640,35 @@ describe('values', () => {
     )
   })
 
+  test('read without `?.` a value that the condition found, but not below a mistake or another condition', () => {
+    const steps = (condition: string, closing = ['    say #wrong.got', '    again']) =>
+      compile([
+        ...prompt,
+        'grade y.isEqual(1)',
+        'feedback',
+        '  wrong = diagnose(y)',
+        ...(closing.includes('    mistake') ? ["  answer { y: '1' }"] : []),
+        `  if [found] ${condition}`,
+        "    example { y: '2' }",
+        ...closing,
+        '  else',
+        '    again',
+      ])
+    const narrowed = "b.when('wrong', (scope) => (scope.wrong)).say("
+    expect(steps("wrong?.code === 'sign'")).toContain(narrowed)
+    expect(steps("wrong?.code === 'sign' || wrong?.code === 'factor'")).toContain(narrowed)
+    // Held once, by the operand that names it.
+    expect(steps("wrong && wrong?.code === 'sign'").split("b.when('wrong'")).toHaveLength(2)
+    for (const other of [
+      "wrong?.code !== 'sign'",
+      'wrong?.code === undefined',
+      "wrong?.code === 'sign' || y.isEqual(2)",
+    ])
+      expect(steps(other)).not.toContain("b.when('wrong'")
+    const mistake = ['    mistake', '      description Le signe']
+    expect(steps("wrong?.code === 'sign'", mistake)).not.toContain("b.when('wrong'")
+  })
+
   test('refuse a branch ending with mistake whose condition names a value: the right answer is tested too', () => {
     expect(() =>
       compile([

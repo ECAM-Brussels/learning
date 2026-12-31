@@ -1,14 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  describeFormulaIssue,
-  describeReactionIssue,
-  describeSyntaxIssue,
-  element,
-  formula,
-  parseFormula,
-  parseReaction,
-  reaction,
-} from '.'
+import { element, formula, parseFormula, parseReaction, reaction } from '.'
 
 describe('formula', () => {
   test('counts atoms through groups and hydrates', () => {
@@ -57,46 +48,49 @@ describe('formula', () => {
   })
 
   test('says why a formula cannot be read', () => {
-    expect(parseFormula('Xy2')).toEqual({
+    expect(parseFormula('Xy2')).toMatchObject({
       success: false,
       issue: { code: 'unknown-element', symbol: 'Xy' },
     })
-    expect(parseFormula('J')).toEqual({
+    expect(parseFormula('J')).toMatchObject({
       success: false,
       issue: { code: 'unknown-element', symbol: 'J' },
     })
-    expect(parseFormula('co2')).toEqual({
+    expect(parseFormula('co2')).toMatchObject({
       success: false,
       issue: { code: 'lowercase', text: 'co', suggestions: ['Co', 'CO', 'C'] },
     })
-    expect(parseFormula('Fe2(SO4')).toEqual({ success: false, issue: { code: 'brackets' } })
-    expect(parseFormula('2H2O')).toEqual({ success: false, issue: { code: 'leading-number' } })
-    expect(parseFormula('H2O!')).toEqual({
+    expect(parseFormula('Fe2(SO4')).toMatchObject({ success: false, issue: { code: 'brackets' } })
+    expect(parseFormula('2H2O')).toMatchObject({
+      success: false,
+      issue: { code: 'leading-number' },
+    })
+    expect(parseFormula('H2O!')).toMatchObject({
       success: false,
       issue: { code: 'unexpected', character: '!' },
     })
-    expect(parseFormula('')).toEqual({ success: false, issue: { code: 'empty' } })
-    expect(parseFormula('S04^2-')).toEqual({ success: false, issue: { code: 'zero' } })
+    expect(parseFormula('')).toMatchObject({ success: false, issue: { code: 'empty' } })
+    expect(parseFormula('S04^2-')).toMatchObject({ success: false, issue: { code: 'zero' } })
   })
 
   test('diagnoses the usual mistakes', () => {
-    expect(formula('CO').diagnose('Co')).toEqual([{ code: 'case', expected: 'Co' }])
-    expect(formula('Fe3+').diagnose('Fe^3+')).toEqual([
+    expect(formula('CO').diagnose('Co')).toMatchObject([{ code: 'case', expected: 'Co' }])
+    expect(formula('Fe3+').diagnose('Fe^3+')).toMatchObject([
       { code: 'charge-without-caret', expected: 'Fe^3+' },
     ])
-    expect(formula('C2H4O2').diagnose('CH3COOH')).toEqual([
+    expect(formula('C2H4O2').diagnose('CH3COOH')).toMatchObject([
       { code: 'writing', expected: 'CH3COOH' },
     ])
-    expect(formula('FeO3').diagnose('Fe2O3')).toEqual([
+    expect(formula('FeO3').diagnose('Fe2O3')).toMatchObject([
       { code: 'composition', differences: { Fe: { written: 1, expected: 2 } } },
     ])
-    expect(formula('SO4').diagnose('SO4^2-')).toEqual([
+    expect(formula('SO4').diagnose('SO4^2-')).toMatchObject([
       { code: 'charge', written: 0, expected: -2 },
     ])
-    expect(formula('NaCl').diagnose('NaCl(aq)')).toEqual([
+    expect(formula('NaCl').diagnose('NaCl(aq)')).toMatchObject([
       { code: 'state', written: undefined, expected: 'aq' },
     ])
-    expect(formula('NaCl(s)').diagnose('NaCl(aq)')).toEqual([
+    expect(formula('NaCl(s)').diagnose('NaCl(aq)')).toMatchObject([
       { code: 'state', written: 's', expected: 'aq' },
     ])
     expect(formula('H2O').diagnose('H₂O')).toEqual([])
@@ -174,26 +168,28 @@ describe('reaction', () => {
 
   test('diagnoses the usual mistakes', () => {
     const expected = '4Fe + 3O2 -> 2Fe2O3'
-    expect(reaction('Fe + O2 -> FeO2').diagnose(expected)).toEqual([
+    expect(reaction('Fe + O2 -> FeO2').diagnose(expected)).toMatchObject([
       { code: 'changed-formula', side: 'products', written: 'FeO2', expected: 'Fe2O3' },
     ])
-    expect(reaction('2Fe + O2 -> Fe2O3').diagnose(expected)).toEqual([
+    expect(reaction('2Fe + O2 -> Fe2O3').diagnose(expected)).toMatchObject([
       {
         code: 'unbalanced',
         imbalance: { elements: { O: { reactants: 2, products: 3 } } },
       },
     ])
-    expect(reaction('8Fe + 6O2 -> 4Fe2O3').diagnose(expected)).toEqual([
+    expect(reaction('8Fe + 6O2 -> 4Fe2O3').diagnose(expected)).toMatchObject([
       { code: 'not-simplest', factor: 2 },
     ])
-    expect(reaction('2Fe + 3/2 O2 -> Fe2O3').diagnose(expected)).toEqual([{ code: 'fractional' }])
-    expect(reaction('2Fe2O3 -> 4Fe + 3O2').diagnose(expected)).toEqual([
+    expect(reaction('2Fe + 3/2 O2 -> Fe2O3').diagnose(expected)).toMatchObject([
+      { code: 'fractional' },
+    ])
+    expect(reaction('2Fe2O3 -> 4Fe + 3O2').diagnose(expected)).toMatchObject([
       { code: 'wrong-side', species: 'Fe2O3', expected: 'products' },
       { code: 'wrong-side', species: 'Fe', expected: 'reactants' },
       { code: 'wrong-side', species: 'O2', expected: 'reactants' },
     ])
     expect(reaction('4Fe + 3O2 -> 2Fe2O3').diagnose(expected)).toEqual([])
-    expect(reaction('Ag+ + Cl- -> AgCl').diagnose('Ag+(aq) + Cl-(aq) -> AgCl(s)')).toEqual([
+    expect(reaction('Ag+ + Cl- -> AgCl').diagnose('Ag+(aq) + Cl-(aq) -> AgCl(s)')).toMatchObject([
       { code: 'state', species: 'Ag+', written: undefined, expected: 'aq' },
       { code: 'state', species: 'Cl-', written: undefined, expected: 'aq' },
       { code: 'state', species: 'AgCl', written: undefined, expected: 's' },
@@ -201,16 +197,16 @@ describe('reaction', () => {
   })
 
   test('says why a reaction cannot be read', () => {
-    expect(parseReaction('H2 + O2')).toEqual({ success: false, issue: { code: 'arrow' } })
-    expect(parseReaction(' -> H2O')).toEqual({
+    expect(parseReaction('H2 + O2')).toMatchObject({ success: false, issue: { code: 'arrow' } })
+    expect(parseReaction(' -> H2O')).toMatchObject({
       success: false,
       issue: { code: 'empty-side', side: 'reactants' },
     })
-    expect(parseReaction('0.5 O2 -> O')).toEqual({
+    expect(parseReaction('0.5 O2 -> O')).toMatchObject({
       success: false,
       issue: { code: 'coefficient', term: '0.5 O2' },
     })
-    expect(parseReaction('H2 + Xy -> H2Xy')).toEqual({
+    expect(parseReaction('H2 + Xy -> H2Xy')).toMatchObject({
       success: false,
       issue: { code: 'formula', term: 'Xy', issue: { code: 'unknown-element', symbol: 'Xy' } },
     })
@@ -247,49 +243,29 @@ describe('reaction', () => {
   })
 })
 
-describe('feedback', () => {
-  test('describes every issue in French, with no-break spaces', () => {
-    expect(describeSyntaxIssue({ code: 'unknown-element', symbol: 'Xy' })).toBe(
-      "« Xy » n'est pas un élément.",
-    )
-    expect(
-      describeFormulaIssue({
-        code: 'composition',
-        differences: { O: { written: 2, expected: 3 } },
-      }),
-    ).toBe("Le nombre d'atomes d'oxygène n'est pas le bon.")
-    expect(
-      describeReactionIssue({
-        code: 'unbalanced',
-        imbalance: { elements: { Fe: { reactants: 1, products: 2 } } },
-      }),
-    ).toBe('Il y a 1 atome de fer à gauche, mais 2 à droite.')
-    expect(describeSyntaxIssue({ code: 'lowercase', text: 'co', suggestions: ['Co', 'CO'] })).toBe(
-      "Un symbole d'élément commence par une majuscule : vouliez-vous écrire Co ou CO ?",
-    )
-  })
-})
-
 describe('what a student reads', () => {
   const unreadable = (input: string) => {
     const parsed = parseFormula(input)
-    return parsed.success ? undefined : describeSyntaxIssue(parsed.issue)
+    return parsed.success ? undefined : parsed.issue.description
   }
   const unreadableReaction = (input: string) => {
     const parsed = parseReaction(input)
-    return parsed.success ? undefined : describeSyntaxIssue(parsed.issue)
+    return parsed.success ? undefined : parsed.issue.description
   }
   const formulaFeedback = (written: string, expected: string) =>
     formula(written as 'H2O')
       .diagnose(expected as 'H2O')
-      .map(describeFormulaIssue)
+      .map((issue) => issue.description)
   const reactionFeedback = (written: string, expected: string) =>
     reaction(written as 'H2 -> H2')
       .diagnose(expected as 'H2 -> H2')
-      .map(describeReactionIssue)
+      .map((issue) => issue.description)
 
   test('why a formula it typed cannot be read', () => {
     expect(unreadable('')).toBe('La formule est vide.')
+    expect(unreadable('co')).toBe(
+      "Un symbole d'élément commence par une majuscule\u00a0: vouliez-vous écrire Co ou CO ou C\u202f?",
+    )
     expect(unreadable('xq')).toBe(
       "Un symbole d'élément commence par une majuscule, pas par «\u00a0xq\u00a0».",
     )
@@ -318,6 +294,9 @@ describe('what a student reads', () => {
   })
 
   test('what is wrong with a formula, without the expected one', () => {
+    expect(formulaFeedback('Fe2O2', 'Fe2O3')).toEqual([
+      "Le nombre d'atomes d'oxygène n'est pas le bon.",
+    ])
     expect(formulaFeedback('Co', 'CO')).toEqual([
       'Attention aux majuscules et aux minuscules\u00a0: elles changent les éléments.',
     ])

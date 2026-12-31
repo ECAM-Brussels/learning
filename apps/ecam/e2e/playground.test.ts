@@ -170,9 +170,8 @@ for (const [name, device, editor] of [
     await page.keyboard.type('Mais ')
     await page.locator('iframe').first().contentFrame().getByText('Mais').waitFor()
     if (editor === '.monaco-editor') {
-      // An import that only the exercise's block uses isn't unused: ESLint reports a real one, typed beside it, alone.
-      await page.locator(editor).getByText('describeNumericIssue').first().click()
-      await page.keyboard.press('Home')
+      // ESLint reports an import that nothing uses, and nothing else.
+      await page.keyboard.press('ControlOrMeta+Home')
       await page.keyboard.type("import { expr as unused } from '@learning/core'")
       await page.keyboard.press('Enter')
       await page.locator('.squiggly-error').first().waitFor()

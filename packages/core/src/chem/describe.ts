@@ -1,6 +1,6 @@
 import { ELEMENTS, type Element } from './elements'
-import type { FormulaIssue, FormulaSyntaxIssue } from './formula'
-import type { ReactionIssue, ReactionSyntaxIssue, Side } from './reaction'
+import type { FormulaMistake, FormulaSyntaxMistake } from './formula'
+import type { ReactionMistake, ReactionSyntaxMistake, Side } from './reaction'
 
 // Feedback for students, in French: whatever the expected answer, it never gives it away.
 
@@ -18,7 +18,7 @@ const atoms = (n: number, symbol: Element) =>
 const sideName = (side: Side) => (side === 'reactants' ? 'les réactifs' : 'les produits')
 
 /** Why a formula or a reaction can't be read, for the student who typed it. */
-export function describeSyntaxIssue(issue: FormulaSyntaxIssue | ReactionSyntaxIssue): string {
+export function describeSyntaxIssue(issue: FormulaSyntaxMistake | ReactionSyntaxMistake): string {
   switch (issue.code) {
     case 'empty':
       return 'La formule est vide.'
@@ -43,13 +43,12 @@ export function describeSyntaxIssue(issue: FormulaSyntaxIssue | ReactionSyntaxIs
     case 'coefficient':
       return `Le coefficient de « ${issue.term} » doit être un nombre entier positif, ou une fraction.`
     case 'formula':
-      return `Dans « ${issue.term} » : ${describeSyntaxIssue(issue.issue)}`
+      return `Dans « ${issue.term} » : ${issue.issue.description}`
   }
 }
 
-/** How a formula differs from the expected one, for the student who wrote it: only that it does, without an issue. */
-export function describeFormulaIssue(issue: FormulaIssue | undefined): string {
-  if (!issue) return "Cette formule n'est pas la bonne."
+/** How a formula differs from the expected one, for the student who wrote it. */
+export function describeFormulaIssue(issue: FormulaMistake): string {
   switch (issue.code) {
     case 'case':
       return 'Attention aux majuscules et aux minuscules : elles changent les éléments.'
@@ -82,9 +81,8 @@ export function describeFormulaIssue(issue: FormulaIssue | undefined): string {
   }
 }
 
-/** How a reaction differs from the expected one, for the student who wrote it: only that it does, without an issue. */
-export function describeReactionIssue(issue: ReactionIssue | undefined): string {
-  if (!issue) return "Cette équation n'est pas la bonne."
+/** How a reaction differs from the expected one, for the student who wrote it. */
+export function describeReactionIssue(issue: ReactionMistake): string {
   switch (issue.code) {
     case 'missing-species':
       return `Il manque une espèce parmi ${sideName(issue.side)}.`
