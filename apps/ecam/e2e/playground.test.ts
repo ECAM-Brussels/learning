@@ -3,7 +3,7 @@ import { Glob } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { devices, type Browser, type Page } from 'playwright-core'
+import { devices, type Browser, type Locator, type Page } from 'playwright-core'
 import { commandKey, eventually, inWebKit, openPage, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
@@ -306,6 +306,46 @@ test("a student's quantity in an example of the documentation is told what is wr
   await frame.scrollIntoViewIfNeeded()
   await answer('30', 'km/h')
   await example.getByText("C'est une vitesse").waitFor()
+  await close()
+  expect(errors).toEqual([])
+})
+
+test('on a phone, the math keyboard opens in sight, below the field it fills', async () => {
+  // At a density of 1: Chrome may miss giving an emulated one to a frame, whose taps then fall elsewhere.
+  const { page, errors, close } = await openPage(browser, site, undefined, {
+    ...phone,
+    deviceScaleFactor: 1,
+  })
+  /** Taps the field, then waits until the window shows the field whole, and the whole keyboard below it. */
+  const check = async (frame: Locator) => {
+    const field = frame.contentFrame().locator('math-field').first()
+    await field.waitFor()
+    await field.tap()
+    const keys = frame.contentFrame().locator('.ML__keyboard .MLK__plate')
+    await eventually(async () => {
+      const [fieldBox, keysBox] = [await field.boundingBox(), await keys.boundingBox()]
+      if (!fieldBox || !keysBox) return 'no keyboard'
+      if (fieldBox.y < 0) return 'the field is above the window'
+      if (fieldBox.y + fieldBox.height > keysBox.y) return 'the keyboard covers the field'
+      if (keysBox.y + keysBox.height > page.viewportSize()!.height + 2)
+        return 'the keyboard is out of sight'
+      return 'in sight'
+    }, 'in sight')
+  }
+
+  await page.goto('/playground')
+  await page.locator('.cm-editor').first().waitFor()
+  await page
+    .getByRole('combobox', { name: 'Nouvelle page' })
+    .selectOption({ label: 'Un exercice dans la page' })
+  await page.getByRole('tab', { name: 'Aperçu' }).tap()
+  await check(page.locator('iframe').first())
+
+  // An example of the documentation, its frame as tall as its page.
+  await page.goto('/doc/steps/physics')
+  const example = page.locator('iframe').first()
+  await example.scrollIntoViewIfNeeded()
+  await check(example)
 
   await close()
   expect(errors).toEqual([])

@@ -26,6 +26,8 @@ export type ToFrame =
   | { type: 'answer'; id: number; answer: ServerAnswer | { error: string } }
   /** Scrolls to a heading of levels 1 to 3, by its place among them, from 0: the one the editor shows. */
   | { type: 'scroll'; heading: number }
+  /** How much of the frame, in pixels, is below the bottom of the window: its keyboard shows above that. */
+  | { type: 'below'; height: number }
 
 /** What the frame sends the page around it. */
 export type FromFrame =

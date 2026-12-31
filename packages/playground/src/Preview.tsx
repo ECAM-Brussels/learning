@@ -279,6 +279,31 @@ export function PagePreview(props: {
     }
   })
 
+  // An example's frame is as tall as its page, so that its bottom, where its keyboard would be, may be out of the window.
+  createEffect(
+    () => [port(), height()] as const,
+    ([opened]) => {
+      if (!opened) return
+      let last: number | undefined
+      const tell = () => {
+        const below = Math.max(0, Math.round(frame.getBoundingClientRect().bottom - innerHeight))
+        if (below === last) return
+        last = below
+        const message: ToFrame = { type: 'below', height: below }
+        opened.postMessage(message)
+      }
+      // After the frame has taken its new height.
+      const first = requestAnimationFrame(tell)
+      window.addEventListener('scroll', tell, { passive: true })
+      window.addEventListener('resize', tell)
+      return () => {
+        cancelAnimationFrame(first)
+        window.removeEventListener('scroll', tell)
+        window.removeEventListener('resize', tell)
+      }
+    },
+  )
+
   createEffect(
     () => [port(), props.heading, shown()] as const,
     ([opened, heading, ready]) => {
