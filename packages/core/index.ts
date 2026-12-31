@@ -103,13 +103,7 @@ export {
   type AntiderivativeMistakeCode,
 } from './src/expr/integrals'
 export { isMathJsonFunction } from './src/expr/mathjson'
-export {
-  describeDimensionIssue,
-  describeNumericIssue,
-  describeRounding,
-  diagnoseNumber,
-  type DimensionVector,
-} from './src/expr/physics'
+export { describeRounding, diagnoseNumber, type DimensionVector } from './src/expr/physics'
 export { default as symapi } from './src/expr/symapi'
 export * from './src/expr/tex'
 export { annotations } from './src/pages/annotations.remote'

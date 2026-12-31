@@ -1,4 +1,5 @@
-import { type Quantity, type QuantityLike, quantity } from '../expr'
+import { type Described, type Quantity, type QuantityLike, quantity } from '../expr'
+import { describeFormulaIssue, describeSyntaxIssue } from './describe'
 import { ELEMENTS, type Element, isElement } from './elements'
 import type { CheckFormula, Composition, ElementsOf, State } from './types'
 
@@ -11,7 +12,9 @@ type Part = { multiplier: number; items: Item[] }
 type Parsed = { parts: Part[]; charge: number; state: State | undefined; electron: boolean }
 
 /** Why a formula cannot be read. */
-export type FormulaSyntaxIssue =
+export type FormulaSyntaxIssue = FormulaSyntaxMistake & Described
+
+export type FormulaSyntaxMistake =
   | { code: 'empty' }
   | { code: 'unknown-element'; symbol: string }
   /** `co`: a symbol starts with a capital, and `suggestions` are what may have been meant, `Co` or `CO`. */
@@ -24,7 +27,7 @@ export type FormulaSyntaxIssue =
   | { code: 'zero' }
 
 class FormulaSyntaxError extends Error {
-  constructor(readonly issue: FormulaSyntaxIssue) {
+  constructor(readonly issue: FormulaSyntaxMistake) {
     super(`Invalid formula: ${JSON.stringify(issue)}`)
   }
 }
@@ -301,11 +304,11 @@ export type AnyFormula = {
   hasSameComposition: <const S extends string>(other: AnyFormula | CheckFormula<S>) => boolean
   /**
    * What differs from the expected formula, from the most telling, empty when they are equal:
-   * see `FormulaIssue`, and `describe` for the feedback in French.
+   * see `FormulaIssue`. The `description` of each says it to the student, in French.
    *
    * @example
-   * formula('CO').diagnose('Co') // [{ code: 'case', expected: 'Co' }]
-   * formula('C2H4O2').diagnose('CH3COOH') // [{ code: 'writing', expected: 'CH3COOH' }]
+   * formula('CO').diagnose('Co') // [{ code: 'case', expected: 'Co', description: 'Attention aux majuscules…' }]
+   * formula('C2H4O2').diagnose('CH3COOH') // [{ code: 'writing', expected: 'CH3COOH', … }]
    */
   diagnose: <const S extends string>(expected: AnyFormula | CheckFormula<S>) => FormulaIssue[]
   /**
@@ -351,7 +354,7 @@ export function formula<const S extends string>(input: CheckFormula<S>): Formula
  * the formula, or why it can't be read.
  *
  * @example
- * parseFormula('Xy') // { success: false, issue: { code: 'unknown-element', symbol: 'Xy' } }
+ * parseFormula('Xy') // { success: false, issue: { code: 'unknown-element', symbol: 'Xy', description: "« Xy » n'est pas un élément." } }
  */
 export function parseFormula(
   input: string,
@@ -359,13 +362,19 @@ export function parseFormula(
   try {
     return { success: true, formula: build(input, parse(input)) }
   } catch (error) {
-    if (error instanceof FormulaSyntaxError) return { success: false, issue: error.issue }
+    if (error instanceof FormulaSyntaxError)
+      return {
+        success: false,
+        issue: { ...error.issue, description: describeSyntaxIssue(error.issue) },
+      }
     throw error
   }
 }
 
 /** How a formula differs from the expected one. */
-export type FormulaIssue =
+export type FormulaIssue = FormulaMistake & Described
+
+export type FormulaMistake =
   /** `CO` for `Co`, or `NO` for `No`: the same letters, but other elements. */
   | { code: 'case'; expected: string }
   /** `Fe3+`, read as Fe₃⁺, for `Fe^3+`: the number before the sign was meant as the charge. */
@@ -380,7 +389,13 @@ export type FormulaIssue =
   | { code: 'charge'; written: number; expected: number }
   | { code: 'state'; written: State | undefined; expected: State }
 
-function diagnose(written: AnyFormula, expected: AnyFormula): FormulaIssue[] {
+const diagnose = (written: AnyFormula, expected: AnyFormula): FormulaIssue[] =>
+  listMistakes(written, expected).map((issue) => ({
+    ...issue,
+    description: describeFormulaIssue(issue),
+  }))
+
+function listMistakes(written: AnyFormula, expected: AnyFormula): FormulaMistake[] {
   // Compared without their states, which isEqual ignores only when one of them has none.
   if (written.toString() === expected.toString()) {
     return expected.state && written.state !== expected.state
@@ -397,7 +412,7 @@ function diagnose(written: AnyFormula, expected: AnyFormula): FormulaIssue[] {
   }
   if (written.hasSameComposition(expected)) return [{ code: 'writing', expected: raw }]
 
-  const issues: FormulaIssue[] = []
+  const issues: FormulaMistake[] = []
   const mine = written.elements
   const theirs = expected.elements
   const symbols = new Set([...Object.keys(mine), ...Object.keys(theirs)] as Element[])

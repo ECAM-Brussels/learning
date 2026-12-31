@@ -20,6 +20,10 @@ const chainKeywords = new Set([
 ])
 
 /** The commands that close a chain, each saying where the student goes next. */
+/** `issue?.code === 'sign'`: a value read through `?.`, equal to a constant, so neither `null` nor `undefined`. */
+const existing =
+  /^\s*([A-Za-z_]\w*)\?\.[\w.]+\s*===?\s*(?:'[^']*'|"[^"]*"|\d+(?:\.\d+)?|true|false)\s*$/
+
 const closingKeywords = new Set(['again', 'move', 'mistake'])
 
 /** What a feedback says of every answer, written above what the coach does. */
@@ -571,7 +575,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       chain(line.children, shared ? '' : 'b', {
         closes: true,
         branch: line,
-        bindings: findBindings(parts),
+        bindings: findBindings(parts, names.mistakes.has(name?.text ?? '')),
       })
       c.out.emit(', ')
       const examples = line.children.filter((child) => child.keyword === 'example')
@@ -610,8 +614,36 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit(')')
   }
 
-  /** The operands of a condition that name a value (`readBinding`). */
-  const findBindings = (lines: Line[]) => lines.filter(readBinding)
+  /**
+   * The value an operand reads through `?.` and finds equal to something, which then exists:
+   * `issue` in `issue?.code === 'sign' || issue?.code === 'factor'`.
+   */
+  const findExisting = (line: Line): Line | undefined => {
+    const { text, start } = clause(line)
+    const names = text.split('||').map((alternative) => existing.exec(alternative)?.[1])
+    const [name] = names
+    if (!name || names.some((other) => other !== name)) return undefined
+    const at = start + text.indexOf(name)
+    return { ...line, rest: name, start: at, restStart: at, end: at + name.length }
+  }
+
+  /**
+   * The operands of a condition that name a value (`readBinding`), and the values that others find (`findExisting`),
+   * which the steps then read narrowed: `#issue.description` below `if [sign] issue?.code === 'sign'`.
+   * `mistake` branches have none of these: they test the right answer too.
+   */
+  const findBindings = (lines: Line[], isMistake: boolean) => {
+    const named = lines.filter(readBinding)
+    const names = new Set(named.map((line) => /^\w+/.exec(clause(line).text)![0]))
+    if (isMistake) return named
+    return lines.flatMap((line) => {
+      if (readBinding(line)) return [line]
+      const found = findExisting(line)
+      if (!found || names.has(found.rest)) return []
+      names.add(found.rest)
+      return [found]
+    })
+  }
 
   /** A condition's test, its operands that name no value, which must all hold, as a function of the scope. */
   const writeTest = (keyword: string, lines: Line[]) => {

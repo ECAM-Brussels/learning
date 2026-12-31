@@ -18,8 +18,6 @@ l'étudiant·e tape l'unité comme elle s'écrit, `km/h` ou `m/s^2`.
 Dans le code de l'exercice, une grandeur s'écrit comme sur papier, `30 km` ou `9.81 m/s^2` :
 
 ````mdx playground
-import { describeNumericIssue } from '@learning/core'
-
 ```step TrainDistance
 inputs
   attempt: quantity
@@ -39,19 +37,13 @@ feedback
     again
   else if [power-of-ten] issue?.code === 'power-of-ten'
     example { attempt: 3 km }
-    say #describeNumericIssue(issue)
+    say #issue.description
     again
   else
     say Convertis d'abord 20 minutes en heures.
     again
 ```
 ````
-
-:::warning[Importer ce qu'on emploie]
-`describeNumericIssue` et les autres fonctions de la plateforme s'importent en tête de la page ou du fichier,
-de `@learning/core`.
-Sans import, l'exercice les cherche parmi ses propres noms, et ne s'affiche pas.
-:::
 
 :::exercise[À essayer]
 Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
@@ -104,11 +96,17 @@ Dans le TypeScript d'une page ou sous `helpers`, écrivez `quantity('30', 'km')`
 | `significant-figures` | la bonne valeur, avec trop ou trop peu de chiffres significatifs |
 | `suspect`             | une erreur propre à l'exercice, donnée par `suspects`            |
 
-`describeNumericIssue(issue)` en fait une phrase pour l'étudiant·e,
+`issue.description` le dit à l'étudiant·e en une phrase,
 qui nomme l'erreur sans donner la réponse.
-`attempt.diagnose(expected, { suspects: { 'no-square': 9.8 m/s } })`
-reconnaît en plus la réponse que donne un raisonnement faux propre à l'exercice,
-ici un carré oublié.
+Quand rien n'est faux, `diagnose` ne donne rien :
+`#issue.description` se lit sous une branche qui a trouvé l'erreur,
+`if [sign] issue?.code === 'sign'` ou `if [found] issue`,
+et s'écrit ailleurs `#issue?.description`.
+
+`suspects` ajoute les réponses que donnent des raisonnements faux propres à l'exercice,
+ici un carré oublié, avec la phrase qui le dit :
+`{ suspects: { 'no-square': { value: 9.8 m/s, description: 'As-tu oublié un carré ?' } } }`.
+La valeur seule, `{ 'no-square': 9.8 m/s }`, suffit quand la branche écrit elle-même son `say`.
 
 :::tip
 Les erreurs de `diagnose` couvrent la plupart des réponses fausses.
@@ -122,13 +120,11 @@ Une réponse littérale, comme {tex`v = \sqrt{2gh}`}, se vérifie par analyse di
 et relève ce qui n'a pas de sens, quelles que soient les valeurs.
 
 ````mdx playground
-import { describeDimensionIssue } from '@learning/core'
-
 ```step FallSpeed
 inputs
   attempt: expr
 units = { g: 'm/s^2', h: 'm' }
-found = attempt.dimension(units)
+issue = attempt.dimension(units).issues[0]
 
 prompt
   Un objet tombe d'une hauteur $h$, sans vitesse initiale.
@@ -137,9 +133,9 @@ prompt
 grade attempt == $\sqrt{2gh}$
 
 feedback
-  if [meaningless] found.issues.length > 0
+  if [meaningless] issue
     example { attempt: $gh + h$ }
-    say #describeDimensionIssue(found.issues[0])
+    say #issue.description
     again
   else if [not-a-speed] !attempt.hasDimension('m/s', units)
     example { attempt: $gh$ }
@@ -161,7 +157,7 @@ elle ne donne pas la réponse,
 mais montre que celle de l'étudiant·e ne peut pas être juste.
 :::
 
-`found.issues` liste ce qui n'a pas de sens :
+`attempt.dimension(units).issues` liste ce qui n'a pas de sens, chaque erreur avec sa `description` :
 une somme de grandeurs d'unités différentes (`sum`),
 le sinus ou le logarithme d'une grandeur qui a une unité (`function`),
 un exposant qui a une unité (`exponent`),

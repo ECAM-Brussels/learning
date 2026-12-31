@@ -76,11 +76,9 @@ describe('The code of a page', () => {
 
   test('may import what only its `step` blocks use, but not what nothing uses', () => {
     const page = (code: string) =>
-      `import { describeNumericIssue } from '@learning/core'\n\n\`\`\`step A\n${code}\n\`\`\``
-    expect(lint(page('feedback\n  say #describeNumericIssue(issue)'))).toEqual([])
-    expect(lint(page('feedback\n  say Non.')).map(({ text }) => text)).toEqual([
-      'describeNumericIssue',
-    ])
+      `import { describeRounding } from '@learning/core'\n\n\`\`\`step A\n${code}\n\`\`\``
+    expect(lint(page('feedback\n  say #describeRounding(1)'))).toEqual([])
+    expect(lint(page('feedback\n  say Non.')).map(({ text }) => text)).toEqual(['describeRounding'])
   })
 
   test('may give a component children written in Markdown', () => {

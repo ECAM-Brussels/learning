@@ -1,6 +1,5 @@
 import { ELEMENTS, type Element } from './elements'
 
-export { describeFormulaIssue, describeReactionIssue, describeSyntaxIssue } from './describe'
 export { ELEMENTS, isElement, type Element } from './elements'
 export {
   formula,

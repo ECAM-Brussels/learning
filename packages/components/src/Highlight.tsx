@@ -94,7 +94,8 @@ export function CodeLines(props: CodeLinesProps) {
       <pre
         class={[
           'min-w-0 grow font-[inherit] text-[length:inherit] leading-[inherit] text-[#24292e]',
-          { 'overflow-x-auto': !props.wrap },
+          // The site's style scrolls every `pre`, which would cut the numbers drawn on its left.
+          props.wrap ? 'overflow-visible' : 'overflow-x-auto',
         ]}
       >
         <Loading fallback={lines(plain())}>{lines(tokens())}</Loading>

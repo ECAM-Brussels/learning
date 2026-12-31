@@ -151,15 +151,27 @@ for (const [name, device, editor] of [
     await page.goto('/doc/steps/physics')
     const code = page.getByRole('textbox', { name: 'Code' }).filter({ hasText: 'TrainDistance' })
     await code.scrollIntoViewIfNeeded()
+    // Its lines are numbered before the editor starts: each number, drawn left of its line, belongs to it where it shows.
+    const listNumbered = () =>
+      code.locator('[data-line]').evaluateAll((lines) =>
+        lines.slice(0, 3).map((line) => {
+          // Away from the navigation bar, which covers the top of the screen.
+          line.scrollIntoView({ block: 'center' })
+          const { left, top } = line.getBoundingClientRect()
+          // Not a number until the page's style applies.
+          const x = left - parseFloat(getComputedStyle(line, '::before').marginRight) - 4
+          return Number.isFinite(x) && document.elementFromPoint(x, top + 8) === line
+        }),
+      )
+    await eventually(listNumbered, [true, true, true])
     expect(await page.locator(editor).count()).toBe(0)
     await code.getByText('Un train roule').click()
     await page.locator(editor).first().waitFor()
     await page.keyboard.type('Mais ')
     await page.locator('iframe').first().contentFrame().getByText('Mais').waitFor()
     if (editor === '.monaco-editor') {
-      // An import that only the exercise's block uses isn't unused: ESLint reports a real one, typed beside it, alone.
-      await page.locator(editor).getByText('describeNumericIssue').first().click()
-      await page.keyboard.press('Home')
+      // ESLint reports an import that nothing uses, and nothing else.
+      await page.keyboard.press('ControlOrMeta+Home')
       await page.keyboard.type("import { expr as unused } from '@learning/core'")
       await page.keyboard.press('Enter')
       await page.locator('.squiggly-error').first().waitFor()

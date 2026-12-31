@@ -14,15 +14,13 @@ Une réponse `formula` est une formule chimique tapée comme du texte :
 `SO4^2-`, `SO4^{2-}` ou `SO₄²⁻` se lisent de même.
 
 ````mdx playground
-import { describeFormulaIssue } from '@learning/core'
-
 ```step WriteFormula
 data
   name: string = "l'ion sulfate"
   expected: formula = 'SO4^2-'
 inputs
   attempt: formula
-issues = attempt.diagnose(expected)
+issue = attempt.diagnose(expected)[0]
 
 prompt
   Écris la formule de #name.
@@ -30,12 +28,12 @@ prompt
 grade attempt == expected
 
 feedback
-  if [charge] issues[0]?.code === 'charge'
+  if [charge] issue?.code === 'charge'
     example { attempt: 'SO4' }
-    say #describeFormulaIssue(issues[0])
+    say #issue.description Elle s'écrit après `^`, comme dans `Cl^-`.
     again
   else
-    say #describeFormulaIssue(issues[0])
+    say #issue?.description
     again
 ```
 ````
@@ -66,7 +64,8 @@ Sans `^`, un nombre avant le signe est un indice, comme dans mhchem :
 `C2H4O2` pour `CH3COOH`.
 Choisissez celle qui correspond à ce que l'exercice demande.
 
-`attempt.diagnose(expected)` liste ce qui diffère, et `describeFormulaIssue` en fait une phrase :
+`attempt.diagnose(expected)` liste ce qui diffère, le plus parlant d'abord,
+chaque erreur avec son `code` et sa `description`, une phrase pour l'étudiant·e :
 
 | `code`                 | Ce qui ne va pas                                      |
 | ---------------------- | ----------------------------------------------------- |
@@ -90,14 +89,12 @@ un élément inconnu, `Xy2`, est souligné avant même d'ouvrir la page.
 Une réponse `reaction` est une équation, ses espèces séparées par `+`, ses membres par `->` :
 
 ````mdx playground
-import { describeReactionIssue } from '@learning/core'
-
 ```step BalanceRust
 data
   unbalanced: reaction = 'Fe + O2 -> Fe2O3'
 inputs
   attempt: reaction
-issues = attempt.diagnose(unbalanced.balance())
+issue = attempt.diagnose(unbalanced.balance())[0]
 
 prompt
   Équilibre l'équation $#unbalanced$.
@@ -105,12 +102,12 @@ prompt
 grade attempt.isEquivalent(unbalanced.balance()) && attempt.isSimplest()
 
 feedback
-  if [changed] issues[0]?.code === 'changed-formula'
+  if [changed] issue?.code === 'changed-formula'
     example { attempt: 'Fe + O2 -> FeO2' }
-    say #describeReactionIssue(issues[0])
+    say #issue.description
     again
   else
-    say #describeReactionIssue(issues[0])
+    say #issue?.description
     again
 ```
 ````

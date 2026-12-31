@@ -4,6 +4,7 @@ export { matrix, type Matrix } from './matrix'
 export { operators } from './operators'
 export {
   quantity,
+  type Described,
   type Dimension,
   type DimensionIssue,
   type NumericIssue,

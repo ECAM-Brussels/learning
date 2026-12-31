@@ -1,11 +1,14 @@
-import { type Quantity, type QuantityLike, quantity } from '../expr'
+import { type Described, type Quantity, type QuantityLike, quantity } from '../expr'
+import { describeReactionIssue, describeSyntaxIssue } from './describe'
 import type { Element } from './elements'
 import { type AnyFormula, type FormulaSyntaxIssue, parseFormula } from './formula'
 import { Fraction, computeGcd, computeLcm } from './fraction'
 import type { CheckReaction, Composition, ReactionElementsOf, SpeciesOf } from './types'
 
 /** Why a reaction cannot be read. */
-export type ReactionSyntaxIssue =
+export type ReactionSyntaxIssue = ReactionSyntaxMistake & Described
+
+export type ReactionSyntaxMistake =
   /** No arrow between the reactants and the products, or more than one. */
   | { code: 'arrow' }
   | { code: 'empty-side'; side: Side }
@@ -16,7 +19,7 @@ export type ReactionSyntaxIssue =
 export type Side = 'reactants' | 'products'
 
 class ReactionSyntaxError extends Error {
-  constructor(readonly issue: ReactionSyntaxIssue) {
+  constructor(readonly issue: ReactionSyntaxMistake) {
     super(`Invalid reaction: ${JSON.stringify(issue)}`)
   }
 }
@@ -84,7 +87,9 @@ export type Imbalance<E extends Element = Element> = {
 }
 
 /** How a reaction differs from the expected one. */
-export type ReactionIssue<E extends Element = Element> =
+export type ReactionIssue<E extends Element = Element> = ReactionMistake<E> & Described
+
+export type ReactionMistake<E extends Element = Element> =
   | { code: 'missing-species'; side: Side; species: string }
   | { code: 'extra-species'; side: Side; species: string }
   /** A species on the wrong side of the arrow. */
@@ -144,7 +149,7 @@ export type AnyReaction<S extends string = string, E extends Element = Element> 
   isSimplest: () => boolean
   /**
    * What differs from the expected reaction, from the most telling, empty when they are equivalent:
-   * see `ReactionIssue`, and `describe` for the feedback in French.
+   * see `ReactionIssue`. The `description` of each says it to the student, in French.
    */
   diagnose: <const T extends string>(expected: AnyReaction | CheckReaction<T>) => ReactionIssue<E>[]
   /**
@@ -283,8 +288,11 @@ function build(rawInput: string): AnyReaction {
   const isSimplest = () =>
     terms.every((t) => t.fraction.isInteger()) && computeGcd(terms.map((t) => t.fraction.n)) === 1n
 
-  const diagnose = (expected: AnyReaction): ReactionIssue[] => {
-    const issues: ReactionIssue[] = []
+  const diagnose = (expected: AnyReaction): ReactionIssue[] =>
+    listMistakes(expected).map((issue) => ({ ...issue, description: describeReactionIssue(issue) }))
+
+  const listMistakes = (expected: AnyReaction): ReactionMistake[] => {
+    const issues: ReactionMistake[] = []
     const expectedTerms = { reactants: [...expected.reactants], products: [...expected.products] }
     const missing = (['reactants', 'products'] as const).flatMap((side) =>
       expectedTerms[side]
@@ -494,7 +502,11 @@ export function parseReaction(
   try {
     return { success: true, reaction: build(input) }
   } catch (error) {
-    if (error instanceof ReactionSyntaxError) return { success: false, issue: error.issue }
+    if (error instanceof ReactionSyntaxError)
+      return {
+        success: false,
+        issue: { ...error.issue, description: describeSyntaxIssue(error.issue) },
+      }
     throw error
   }
 }

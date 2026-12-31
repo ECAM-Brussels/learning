@@ -4,7 +4,6 @@ import {
   findNamedUnit,
   getExpressionDimension,
 } from '@cortex-js/compute-engine/numerics'
-import { mapValues } from 'es-toolkit'
 import stringify from 'safe-stable-stringify'
 import * as v from 'valibot'
 import { node } from './expression'
@@ -12,14 +11,19 @@ import { significantFigures } from './form'
 import { ce, extractPrompts, hasErrorNode, MathInput, readJson } from './input'
 import {
   computeDistance,
+  type Described,
+  describeQuantityIssue,
   diagnoseNumber,
   type DimensionIssue,
   DIMENSIONLESS,
   type DimensionVector as Dimensions,
   isWithin,
+  mapSuspects,
   type NumericIssue,
+  type NumericMistake,
   type NumericTolerance,
   sameDimension,
+  type Suspected,
   unitText,
 } from './physics'
 
@@ -154,7 +158,11 @@ export function describeDimension(vector: Dimensions): Dimension {
 
 /** How a quantity differs from the expected one: see `diagnose` on quantities. */
 export type QuantityIssue<Suspect extends string = never> =
-  | NumericIssue<Suspect>
+  NumericIssue<Suspect> | (QuantityMistake & Described)
+
+/** What is wrong with a quantity, besides a suspect. */
+export type QuantityMistake =
+  | Exclude<NumericMistake, { code: 'suspect' }>
   /** Units that measure something else, in their coherent SI units: `m/s` for `m`. */
   | { code: 'dimension'; written: string; expected: string }
   /** The right value, but not in the unit asked for. */
@@ -162,7 +170,7 @@ export type QuantityIssue<Suspect extends string = never> =
   /** The right value, with other than the expected number of significant figures. */
   | { code: 'significant-figures'; written: number | undefined; expected: number }
 
-export type { DimensionIssue, NumericIssue, NumericTolerance }
+export type { Described, DimensionIssue, NumericIssue, NumericTolerance }
 
 function siUnit(dimension: DimensionVector): MathJsonExpression {
   const named = findNamedUnit(dimension)
@@ -427,16 +435,17 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * such as a unit not converted, `{ code: 'power-of-ten', exponent: 3 }`.
      * When the value is right, it can still be in another unit than `unit`, or have other than `figures` significant figures.
      * `undefined` when nothing is wrong. The tolerance is absolute in the expected unit, or a percentage, 1 % by default.
+     * Its `description` says it to the student, in French.
      *
      * @example
-     * quantity('1200', 'm').diagnose(['1.2', 'm'], { unit: 'm' }) // { code: 'power-of-ten', exponent: 3 }
-     * quantity('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm' }
+     * quantity('1200', 'm').diagnose(['1.2', 'm'], { unit: 'm' }) // { code: 'power-of-ten', exponent: 3, description: 'Le résultat est 1 000 fois trop grand…' }
+     * quantity('1.2', 'km').diagnose(['1200', 'm'], { unit: 'm' }) // { code: 'unit', expected: 'm', … }
      */
     diagnose: <const Suspect extends string = never>(
       rawExpected: QuantityLike,
       options: {
         tolerance?: NumericTolerance
-        suspects?: Readonly<Record<Suspect, QuantityLike>>
+        suspects?: Readonly<Record<Suspect, Suspected<QuantityLike>>>
         unit?: Unit
         figures?: number
       } = {},
@@ -444,11 +453,11 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       const expected = createQuantity(rawExpected)
       const unit = expected.unit
       if (!compatible(expected.json))
-        return {
+        return describeQuantityIssue({
           code: 'dimension',
           written: unitText(unitDimension(json[2])),
           expected: unitText(unitDimension(unit)),
-        }
+        })
       const inExpectedUnit = (q: QuantityLike) => createQuantity(q).convert(unit).magnitude.N()
       const numeric = diagnoseNumber(
         createQuantity(...rawQuantity)
@@ -457,22 +466,25 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
         expected.magnitude.N(),
         {
           tolerance: options.tolerance,
-          suspects: options.suspects && mapValues(options.suspects, inExpectedUnit),
+          suspects: mapSuspects(options.suspects, inExpectedUnit),
         },
       )
       if (numeric) return numeric
       if (options.unit !== undefined && !createQuantity(...rawQuantity).isInUnit(options.unit))
-        return { code: 'unit', expected: unitText(unitDimension(options.unit), options.unit) }
+        return describeQuantityIssue({
+          code: 'unit',
+          expected: unitText(unitDimension(options.unit), options.unit),
+        })
       if (
         options.figures !== undefined &&
         !createQuantity(...rawQuantity).hasSignificantFigures(options.figures)
       ) {
         const written = writtenMagnitude(rawQuantity)
-        return {
+        return describeQuantityIssue({
           code: 'significant-figures',
           written: written === undefined ? undefined : significantFigures(written),
           expected: options.figures,
-        }
+        })
       }
       return undefined
     },
