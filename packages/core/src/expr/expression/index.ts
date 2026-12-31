@@ -24,6 +24,7 @@ const instructionOps = new Set([
   'Integrate',
   'Subs',
   'Limit',
+  'Solve',
 ])
 
 export function hasInstructionOp(value: MathJsonExpression): boolean {

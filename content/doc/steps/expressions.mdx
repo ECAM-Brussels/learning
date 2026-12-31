@@ -28,12 +28,13 @@ export const f = expr('(x - 2)(x + 3)')
 
 - Développée : {tex`${f.expand()}`}
 - Dérivée : {tex`${f.diff()}`}
-- Racines : {tex`${f.roots()}`}
+- Racines : {tex`${f.solve()}`}
 - En $x = 4$ : {tex`${f.subs({ x: 4 })}`}
 ```
 
 :::exercise[À essayer]
-Remplacez `(x - 2)(x + 3)` par `x^3 - x`, puis par `\sin(x)^2`.
+Remplacez `(x - 2)(x + 3)` par `x^3 - x`, puis par `\\sin(x)^2` :
+entre apostrophes, une commande LaTeX double sa barre oblique inverse.
 :::
 
 ## Ce qu'une expression sait faire

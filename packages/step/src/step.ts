@@ -261,8 +261,16 @@ export function createStepCompiler(
       }
       const inputs = find('inputs')
       if (inputs) inputsCompiler.initialState(inputs)
-      // The default input has its answer line, unless the prompt places it.
-      prompt(find('prompt') ?? fail('A step has a `prompt`', block.start), !inputs)
+      // A step's only input has its answer line, unless the prompt places it: of several, the prompt says where each goes.
+      const names = !inputs
+        ? ['attempt']
+        : inputsCompiler.isBlock(inputs)
+          ? inputsCompiler.listNames(inputs)
+          : []
+      prompt(
+        find('prompt') ?? fail('A step has a `prompt`', block.start),
+        names.length === 1 ? names[0] : undefined,
+      )
     }
     const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))
     const feedbackBlock = find('feedback')

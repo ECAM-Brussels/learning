@@ -925,6 +925,12 @@ describe('expression', () => {
       result: true,
     }),
     define({
+      desc: 'solve: displayed as the set of solutions',
+      promise: async () =>
+        (await expr('(x - 2)(x + 3)').solve().latex()).replaceAll(/\\(left|right)/g, ''),
+      result: '\\{-3, 2\\}',
+    }),
+    define({
       desc: 'solve: real solutions are the same over C',
       promise: () => expr('x^2 - 4').solve('x', true).isEqual('\\{-2, 2\\}'),
       result: true,

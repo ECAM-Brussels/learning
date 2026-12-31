@@ -190,7 +190,26 @@ describe('a step that asks the same question every time', () => {
     const exact = oneOff.replace('  prompt', '  inputs\n    attempt: exact\n  prompt')
     const code = compileStep(exact, 'Sum.step').code
     expect(code).toContain("attempt: 'exact'")
-    expect(code).not.toContain('<$Attempt>')
+  })
+
+  test('has the box of its only input below its question, whatever its name and kind', () => {
+    const choice = oneOff.replace(
+      '  prompt',
+      '  inputs\n    technique: choice\n      table: Une table\n      parts: Par parties\n  prompt',
+    )
+    const code = compileStep(choice, 'Sum.step').code
+    expect(code).toContain('?</p>\n<$Attempt>{scope.fields.technique}</$Attempt>\n</>')
+  })
+
+  test('leaves its input to the component that takes it, and several inputs to its prompt', () => {
+    const inputs = (names: string[]) =>
+      `  inputs\n${names.map((name) => `    ${name}: point\n`).join('')}  prompt`
+    const bound = oneOff
+      .replace('  prompt', inputs(['attemptP']))
+      .replace('Combien vaut $2 + 2$\u202f?', "<Board.Point {...bind('attemptP')} />")
+    expect(compileStep(bound, 'Sum.step').code).not.toContain('<$Attempt>')
+    const several = oneOff.replace('  prompt', inputs(['attemptP', 'attemptQ']))
+    expect(compileStep(several, 'Sum.step').code).not.toContain('<$Attempt>')
   })
 
   test('reads a formula as a value: an expression in code, the LaTeX a student types in an example', () => {

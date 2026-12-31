@@ -1,0 +1,39 @@
+diff --git a/lib/editor.js b/lib/editor.js
+index 5a34a4a9db460ffb9c360e8c069b84b32595ee6f..b4896e32c75ab4c7a6e0ca5eb74ce7c8794505e7 100644
+--- a/lib/editor.js
++++ b/lib/editor.js
+@@ -60,6 +60,10 @@ export function activateMarkers(worker, languages, markersOwn, getSyncUris, edit
+             return;
+         }
+         const languageService = await worker.withSyncedResources(getSyncUris());
++        // The editor may have closed meanwhile, and its model with it.
++        if (model.isDisposed()) {
++            return;
++        }
+         const token = createTokenForModelChange(model);
+         const diagnostics = await languageService.getDiagnostics(getRequestId(token.token, languageService), model.uri);
+         token.dispose();
+@@ -125,10 +129,13 @@ export function activateAutoInsertion(worker, languages, getSyncUris, editor) {
+         const version = model.getVersionId();
+         timeout = setTimeout(() => {
+             (async () => {
+-                if (model.getVersionId() !== version) {
++                if (model.isDisposed() || model.getVersionId() !== version) {
+                     return;
+                 }
+                 const languageService = await worker.withSyncedResources(getSyncUris());
++                if (model.isDisposed()) {
++                    return;
++                }
+                 const token = createTokenForModelChange(model);
+                 const edit = await languageService.getAutoInsertSnippet(getRequestId(token.token, languageService), model.uri, fromPosition({
+                     lineNumber: lastChange.range.startLineNumber,
+@@ -163,7 +170,7 @@ function createTokenForModelChange(model) {
+     let callbacks;
+     const token = {
+         get isCancellationRequested() {
+-            return model.getVersionId() !== lastVersionId;
++            return model.isDisposed() || model.getVersionId() !== lastVersionId;
+         },
+         onCancellationRequested(cb) {
+             const disposable = model.onDidChangeContent(() => {

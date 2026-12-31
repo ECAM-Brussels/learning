@@ -1,5 +1,8 @@
 // A page written in the playground, and an example of the documentation edited, on a phone and on a computer.
+import { Glob } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { devices, type Browser, type Page } from 'playwright-core'
 import { eventually, openPage, test, useChrome } from './browser'
 import { startSite, type Site } from './site'
@@ -159,3 +162,57 @@ for (const [name, device, editor] of [
     await close()
   })
 }
+
+const content = path.resolve(import.meta.dirname, '../../../content')
+/** The documentation's pages that show a playground, by address, with how many. */
+const documented = [...new Glob('doc/**/*.mdx').scanSync(content)].sort().flatMap((file) => {
+  // A block that shows how to write one is in a longer fence, which isn't a playground.
+  const source = readFileSync(path.join(content, file), 'utf8').replaceAll(
+    /^(`{4,})mdx\n[\s\S]*?^\1$/gm,
+    '',
+  )
+  const count = [...source.matchAll(/^`{3,}mdx playground/gm)].length
+  return count > 0 ? [{ address: `/${file.replace(/(\/index)?\.mdx$/, '')}`, count }] : []
+})
+
+test('each playground of the documentation shows its page, its formulas written and its exercises with a field', async () => {
+  expect(documented.length).toBeGreaterThan(10)
+  const queue = [...documented]
+  const visit = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const { address, count } = next
+      const { page, errors, close } = await openPage(browser, site)
+      await page.goto(address)
+      const open = page.getByRole('button', { name: 'Ouvrir dans le bac à sable' })
+      await open.first().waitFor()
+      expect([address, await open.count()]).toEqual([address, count])
+      for (let i = 0; i < count; i++) {
+        await open.nth(i).scrollIntoViewIfNeeded()
+        const body = page
+          .locator('iframe[src*="/playground/frame"]')
+          .nth(i)
+          .contentFrame()
+          .locator('body')
+        const read = async () => {
+          const text = await body.innerText()
+          return {
+            empty: text.trim() === '',
+            // A formula left as its code, or that failed.
+            unwritten: /\{tex|\$\{/.test(text),
+            alerts: await body.getByRole('alert').allTextContents(),
+            answerable:
+              !text.includes('Soumettre') ||
+              (await body.locator('math-field, input, textarea, [contenteditable]').count()) > 0,
+          }
+        }
+        await eventually(
+          async () => [address, i, await read()],
+          [address, i, { empty: false, unwritten: false, alerts: [], answerable: true }],
+        )
+      }
+      expect([address, errors]).toEqual([address, []])
+      await close()
+    }
+  }
+  await Promise.all([visit(), visit(), visit()])
+})

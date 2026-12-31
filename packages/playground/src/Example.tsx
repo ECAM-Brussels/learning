@@ -28,7 +28,13 @@ export default function PlaygroundExample(props: {
         <div class="min-w-0 border-b border-slate-200 lg:border-r lg:border-b-0">
           <Editor value={source()} onChange={setSource} issues={page.issues()} grow />
         </div>
-        <PagePreview page={page} store={store} url="/playground/example" grow class="min-w-0" />
+        <PagePreview
+          page={page}
+          store={store}
+          url="/playground/example"
+          grow
+          class="min-w-0 bg-slate-50"
+        />
       </div>
       <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-3 py-1.5">
         <button

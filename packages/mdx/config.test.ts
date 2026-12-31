@@ -111,6 +111,12 @@ describe('what a teacher writes becomes', () => {
     })
   })
 
+  test('each computed formula of a paragraph, though they hold dollars', () => {
+    const source =
+      "export const tex = (strings, ...values) => `[${String.raw(strings, ...values)}]`\n\nDe $x$, {tex`f' = ${1 + 1}`},\net {tex`f'' = ${2 + 2}`}."
+    expect(JSON.stringify(page(source))).toContain("[f'' = 4]")
+  })
+
   test('formulas, rendered as the page is built', () => {
     expect(page('$x^2$')).toEqual({
       type: 'p',
