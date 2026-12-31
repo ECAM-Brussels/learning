@@ -3,7 +3,7 @@
 import { previewUsers } from '@learning/auth/preview'
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { openPage, test, useChrome } from './browser'
+import { openPage, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -16,7 +16,7 @@ beforeAll(async () => {
   ;[preview, site, browser] = await Promise.all([
     startSite('live', { preview: true }),
     startSite(),
-    useChrome(),
+    useBrowser(),
   ])
 })
 

@@ -2,7 +2,7 @@
 // and finds the answer again after a reload.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -16,7 +16,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {

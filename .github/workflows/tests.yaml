@@ -193,6 +193,47 @@ jobs:
           path: apps/ecam/e2e/artifacts/
           if-no-files-found: ignore
 
+  # Students and teachers going through the site in WebKit, Safari's engine: the scenarios of the job above.
+  e2e-webkit:
+    name: End to end (Safari)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install JS deps
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Build the site
+        run: bun --bun run build
+        working-directory: apps/ecam
+
+      - name: Start SymAPI
+        uses: ./.github/actions/symapi
+
+      - name: Install WebKit
+        run: bunx playwright-core install --with-deps webkit
+        working-directory: apps/ecam
+
+      - name: Run the scenarios
+        run: bun run test:e2e
+        working-directory: apps/ecam
+        env:
+          E2E_BUILD: '1'
+          E2E_BROWSER: webkit
+
+      - name: Keep what tells why it failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-webkit-artifacts
+          path: apps/ecam/e2e/artifacts/
+          if-no-files-found: ignore
+
   # The images the deployment builds: a filtered install in Docker can resolve modules differently from the runner's.
   docker:
     name: Docker (${{ matrix.name }})

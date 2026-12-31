@@ -1,7 +1,7 @@
 // Every page on a phone: what it shows fits the screen's width, and its menus open and lead where they say.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import { devices, type Browser, type Page } from 'playwright-core'
-import { eventually, openPage, test, useChrome } from './browser'
+import { eventually, openPage, test, useBrowser } from './browser'
 import { membersOnly, pages } from './pages'
 import { admin, artifacts, startSite, type Site } from './site'
 
@@ -16,7 +16,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -111,6 +111,8 @@ test('on a phone, every page fits the width of the screen', async () => {
     const worker = async () => {
       // Errors are the hydration test's concern, which visits every page too.
       const { page, close } = await openPage(browser, site, email, phone)
+      // A page doesn't wait for the videos and applets of other sites, nor fail when one is slow.
+      await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort())
       for (let url = queue.shift(); url; url = queue.shift()) {
         const who = `${email ?? 'guest'} ${url}`
         await page.goto(url)

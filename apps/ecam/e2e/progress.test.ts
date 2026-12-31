@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
 import pages from '../src/pages.json'
-import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
+import { drag, eventually, findMark, openPage, scrollToExercise, test, useBrowser } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -13,7 +13,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -188,12 +188,11 @@ test('the home page lists every course, those a student works on first', async (
   await figure.hover()
   const board = (await figure.boundingBox())!
   const unit = board.width / 8
-  const moveTo = (x: number, y: number) =>
-    guest.page.mouse.move(board.x + (x + 0.5) * unit, board.y + (5.5 - y) * unit, { steps: 5 })
-  await moveTo(4, 1)
-  await guest.page.mouse.down()
-  await moveTo(6, 1)
-  await guest.page.mouse.up()
+  const place = (x: number, y: number): [number, number] => [
+    board.x + (x + 0.5) * unit,
+    board.y + (5.5 - y) * unit,
+  ]
+  await drag(guest.page, place(4, 1), place(6, 1))
   await slide.getByText('est droit').waitFor()
   await guest.close()
 

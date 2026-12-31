@@ -1,7 +1,7 @@
 // A student reports an answer graded wrongly, and a teacher regrades every answer to the exercise.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useBrowser } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -17,7 +17,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {

@@ -4,26 +4,28 @@ import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { devices, type Browser, type Page } from 'playwright-core'
-import { eventually, openPage, test, useChrome } from './browser'
+import { commandKey, eventually, inWebKit, openPage, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(5 * 60_000)
 
 /**
- * A phone whose browser doesn't say it is Android: there, CodeMirror expects the events of an on-screen keyboard,
+ * An iPhone in WebKit; in Chrome, a phone whose browser doesn't say it is Android: there, CodeMirror expects the events of an on-screen keyboard,
  * and loses its place with the keys that Playwright presses.
  */
-const phone = {
-  ...devices['Galaxy S8'],
-  userAgent: devices['Galaxy S8'].userAgent.replace(/Android [\d.]+/, 'X11'),
-}
+const phone = inWebKit
+  ? devices['iPhone 15']
+  : {
+      ...devices['Galaxy S8'],
+      userAgent: devices['Galaxy S8'].userAgent.replace(/Android [\d.]+/, 'X11'),
+    }
 
 let site: Site
 let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -51,7 +53,7 @@ const readSource = (page: Page) =>
 /** Replaces the whole text of the editor, as someone who types. */
 async function write(page: Page, editor: string, text: string) {
   await page.locator(editor).locator('visible=true').first().click()
-  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.press(`${commandKey}+a`)
   await page.keyboard.press('Delete')
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) await page.keyboard.press('Enter')
@@ -171,11 +173,10 @@ for (const [name, device, editor] of [
     await page.locator('iframe').first().contentFrame().getByText('Mais').waitFor()
     if (editor === '.monaco-editor') {
       // ESLint reports an import that nothing uses, and nothing else.
-      await page.keyboard.press('ControlOrMeta+Home')
+      await page.keyboard.press(inWebKit ? 'Meta+ArrowUp' : 'ControlOrMeta+Home')
       await page.keyboard.type("import { expr as unused } from '@learning/core'")
       await page.keyboard.press('Enter')
-      await page.locator('.squiggly-error').first().waitFor()
-      expect(await page.locator('.squiggly-error').count()).toBe(1)
+      await eventually(() => page.locator('.squiggly-error').count(), 1, 30_000)
     }
     expect(errors).toEqual([])
     await close()
@@ -194,7 +195,7 @@ test('on a computer, +- typed after == becomes ± in a `.step` file and in a pag
   await write(page, '.monaco-editor .view-lines', '1 == 1 +-2\n\n```step A\ngrade attempt == 2 +-')
   await eventually(async () => (await shown()).includes('grade attempt == 2 ±'), true)
   expect(await shown()).toContain('1 == 1 +-2')
-  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press(`${commandKey}+z`)
   await eventually(async () => (await shown()).includes('grade attempt == 2 +-'), true)
 
   page.on('dialog', (dialog) => void dialog.accept('Racine.step'))

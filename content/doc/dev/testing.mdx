@@ -10,16 +10,16 @@ la CI lance tout le reste sur la pull request.
 
 ## Les suites
 
-| Suite                | Commande                                     | Ce qu'elle protège                                           |
-| -------------------- | -------------------------------------------- | ------------------------------------------------------------ |
-| JavaScript           | `bun run test`                               | les paquets, le site, et les exemples des exercices          |
-| Liste des exercices  | `bun run test:pages` dans `apps/ecam`        | `pages.json`, que le routeur et la progression lisent        |
-| Réponses modèles     | `bun run test:solutions` dans `apps/ecam`    | chaque `solution` est acceptée, chaque erreur Python nommée  |
-| Diagnostics de Solid | `bun run test:diagnostics`                   | les mêmes tests, avec la version de développement de Solid   |
-| Hydratation          | `bun run test:hydration` dans `apps/ecam`    | chaque page s'hydrate dans Chrome sans écart avec le serveur |
-| De bout en bout      | `bun run test:e2e` dans `apps/ecam`          | des scénarios d'étudiant·es et d'enseignant·es, dans Chrome  |
-| VS Code              | `bun run test:vscode` dans `packages/vscode` | l'extension, dans VS Code lui-même                           |
-| SymAPI               | `uv run pytest` dans `apps/symapi`           | les réponses de SymPy                                        |
+| Suite                | Commande                                     | Ce qu'elle protège                                                    |
+| -------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| JavaScript           | `bun run test`                               | les paquets, le site, et les exemples des exercices                   |
+| Liste des exercices  | `bun run test:pages` dans `apps/ecam`        | `pages.json`, que le routeur et la progression lisent                 |
+| Réponses modèles     | `bun run test:solutions` dans `apps/ecam`    | chaque `solution` est acceptée, chaque erreur Python nommée           |
+| Diagnostics de Solid | `bun run test:diagnostics`                   | les mêmes tests, avec la version de développement de Solid            |
+| Hydratation          | `bun run test:hydration` dans `apps/ecam`    | chaque page s'hydrate dans Chrome sans écart avec le serveur          |
+| De bout en bout      | `bun run test:e2e` dans `apps/ecam`          | des scénarios d'étudiant·es et d'enseignant·es, dans Chrome et Safari |
+| VS Code              | `bun run test:vscode` dans `packages/vscode` | l'extension, dans VS Code lui-même                                    |
+| SymAPI               | `uv run pytest` dans `apps/symapi`           | les réponses de SymPy                                                 |
 
 Pour un seul fichier : `bun test --conditions=browser chemin/du/fichier`.
 

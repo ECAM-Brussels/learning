@@ -1,5 +1,5 @@
 import { afterAll } from 'bun:test'
-import { closeChrome } from './browser'
+import { closeBrowser } from './browser'
 
-// Once, after every file of the run, which share one Chrome.
-afterAll(closeChrome)
+// Once, after every file of the run, which share one browser.
+afterAll(closeBrowser)
