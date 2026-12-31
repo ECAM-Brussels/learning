@@ -260,3 +260,40 @@ test('each playground of the documentation shows its page, its formulas written 
   }
   await Promise.all([visit(), visit(), visit()])
 })
+
+test("a student's quantity in an example of the documentation is told what is wrong with it: its size, or its unit", async () => {
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto('/doc/steps/physics')
+  const frame = page.locator('iframe').first()
+  await frame.scrollIntoViewIfNeeded()
+  const example = frame.contentFrame()
+  const field = example.locator('math-field').first()
+
+  /** Answers in the field's two boxes, the number then its unit, with the keyboard alone after a click in the first. */
+  const answer = async (magnitude: string, unit: string) => {
+    await field.waitFor()
+    await eventually(async () => {
+      const box = (await field.boundingBox())!
+      await page.mouse.click(box.x + 18, box.y + box.height / 2)
+      // What an earlier try left there, when MathLive took over the field in the middle of it.
+      for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace')
+      await page.keyboard.type(magnitude)
+      await page.keyboard.press('Tab')
+      for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace')
+      await page.keyboard.type(unit)
+      const value = await field.evaluate((el) => (el as HTMLInputElement).value)
+      return value.includes(`[magnitude]{${magnitude}}`) && !value.includes('[unit]{}')
+    }, true)
+    await example.getByRole('button', { name: 'Soumettre' }).click()
+  }
+  await answer('3', 'km')
+  await example.getByText('10 fois trop petit').waitFor()
+
+  await page.reload()
+  await frame.scrollIntoViewIfNeeded()
+  await answer('30', 'km/h')
+  await example.getByText("C'est une vitesse").waitFor()
+
+  await close()
+  expect(errors).toEqual([])
+})

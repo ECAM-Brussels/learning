@@ -170,3 +170,18 @@ export async function scrollToExercise(page: Page, sequenceId: string) {
 /** The mark beside a graded answer, as shown: those of a sequence's hidden exercises are left out. */
 export const findMark = (exercise: Locator, mark: 'Correct' | 'Incorrect') =>
   exercise.getByRole('img', { name: mark, exact: true })
+
+/**
+ * Types a formula into a math field, as a student would.
+ * MathLive takes over the field after it appears, and drops what was typed before: type again until it holds it.
+ */
+export async function typeFormula(field: Locator, latex: string) {
+  await eventually(async () => {
+    const value = await field.evaluate((el) => (el as HTMLInputElement).value)
+    if (value === latex) return true
+    await field.evaluate((el) => Object.assign(el as HTMLInputElement, { value: '' }))
+    await field.focus()
+    await field.page().keyboard.insertText(latex)
+    return false
+  }, true)
+}
