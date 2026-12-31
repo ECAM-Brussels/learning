@@ -216,7 +216,7 @@ jobs:
         uses: ./.github/actions/symapi
 
       - name: Install WebKit
-        run: bun node_modules/playwright-core/cli.js install --with-deps webkit
+        run: bun run install:webkit
         working-directory: apps/ecam
 
       - name: Run the scenarios

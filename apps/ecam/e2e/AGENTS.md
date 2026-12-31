@@ -26,7 +26,7 @@ An exercise far down a page renders only once the reader nears it: reach it with
 ## In Safari
 
 `E2E_BROWSER=webkit` runs the same scenarios in WebKit, Safari's engine, as the CI job "End to end (Safari)" does.
-Playwright's WebKit (`bunx playwright-core install --with-deps webkit`) runs on Ubuntu and Debian;
+Playwright's WebKit (`bun run install:webkit` in `apps/ecam`) runs on Ubuntu and Debian;
 elsewhere, run it in a container of Playwright's version, and give its address:
 
 ```sh
