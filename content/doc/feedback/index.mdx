@@ -14,8 +14,7 @@ C'est le **guidage**, que `feedback` écrit comme le script d'une conversation.
 Ce qui suit une réponse fausse :
 une suite d'**étapes**, `say`, `show`, `ask`,
 choisies selon la réponse par des **branches**, `if`,
-et qui finissent chacune par où va l'étudiant·e, `again` ou `move on`,
-ou reconnaissent une erreur fréquente, `mistake`.
+et qui finissent chacune par où va l'étudiant·e, `again`, `move on` ou `mistake`.
 :::
 
 ## Un exemple
@@ -85,14 +84,12 @@ sans que rien ne soit écrit deux fois.
 
 Chaque chemin du guidage finit par l'une de ces lignes :
 
-| Fin                 | Ce qui suit                                                                       |
-| ------------------- | --------------------------------------------------------------------------------- |
-| `again`             | la question est reposée                                                           |
-| `again { f: part }` | la même question est d'abord posée sur d'autres données, puis la question reposée |
-| `move on`           | la page continue, sans reposer la question                                        |
-
-Une [erreur fréquente](/doc/feedback/mistakes), `mistake`, se passe de cette ligne :
-la question est toujours reposée ensuite.
+| Fin                 | Ce qui suit                                                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `again`             | la question est reposée                                                                                                                              |
+| `again { f: part }` | la même question est d'abord posée sur d'autres données, puis la question reposée                                                                    |
+| `move on`           | la page continue, sans reposer la question                                                                                                           |
+| `mistake`           | la question est reposée, puis, une fois la réponse juste, l'étudiant·e dit d'où venait son erreur ([Les erreurs fréquentes](/doc/feedback/mistakes)) |
 
 Les éditeurs et les exemples de ces pages écrivent ces fins en vert,
 pour voir d'un coup d'œil où chaque chemin s'arrête.
@@ -134,9 +131,10 @@ Il s'écrit à la fin de `feedback`, après les branches, et lit les valeurs de 
 
 ```step example
   feedback
-    mistake reversed if attempt == b - a
+    if [reversed] attempt == b - a
       …
       use compareSides { side: 'AB' }
+      mistake
 
     else
       use compareSides { side: 'BC' }

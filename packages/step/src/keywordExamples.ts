@@ -48,11 +48,12 @@ DiffAtPoint
     exampleData { a: 1, b: 4 }
     question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
-    mistake reversed if attempt == a - b
+    if [reversed] attempt == a - b
       example { attempt: $-3$ }
       say Une longueur peut-elle être négative ?
-      description J'ai soustrait dans le mauvais ordre
-      tip Soustrais toujours la plus petite valeur de la plus grande.
+      mistake
+        description J'ai soustrait dans le mauvais ordre
+        tip Soustrais toujours la plus petite valeur de la plus grande.
 
     else [on-the-line]
       example { attempt: $5$ }
@@ -112,12 +113,13 @@ DiffAtPoint
             Il faut l'arrondir à #decimals décimale.
       again
 
-    else mistake radians if attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
+    else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
       possible if not exact
       example { attempt: $0.9$ }
       say Ta réponse est en radians : passe ta calculatrice en degrés.
-      description J'ai calculé l'angle en radians
-      tip Vérifie le mode de ta calculatrice avant de calculer un angle.
+      mistake
+        description J'ai calculé l'angle en radians
+        tip Vérifie le mode de ta calculatrice avant de calculer un angle.
 
     else
       say L'angle dont le cosinus vaut $\\frac{#adjacent}{#hypotenuse}$ s'obtient avec $\\arccos$.
@@ -161,11 +163,12 @@ step Antiderivative
       use checkByDifferentiating { attempt, variable }
       move on
 
-    else mistake derivative-instead if attempt == f.derivative(variable)
+    else if [derivative-instead] attempt == f.derivative(variable)
       example { f: $x^2$, attempt: $2x$ }
       say Dérive ta réponse : retrouves-tu $#f$ ?
-      description J'ai dérivé au lieu de chercher une primitive
-      tip #checkTip
+      mistake
+        description J'ai dérivé au lieu de chercher une primitive
+        tip #checkTip
 
     else if [first-term] terms.length > 1 and previous is sum
       example { f: $x^2 + x$, attempt: $x^3$, previous: 'sum' }
@@ -226,16 +229,18 @@ step DifferentiateSine
     answer { attempt: $3\\cos(3x)$ }
 
     with { part } from diagnoseDerivative($\\sin(3x)$, attempt, 'x')
-      mistake trig-sign
+      case trig-sign
         example { attempt: $-3\\cos(3x)$ }
         say Regarde le signe de $#part$.
-        description Je me suis trompé·e de signe
-        tip La dérivée de $\\sin(x)$ est $\\cos(x)$, sans signe moins.
+        mistake
+          description Je me suis trompé·e de signe
+          tip La dérivée de $\\sin(x)$ est $\\cos(x)$, sans signe moins.
 
-      mistake chain-inner-forgotten
+      case chain-inner-forgotten
         example { attempt: $\\cos(3x)$ }
         say As-tu dérivé l'intérieur, $#part$ ?
-        description J'ai oublié de dériver l'intérieur
+        mistake
+          description J'ai oublié de dériver l'intérieur
 
     else
       say Quelle est la dérivée du sinus ?

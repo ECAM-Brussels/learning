@@ -225,10 +225,10 @@ These rules hold whatever the task:
   write `attempt == a - b`, not `attempt.isEqual(a.subtract(b))`, but the methods in TypeScript, `helpers` included;
   a condition is written in words, `and`, `or`, `not`, `technique is parts` (a name, not a value), `slope is missing` (`writeWords`),
   rather than `&&`, `||`, `!`, `===` and `undefined`, kept for TypeScript;
-  a frequent mistake is a branch, `mistake reversed if attempt == a - b`, `else mistake …` after others, its `description` and `tip` last below it (`listMistakes`),
+  a frequent mistake is a branch, `if [reversed] attempt == a - b`, that ends with `mistake`, its `description` and `tip` below that last line,
   and `mistake again` holds when one follows another;
   a feedback with mistakes gives the right `answer`, which rules out a mistake that gives it.
-  The mistakes a diagnosis lists go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `mistake trig-sign`:
+  The mistakes a diagnosis lists go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `case trig-sign`, a branch like any other (`readCases`):
   a diagnosis is one list, computed once per answer, of `{ name, made, data }` for each mistake the question allows (`Diagnosis` in `@learning/core`),
   whose `data` the braces take by field, or a name whole, `with total from diagnose(attempt)`,
   and a calculation shows as a list of lines in a displayed formula, `$$#(f.subs({ x: 2 }).steps()) \neq 0$$`, not `tex.steps`.
@@ -244,7 +244,7 @@ These rules hold whatever the task:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core` (`packages/core/src/expr/AGENTS.md`), tested there, not as a helper in the step's file,
   and a feedback is written as its branches with `feedback({ … })` from `@learning/core`,
-  each path ending with where the student goes next (`again`, `moveOn`, or `mistake` in TypeScript, which a `.step` file's `mistake` implies),
+  each path ending with where the student goes next (`again`, `moveOn` or `mistake`),
   each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;

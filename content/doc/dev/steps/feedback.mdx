@@ -45,20 +45,20 @@ feedback: feedback({
 })
 ```
 
-| `.step`                          | TypeScript                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| `say …`                          | `.say((scope) => <>…</>)`                                                         |
-| `show …`                         | `.show((scope) => <… />)`                                                         |
-| `ask Derivative { f } as found`  | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                          |
-| `use breakDown { part: f }`      | `.use(breakDown, (scope) => ({ part: scope.f }))`                                 |
-| `use drawArea`, dans l'exercice  | `.use((drawArea) => …)`, ses étapes écrites sur place                             |
-| `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                                 |
-| `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                           |
-| `again`, `again { f: part }`     | `.again()`, `.again((scope) => ({ f: scope.part }))`                              |
-| `move on`                        | `.moveOn()`                                                                       |
-| `mistake reversed if …`          | un cas `name: 'reversed'` dont la chaîne finit par `.mistake()`                   |
-| `example { … }`                  | `examples: [{ … }]`                                                               |
-| `with { part } from diagnose(…)` | une valeur de `compute`, que chaque `mistake` lit par `findMistake` et `pickData` |
+| `.step`                          | TypeScript                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `say …`                          | `.say((scope) => <>…</>)`                                                      |
+| `show …`                         | `.show((scope) => <… />)`                                                      |
+| `ask Derivative { f } as found`  | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                       |
+| `use breakDown { part: f }`      | `.use(breakDown, (scope) => ({ part: scope.f }))`                              |
+| `use drawArea`, dans l'exercice  | `.use((drawArea) => …)`, ses étapes écrites sur place                          |
+| `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                              |
+| `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                        |
+| `again`, `again { f: part }`     | `.again()`, `.again((scope) => ({ f: scope.part }))`                           |
+| `move on`                        | `.moveOn()`                                                                    |
+| `mistake`                        | `.mistake()`, et la `description` et le `tip` du cas                           |
+| `example { … }`                  | `examples: [{ … }]`                                                            |
+| `with { part } from diagnose(…)` | une valeur de `compute`, que chaque `case` lit par `findMistake` et `pickData` |
 
 :::definition[Un diagnostic]
 `Diagnosis`, de `@learning/core` : la liste des erreurs que ces données permettent,
@@ -88,7 +88,7 @@ un champ de plus n'y change rien pour ceux qui la lisent déjà.
 :::definition[Une chaîne fermée]
 Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.
 Les types refusent une branche qui ne finit pas,
-et une branche `mistake` sans `description`.
+et une branche qui finit par `.mistake()` sans `description`.
 :::
 
 ## Ce que les outils en tirent

@@ -82,8 +82,9 @@ describe('The colours of a .step file', () => {
       '    if [stuck] mistake again',
       '      say Regarde.',
       '      move on',
-      '    else mistake sign if attempt == -x',
-      '      description Le signe',
+      '    else if [sign] attempt == -x',
+      '      mistake',
+      '        description Le signe',
       '    else if [other] attempt == 0',
       '      again { x: 2 }',
       '    else',
@@ -100,7 +101,7 @@ describe('The colours of a .step file', () => {
     const green = '#22863A'
     expect(
       tokens.flat().flatMap((token) => (token.color === green ? [token.content.trim()] : [])),
-    ).toEqual(['move on', 'again', 'again'])
+    ).toEqual(['move on', 'mistake', 'again', 'again'])
     expect(await listUncoloured(source)).toEqual([])
   })
 
@@ -124,13 +125,16 @@ describe('The colours of a .step file', () => {
     const source = [
       'step S',
       '  feedback',
-      '    mistake sign if attempt',
-      '      description Le signe',
-      '    else mistake length from distance.length',
-      '      description La longueur',
+      '    if [sign] attempt',
+      '      mistake',
+      '        description Le signe',
+      '    else if [length] from distance.length',
+      '      mistake',
+      '        description La longueur',
       '    with { part, from: place } from diagnose(attempt)',
-      '      mistake inner-forgotten',
-      '        description L’intérieur',
+      '      case inner-forgotten',
+      '        mistake',
+      '          description L’intérieur',
     ].join('\n')
     expect(await listUncoloured(source)).toEqual([])
     expect(await listColoured(source, '#6F42C1')).toEqual([
@@ -142,8 +146,9 @@ describe('The colours of a .step file', () => {
       'inner-forgotten',
     ])
     const keywords = await listColoured(source, red)
-    for (const word of ['mistake', 'if', 'else', 'from', 'with', 'description'])
+    for (const word of ['if', 'else if', 'from', 'with', 'case', 'description'])
       expect(keywords).toContain(word)
+    expect(keywords).not.toContain('mistake')
   })
 
   test('show a fragment, what it lists and what `use` gives it, as a step and its data', async () => {

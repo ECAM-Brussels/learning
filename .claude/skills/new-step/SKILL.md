@@ -131,9 +131,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
   Every path ends with one closing command, which nothing follows:
-  `again` (the question again; `again { expr: factor }`, first about other data), or `move on` (what follows the step).
-  A frequent mistake, recognised in the final question once right, is a branch of its own, `mistake reversed if attempt == a - b`,
-  or `else mistake reversed if …` after other branches: its steps, then its `description` and `tip`, last; it asks the question again by itself.
+  `again` (the question again; `again { expr: factor }`, first about other data), `move on` (what follows the step),
+  or `mistake` (the question again, for a frequent mistake, recognised in the final question once right).
+  A frequent mistake is a named branch, `if [reversed] attempt == a - b`: its steps, then `mistake`, with its `description` and `tip` below it.
   A branch reads the one the previous answer took, `previous is name`,
   and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:
   a slip that comes back gets a `say` under `if previous is name`, and a second near miss the construction, in a first branch,
@@ -151,12 +151,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and compare a choice or a code with `is`, its name without quotes, `technique is parts`, `issue?.code is not sign`.
   A condition is written in words, `and`, `or`, `not`, `is missing`, `is not missing`, never `&&`, `||`, `!`, `===` or `undefined`,
   which stay TypeScript's, below `helpers` and in TypeScript steps.
-  The mistakes a calculation recognises go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `mistake trig-sign` and its lines, which read `$#part$`
+  The mistakes a calculation recognises go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `case trig-sign` and its lines, which read `$#part$`,
+  and which end with `mistake`, or `again` for one the final question shouldn't offer
   (`with diagnose(…)` when nothing is read). A diagnosis returns one list, of the mistakes the question allows, `{ name, made, data }`,
   `made` saying whether this answer comes from it, and `data` what the coach's words read, an object whose fields the braces take (`{ part: place }` renames one),
   or, in an exercise's own helper, a single value named whole, `with total from diagnose(attempt)`; a mistake may have fields the others lack (`Diagnosis` in `@learning/core`; `diagnoseDerivative` and `diagnoseAntiderivative` give one):
   the others are only offered by the final question. Never write a function of a mistake's name, nor a cache: the feedback computes the list once per answer.
-  A mistake that several steps share whole, its test and its words, is an object of the helpers, `mistake lengths from distanceMistakes.lengthsAdded`;
+  A mistake that several steps share whole, its test and its words, is an object of the helpers, `if [lengths] from distanceMistakes.lengthsAdded`, closed by `mistake`;
   the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.

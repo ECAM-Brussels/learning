@@ -87,9 +87,10 @@ const source = [
   '  grade y.isEqual(2 * x)',
   '  feedback',
   '    answer { y: String(2 * x) }',
-  '    mistake halved if y.isEqual(x / 2)',
+  '    if [halved] y.isEqual(x / 2)',
   "      example { x: 4, y: '2' }",
-  "      description J'ai divisé par deux",
+  '      mistake',
+  "        description J'ai divisé par deux",
   '    else',
   '      again',
 ].join('\n')
@@ -221,10 +222,11 @@ describe('a step that asks the same question every time', () => {
         '  grade attempt.isEqual(expected)',
         '  feedback',
         '    answer { attempt: expected }',
-        '    mistake chain-rule if attempt.isEqual($\\cos(3x)$)',
+        '    if [chain-rule] attempt.isEqual($\\cos(3x)$)',
         '      example { attempt: $\\cos(3x)$ }',
         "      say Dérive aussi l'intérieur.",
-        "      description J'ai oublié de dériver l'intérieur",
+        '      mistake',
+        "        description J'ai oublié de dériver l'intérieur",
         '    else',
         '      again',
       ].join('\n'),
@@ -242,9 +244,10 @@ describe('a step that asks the same question every time', () => {
       '    Combien.',
       '  grade attempt.isEqual(4)',
       '  feedback',
-      '    mistake three if attempt.isEqual(3)',
+      '    if [three] attempt.isEqual(3)',
       "      example { attempt: '3' }",
-      "      description J'ai compté trois",
+      '      mistake',
+      "        description J'ai compté trois",
       '    else',
       '      again',
     ].join('\n')
@@ -279,13 +282,14 @@ describe('the cases of a feedback', () => {
 
   test('reads each branch as its condition and its steps, the steps of its closing command included', () => {
     const code = feedback([
-      'mistake sign if y.isEqual(-1)',
+      'if [sign] y.isEqual(-1)',
       "  example { y: '-1' }",
       '  if previous is sign',
       '    say Toujours le signe.',
       '  else',
       '    say Attention au signe.',
-      '  description Je me suis trompé·e de signe',
+      '  mistake',
+      '    description Je me suis trompé·e de signe',
       'else if [zero] y.isZero()',
       "  example { y: '0' }",
       '  say Zéro\u202f?',
@@ -302,17 +306,19 @@ describe('the cases of a feedback', () => {
 
   test('asks the question about other data first, written on the line of again', () => {
     const code = feedback([
-      'mistake zero if y.isZero()',
+      'if [zero] y.isZero()',
       '  say Zéro.',
-      "  description J'ai répondu zéro",
+      '  mistake',
+      "    description J'ai répondu zéro",
       'else',
       '  again { y: 1 }',
     ])
     expect(code).toContain('b.again((scope) => ({ y: 1 }))')
     expect(() =>
       feedback([
-        'mistake zero if y.isZero()',
-        "  description J'ai répondu zéro",
+        'if [zero] y.isZero()',
+        '  mistake',
+        "    description J'ai répondu zéro",
         'else',
         '  again',
         '    data { y: 1 }',
@@ -322,8 +328,9 @@ describe('the cases of a feedback', () => {
 
   test('spreads the branch a helper shared by several steps makes, from', () => {
     const code = feedback([
-      'mistake lengths from distance.lengths',
+      'if [lengths] from distance.lengths',
       '  say Vois.',
+      '  mistake',
       'else',
       '  again',
     ])
@@ -332,9 +339,10 @@ describe('the cases of a feedback', () => {
 
   test("adds clauses of its own to a helper's branch, such as when it applies and its examples", () => {
     const code = feedback([
-      'mistake lengths from distance.lengths',
+      'if [lengths] from distance.lengths',
       '  possible if y === undefined',
       "  example { y: '7' }",
+      '  mistake',
       'else',
       '  again',
     ])
@@ -546,11 +554,12 @@ describe('values', () => {
       'grade y.isEqual(1)',
       'feedback',
       "  answer { y: '1' }",
-      '  mistake doubled if y.isEqual(2)',
+      '  if [doubled] y.isEqual(2)',
       "    example { y: '2' }",
       '    target = y.add(1)',
       '    ask Equation { target }',
-      "    description J'ai doublé",
+      '    mistake',
+      "      description J'ai doublé",
       '  else',
       '    again',
     ])
@@ -645,9 +654,11 @@ describe('values', () => {
         'feedback',
         '  wrong = diagnose(y)',
         ...(mistaken ? ["  answer { y: '1' }"] : []),
-        mistaken ? `  mistake found if ${condition}` : `  if [found] ${condition}`,
+        `  if [found] ${condition}`,
         "    example { y: '2' }",
-        ...(mistaken ? ['    description Le signe'] : ['    say #wrong.got', '    again']),
+        ...(mistaken
+          ? ['    mistake', '      description Le signe']
+          : ['    say #wrong.got', '    again']),
         '  else',
         '    again',
       ])
@@ -673,9 +684,10 @@ describe('values', () => {
         'grade y.isEqual(1)',
         'feedback',
         "  answer { y: '1' }",
-        '  mistake m if m = y',
+        '  if [m] m = y',
         "    example { y: '2' }",
-        '    description M #m',
+        '    mistake',
+        '      description M #m',
         '  else',
         '    again',
       ]),
@@ -700,11 +712,12 @@ describe('the mistakes a .step file could hide', () => {
     const lines = [
       'feedback',
       '  answer { attempt: 1 }',
-      '  mistake doubled if attempt.isEqual(2)',
+      '  if [doubled] attempt.isEqual(2)',
       '    say Regarde le double.',
       "    example { attempt: '2' }",
       '    possible if x > 0',
-      '    description J’ai doublé',
+      '    mistake',
+      '      description J’ai doublé',
       '  else',
       '    again',
     ]
@@ -783,10 +796,11 @@ describe('the mistakes a .step file could hide', () => {
       ...step('S', [
         'feedback',
         '  answer { attempt: 1 }',
-        '  mistake doubled if attempt.isEqual(2)',
+        '  if [doubled] attempt.isEqual(2)',
         "    example { attempt: '2' }",
         '    say Le double.',
-        "    description J'ai doublé",
+        '    mistake',
+        "      description J'ai doublé",
         '  else',
         '    again',
         '  question D’où venait cette réponse\u202f?',
@@ -818,11 +832,12 @@ describe('the mistakes a .step file could hide', () => {
       step('S', [
         'feedback',
         '  answer { attempt: 1 }',
-        '  mistake doubled if attempt.isEqual(2)',
+        '  if [doubled] attempt.isEqual(2)',
         "    example { attempt: '2' }",
         '    target = attempt.add(1)',
         '    say Regarde $#target$.',
-        "    description J'ai doublé",
+        '    mistake',
+        "      description J'ai doublé",
         '  else',
         '    again',
       ]),
@@ -863,9 +878,10 @@ describe('the mistakes a .step file could hide', () => {
         'feedback',
         '  answer { attempt: 1 }',
         '  gap = attempt.subtract(1)',
-        '  mistake doubled if twice.isEqual(4) || gap.isEqual(4)',
+        '  if [doubled] twice.isEqual(4) || gap.isEqual(4)',
         "    example { attempt: '2' }",
-        "    description J'ai doublé",
+        '    mistake',
+        "      description J'ai doublé",
         '  else',
         '    again',
       ]),
@@ -882,9 +898,10 @@ describe('the mistakes a .step file could hide', () => {
           'expected = x * 2',
           'feedback',
           '  answer { attempt: 1 }',
-          '  mistake negative if attempt.isEqual(expected.negate())',
+          '  if [negative] attempt.isEqual(expected.negate())',
           "    example { attempt: '-2' }",
-          '    description Je me suis trompé·e de signe',
+          '    mistake',
+          '      description Je me suis trompé·e de signe',
           '  else',
           '    again',
         ]),
@@ -1125,9 +1142,10 @@ test('refuses the keywords a feedback had before, saying what to write instead',
 test('awaits the checks a test decides on, so that a teacher writes no await', () => {
   const source = feedbackStep([
     'answer { y: 1 }',
-    'mistake m if !y.isEqual(0) && y.isEqual(2) && y.isPositive()',
+    'if [m] !y.isEqual(0) && y.isEqual(2) && y.isPositive()',
     "  example { y: '2' }",
-    '  description Non',
+    '  mistake',
+    '    description Non',
     'else',
     '  again',
   ])
@@ -1154,10 +1172,11 @@ test('refuses a clause a branch or its mistake does not know, rather than leave 
     compileStep(
       feedbackStep([
         'answer { y: 1 }',
-        'mistake m if y.isEqual(2)',
+        'if [m] y.isEqual(2)',
         "  example { y: '2' }",
         `  ${clause}`,
-        '  description Non',
+        '  mistake',
+        '    description Non',
         'else',
         '  again',
       ]),
@@ -1192,10 +1211,11 @@ describe('what a .step file no longer has to write', () => {
       step([
         'feedback',
         '  answer { attempt: 1 }',
-        '  mistake doubled if attempt.isEqual(2)',
+        '  if [doubled] attempt.isEqual(2)',
         "    example { attempt: '2' }",
         '    target = attempt.add(1)',
-        "    description J'ai trouvé $#target$",
+        '    mistake',
+        "      description J'ai trouvé $#target$",
         '  else',
         '    again',
       ]),
@@ -1209,9 +1229,10 @@ describe('what a .step file no longer has to write', () => {
     const mistake = [
       'feedback',
       '  answer { attempt: 1 }',
-      '  mistake doubled if attempt.isEqual(2)',
+      '  if [doubled] attempt.isEqual(2)',
       "    example { attempt: '2' }",
-      '    description J’ai doublé',
+      '    mistake',
+      '      description J’ai doublé',
       '  else',
       '    again',
     ]
@@ -1343,14 +1364,16 @@ describe('what a .step file writes once', () => {
         "  example { attempt: '2', previous: 'twice' }",
         '  use check',
         '  again',
-        'else mistake twice if attempt.isEqual(2)',
+        'else if [twice] attempt.isEqual(2)',
         "  example { attempt: '2' }",
         '  if previous is sign',
         '    say Le signe, puis le double.',
-        '  description J’ai doublé',
-        'else mistake sign if mistake is twice || attempt.isEqual(-1)',
+        '  mistake',
+        '    description J’ai doublé',
+        'else if [sign] mistake is twice || attempt.isEqual(-1)',
         "  example { attempt: '-1' }",
-        '  description Je me suis trompé·e de signe',
+        '  mistake',
+        '    description Je me suis trompé·e de signe',
         'else',
         '  again',
       ]),
@@ -1575,11 +1598,12 @@ describe('the mistakes a diagnosis lists', () => {
         '  feedback',
         '    answer { y: 1 }',
         '    with { part, factor: times } from diagnose(y)',
-        '      mistake sign',
+        '      case sign',
         "        example { y: '-1' }",
         '        say Regarde $#part$.',
         '        use explanation',
-        '        description Le signe de $#part$',
+        '        mistake',
+        '          description Le signe de $#part$',
         '    else',
         '      again',
         '',
@@ -1600,8 +1624,12 @@ describe('the mistakes a diagnosis lists', () => {
 
   test('names their data whole, without braces', () => {
     const code = feedback([
-      ...['with total from diagnose(attempt)', '  mistake sign', '    description Vois $#total$'],
-      ...['else', '  again'],
+      'with total from diagnose(attempt)',
+      '  case sign',
+      '    mistake',
+      '      description Vois $#total$',
+      'else',
+      '  again',
     ])
     expect(code).toContain("{ total: $findMistake(scope.$diagnosis, 'sign')!.data }")
   })
@@ -1610,15 +1638,18 @@ describe('the mistakes a diagnosis lists', () => {
     const code = feedback([
       ...[
         'with diagnose(attempt)',
-        '  mistake sign',
-        '    description Un',
-        '  mistake two',
-        '    description Deux',
+        '  case sign',
+        '    mistake',
+        '      description Un',
+        '  case two',
+        '    mistake',
+        '      description Deux',
       ],
       ...[
         'with diagnoseOther(attempt)',
-        '  mistake three',
-        '    description Trois',
+        '  case three',
+        '    mistake',
+        '      description Trois',
         'else',
         '  again',
       ],
@@ -1646,8 +1677,9 @@ describe('the mistakes a diagnosis lists', () => {
   test('follows the branches above it when each closes, and starts others otherwise', () => {
     const below = [
       'with diagnose(attempt)',
-      '  mistake sign',
-      '    description Non',
+      '  case sign',
+      '    mistake',
+      '      description Non',
       'else',
       '  again',
     ]
@@ -1658,31 +1690,41 @@ describe('the mistakes a diagnosis lists', () => {
     expect(open.indexOf(".cases([{ name: 'sign'")).toBeGreaterThan(-1)
   })
 
+  test('may only be commented on, without being one of those the final question offers', () => {
+    const code = feedback([
+      ...['if [zero] attempt == 0', '  mistake', '    description Zéro'],
+      ...['with diagnose(attempt)', '  case near', '    say Presque.', '    again'],
+      ...['else', '  again'],
+    ])
+    expect(code).toContain(
+      "{ name: 'near', when: (scope) => !!$findMistake(scope.$diagnosis, 'near')?.made, ",
+    )
+    expect(code).not.toContain('possible:')
+  })
+
   test.each([
-    [['if [sign] from diagnosis gives part', '  again'], 'with { part } from diagnose(…)'],
+    [['if [sign] from diagnosis gives part', '  mistake'], 'with { part } from diagnose(…)'],
+    [['mistake sign if attempt == -1', '  say Non.'], 'write `if [name] condition`'],
     [
-      ['if [sign] attempt == -1', '  say Non.', '  mistake'],
-      'Name the mistake where its branch starts',
+      ['if [zero] attempt == 0', '  again', 'else mistake sign if attempt == -1', '  say Non.'],
+      'write `if [name] condition`',
+    ],
+    [['with diagnose(attempt)', '  mistake sign', '    say Non.'], '`with` holds cases only'],
+    [['with diagnose(attempt)', '  say Non.'], '`with` holds cases only'],
+    [['with diagnose(attempt)'], 'Write each case below it'],
+    [['case sign', '  say Non.', '  mistake'], 'A `case` goes below `with diagnose(…)`'],
+    [['with part diagnosis', '  case sign', '    again'], 'Write `with diagnose(…)`'],
+    [['with part, factor from diagnose(attempt)', '  case sign'], 'Write `with diagnose(…)`'],
+    [['with { a: { b } } from f(attempt)', '  case sign'], 'Write `with diagnose(…)`'],
+    [['with { a.b } from f(attempt)', '  case sign'], 'write fields of the data'],
+    [['with {} from f(attempt)', '  case sign'], 'Name a field'],
+    [
+      ['if [sign] attempt == -1', '  say Non.', '  description Le signe', '  mistake'],
+      '`description` goes below `mistake`',
     ],
     [
-      ['mistake sign if attempt == -1', '  say Non.', '  mistake'],
-      'Name the mistake where its branch starts',
-    ],
-    [['mistake sign attempt == -1', '  say Non.'], 'Write `mistake name if condition`'],
-    [['with part diagnosis', '  mistake sign', '    say Non.'], 'Write `with diagnose(…)`'],
-    [['with part, factor from diagnose(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
-    [['with { a: { b } } from f(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
-    [['with { a.b } from f(attempt)', '  mistake sign'], 'write fields of the data'],
-    [['with {} from f(attempt)', '  mistake sign'], 'Name a field'],
-    [['with diagnose(attempt)', '  say Non.'], '`with` holds mistakes only'],
-    [['with diagnose(attempt)', '  mistake sign'], 'Write what the coach does below the mistake'],
-    [
-      ['mistake sign if attempt == -1', '  description Le signe', '  say Non.'],
-      '`description` and `tip` go last below a mistake',
-    ],
-    [
-      ['if [zero] attempt == 0', '  again', 'mistake sign if attempt == -1', '  say Non.'],
-      'write `else mistake name …`',
+      ['if [sign] attempt == -1', '  mistake', '    description Le signe', '    say Non.'],
+      'Below `mistake` go its `description` and its `tip` only',
     ],
   ])('%j is told what to write instead', (lines, message) => {
     expect(() => feedback([...lines, 'else', '  again'])).toThrow(message)

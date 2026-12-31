@@ -42,20 +42,22 @@ step AxisLength
     answer { attempt: expected }
     exampleData { names: 'AC', P: [$1$, $-2$], Q: [$4$, $-2$] }
 
-    mistake added if attempt == (coordinateQ + coordinateP).abs()
+    if [added] attempt == (coordinateQ + coordinateP).abs()
       example { attempt: $5$ }
       use onTheAxis
-      description J'ai additionné les #axis.coordinates
-      tip Compte les carreaux entre les deux points sur la figure.
+      mistake
+        description J'ai additionné les #axis.coordinates
+        tip Compte les carreaux entre les deux points sur la figure.
 
-    else mistake reversed if attempt == -expected
+    else if [reversed] attempt == -expected
       example { attempt: $-3$ }
       if previous is reversed
         use onTheAxis
       else
         say <NegativeHint />
-      description J'ai soustrait dans le mauvais ordre
-      tip Soustrais toujours la plus petite coordonnée de la plus grande.
+      mistake
+        description J'ai soustrait dans le mauvais ordre
+        tip Soustrais toujours la plus petite coordonnée de la plus grande.
 
     else [on-the-axis]
       example { attempt: $4$ }

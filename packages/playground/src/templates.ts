@@ -108,10 +108,11 @@ grade attempt == expected
 
 feedback
   answer { attempt: expected }
-  mistake chain-rule if attempt == $\\cos(3x)$
+  if [chain-rule] attempt == $\\cos(3x)$
     example { attempt: $\\cos(3x)$ }
     say Tu as oublié de dériver l'intérieur du sinus, $3x$.
-    description J'ai oublié de dériver l'intérieur du sinus
+    mistake
+      description J'ai oublié de dériver l'intérieur du sinus
   else
     again
 \`\`\`
