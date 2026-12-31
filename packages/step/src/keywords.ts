@@ -320,10 +320,10 @@ export const keywords: Keyword[] = [
     name: 'with',
     in: ['feedback'],
     example: 'diagnosis',
-    summary: `\`with\` is followed by a function of \`helpers\` that recognises frequent mistakes, and on the lines below by the ones to look for, each \`mistake\` and its name. Before \`from\`, it names what the function finds about the mistake, which the coach's words then read: for example, \`with part from diagnosis\` gives \`part\`, where the mistake was made. After other branches, its mistakes are tried when none of those holds.`,
+    summary: `\`with\` is followed by a diagnosis of the answer, such as \`diagnoseDerivative(f, attempt, variable)\`, which lists frequent mistakes and says which the answer comes from, and on the lines below by the ones to look for, each \`mistake\` and its name. Before \`from\`, it names what the diagnosis gives of a mistake, which the coach's words then read: for example, \`with part from\` gives \`part\`, where the mistake was made. After other branches, its mistakes are tried when none of those holds.`,
     compiled: {
-      source: `with part from diagnosis`,
-      code: `{ ...$branchFrom(diagnosis, 'sign'), name: 'sign', …`,
+      source: `mistake trig-sign`,
+      code: `{ name: 'trig-sign', possible: (scope) => !!$findMistake(scope.$diagnosis, 'trig-sign'), when: (scope) => !!$findMistake(scope.$diagnosis, 'trig-sign')?.made, …`,
     },
   },
 

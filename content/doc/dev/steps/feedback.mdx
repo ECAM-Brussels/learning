@@ -57,7 +57,16 @@ feedback: feedback({
 | `move on`                       | `.moveOn()`                                                                            |
 | `mistake reversed if …`         | un cas `name: 'reversed'` dont la chaîne finit par `.mistake()`                        |
 | `example { … }`                 | `examples: [{ … }]`                                                                    |
-| `with part from diagnosis`      | `...branchFrom(diagnosis, 'chain-inner-forgotten')`, ses valeurs lues par `caseValues` |
+| `with part from diagnose(…)`    | une valeur de `compute`, que chaque `mistake` lit par `findMistake(diagnosis, 'sign')` |
+
+:::definition[Un diagnostic]
+`Diagnosis`, de `@learning/core` : la liste des erreurs que ces données permettent,
+`{ name: 'trig-sign', made: true, part }`,
+où `made` dit si la réponse vient de cette erreur, et `part` est une valeur que lisent les textes.
+Une erreur possible à plusieurs endroits y est une fois pour chacun :
+`findMistake` prend celui où elle est faite, sinon le premier.
+La fonction peut attendre SymAPI ; le guidage ne l'appelle qu'une fois par réponse.
+:::
 
 :::definition[Une chaîne fermée]
 Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.

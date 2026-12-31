@@ -1,5 +1,7 @@
 import { ComputeEngine, compile, type MathJsonExpression } from '@cortex-js/compute-engine'
 import stringify from 'safe-stable-stringify'
+import { expr, type Expression } from '.'
+import type { Diagnosis } from './diagnosis'
 import { isMathJsonFunction } from './mathjson'
 
 type Json = MathJsonExpression
@@ -34,7 +36,7 @@ export type DerivativeMistakeCode =
   | 'chain-inner-forgotten'
 
 /** A mistake, and the subexpression of the function, as written, where it is made. */
-export type DerivativeMistake = { code: DerivativeMistakeCode; at: Json }
+type DerivativeMistake = { code: DerivativeMistakeCode; at: Json }
 
 type Candidate = { derivative: Json; mistakes: DerivativeMistake[] }
 
@@ -313,38 +315,17 @@ export function differentiate(json: Json, x: string): Json | undefined {
 
 const key = (mistake: DerivativeMistake) => `${mistake.code} ${stringify(mistake.at)}`
 
-const uniqueMistakes = (mistakes: DerivativeMistake[]) => [
-  ...new Map(mistakes.map((m) => [key(m), m])).values(),
-]
+/** Each mistake at each place once, the first of those given. */
+const uniqueMistakes = (mistakes: DerivativeMistake[]) =>
+  mistakes.filter((m, i) => mistakes.findIndex((other) => key(other) === key(m)) === i)
 
 /**
- * The mistakes one could make in differentiating `f`, with respect to `x`, each where it would be made:
- * what can go wrong in this function, such as no quotient rule to get wrong in a polynomial.
- * Empty when `f` holds a function these rules don't know.
- *
- * @example
- * listDerivativeMistakes(expr('\\sin(3x)'))
- * // [{ code: 'trig-sign', at: ['Sin', …] }, { code: 'chain-inner-forgotten', at: ['Sin', …] }]
+ * The mistakes that give `answer` as the derivative: those of the fewest mistakes (one, else two)
+ * that give a function equal to it, compared at a few points, whatever its form.
  */
-export function listDerivativeMistakes(f: { json: Json }, x: string): DerivativeMistake[] {
-  const candidates = listCandidates(f.json, x, 1) ?? []
-  return uniqueMistakes(candidates.flatMap((c) => c.mistakes))
-}
-
-/**
- * The mistakes that `answer`, a derivative of `f` with respect to `x`, comes from:
- * those of the fewest mistakes (one, else two) that give a function equal to it, compared at a few points,
- * whatever its form.
- * Empty when the answer is right, when no known mistake gives it (such as an algebra slip),
- * or when `f` holds a function these rules don't know.
- *
- * @example
- * diagnoseDerivative(expr('x^2\\sin(3x)'), expr('2x\\sin(3x) + x^2\\cos(3x)'))
- * // [{ code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] }]
- */
-export function diagnoseDerivative(f: { json: Json }, answer: { json: Json }, x: string) {
-  const values = evaluate(answer.json, x)
-  const candidates = values && listCandidates(f.json, x, 2)
+function findMistakes(f: Json, answer: Json, x: string) {
+  const values = evaluate(answer, x)
+  const candidates = values && listCandidates(f, x, 2)
   if (!values || !candidates) return []
   for (const count of [0, 1, 2]) {
     const matches = candidates
@@ -353,9 +334,36 @@ export function diagnoseDerivative(f: { json: Json }, answer: { json: Json }, x:
         const expected = evaluate(c.derivative, x)
         return expected !== undefined && haveSameValues(values, expected)
       })
-    if (matches.length) return uniqueMistakes(matches.flatMap((c) => c.mistakes))
+    if (matches.length) return matches.flatMap((c) => c.mistakes)
   }
   return []
+}
+
+/**
+ * The mistakes one could make in differentiating `f` with respect to `x`, each with the `part` of the function where it would be,
+ * and whether `answer` comes from it (`made`): in `\sin(3x)`, forgetting the inside, but no quotient rule to get wrong.
+ * None is made when the answer is right, or when no known mistake gives it, such as an algebra slip.
+ * Empty when `f` holds a function these rules don't know.
+ *
+ * @example
+ * diagnoseDerivative(expr('\\sin(3x)'), expr('\\cos(3x)'), 'x')
+ * // [
+ * //   { name: 'chain-inner-forgotten', part: expr('\\sin(3x)'), made: true },
+ * //   { name: 'trig-sign', part: expr('\\sin(3x)'), made: false },
+ * // ]
+ */
+export function diagnoseDerivative(
+  f: { json: Json },
+  answer: { json: Json },
+  x: string,
+): Diagnosis<DerivativeMistakeCode, { part: Expression<'output'> }> {
+  const made = findMistakes(f.json, answer.json, x)
+  const possible = (listCandidates(f.json, x, 1) ?? []).flatMap((c) => c.mistakes)
+  return uniqueMistakes([...made, ...possible]).map((mistake) => ({
+    name: mistake.code,
+    part: expr({ json: mistake.at }).asWritten(),
+    made: made.includes(mistake),
+  }))
 }
 
 /** The terms of a sum, without their signs, however Compute Engine nests them as written: `x^2 + 3x - 1` is `x^2 + (3x - 1)`. */

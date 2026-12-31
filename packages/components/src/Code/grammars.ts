@@ -396,14 +396,16 @@ const stepClauses: LanguageRegistration['patterns'] = [
     },
   },
   {
-    // `with part from diagnosis`, the values that a helper gives of the mistakes below it.
-    match: '^\\s+(with)\\s+(?:(\\w+(?:\\s*,\\s*\\w+)*)\\s+(from)\\s+)?([\\w.]+)\\s*$',
-    captures: {
+    // `with part from diagnoseDerivative(f, attempt, variable)`: what the diagnosis gives of the mistakes below it.
+    begin: '^\\s+(with)\\s+(?:(\\w+(?:\\s*,\\s*\\w+)*)\\s+(from)\\b)?',
+    end: '$',
+    beginCaptures: {
       1: { name: 'keyword.control.step' },
       2: { name: 'variable.other.constant.step' },
       3: { name: 'keyword.control.step' },
-      4: { name: 'entity.name.function.step' },
     },
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
   },
   {
     // Below `with`, a mistake is its name; a Python exercise's `mistake` starts a sentence, with a capital.

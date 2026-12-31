@@ -26,18 +26,14 @@ export function splitTopLevel(text: string) {
 }
 
 /**
- * A value a line defines; or, `shared`, the values a case shared by several steps adds (`caseValues`),
- * `text` being its helper's name, which `mistake name from helper` reads.
+ * A value a line defines.
  */
 export type Definition = {
   line: Line
   name: string
   text: string
   start: number
-  shared?: boolean
-  /** The values a shared case gives, `with part from diagnosis`, each where the file names it (`written`), or its mistake. */
-  given?: { name: string; start: number; written: boolean }[]
-  /** Code the compiler writes for what starts at `start`, rather than copies from it: a case's `name`. */
+  /** Code the compiler writes for what starts at `start`, rather than copies from it: what a diagnosis gives of a mistake. */
   written?: boolean
 }
 

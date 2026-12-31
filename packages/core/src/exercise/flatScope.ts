@@ -70,33 +70,6 @@ export function checkRead<const Readers extends readonly unknown[]>(_readers: Re
   ) => name
 }
 
-/** What a case's `values` gives, or nothing for a case without them. */
-type CaseValues<Case> = Case extends { values: (scope: never) => infer V } ? V : object
-
-/**
- * The names a `.step` file says a shared case gives, `with part from diagnosis`, checked against its `values`:
- * reading a name it doesn't give is TypeScript's own error, and one it gives is refused when the file leaves it out,
- * so that the file says where each name its texts read comes from.
- */
-type CheckGiven<Values, Given> = [Exclude<keyof Values & string, keyof Given>] extends [never]
-  ? unknown
-  : `The helper also gives ${Exclude<keyof Values & string, keyof Given>}: name it before \`from\`, \`with … from\``
-
-/**
- * The values a case shared by several steps adds to its scope, such as where the mistake is,
- * which `with part from helper` in a `.step` file names and reads as its own: `{}` for a case without them.
- * `given` picks them by name, `(values) => ({ part: values.part })`, so that the editor gives each name's type where the file writes it.
- * The code `.step` files compile to gives them to the case's texts and its steps (`withValues`).
- */
-export function caseValues<Case extends object, Given extends object>(
-  shared: Case,
-  scope: Case extends { values: (scope: infer Scope) => unknown } ? Scope : unknown,
-  given: (values: CaseValues<Case>) => Given & CheckGiven<CaseValues<Case>, Given>,
-): Given {
-  const values = (shared as { values?: (scope: unknown) => unknown }).values
-  return given((values ? values(scope) : {}) as CaseValues<Case>)
-}
-
 /**
  * Refuses, in TypeScript, the name a `.step` file gives a step's data or a fragment's scope (`data PythagorasData as triangle`)
  * when the scope holds a field, an input or a value of that name, which the name would hide.
@@ -107,18 +80,4 @@ export function checkAlias<Scope>() {
       ? `'${Name}' is a field, an input or a value of the step: give its data another name`
       : Name,
   ) => name
-}
-
-/**
- * The branch a helper shared by several steps makes for a frequent mistake, `with diagnosis` and `mistake quotient-sign` below it:
- * a function of the branch's name, called with it, as `diagnosis('quotient-sign')`,
- * or a branch written whole, as `distanceMistakes.rootForgotten`.
- */
-export function branchFrom<Helper extends object>(
-  helper: Helper,
-  name: Helper extends (name: infer Name) => unknown ? Name : string,
-): Helper extends (name: never) => infer Branch ? Branch : Helper {
-  return (
-    typeof helper === 'function' ? (helper as (name: unknown) => unknown)(name) : helper
-  ) as never
 }

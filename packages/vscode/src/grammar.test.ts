@@ -120,7 +120,7 @@ describe('The colours of a .step file', () => {
   }
   const red = '#D73A49'
 
-  test('show the mistakes of a feedback, and what a helper gives of them, as names', async () => {
+  test('show the mistakes of a feedback, and what a diagnosis gives of them, as names', async () => {
     const source = [
       'step S',
       '  feedback',
@@ -128,7 +128,7 @@ describe('The colours of a .step file', () => {
       '      description Le signe',
       '    else mistake length from distance.length',
       '      description La longueur',
-      '    with part, from from diagnosis',
+      '    with part, from from diagnose(attempt)',
       '      mistake inner-forgotten',
       '        description L’intérieur',
     ].join('\n')
@@ -138,7 +138,7 @@ describe('The colours of a .step file', () => {
       'sign',
       'length',
       'distance.length',
-      'diagnosis',
+      'diagnose',
       'inner-forgotten',
     ])
     const keywords = await listColoured(source, red)

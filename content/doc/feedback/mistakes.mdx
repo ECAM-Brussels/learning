@@ -130,28 +130,41 @@ et enfin la construction pas à pas ([Construire la réponse](/doc/feedback/scaf
 
 ## Des erreurs que le calcul reconnaît
 
-Quand le calcul formel sait reconnaître une erreur, une fonction de `helpers` la décrit une fois,
-et `with` la nomme, au-dessus des erreurs à chercher :
+Quand le calcul formel sait reconnaître des erreurs,
+`with` lui demande un diagnostic de la réponse,
+et chaque `mistake` en dessous n'a plus besoin de condition :
 
 ```step example
+import { diagnoseDerivative } from '@learning/core'
+
+step Derivative
   feedback
-    with part from diagnosis
+    with part from diagnoseDerivative(f, attempt, variable)
       mistake chain-inner-forgotten
         say Regarde $#part$ : as-tu dérivé l'intérieur ?
-        description J'ai oublié de dériver l'intérieur
+        description J'ai oublié de dériver l'intérieur de $#part$
 
-      mistake sign
-        say Regarde le signe de $#part$.
-        description Je me suis trompé·e de signe
+      mistake trig-sign
+        say Vérifie le signe de la dérivée de $#part$.
+        description Je me suis trompé·e de signe en dérivant $#part$
 ```
 
-`diagnosis('chain-inner-forgotten')` dit quand l'erreur est possible, quand la réponse la trahit,
-et où elle a été commise ;
-`part` nomme cet endroit, que lisent les textes de chaque erreur, `$#part$`.
-Sans valeur à nommer, écrivez `with diagnosis`,
-et pour une seule erreur, `mistake lengths from diagnosis`.
-C'est ainsi que `Derivative` reconnaît une quinzaine d'erreurs à n'importe quel endroit d'une fonction.
-Écrire une telle fonction demande du TypeScript ([Le guidage en TypeScript](/doc/dev/steps/feedback)).
+Le diagnostic est une liste des erreurs possibles avec ces données.
+Pour $\sin(3x)$ dérivé en $\cos(3x)$, elle contient :
+
+| `name`                  | `part`     | `made` |
+| ----------------------- | ---------- | ------ |
+| `chain-inner-forgotten` | $\sin(3x)$ | oui    |
+| `trig-sign`             | $\sin(3x)$ | non    |
+
+- `name` est le nom que reprend `mistake` ;
+- `made` dit si la réponse vient de cette erreur : le coach joue alors ses étapes ;
+- les autres erreurs de la liste sont seulement proposées dans la question finale ;
+- `part`, l'endroit de l'erreur, est la valeur que nomme `with part from`, et que lisent les textes, `$#part$`.
+
+`diagnoseDerivative` reconnaît les erreurs de dérivation, et `diagnoseAntiderivative` celles d'intégration.
+C'est ainsi que `Derivative` en reconnaît une quinzaine, à n'importe quel endroit d'une fonction.
+Pour d'autres erreurs, une fonction de `helpers` peut donner une telle liste ([Le guidage en TypeScript](/doc/dev/steps/feedback)).
 
 :::question[Vérifiez]
 

@@ -1,9 +1,18 @@
 import { describe, expect, test } from 'bun:test'
 import { expr } from '.'
-import { diagnoseAntiderivative, integrateByTable, listAntiderivativeMistakes } from './integrals'
+import { diagnoseAntiderivative, integrateByTable } from './integrals'
 
-const codes = (f: string, answer: string) =>
-  diagnoseAntiderivative(expr(f), expr(answer), 'x').map((mistake) => mistake.code)
+const list = (f: string, answer: string) =>
+  diagnoseAntiderivative(expr(f), expr(answer), 'x').map(({ part, ...mistake }) => ({
+    ...mistake,
+    part: JSON.stringify(part.json),
+  }))
+
+const findMade = (f: string, answer: string) => list(f, answer).filter(({ made }) => made)
+
+const writePart = (part: string) => JSON.stringify(expr(part).asWritten().json)
+
+const codes = (f: string, answer: string) => findMade(f, answer).map((mistake) => mistake.name)
 
 describe('diagnoseAntiderivative', () => {
   test.each([
@@ -26,15 +35,26 @@ describe('diagnoseAntiderivative', () => {
   })
 
   test('a constant factor wrong, whatever the integral, with the factor', () => {
-    expect(diagnoseAntiderivative(expr('x\\cos(x^2)'), expr('\\sin(x^2)'), 'x')).toEqual([
-      { code: 'coefficient', at: expr('x\\cos(x^2)').json, factor: 2 },
+    expect(findMade('x\\cos(x^2)', '\\sin(x^2)')).toEqual([
+      { name: 'coefficient', part: writePart('x\\cos(x^2)'), made: true, factor: 2 },
     ])
   })
 
   test('the place of a mistake is the term, as written', () => {
-    expect(
-      diagnoseAntiderivative(expr('x^2 + \\cos(3x)'), expr('\\frac{x^3}{3} + \\sin(3x)'), 'x'),
-    ).toEqual([{ code: 'inner-not-divided', at: ['Cos', ['InvisibleOperator', 3, 'x']] }])
+    expect(findMade('x^2 + \\cos(3x)', '\\frac{x^3}{3} + \\sin(3x)')).toEqual([
+      { name: 'inner-not-divided', part: writePart('\\cos(3x)'), made: true },
+    ])
+  })
+
+  test('the mistakes this integral allows are listed too, where they would be made', () => {
+    const part = writePart('\\cos(3x)')
+    expect(list('\\cos(3x)', '\\frac{1}{3}\\sin(3x) + C')).toEqual([
+      { name: 'differentiated', part, made: false },
+      { name: 'trig-sign', part, made: false },
+      { name: 'inner-not-divided', part, made: false },
+      { name: 'inner-multiplied', part, made: false },
+      { name: 'coefficient', part, made: false },
+    ])
   })
 
   test('a right answer, with or without its constant, comes from no mistake', () => {
@@ -44,18 +64,6 @@ describe('diagnoseAntiderivative', () => {
 
   test('an answer no known mistake gives comes from none', () => {
     expect(codes('x^3', 'x^2 + x')).toEqual([])
-  })
-})
-
-describe('listAntiderivativeMistakes', () => {
-  test('lists the mistakes this integral allows, where they would be made', () => {
-    const cos3x = ['Cos', ['InvisibleOperator', 3, 'x']]
-    expect(listAntiderivativeMistakes(expr('\\cos(3x)'), 'x')).toEqual([
-      { code: 'differentiated', at: cos3x },
-      { code: 'trig-sign', at: cos3x },
-      { code: 'inner-not-divided', at: cos3x },
-      { code: 'inner-multiplied', at: cos3x },
-    ] as never)
   })
 })
 
@@ -70,7 +78,9 @@ describe('integrateByTable', () => {
   ])('∫%s is found by the table, and differentiates back to it', (f) => {
     const primitive = integrateByTable(expr(f), 'x')
     expect(primitive).toBeDefined()
-    expect(diagnoseAntiderivative(expr(f), { json: primitive! }, 'x')).toEqual([])
+    expect(
+      diagnoseAntiderivative(expr(f), { json: primitive! }, 'x').filter(({ made }) => made),
+    ).toEqual([])
   })
 
   test.each(['x e^x', '\\sin(x^2)', '\\frac{x}{x^2+1}'])('∫%s needs a technique', (f) => {
