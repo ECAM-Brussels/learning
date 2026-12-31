@@ -47,9 +47,9 @@ step Antiderivative
       example { expr: $x^3$, attempt: $x^4 + C$, previous: 'power-not-divided' }
       example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$, previous: 'inner-not-divided' }
       if mistake is inner-not-divided or mistake is inner-multiplied
-        use linearInsideOrCheck
+        use linearInsideOrCheck { expr, attempt, variable }
       else
-        use checkByDifferentiating
+        use checkByDifferentiating { expr, attempt, variable }
       again
 
     with { part, factor } from diagnoseAntiderivative(expr, attempt, variable)
@@ -134,13 +134,13 @@ step Antiderivative
     else if [each-term] terms = listTerms(expr, variable)
       example { expr: $3x^2 + 2x$, attempt: $x^2 + C$ }
       say Intégrons chaque terme.
-      use eachTerm
+      use eachTerm { terms, variable }
       say On additionne leurs primitives, avec une seule constante.
       again
 
     else [check]
       example { expr: $x^3$, attempt: $x^2 + x + C$ }
-      use checkByDifferentiating
+      use checkByDifferentiating { expr, attempt, variable }
       again
 
 /**
@@ -258,27 +258,27 @@ step Integrate
  * The answer checked by differentiating it; for an integral that needs a technique,
  * the student chooses it and applies it instead. The branch that uses it then asks the question again.
  */
-fragment checkByDifferentiating
+fragment checkByDifferentiating { expr, attempt, variable }
   if integrateByTable(expr, variable) is not missing
     say Vérifions ta réponse en la dérivant.
     ask Derivative { f: attempt, variable }
     say Compare avec $#expr$, la fonction à intégrer.
   else
-    use techniqueScaffold
+    use techniqueScaffold { expr, variable }
     say Termine le calcul.
 
 /** A linear inside `ax + b` integrated wrong: the rule in one step (`LinearInside`), or else the check. */
-fragment linearInsideOrCheck: AntiderivativeAnswer
+fragment linearInsideOrCheck { expr, attempt, variable }: AntiderivativeAnswer
   if inside = findWrongInside(expr, attempt, variable)
     ask LinearInside { f: inside, variable }
   else
-    use checkByDifferentiating
+    use checkByDifferentiating { expr, attempt, variable }
 
 /**
  * The antiderivatives of a sum's terms, asked one after the other:
  * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
  */
-fragment eachTerm: FunctionTerms
+fragment eachTerm { terms, variable }: FunctionTerms
   each term in terms
     ask Antiderivative { expr: term, variable }
 

@@ -248,7 +248,8 @@ These rules hold whatever the task:
   each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;
-  a chain several steps share becomes a `fragment`, other JSX they share a component at module level.
+  a chain several branches share becomes a `fragment`, last in the feedback, which reads the exercise's values and, between braces, what each `use` gives it
+  (`use compareSides { side: 'AB' }`), or, when several exercises share it, outside them, listing all it reads, other JSX they share a component at module level.
 - A remediation helps where the mistake is, and asks what the student got wrong, not what comes before it:
   a student who forgets the inside of `\sin(3x)` can likely differentiate `3x`,
   so the help asks the chain rule on `\sin(3x)` in one step, a box for each factor (`ChainRule`),

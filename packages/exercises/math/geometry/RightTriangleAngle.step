@@ -140,17 +140,16 @@ step RightTriangleAngle
       use findTheAngle
       again
 
+    // The sides seen from the angle, then the equality they give; the branch that uses it then asks for the angle again.
+    fragment findTheAngle
+      say Repérons les côtés vus de l'angle $\widehat{#angle}$.
+      use sidesOfAngle triangle
+      say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
+      ask AngleRelation sameAngle(triangle)
+      say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
   // Version 2 renamed the input `angle` to `measure`: the data's `angle` is the vertex.
   migration rename angle to measure
   migration rename measure to attempt
-
-/** The sides seen from the angle, then the equality they give; the branch that uses it then asks for the angle again. */
-fragment findTheAngle
-  say Repérons les côtés vus de l'angle $\widehat{#angle}$.
-  use sidesOfAngle
-  say Avec ces côtés, choisis l'égalité qui donne $\widehat{#angle}$.
-  ask AngleRelation sameAngle(triangle)
-  say Avec cette égalité, calcule à nouveau $\widehat{#angle}$.
 
 helpers
 

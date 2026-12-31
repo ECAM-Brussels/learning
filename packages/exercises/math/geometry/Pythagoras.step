@@ -204,24 +204,22 @@ step Pythagoras
       example { attempt: $6$ }
       use backToTheorem
       again
-  migration rename length to attempt
 
-/**
- * Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
- * or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
- * then the square of the side (`PythagorasSquare`); the branch that uses it then asks for the missing side again.
- */
-fragment backToTheorem
-  say Repartons du théorème de Pythagore.
-  if vertices is missing and names
-    ask PythagorasEquation { a, b, c, names, rotation }
-    say C'est bien ça : remplace les côtés connus par leurs longueurs.
-    ask PythagorasSquare { a, b, c, names, rotation }
-  else
-    ask PythagorasTheorem sameTriangle(triangle)
-    say Remplace les côtés connus par leurs longueurs.
-    ask PythagorasSquare sameTriangle(triangle)
-  say Il ne reste plus qu'à trouver $#missingSide$.
+    // Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
+    // or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
+    // then the square of the side (`PythagorasSquare`); the branch that uses it then asks for the missing side again.
+    fragment backToTheorem
+      say Repartons du théorème de Pythagore.
+      if vertices is missing and names
+        ask PythagorasEquation { a, b, c, names, rotation }
+        say C'est bien ça : remplace les côtés connus par leurs longueurs.
+        ask PythagorasSquare { a, b, c, names, rotation }
+      else
+        ask PythagorasTheorem sameTriangle(triangle)
+        say Remplace les côtés connus par leurs longueurs.
+        ask PythagorasSquare sameTriangle(triangle)
+      say Il ne reste plus qu'à trouver $#missingSide$.
+  migration rename length to attempt
 
 /** What the coach advises after another side taken for the hypotenuse: mark it on the figure first. */
 text markHypotenuse

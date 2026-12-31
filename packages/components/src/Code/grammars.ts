@@ -461,10 +461,23 @@ const stepClauses: LanguageRegistration['patterns'] = [
     ],
   },
   stepCode(
-    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|use|each|mode|layout|explainErrors',
+    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|each|mode|layout|explainErrors',
   ),
   // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
   stepCode('prompt(?=\\s+\\S)'),
+  {
+    // `fragment compareSides { side }` in a feedback, and `use compareSides { side: 'AB' }`, which plays it.
+    begin: '^\\s+(?:(fragment)|(use))\\b(?:\\s+(\\w+))?',
+    end: '$',
+    beginCaptures: {
+      1: { name: 'storage.type.step' },
+      2: { name: 'keyword.control.step' },
+      3: { name: 'entity.name.type.step' },
+    },
+    contentName: 'meta.embedded.expression.step',
+    // An object, whose names a statement's braces would show as labels.
+    patterns: [{ include: 'source.tsx#expression' }],
+  },
   // `ask Root { expr } as root` asks a step.
   stepCode('ask(?=\\s+[A-Z])'),
   {
@@ -506,13 +519,23 @@ const pageClauses = JSON.parse(
 /** A `step`, `fragment`… block of a `.step` file, its clauses indented below it. */
 function declaration(keywords: string) {
   return {
-    // `fragment breakDown: { … }` gives the type of the scope it reads.
+    // `fragment breakDown { part, f }: Scope` lists what it reads.
     begin: `^(${keywords})\\b\\s*(\\w+)?(.*)$`,
     end: '^(?=\\S)',
     beginCaptures: {
       1: { name: 'storage.type.step' },
       2: { name: 'entity.name.type.step' },
-      3: { patterns: [{ include: 'source.tsx' }] },
+      3: {
+        patterns: [
+          {
+            begin: '(?<=\\})\\s*(:)',
+            end: '$',
+            beginCaptures: { 1: { name: 'keyword.operator.type.annotation.tsx' } },
+            patterns: [{ include: 'source.tsx#type' }],
+          },
+          { include: 'source.tsx' },
+        ],
+      },
     },
     patterns: stepClauses,
   }

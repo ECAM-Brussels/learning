@@ -158,7 +158,7 @@ step Antiderivative
 
     if [stuck] mistake again
       example { f: $x^2$, attempt: $2x$, previous: 'derivative-instead' }
-      use checkByDifferentiating
+      use checkByDifferentiating { attempt, variable }
       move on
 
     else mistake derivative-instead if attempt == f.derivative(variable)
@@ -174,24 +174,27 @@ step Antiderivative
     else if [sum] terms.length > 1
       example { f: $x^2 + x$, attempt: $x^3$ }
       say Cherchons une primitive de chaque terme.
-      use eachTerm
+      use eachTerm { terms, variable }
       if figure
-        show <AreaFigure f={f} />
+        use drawArea
       else
         say Additionne ces primitives.
       again
 
     else [one-term]
       example { f: $x^2$, attempt: $x$ }
-      use checkByDifferentiating
+      use checkByDifferentiating { attempt, variable }
       move on
 
+    fragment drawArea
+      show <AreaFigure f={f} />
+
 /** The antiderivative of each term, asked one after the other: its declared scope keeps \`Antiderivative\`'s type. */
-fragment eachTerm: FunctionTerms
+fragment eachTerm { terms, variable }: FunctionTerms
   each term in terms
     ask Antiderivative { f: term, variable }
 
-fragment checkByDifferentiating
+fragment checkByDifferentiating { attempt, variable }
   say Vérifions ta réponse en la dérivant.
   ask Derivative { f: attempt, variable }
 

@@ -844,9 +844,9 @@ describe('the mistakes a .step file could hide', () => {
   test("a fragment's names read from the module are checked against its declared scope", () => {
     const code = compile(
       ["import { notation } from './rules'"],
-      ['fragment f: { attempt: number }', '  say #notation'],
+      ['fragment f { attempt }: { attempt: number }', '  say #notation#attempt'],
     )
-    expect(code).toContain("$checkModuleName<{ attempt: number }>()('notation')")
+    expect(code).toContain("$checkModuleName<Pick<{ attempt: number }, 'attempt'>>()('notation')")
   })
 
   test('a value named as one of the module is refused: the step would read the module', () => {
@@ -912,25 +912,111 @@ describe('the mistakes a .step file could hide', () => {
       compile(
         [],
         [
-          'fragment asked: { x: number }',
+          'fragment asked { x }: { x: number }',
           '  ask S { x }',
-          ...step('S', ['feedback', '  use asked', '  again']),
+          ...step('S', ['feedback', '  use asked { x }', '  again']),
         ],
       ),
     ).not.toThrow()
   })
 
-  test('a fragment without a type is written where it is used, its chain named after it for its hover', () => {
-    const code = compile(
+  const withFeedback = (feedback: string[], outside: string[] = [], values: string[] = []) =>
+    compile(
       [],
-      [
-        ...step('S', ['twice = attempt.multiply(2)', 'feedback', '  use doubled', '  again']),
-        'fragment doubled',
-        '  say Le double est $#twice$.',
-      ],
+      [...step('S', [...values, 'feedback', ...feedback.map((line) => `  ${line}`)]), ...outside],
+    )
+
+  test("a fragment of the exercise reads the exercise's values, its chain named after it for its hover", () => {
+    const code = withFeedback(
+      ['use doubled', 'again', 'fragment doubled', '  say Le double est $#twice$.'],
+      [],
+      ['twice = attempt.multiply(2)'],
     )
     expect(code).toContain('.use((doubled) => doubled.say(')
+    expect(code).toContain('scope.twice')
     expect(code).not.toContain('export const doubled')
+  })
+
+  test('a fragment of the exercise also reads what `use` gives it between braces', () => {
+    const code = withFeedback([
+      ...["use compare { side: 'AB' }", 'again'],
+      ...['fragment compare { side }', '  say Compare $#side$ à $#x$.'],
+    ])
+    expect(code).toContain(
+      ".useWith((scope) => ({ ...scope, ...{ side: 'AB' } }), (compare) => compare.say(",
+    )
+  })
+
+  test('a fragment outside the exercises reads only what `use` gives it', () => {
+    const code = withFeedback(
+      ['use compare { side: x }', 'again'],
+      ['fragment compare { side }', '  say Compare $#side$.'],
+    )
+    expect(code).toContain('.useWith((scope) => ({ side: scope.x }), (compare) => compare.say(')
+    expect(() =>
+      withFeedback(['use compare', 'again'], ['fragment compare', '  say Compare $#x$.']),
+    ).toThrow('reads only what it lists: add `x`, `fragment compare { x }`')
+  })
+
+  test('a fragment with a type gives the names it lists, those it reads', () => {
+    const code = withFeedback(
+      ['use compare { side: x }', 'again'],
+      ['fragment compare { side }: Sides', '  say Compare $#side$.'],
+    )
+    expect(code).toContain(
+      "export const compare: $Fragment<$Expanded<Pick<Sides, 'side'>>> = (compare) =>",
+    )
+    expect(code).toContain('.use(compare, (scope) => ({ side: scope.x }))')
+  })
+
+  test("a fragment of another file is given its values, a step's data whole if it takes them", () => {
+    expect(withFeedback(['use sides { x }', 'again'])).toContain('.use(sides, (scope) => (')
+    expect(withFeedback(['use sides sameTriangle(x)', 'again'])).toContain(
+      '.use(sides, (scope) => (scope.sameTriangle(scope.x)))',
+    )
+    // Given nothing, one that reads something is TypeScript's error.
+    expect(withFeedback(['use sides', 'again'])).toContain('.use(sides, () => ({}))')
+  })
+
+  test('a name missing, unknown, unread or set by a branch is refused where the mistake is', () => {
+    const compare = ['fragment compare { side }', '  say Compare $#side$.']
+    const cases: [string[], string][] = [
+      [['use compare', 'again', ...compare], '`compare` also reads `side`: `use compare { side }`'],
+      [['use compare x', 'again', ...compare], 'Give what `compare` reads between braces'],
+      [
+        ['use compare { side: x, size: 2 }', 'again', ...compare],
+        "`compare` doesn't list `size`: `use compare { side }`",
+      ],
+      [
+        ['use compare { side: x }', 'again', 'fragment compare { side }', '  say Compare.'],
+        "`compare` lists `side`, which it doesn't read",
+      ],
+      [
+        [
+          ...[
+            'if [part] attempt == 2',
+            '  part = x',
+            '  use compare',
+            '  again',
+            'else',
+            '  again',
+          ],
+          ...['fragment compare', '  say Compare $#part$.'],
+        ],
+        '`part` is the value of a branch: list it, `fragment compare { part }`, and give it, `use compare { part }`',
+      ],
+      [['use compare', 'again', 'fragment compare: Side', '  say Non.'], 'needs no type'],
+      [
+        ['use compare', 'again', 'fragment compare { a: b }', '  say Non.'],
+        'a fragment lists names',
+      ],
+      [['fragment compare', '  say Non.', 'use compare', 'again'], 'Write the fragments last'],
+      [['again', 'fragment compare', '  say Non.'], '`compare` is used by nothing'],
+    ]
+    for (const [lines, message] of cases) expect(() => withFeedback(lines)).toThrow(message)
+    expect(() => compile([], ['fragment compare: Side', '  say Non.'])).toThrow(
+      'List what the fragment reads before its type',
+    )
   })
 
   test('a fragment that nothing uses, that uses itself, or that holds more than steps is refused', () => {
@@ -953,9 +1039,9 @@ describe('the mistakes a .step file could hide', () => {
         ],
       ),
     ).toThrow('`a` uses itself, through a → b → a')
-    expect(() => compile([], [...step('S', []), 'fragment f: { x: number }', '  when x'])).toThrow(
-      'A fragment holds steps, not `when`',
-    )
+    expect(() =>
+      compile([], [...step('S', []), 'fragment f { x }: { x: number }', '  when x']),
+    ).toThrow('A fragment holds steps, not `when`')
   })
 })
 
@@ -1270,7 +1356,7 @@ describe('what a .step file writes once', () => {
       ]),
     )
     expect(code).toContain(
-      "{ name: 'stuck', when: (scope) => ((scope.previous.mistake && !!scope.mistake)), steps: (b) => b.when('mistake', (scope) => (scope.mistake)).use(check).again(), ",
+      "{ name: 'stuck', when: (scope) => ((scope.previous.mistake && !!scope.mistake)), steps: (b) => b.when('mistake', (scope) => (scope.mistake)).use(check, () => ({})).again(), ",
     )
     expect(code).toContain("scope.previous.is('sign')")
     expect(code).toContain("scope.mistake?.name === 'twice'")
@@ -1291,7 +1377,7 @@ describe('what a .step file writes once', () => {
   })
 })
 
-test('refuses a value that nothing reads, or has TypeScript check that a fragment it uses does', () => {
+test('refuses a value that nothing reads, or has TypeScript check that the helper of a mistake does', () => {
   const compile = (lines: string[]) =>
     compileStep(
       [
@@ -1312,10 +1398,8 @@ test('refuses a value that nothing reads, or has TypeScript check that a fragmen
     ).code
   expect(() => compile(['    say Non.'])).toThrow('`from` is read by nothing: remove it')
   expect(compile(['    say Non, pas #from.'])).not.toContain('$checkRead(')
-  const checked = compile(['    use explanation'])
-  expect(checked).toContain('$checkRead([explanation, ])')
-  expect(checked).toContain("read('from')")
-  expect(checked).not.toContain("read('expected')")
+  expect(() => compile(['    use explanation'])).toThrow('`from` is read by nothing: remove it')
+  expect(compile(['    use explanation { from }'])).not.toContain('$checkRead(')
 })
 
 describe('Python exercises', () => {
@@ -1475,15 +1559,6 @@ describe('the name a step gives its data', () => {
     expect(() => compile(['triangle = 1', 'grade y.isEqual(triangle)'])).toThrow(
       'the name the step gives its data',
     )
-  })
-
-  test('names the scope of a fragment too', () => {
-    const code = compileStep(
-      ['fragment f: Triangle as triangle', '  ask S sameTriangle(triangle)', ''].join('\n'),
-      'S.step',
-    ).code
-    expect(code).toContain('$Fragment<$Expanded<Triangle>>')
-    expect(code).toContain('sameTriangle(scope)')
   })
 })
 

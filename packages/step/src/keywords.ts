@@ -48,12 +48,22 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'fragment',
+    in: ['feedback'],
+    example: 'chains',
+    summary: `\`fragment\`, last in \`feedback\`, is followed by a name and, on the lines below, steps of help that several cases share. A case plays them by writing \`use\` and this name: for example, \`use drawArea\` plays the steps of \`fragment drawArea\`. They read the exercise's values. What changes from one case to another is listed between braces, \`fragment compareSides { side }\`, and given by each: \`use compareSides { side: opposite }\`.`,
+    compiled: {
+      source: `use drawArea`,
+      code: `.use((drawArea) => drawArea.show(…))`,
+    },
+  },
+  {
+    name: 'fragment',
     in: ['top'],
     example: 'chains',
-    summary: `\`fragment\` is followed by a name and, on the lines below, steps of help that several cases share. A case plays them by writing \`use\` and this name: for example, the steps of \`fragment checkByDifferentiating\` are played by \`use checkByDifferentiating\`.`,
+    summary: `\`fragment\`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each \`use\` gives: for example, \`use checkByDifferentiating { attempt, variable }\` plays the steps of \`fragment checkByDifferentiating { attempt, variable }\`. One that another file uses, or that asks the exercise that uses it, also has a type: \`fragment eachTerm { terms, variable }: FunctionTerms\`.`,
     compiled: {
-      source: `use checkByDifferentiating`,
-      code: `.use((checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
+      source: `use checkByDifferentiating { attempt, variable }`,
+      code: `.useWith((scope) => ({ attempt: scope.attempt, variable: scope.variable }), (checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
     },
   },
   {
@@ -371,10 +381,10 @@ export const keywords: Keyword[] = [
     name: 'use',
     in: chains,
     example: 'chains',
-    summary: `\`use\` is followed by the name of a \`fragment\`: it plays the steps of that fragment, then goes on. For example, \`use checkByDifferentiating\`.`,
+    summary: `\`use\` is followed by the name of a \`fragment\`: it plays the steps of that fragment, then goes on. Between braces, it gives what the fragment lists, as \`ask\` gives a step its data: for example, \`use checkByDifferentiating { attempt, variable }\`.`,
     compiled: {
-      source: `use checkByDifferentiating`,
-      code: `.use((checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
+      source: `use checkByDifferentiating { attempt, variable }`,
+      code: `.useWith((scope) => ({ attempt: scope.attempt, variable: scope.variable }), (checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
     },
   },
   {

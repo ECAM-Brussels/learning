@@ -48,9 +48,6 @@ step CoordinatePythagoras
   grade attempt == AB
 
   feedback
-    // The hypotenuse goes from A to B: `buildRightTriangle` reads its ends by these names, which `VectorNorm` shares.
-    start = A
-    end = B
     answer { attempt: AB }
     exampleData { A: [$1$, $-2$], B: [$4$, $2$] }
     accept { attempt: $\sqrt{25}$ }
@@ -93,12 +90,12 @@ step CoordinatePythagoras
       example { attempt: $6$ }
       use rightTriangle
       again
-  migration rename length to attempt
 
-/** The right triangle whose hypotenuse is `AB`, its sides then its hypotenuse computed. */
-fragment rightTriangle
-  use buildRightTriangle
-  say C'est la longueur $AB$ demandée.
+    // The right triangle whose hypotenuse is `AB`, its sides then its hypotenuse computed.
+    fragment rightTriangle
+      use buildRightTriangle { start: A, end: B, triangle, legs }
+      say C'est la longueur $AB$ demandée.
+  migration rename length to attempt
 
 helpers
 

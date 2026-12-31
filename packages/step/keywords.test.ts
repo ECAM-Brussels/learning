@@ -169,12 +169,15 @@ describe('listKeywords', () => {
     expect(inBranch).not.toContain('when')
   })
 
-  test('offers another condition or mistake after `else`, and only mistakes below `with`', () => {
+  test('offers another condition or mistake after `else`, only mistakes below `with`, and a fragment in a feedback', () => {
     const names = (text: string) => listKeywords(text, text.length).map((k) => k.name)
     const feedback = 'step S\n  feedback\n    mistake sign if attempt == -1\n      say Non.\n'
     expect(new Set(names(`${feedback}    else m`))).toEqual(new Set(['if', 'mistake']))
     expect(new Set(names('step S\n  grade\n    if a\n      b\n    else '))).toEqual(new Set(['if']))
     expect(names(`${feedback}    with { part } from diagnose(y)\n      `)).toEqual(['mistake'])
+    // A fragment goes in the feedback whose branches share it, or outside the exercises.
+    for (const file of [`${feedback}    `, 'step S\n  grade true\n'])
+      expect(names(file)).toContain('fragment')
     for (const name of ['example', 'say', 'description', 'tip'])
       expect(names(`${feedback}    else mistake two if attempt == 2\n      `)).toContain(name)
   })

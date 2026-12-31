@@ -146,6 +146,27 @@ describe('The colours of a .step file', () => {
       expect(keywords).toContain(word)
   })
 
+  test('show a fragment, what it lists and what `use` gives it, as a step and its data', async () => {
+    const source = [
+      'step S',
+      '  feedback',
+      "    use compare { side: 'AB' }",
+      '    use drawArea',
+      '    again',
+      '    fragment compare { side }',
+      '      say Compare $#side$.',
+      'fragment eachTerm { terms }: FunctionTerms',
+      '  use drawArea',
+    ].join('\n')
+    const named = await listColoured(source, '#6F42C1')
+    for (const name of ['compare', 'drawArea', 'eachTerm', 'FunctionTerms'])
+      expect(named).toContain(name)
+    // What is given is a name, not a function's.
+    expect(named).not.toContain('side')
+    const keywords = await listColoured(source, red)
+    for (const word of ['use', 'fragment']) expect(keywords).toContain(word)
+  })
+
   test('show the words of a condition as keywords, and not those of a sentence', async () => {
     const source = [
       'step S',

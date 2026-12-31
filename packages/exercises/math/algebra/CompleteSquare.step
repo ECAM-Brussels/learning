@@ -97,6 +97,19 @@ step CompleteSquare
       use buildTheSquare
       again
 
+    // The square built from the terms in the variable, the leading coefficient first factored out when it isn't 1, then what remains.
+    fragment buildTheSquare
+      if not monic
+        say Mettons d'abord $#canonical.a$ en évidence dans les termes en $#variable$.
+        ask Quotient { expr: xTerms, factor: canonical.a }
+        ask CompletedSquare { expr: monicTerms, variable }
+        ask SquareRemainder { expr: monicTerms, variable }
+        say
+          D'où $#expanded = #writeFactoredOut(canonical, variable)$ : il reste à distribuer $#canonical.a$ et à regrouper les termes constants.
+      else
+        ask CompletedSquare { expr: xTerms, variable }
+        ask SquareRemainder { expr: expanded, variable }
+
 /**
  * Asks which square `(x + p)^2` begins with the terms `x^2 + bx`, the first step in completing a square: `(x + 3)^2` for `x^2 + 6x`.
  * When `b` is positive, a figure shows `x^2 + 6x` as a square of side `x` and two rectangles `x` by `3`, its corner missing.
@@ -152,6 +165,10 @@ step CompletedSquare
       example { attempt: $(x + 1)^2$ }
       use findP
       again
+
+    // How the term in the variable gives `p` in `(x + p)^2`.
+    fragment findP
+      say Comme $(#variable + p)^2 = #variable^2 + 2p#variable + p^2$, le terme en $#variable$ donne $2p$ : pour $#expr$, que vaut $p$ ?
 
 /**
  * Asks what to add to the square `(x + p)^2` to get the polynomial back, the second step in completing a square:
@@ -211,26 +228,9 @@ step SquareRemainder
       use expandTheSquare
       again
 
-/** The square built from the terms in the variable, the leading coefficient first factored out when it isn't 1, then what remains. */
-fragment buildTheSquare
-  if not monic
-    say Mettons d'abord $#canonical.a$ en évidence dans les termes en $#variable$.
-    ask Quotient { expr: xTerms, factor: canonical.a }
-    ask CompletedSquare { expr: monicTerms, variable }
-    ask SquareRemainder { expr: monicTerms, variable }
-    say
-      D'où $#expanded = #writeFactoredOut(canonical, variable)$ : il reste à distribuer $#canonical.a$ et à regrouper les termes constants.
-  else
-    ask CompletedSquare { expr: xTerms, variable }
-    ask SquareRemainder { expr: expanded, variable }
-
-/** How the term in the variable gives `p` in `(x + p)^2`. */
-fragment findP
-  say Comme $(#variable + p)^2 = #variable^2 + 2p#variable + p^2$, le terme en $#variable$ donne $2p$ : pour $#expr$, que vaut $p$ ?
-
-/** The square expanded, to compare its constant term with the expression's. */
-fragment expandTheSquare
-  say $#square = #square.expand()$ : que faut-il lui ajouter pour obtenir le terme constant de $#expr$ ?
+    // The square expanded, to compare its constant term with the expression's.
+    fragment expandTheSquare
+      say $#square = #square.expand()$ : que faut-il lui ajouter pour obtenir le terme constant de $#expr$ ?
 
 helpers
 

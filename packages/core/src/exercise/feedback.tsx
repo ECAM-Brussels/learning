@@ -87,8 +87,25 @@ type Chain<Scope, DataInput, Ex = never> = {
     DataInput,
     Ex
   >
-  /** A chain several steps share (`fragment`), then what follows. */
-  use: (fragment: Fragment<Scope>) => Chain<Scope, DataInput, Ex>
+  /**
+   * A chain several steps share (`fragment`), then what follows.
+   * With `data`, the fragment reads what it returns and nothing else, as a step asked does.
+   */
+  use: {
+    (fragment: Fragment<Scope>): Chain<Scope, DataInput, Ex>
+    <Given extends object>(
+      fragment: Fragment<Given>,
+      data: (scope: Scope) => Given,
+    ): Chain<Scope, DataInput, Ex>
+  }
+  /**
+   * `use` for a chain written in place, which reads what `data` returns, whose type it takes:
+   * `use compareSides { side: 'AB' }` in a `.step` file.
+   */
+  useWith: <Given extends object>(
+    data: (scope: Scope) => Given,
+    chain: Fragment<Given>,
+  ) => Chain<Scope, DataInput, Ex>
   /**
    * `body` for each item of the list, in order, which it reads as `name`, then what follows:
    * `g.each('term', ({ terms }) => terms, (b) => b.ask(Antiderivative, ({ term }) => ({ expr: term })))`.
@@ -323,6 +340,7 @@ type Op =
       list: (scope: object) => MaybeAsync<readonly unknown[]>
       ops: readonly Op[]
     }
+  | { kind: 'use'; data: (scope: object) => object; ops: readonly Op[] }
   | { kind: 'choose'; branches: readonly RecordedBranch[] }
   | { kind: 'ask'; step: Component<never>; data: (scope: object) => unknown; name?: string }
   | { kind: 'again'; data?: (scope: object) => unknown }
@@ -362,8 +380,12 @@ class Recorder {
   show(content: (scope: object) => JSX.Element) {
     return this.add({ kind: 'show', content })
   }
-  use(fragment: (chain: Recorder) => Recorder) {
-    return new Recorder([...this.ops, ...fragment(new Recorder()).ops])
+  use(fragment: (chain: Recorder) => Recorder, data?: (scope: object) => object) {
+    const { ops } = fragment(new Recorder())
+    return data ? this.add({ kind: 'use', data, ops }) : new Recorder([...this.ops, ...ops])
+  }
+  useWith(data: (scope: object) => object, chain: (chain: Recorder) => Recorder) {
+    return this.use(chain, data)
   }
   each(
     name: string,
@@ -528,6 +550,13 @@ async function followCases(
     if (op.kind === 'ask' || op.kind === 'each') return { cases: [], closed: false }
     if (op.kind === 'withValues') bound = { ...bound, ...op.values(bound) }
     if (op.kind === 'when' && op.value) bound = { ...bound, [op.name]: op.value(bound) }
+    if (op.kind === 'use') {
+      const { cases } = await followCases(op.ops, { ...op.data(bound) }, excluded)
+      if (op.ops.some((inner) => inner.kind === 'ask' || inner.kind === 'each'))
+        return { cases, closed: false }
+      const rest = await followCases(ops.slice(i + 1), bound, excluded)
+      return { cases: [...cases, ...rest.cases], closed: rest.closed }
+    }
     if (op.kind !== 'choose') continue
     const chosen = await chooseBranch(op.branches, bound, excluded)
     if (!chosen) continue
@@ -645,6 +674,8 @@ function play(
           {go()}
         </>
       )
+    case 'use':
+      return play(op.ops, 0, { ...op.data(scope) }, to, context, () => go())
     case 'each': {
       const Items = () => {
         const items = createMemo(async () => op.list(scope), { name: 'feedback-each' })
@@ -726,7 +757,7 @@ export function listBranches(spec: AnySpec) {
   const found: RecordedBranch[] = []
   const visit = (ops: readonly Op[]) => {
     for (const op of ops) {
-      if (op.kind === 'each') visit(op.ops)
+      if (op.kind === 'each' || op.kind === 'use') visit(op.ops)
       if (op.kind !== 'choose') continue
       for (const branch of op.branches) {
         found.push(branch)

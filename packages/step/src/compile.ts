@@ -172,7 +172,7 @@ export function compileStep(
     inputsCompiler,
   )
 
-  feedbackCompiler.readFragments(lines)
+  feedbackCompiler.readSharedFragments(lines)
   proseCompiler.readTexts(lines)
   // First, as steps read them when the module loads, wherever the file writes them.
   /** The `/** … *\/` comment right above a line, which describes what it declares. */
@@ -229,7 +229,7 @@ function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => ne
       const cycle = [...path, ask]
       if (cycle[0]!.from === ask.to)
         fail(
-          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment that names its scope's type, \`fragment name: Scope\`, or TypeScript loses its type`,
+          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment outside the exercise, with the type of what it reads, \`fragment name { side }: Scope\`, or TypeScript loses its type`,
           cycle[0]!.offset,
         )
       if (!path.some((a) => a.from === ask.to)) visit(ask.to, cycle)

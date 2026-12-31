@@ -119,17 +119,17 @@ step VectorNorm
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $6$ }
       use rightTriangle
       again
-  migration rename norm to attempt
 
-/** The right triangle whose hypotenuse is the vector, drawn first when it is given by its components. */
-fragment rightTriangle
-  if arrow = arrowToDraw(components, figure)
-    say Représentons $\vec v$ dans un repère.
-    ask VectorArrow { components: arrow }
-  if A is missing
-    say Appelons A l'origine et B l'extrémité de la flèche.
-  use buildRightTriangle
-  say C'est la norme de $#vectorName$.
+    // The right triangle whose hypotenuse is the vector, drawn first when it is given by its components.
+    fragment rightTriangle
+      if arrow = arrowToDraw(components, figure)
+        say Représentons $\vec v$ dans un repère.
+        ask VectorArrow { components: arrow }
+      if A is missing
+        say Appelons A l'origine et B l'extrémité de la flèche.
+      use buildRightTriangle { start, end, triangle, legs }
+      say C'est la norme de $#vectorName$.
+  migration rename norm to attempt
 
 helpers
 
