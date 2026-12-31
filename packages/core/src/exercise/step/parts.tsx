@@ -108,6 +108,19 @@ export function CheckMessages(props: { messages: string[] }) {
   )
 }
 
+/** Says that the answer wasn't saved, and stays in its field: without it, the button would only come back. */
+export function SubmissionFailed() {
+  return (
+    <p
+      role="alert"
+      class="mx-auto my-3 w-fit rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-900 ring-1 ring-amber-200"
+    >
+      Ta réponse n'a pas pu être enregistrée{'\u00a0'}: vérifie ta connexion, puis soumets-la à
+      nouveau.
+    </p>
+  )
+}
+
 export function SubmitButton(props: {
   status: 'ready' | 'grading' | 'submitting'
   disabled: boolean

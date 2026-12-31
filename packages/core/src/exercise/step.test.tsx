@@ -129,6 +129,38 @@ describe('A step whose saved answer is slow to load', () => {
   })
 })
 
+describe('An answer that could not be saved, as when the connection drops', () => {
+  test('stays in its field, with a message, until the student submits it again', async () => {
+    localStorage.clear()
+    const { saveStep } = local
+    const { error } = console
+    console.error = () => {}
+    render(() => <SumStep id="not-saved" />)
+    await screen.findByTestId('question')
+    try {
+      local.saveStep = async () => {
+        throw new TypeError('Failed to fetch')
+      }
+      answer('5')
+      submit()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "Ta réponse n'a pas pu être enregistrée",
+      )
+      expect(screen.getByRole('textbox')).toHaveValue('5')
+      expect(screen.queryByTestId('feedback')).not.toBeInTheDocument()
+    } finally {
+      local.saveStep = saveStep
+      console.error = error
+    }
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Soumettre' })).toBeEnabled())
+    // Two answers within a second are one: the button may be clicked twice.
+    await Bun.sleep(1000)
+    submit()
+    expect(await screen.findByTestId('feedback')).toHaveTextContent('Bravo (5)')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
 describe('schemas', () => {
   test('expr parses LaTeX strings into expressions', () => {
     const parsed = v.parse(schemas.expr, 'x^2')

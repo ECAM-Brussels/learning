@@ -32,6 +32,7 @@ import {
   HelpButton,
   Next,
   StepBoundary,
+  SubmissionFailed,
   SubmitButton,
   VerdictBadge,
 } from './step/parts'
@@ -136,7 +137,7 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
   const draft = useDraft(props, saved, canSubmit)
   const turns = usePreviewTurns(() => props.kind)
   const { preview } = turns
-  const { status, graded, submit } = useSubmission(props, {
+  const { status, graded, failed, submit } = useSubmission(props, {
     place,
     saved,
     draft,
@@ -274,6 +275,9 @@ function StepBody<S extends StepSchema, B, A>(props: StepBodyProps<S, B, A>) {
                 </Show>
                 {/* A check's message takes its place; with a field left empty, it waits, disabled. */}
                 <Show when={canSubmit() && !resetting() && draft.messages().length === 0}>
+                  <Show when={failed() && status() === 'ready'}>
+                    <SubmissionFailed />
+                  </Show>
                   <SubmitButton
                     status={status()}
                     disabled={status() !== 'ready' || draft.isChecking() || !draft.isValid()}
