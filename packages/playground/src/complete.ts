@@ -33,7 +33,7 @@ export function completeStep(source: string, offset: number, line: string): Sugg
       snippet: toSnippet(text.signature),
       documentation: `${text.doc ?? ''}\n\n${text.said}`,
     }))
-  if (!/^\s*[a-z]*$/.test(line)) return []
+  if (!/^\s*(?:else\s+)?[a-z]*$/.test(line)) return []
   return listKeywords(source, offset).map((keyword) => ({
     label: keyword.name,
     kind: 'keyword',

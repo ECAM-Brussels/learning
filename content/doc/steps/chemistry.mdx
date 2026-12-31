@@ -28,7 +28,7 @@ prompt
 grade attempt == expected
 
 feedback
-  if [charge] issue?.code === 'charge'
+  if [charge] issue?.code is charge
     example { attempt: 'SO4' }
     say #issue.description Elle s'écrit après `^`, comme dans `Cl^-`.
     again
@@ -99,10 +99,10 @@ issue = attempt.diagnose(unbalanced.balance())[0]
 prompt
   Équilibre l'équation $#unbalanced$.
   attempt [attempt]
-grade attempt.isEquivalent(unbalanced.balance()) && attempt.isSimplest()
+grade attempt.isEquivalent(unbalanced.balance()) and attempt.isSimplest()
 
 feedback
-  if [changed] issue?.code === 'changed-formula'
+  if [changed] issue?.code is changed-formula
     example { attempt: 'Fe + O2 -> FeO2' }
     say #issue.description
     again

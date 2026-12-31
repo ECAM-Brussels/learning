@@ -28,14 +28,14 @@ step VectorProduct from PythonCode
   skill python/numpy/products
   data VectorProductData
   prompt
-    Avec l'aide de `numpy`, calculez le produit #(type === 'dot' ? 'scalaire' : 'vectoriel')
+    Avec l'aide de `numpy`, calculez le produit #(type is dot ? 'scalaire' : 'vectoriel')
 
-    $$#vector(v[0]) #(type === 'dot' ? `\\cdot` : `\\times`) #vector(v[1])$$
+    $$#vector(v[0]) #(type is dot ? `\\cdot` : `\\times`) #vector(v[1])$$
   check Résultat final
     output equals
       import numpy as np
       np.#{type}(#{pythonList(v[0])}, #{pythonList(v[1])})
-    if type === 'dot'
+    if type is dot
       mistake Tu as calculé le produit vectoriel : le produit scalaire s’écrit `u @ v` ou `np.dot(u, v)`.
         import numpy as np
         np.cross(#{pythonList(v[0])}, #{pythonList(v[1])})
@@ -66,7 +66,7 @@ step Vectorization from PythonCode
     output equals
       import numpy as np
       np.#{fn}(#{pythonList(x)})
-    if fn === 'log'
+    if fn is log
       mistake `np.log` est le logarithme naturel ln : `np.log10` est celui en base 10.
         import numpy as np
         np.log10(#{pythonList(x)})

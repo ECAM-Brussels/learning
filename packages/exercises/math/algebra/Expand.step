@@ -34,12 +34,12 @@ step Expand
     Développe <strong>complètement</strong> l'expression suivante :
     attempt $#expr =$ [attempt]
 
-  grade equal && expanded
+  grade equal and expanded
 
   feedback
     exampleData { expr: $(x + 2)^2$ }
 
-    if [not-equal] !equal
+    if [not-equal] not equal
       example { attempt: $x^2 + 4$ }
       say Ta réponse n'est pas égale à $#expr$ : vérifie chaque produit.
       again

@@ -31,11 +31,11 @@ prompt
 grade attempt == expected ± 1%
 
 feedback
-  if [speed] issue?.code === 'dimension'
+  if [speed] issue?.code is dimension
     example { attempt: 30 km/h }
     say C'est une vitesse : une distance se mesure en mètres ou en kilomètres.
     again
-  else if [power-of-ten] issue?.code === 'power-of-ten'
+  else if [power-of-ten] issue?.code is power-of-ten
     example { attempt: 3 km }
     say #issue.description
     again
@@ -100,7 +100,7 @@ Dans le TypeScript d'une page ou sous `helpers`, écrivez `quantity('30', 'km')`
 qui nomme l'erreur sans donner la réponse.
 Quand rien n'est faux, `diagnose` ne donne rien :
 `#issue.description` se lit sous une branche qui a trouvé l'erreur,
-`if [sign] issue?.code === 'sign'` ou `if [found] issue`,
+`if [sign] issue?.code is sign` ou `if [found] issue`,
 et s'écrit ailleurs `#issue?.description`.
 
 `suspects` ajoute les réponses que donnent des raisonnements faux propres à l'exercice,
@@ -137,7 +137,7 @@ feedback
     example { attempt: $gh + h$ }
     say #issue.description
     again
-  else if [not-a-speed] !attempt.hasDimension('m/s', units)
+  else if [not-a-speed] not attempt.hasDimension('m/s', units)
     example { attempt: $gh$ }
     say Ta réponse ne se mesure pas en m/s : ce n'est pas une vitesse.
     again

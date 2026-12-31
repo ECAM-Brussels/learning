@@ -35,14 +35,14 @@ step RightTriangleAngle
   inputs
     attempt: expr
   radians = computeRadians(triangle)
-  expected = unit === 'degrees' ? radians.toDegrees() : radians
+  expected = unit is degrees ? radians.toDegrees() : radians
   // The other acute angle, and the units' words and marks.
   otherAngle = rightAngle(unit) - expected
-  unitWords = unit === 'degrees' ? 'en degrés' : 'en radians'
-  unitMark = unit === 'degrees' ? '^\\circ' : '\\,\\text{rad}'
-  otherUnit = unit === 'degrees' ? 'radians' : 'degrés'
-  inOtherUnit = unit === 'degrees' ? radians : radians.toDegrees()
-  calculatorMode = unit === 'degrees' ? 'DEG' : 'RAD'
+  unitWords = unit is degrees ? 'en degrés' : 'en radians'
+  unitMark = unit is degrees ? '^\\circ' : '\\,\\text{rad}'
+  otherUnit = unit is degrees ? 'radians' : 'degrés'
+  inOtherUnit = unit is degrees ? radians : radians.toDegrees()
+  calculatorMode = unit is degrees ? 'DEG' : 'RAD'
   // How close an answer must be to count, from the decimals asked.
   tolerance = 10 ** -decimals
 
@@ -66,7 +66,7 @@ step RightTriangleAngle
   // Exact when asked so; otherwise rounded as asked, or exact.
   grade
     if exact
-      attempt.isExact() && attempt == expected
+      attempt.isExact() and attempt == expected
     else if attempt.isExact()
       attempt == expected
     else
@@ -114,29 +114,26 @@ step RightTriangleAngle
         say Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
       again
 
-    else if [opposite-adjacent] gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
+    else mistake opposite-adjacent if gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
       example { attempt: $36.9$ }
       use findTheAngle
-      mistake
-        description J'ai confondu le côté opposé et le côté adjacent
-        tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
+      description J'ai confondu le côté opposé et le côté adjacent
+      tip Avant de choisir le rapport, marque sur la figure le côté opposé à l'angle, celui qui ne le touche pas.
 
-    else if [wrong-ratio] gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
+    else mistake wrong-ratio if gives(attempt, findOtherRatioAngles(triangle), { error: tolerance, except: expected })
       example { attempt: $48.6$ }
       use findTheAngle
-      mistake
-        description J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
-        tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
+      description J'ai pris le mauvais rapport : $\sin$, $\cos$ ou $\tan$
+      tip Nomme sur la figure les deux côtés connus vus de l'angle, opposé, adjacent ou hypoténuse. Ce sont eux qui choisissent $\sin$, $\cos$ ou $\tan$.
 
-    else if [ratio] gives(attempt, [ratio.value], { error: tolerance, except: expected })
+    else mistake ratio if gives(attempt, [ratio.value], { error: tolerance, except: expected })
       example { attempt: $1.33$ }
       if previous is ratio
         use findTheAngle
       else
         say Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
-      mistake
-        description J'ai donné #ratio.the au lieu de l'angle
-        tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
+      description J'ai donné #ratio.the au lieu de l'angle
+      tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.
 
     else [sides-of-angle]
       example { attempt: $40$ }

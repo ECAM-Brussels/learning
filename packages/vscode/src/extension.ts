@@ -352,7 +352,7 @@ const stepKeywordCompletion: vscode.CompletionItemProvider = {
         item.documentation = new vscode.MarkdownString(`${text.doc ?? ''}\n\n${text.said}`)
         return item
       })
-    if (!/^\s*[a-z]*$/.test(line)) return undefined
+    if (!/^\s*(?:else\s+)?[a-z]*$/.test(line)) return undefined
     return listKeywords(source, document.offsetAt(position)).map((keyword) => {
       const item = new vscode.CompletionItem(keyword.name, vscode.CompletionItemKind.Keyword)
       item.documentation = new vscode.MarkdownString(keyword.summary)

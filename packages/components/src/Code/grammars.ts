@@ -359,8 +359,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: 'keyword.control.step' }, 2: { name: 'string.unquoted.step' } },
   },
   {
-    // `if [chain-rule] condition` names its branch; `if [trig-sign] from diagnosis gives part` takes it from a helper,
-    // with the values the helper adds.
+    // `if [chain-rule] condition` names its branch.
     begin: '^\\s+(if|else if|else)\\s+(\\[)([\\w-]+)(\\])',
     end: '$',
     beginCaptures: {
@@ -369,23 +368,50 @@ const stepClauses: LanguageRegistration['patterns'] = [
       3: { name: 'entity.name.function.step' },
       4: { name: 'punctuation.definition.tag.end.step' },
     },
-    patterns: [
-      {
-        match: '\\G\\s+(from)\\s+([\\w.]+)(?:\\s+(gives)\\s+([\\w\\s,]+?))?\\s*$',
-        captures: {
-          1: { name: 'keyword.control.step' },
-          2: { name: 'entity.name.function.step' },
-          3: { name: 'keyword.control.step' },
-          4: { name: 'variable.other.constant.step' },
-        },
-      },
-      {
-        begin: '(?=\\S)',
-        end: '$',
-        contentName: 'meta.embedded.expression.step',
-        patterns: [{ include: 'source.tsx' }],
-      },
-    ],
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
+  },
+  {
+    // `mistake reversed if attempt == a - b`, or `else mistake reversed if …` after other branches.
+    begin: '^\\s+(?:(else)\\s+)?(mistake)\\s+([\\w-]+)\\s+(if)\\b',
+    end: '$',
+    beginCaptures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'keyword.control.step' },
+      3: { name: 'entity.name.function.step' },
+      4: { name: 'keyword.control.step' },
+    },
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
+  },
+  {
+    // `mistake lengths from distance.lengths`, which a helper finds.
+    match: '^\\s+(?:(else)\\s+)?(mistake)\\s+([\\w-]+)\\s+(from)\\s+([\\w.]+)\\s*$',
+    captures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'keyword.control.step' },
+      3: { name: 'entity.name.function.step' },
+      4: { name: 'keyword.control.step' },
+      5: { name: 'entity.name.function.step' },
+    },
+  },
+  {
+    // `with part from diagnosis`, the values that a helper gives of the mistakes below it.
+    match: '^\\s+(with)\\s+(?:(\\w+(?:\\s*,\\s*\\w+)*)\\s+(from)\\s+)?([\\w.]+)\\s*$',
+    captures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'variable.other.constant.step' },
+      3: { name: 'keyword.control.step' },
+      4: { name: 'entity.name.function.step' },
+    },
+  },
+  {
+    // Below `with`, a mistake is its name; a Python exercise's `mistake` starts a sentence, with a capital.
+    match: '^\\s+(mistake)\\s+([a-z][\\w-]*)\\s*$',
+    captures: {
+      1: { name: 'keyword.control.step' },
+      2: { name: 'entity.name.function.step' },
+    },
   },
   // A Python exercise: its code, its checks, and the mistakes read in its code.
   pythonBlock('initialCode|reference|checker|given|solution'),
@@ -398,7 +424,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
   },
   {
-    match: '^\\s+(move on|mistake)\\s*$',
+    match: '^\\s+(move on)\\s*$',
     captures: { 1: { name: closingCommand } },
   },
   // `again { expr: factor }` asks about other data first.
@@ -486,7 +512,8 @@ function declaration(keywords: string) {
 
 /**
  * A formula in a step's code, `attempt.isEqual($\\cos(3x)$)`, a value written in LaTeX (`writeFormulas` in `packages/step`),
- * a quantity, `9.81 m/s^2` (`writeQuantities`), or a tolerance, `± 1%` (`findMargins`), wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
+ * a quantity, `9.81 m/s^2` (`writeQuantities`), a tolerance, `± 1%` (`findMargins`),
+ * or the words of a condition, `not a and technique is sum` (`writeWords`), wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
  */
 export const stepFormula: LanguageRegistration = {
   name: 'step-formula',
@@ -520,6 +547,33 @@ export const stepFormula: LanguageRegistration = {
         2: { name: 'constant.numeric.step' },
         3: { name: 'keyword.other.unit.step' },
       },
+    },
+    {
+      // A value named as a TypeScript keyword is no declaration before a word: `type is dot`.
+      match:
+        '(?<![\\w$.])(?:type|module|namespace|interface|declare|abstract)(?=\\s+(?:is|and|or)\\b)',
+      name: 'variable.other.readwrite.step',
+    },
+    {
+      // `mistake again`, any frequent mistake after another, and `is`, before the name it compares with.
+      match: '(?<![\\w$.])(mistake)\\s+(again)\\b',
+      captures: {
+        1: { name: 'variable.other.constant.step' },
+        2: { name: 'keyword.control.step' },
+      },
+    },
+    {
+      match:
+        "(?<=[\\w$)\\]}'\"`]\\s)(is(?:\\s+not)?)\\s+(?:(missing)\\b|([A-Za-z][\\w-]*(?:/[\\w-]+)*)|(?='))",
+      captures: {
+        1: { name: 'keyword.control.step' },
+        2: { name: 'keyword.control.step' },
+        3: { name: 'string.unquoted.step' },
+      },
+    },
+    {
+      match: '(?<![\\w$.])(?:(?:and|or)(?=[\\s(])|not(?=\\s*\\(|\\s+[\\w$\'"`!-]))',
+      name: 'keyword.control.step',
     },
   ],
 }

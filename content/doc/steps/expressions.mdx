@@ -55,7 +55,7 @@ et le survol de chacune dit ce qu'elle fait, avec un exemple.
 :::example[Comparer plutôt que calculer]
 `attempt == $3\cos(3x)$` accepte $3\cos(3x)$, $\cos(3x) \cdot 3$ et {tex`\frac{6\cos(3x)}{2}`}.
 Pour exiger une forme, ajoutez-la :
-`attempt.isExpanded() && attempt == f` n'accepte que la forme développée.
+`attempt.isExpanded() and attempt == f` n'accepte que la forme développée.
 :::
 
 ## Écrire ce qui est calculé

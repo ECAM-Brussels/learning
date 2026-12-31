@@ -131,12 +131,13 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
   Every path ends with one closing command, which nothing follows:
-  `again` (the question again; `again { expr: factor }`, first about other data), `move on` (what follows the step),
-  or `mistake`, with `description` and `tip` below it, in a named branch: a frequent mistake, recognised in the final question once right.
-  A branch reads the one the previous answer took, `previous is name`, `previous is mistake`,
+  `again` (the question again; `again { expr: factor }`, first about other data), or `move on` (what follows the step).
+  A frequent mistake, recognised in the final question once right, is a branch of its own, `mistake reversed if attempt == a - b`,
+  or `else mistake reversed if …` after other branches: its steps, then its `description` and `tip`, last; it asks the question again by itself.
+  A branch reads the one the previous answer took, `previous is name`,
   and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:
   a slip that comes back gets a `say` under `if previous is name`, and a second near miss the construction, in a first branch,
-  `if [stuck] previous is mistake && mistake`.
+  `if [stuck] mistake again`, any frequent mistake after another.
   A step only its page asks may be written in the page, as a ` ```step SineDerivative ` block where it shows,
   its clauses from the first column, saved under its name in kebab case or the block's `id="…"`, or, in a `<Sequence>`, under the sequence's;
   it reads the page's imports, declares below its clauses the steps, fragments and texts its step uses (`step Inner` from the first column),
@@ -147,8 +148,11 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   a quantity is written `30 km`, `3 000 m` or `9.81 m/s^2`, without importing `quantity`, in an example too;
   a tolerance ends a comparison, `attempt == expected ± 0.01`, or `± 1%` of the expected value;
   write them rather than `isEqual`, `add` or `multiply`, kept for TypeScript, such as below `helpers`,
-  and keep `===` for a choice, a text or a number.
-  A branch a helper makes names what the helper adds, `if [trig-sign] from diagnosis gives part`, which its texts and steps read as `$#part$`;
+  and compare a choice or a code with `is`, its name without quotes, `technique is parts`, `issue?.code is not sign`.
+  A condition is written in words, `and`, `or`, `not`, `is missing`, `is not missing`, never `&&`, `||`, `!`, `===` or `undefined`,
+  which stay TypeScript's, below `helpers` and in TypeScript steps.
+  The mistakes a helper finds go below `with part from diagnosis`, each `mistake trig-sign` and its lines, `part` being what the helper adds, which their texts and steps read as `$#part$`
+  (`with diagnosis` when it adds nothing, `mistake lengths from distanceMistakes.lengthsAdded` for one alone);
   the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.
@@ -179,7 +183,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A branch says first what it is, `possible if` and `example`, then its values (`part = f`), then what the coach does, in the order the student meets it: the compiler refuses the first ones written lower.
   A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
   Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
-  A `grade` joins its checks with `&&`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
+  A `grade` joins its checks with `and`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
   What several branches say goes in a `text` after the steps, `text squareHint(side)`, said by `say #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
   written `{'\u00a0'}` and `{'\u202f'}` in JSX text, as Solid's compiler drops literal ones,
@@ -285,7 +289,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
       a hint that points at the slip without naming it
       (« Ta réponse est-elle AB, ou AB² ? », « Une longueur peut-elle être négative ? »),
       then one more try, and once right the final question.
-      A second near miss in a row goes to the scaffold rather than to the same hint (`if [stuck] previous is mistake && mistake`).
+      A second near miss in a row goes to the scaffold rather than to the same hint (`if [stuck] mistake again`).
     - Anything else: the student builds the right solution step by step, each step with its own remediation,
       then answers the question again. One path, the whole solution, whatever the diagnosis:
       `CoordinatePythagoras` has the right angle's vertex placed, the two sides computed, then `Pythagoras`.

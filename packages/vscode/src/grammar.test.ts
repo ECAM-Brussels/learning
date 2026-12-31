@@ -79,12 +79,11 @@ describe('The colours of a .step file', () => {
     const source = [
       'step S',
       '  feedback',
-      '    if [stuck] previous is mistake && mistake',
+      '    if [stuck] mistake again',
       '      say Regarde.',
       '      move on',
-      '    else if [sign] attempt == -x',
-      '      mistake',
-      '        description Le signe',
+      '    else mistake sign if attempt == -x',
+      '      description Le signe',
       '    else if [other] attempt == 0',
       '      again { x: 2 }',
       '    else',
@@ -101,7 +100,7 @@ describe('The colours of a .step file', () => {
     const green = '#22863A'
     expect(
       tokens.flat().flatMap((token) => (token.color === green ? [token.content.trim()] : [])),
-    ).toEqual(['move on', 'mistake', 'again', 'again'])
+    ).toEqual(['move on', 'again', 'again'])
     expect(await listUncoloured(source)).toEqual([])
   })
 
@@ -111,19 +110,69 @@ describe('The colours of a .step file', () => {
     expect(await listUncoloured(source)).toEqual([])
   })
 
-  test("show what a branch's helper gives as values it names", async () => {
-    const source = 'step S\n  feedback\n    if [sign] from diagnosis gives part\n'
+  const listColoured = async (source: string, colour: string) => {
+    await loadLanguage('step')
     const { tokens } = (await loadHighlighter()).codeToTokens(source, {
       lang: 'step',
       theme: 'github-light',
-      includeExplanation: true,
     })
-    const scopesOf = (text: string) =>
-      tokens[2]!
-        .find((t) => t.content.includes(text))
-        ?.explanation?.flatMap((e) => e.scopes.map((s) => s.scopeName)) ?? []
-    expect(scopesOf('gives')).toContain('keyword.control.step')
-    expect(scopesOf('part')).toContain('variable.other.constant.step')
+    return tokens.flat().flatMap((t) => (t.color === colour ? [t.content.trim()] : []))
+  }
+  const red = '#D73A49'
+
+  test('show the mistakes of a feedback, and what a helper gives of them, as names', async () => {
+    const source = [
+      'step S',
+      '  feedback',
+      '    mistake sign if attempt',
+      '      description Le signe',
+      '    else mistake length from distance.length',
+      '      description La longueur',
+      '    with part, from from diagnosis',
+      '      mistake inner-forgotten',
+      '        description L’intérieur',
+    ].join('\n')
+    expect(await listUncoloured(source)).toEqual([])
+    expect(await listColoured(source, '#6F42C1')).toEqual([
+      'S',
+      'sign',
+      'length',
+      'distance.length',
+      'diagnosis',
+      'inner-forgotten',
+    ])
+    const keywords = await listColoured(source, red)
+    for (const word of ['mistake', 'if', 'else', 'from', 'with', 'description'])
+      expect(keywords).toContain(word)
+  })
+
+  test('show the words of a condition as keywords, and not those of a sentence', async () => {
+    const source = [
+      'step S',
+      '  prompt',
+      '    This is not a sum, or a product #(type is dot ? `a` : `b`).',
+      '  grade slope is not missing and (kind is sum-or-product or not equal)',
+      '  feedback',
+      '    if [stuck] mistake again',
+      '      again',
+    ].join('\n')
+    expect(await listColoured(source, red)).toEqual([
+      'step',
+      'prompt',
+      'is',
+      '?',
+      ':',
+      'grade',
+      'is not',
+      'missing',
+      'and',
+      'is',
+      'or',
+      'not',
+      'feedback',
+      'if',
+      'again',
+    ])
   })
 })
 

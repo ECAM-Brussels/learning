@@ -9,8 +9,8 @@ step NewtonRaphson from PythonCode
   skill numerical/newton-raphson
   data { expr: 'expr', x0: 'number', n: 'number', loop: v.optional(v.boolean(), true), prompt: v.optional(schemas.jsx) }
   f = expr.python()
-  usesLoop = loop && n > 1
-  writesEachIteration = !usesLoop
+  usesLoop = loop and n > 1
+  writesEachIteration = not usesLoop
   math
   prompt
     if prompt
@@ -33,7 +33,7 @@ step NewtonRaphson from PythonCode
       mistake Chaque itération part du x que la précédente a trouvé : ton code repart chaque fois de x₀.
         #{iterate(f, x0, n, { step: 'x0 - f(x0) / f(x0 + epsilon).dual' })}
     // With a loop, `range(…)` shows the count, a cause named first: these are for code that writes each iteration.
-    if writesEachIteration && n > 2
+    if writesEachIteration and n > 2
       mistake Ton code fait une itération de moins que les #n demandées : `range(#n)` en fait exactement #n.
         #{iterate(f, x0, n - 1, { unrolled: true })}
     if writesEachIteration

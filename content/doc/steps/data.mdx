@@ -27,7 +27,7 @@ height = f.subs({ x: a })
 
 prompt
   Donne l'équation de la tangente au graphe de $f(x) = #f$ en $x = #a$.
-grade attempt.lhs() == $y$ && attempt.rhs() == slope * ($x$ - a) + height
+grade attempt.lhs() == $y$ and attempt.rhs() == slope * ($x$ - a) + height
 ```
 ````
 
@@ -71,7 +71,7 @@ avec en dessous le message que lit l'enseignant·e, en anglais, comme les messag
   data
     P: point
     Q: point
-    require findDiffering(P, Q).length === 1
+    require findDiffering(P, Q).length == 1
       The two points of AxisLength are on a parallel to an axis
 ```
 
@@ -92,7 +92,7 @@ et chacun les reprend par `...` en première ligne de ses données :
 data Points
   A: point
   B: point
-  require A.N().some((a, i) => a !== B.N()[i])
+  require A.N().some((a, i) => a != B.N()[i])
     A and B are the same point
 
 step Distance
@@ -156,7 +156,7 @@ inputs
     substitution: Une substitution
 prompt
   Quelle technique calcule $\int x e^x \, dx$ ?
-grade technique === 'parts'
+grade technique is parts
 ```
 ````
 
@@ -167,7 +167,7 @@ La clé du choix est enregistrée, et le texte peut contenir une formule.
 Un exercice qui attend plusieurs réponses place chacune dans l'énoncé,
 `[attemptX]` et `[attemptY]` sur leur ligne de réponse,
 et `grade` les juge ensemble :
-`grade attemptX == expectedX && attemptY == expectedY`.
+`grade attemptX == expectedX and attemptY == expectedY`.
 
 ### Une réponse qui commence remplie
 

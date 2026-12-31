@@ -23,7 +23,7 @@ step VectorFromPoints
     B: point
     /** Whether the arrow from `A` to `B` is drawn on a grid. */
     figure: boolean = false
-    require !figure || (drawable(A) && drawable(B))
+    require not figure or (drawable(A) and drawable(B))
       A figure needs numbers as coordinates: remove figure
   inputs
     attemptX: expr
@@ -39,7 +39,7 @@ step VectorFromPoints
       <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
     attempt $\overrightarrow{AB}$ ( [attemptX] ; [attemptY] )
 
-  grade attemptX == expectedX && attemptY == expectedY
+  grade attemptX == expectedX and attemptY == expectedY
 
   feedback
     answer { attemptX: expectedX, attemptY: expectedY }
@@ -47,29 +47,26 @@ step VectorFromPoints
 
     question Tu avais d'abord trouvé $\overrightarrow{AB}#vector([attemptX, attemptY]).coordinates()$. D'où venait cette réponse ?
 
-    if [reversed] gaveVector({ attemptX, attemptY }, A - B)
+    mistake reversed if gaveVector({ attemptX, attemptY }, A - B)
       example { attemptX: $-3$, attemptY: $-4$ }
       if previous is reversed
         use followTheArrow
       else
         say Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
-      mistake
-        description J'ai soustrait les coordonnées de $B$ de celles de $A$
-        tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
+      description J'ai soustrait les coordonnées de $B$ de celles de $A$
+      tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.
 
-    else if [added] gaveVector({ attemptX, attemptY }, A + B)
+    else mistake added if gaveVector({ attemptX, attemptY }, A + B)
       example { attemptX: $5$, attemptY: $0$ }
       use followTheArrow
-      mistake
-        description J'ai additionné les coordonnées de $A$ et de $B$
-        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      description J'ai additionné les coordonnées de $A$ et de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
-    else if [copied] gaveVector({ attemptX, attemptY }, B)
+    else mistake copied if gaveVector({ attemptX, attemptY }, B)
       example { attemptX: $4$, attemptY: $2$ }
       use followTheArrow
-      mistake
-        description J'ai recopié les coordonnées de $B$
-        tip Suis la flèche de $A$ à $B$ sur le quadrillage.
+      description J'ai recopié les coordonnées de $B$
+      tip Suis la flèche de $A$ à $B$ sur le quadrillage.
 
     else [follow-the-arrow]
       example { attemptX: $1$, attemptY: $1$ }
@@ -116,7 +113,7 @@ step VectorArrow
     ordinateWrong = attempt[1] !== expected[1]
     exampleData { components: [$-2$, $5$] }
 
-    if [both-wrong] abscissaWrong && ordinateWrong
+    if [both-wrong] abscissaWrong and ordinateWrong
       example { attempt: [1, 1] }
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
       again
@@ -134,7 +131,7 @@ step VectorArrow
 
 /** Where the arrow goes, on the figure when the points can be drawn, otherwise as the coordinates of its end minus those of its start. */
 fragment followTheArrow
-  if drawable(A) && drawable(B)
+  if drawable(A) and drawable(B)
     say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
     show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
   else

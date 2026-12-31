@@ -1,34 +1,5 @@
 import ts from 'typescript'
 import { clauseText, type Line } from './parse'
-import { findStringEnd } from './text'
-
-/**
- * The operands of a condition joined by `&&` outside brackets and strings, each with its offset:
- * `if vertices === undefined && names` holds two, the second of which names a value.
- */
-export function splitConditions(text: string) {
-  const parts: { text: string; start: number }[] = []
-  let depth = 0
-  let from = 0
-  let i = 0
-  while (i < text.length) {
-    const char = text[i]!
-    if (char === '"' || char === "'" || char === '`') i = findStringEnd(text, i)
-    else if ('([{'.includes(char)) depth++
-    else if (')]}'.includes(char)) depth--
-    else if (depth === 0 && text.startsWith('&&', i)) {
-      parts.push({ text: text.slice(from, i), start: from })
-      from = i + 2
-      i++
-    }
-    i++
-  }
-  parts.push({ text: text.slice(from), start: from })
-  return parts.map((part) => {
-    const leading = part.text.length - part.text.trimStart().length
-    return { text: part.text.trim(), start: part.start + leading }
-  })
-}
 
 /** The parts of a list, `a, b`, apart by its commas outside brackets and strings, each with its offset. */
 export function splitTopLevel(text: string) {
@@ -56,7 +27,7 @@ export function splitTopLevel(text: string) {
 
 /**
  * A value a line defines; or, `shared`, the values a case shared by several steps adds (`caseValues`),
- * `text` being its helper's name, which `if [name] from helper` reads.
+ * `text` being its helper's name, which `mistake name from helper` reads.
  */
 export type Definition = {
   line: Line
@@ -64,8 +35,8 @@ export type Definition = {
   text: string
   start: number
   shared?: boolean
-  /** The values a shared case gives, `gives part`, each where the file names it. */
-  given?: { name: string; start: number }[]
+  /** The values a shared case gives, `with part from diagnosis`, each where the file names it (`written`), or its mistake. */
+  given?: { name: string; start: number; written: boolean }[]
   /** Code the compiler writes for what starts at `start`, rather than copies from it: a case's `name`. */
   written?: boolean
 }

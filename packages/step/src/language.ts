@@ -29,7 +29,7 @@ export const stepLanguageConfiguration = {
   folding: { offSide: true },
   onEnterRules: [
     // A clause that starts a block, whatever follows it on its line.
-    String.raw`^\s*(step|fragment|exercise|sequence|text|check|prompt|feedback|mistake|correct|each|if|else)\b.*$`,
+    String.raw`^\s*(step|fragment|exercise|sequence|text|check|prompt|feedback|with|mistake|correct|each|if|else)\b.*$`,
     // A clause whose text or code follows on the lines below it.
     String.raw`^\s*(description|tip|question|say|show|ask|grade|data|inputs)\s*$`,
     String.raw`^\s*(initialCode|reference|checker|given|solution)\s*$`,
@@ -48,7 +48,7 @@ export const stepLanguageConfiguration = {
  * after `==` or `!=`, outside formulas and strings, the only place that takes a tolerance (`attempt == expected ± 0.01`).
  */
 export const typesPlusMinus = (before: string) =>
-  /(?<![=!])[=!]=(?!=)(?:(?!&&|\|\||[?$'"`]).)*\+-$/.test(
+  /(?<![=!])[=!]=(?!=)(?:(?!&&|\|\||\b(?:and|or)\b|[?$'"`]).)*\+-$/.test(
     before.replace(/\$[^$]*\$|'[^']*'|"[^"]*"|`[^`]*`/g, 'x'),
   )
 

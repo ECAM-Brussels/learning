@@ -244,7 +244,7 @@ export function createContext(
     raw(value.text, value.start)
     c.out.emit(`, '${value.name}'), scope, ($values) => ({ `)
     for (const given of value.given ?? [])
-      c.out.emit(`${given.name}: $values.`).emit(given.name, given.start, true).emit(', ')
+      c.out.emit(`${given.name}: $values.`).emit(given.name, given.start, given.written).emit(', ')
     c.out.emit('}))')
   }
 

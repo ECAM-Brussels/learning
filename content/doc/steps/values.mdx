@@ -58,13 +58,13 @@ Une grandeur s'écrit avec son unité, `3 km == 3 000 m` ([En physique](/doc/ste
 Un nombre et une expression se mélangent, `2 * a + 1` : le résultat est une expression.
 
 L'ordre de deux expressions peut dépendre d'une variable, comme `x < 2` :
-ni `x < 2` ni son contraire, `!(x < 2)`, ne sont alors vrais.
-Pour une valeur entre deux autres, écrivez `0 < a && a < 1`.
+ni `x < 2` ni son contraire, `not x < 2`, ne sont alors vrais.
+Pour une valeur entre deux autres, écrivez `0 < a and a < 1`.
 
 :::warning[Trois écritures à ne pas confondre]
 `=` nomme une valeur, `==` compare ce que valent deux expressions,
-et `===` compare un choix, un texte ou un nombre, `attempt === 'parts'`.
-Entre deux expressions, `===` est toujours faux.
+et `is` compare un choix à son nom, `attempt is parts`, écrit sans guillemets.
+`x is y` compare `x` au mot « y », pas à la valeur `y` : pour elle, écrivez `x == y`.
 :::
 
 :::remark
@@ -79,18 +79,26 @@ Dans le TypeScript d'une page ou sous `helpers`, écrivez les méthodes, `a.add(
 `grade` est une condition, vraie quand la réponse est juste.
 Elle lit la réponse, les données et les valeurs :
 
-| Condition                                  | Juste quand la réponse…                               |
-| ------------------------------------------ | ----------------------------------------------------- |
-| `attempt == expected`                      | est égale, sous n'importe quelle forme                |
-| `attempt == expected ± 0.01`               | est à {tex`0{,}01`} près                              |
-| `attempt == expected ± 1%`                 | est à 1 % près de `expected`                          |
-| `attempt.isRoundingOf(expected, 2)`        | est arrondie à deux décimales                         |
-| `attempt.isExact() && attempt == expected` | est exacte, et égale                                  |
-| `attempt.isFactored() && attempt == f`     | est factorisée, et égale                              |
-| `attempt == $x = 2$`                       | est une équation qui a les mêmes solutions            |
-| `attempt === 'parts'`                      | est ce choix ([Données et réponses](/doc/steps/data)) |
+| Condition                                   | Juste quand la réponse…                               |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `attempt == expected`                       | est égale, sous n'importe quelle forme                |
+| `attempt == expected ± 0.01`                | est à {tex`0{,}01`} près                              |
+| `attempt == expected ± 1%`                  | est à 1 % près de `expected`                          |
+| `attempt.isRoundingOf(expected, 2)`         | est arrondie à deux décimales                         |
+| `attempt.isExact() and attempt == expected` | est exacte, et égale                                  |
+| `attempt.isFactored() and attempt == f`     | est factorisée, et égale                              |
+| `attempt == $x = 2$`                        | est une équation qui a les mêmes solutions            |
+| `attempt is parts`                          | est ce choix ([Données et réponses](/doc/steps/data)) |
 
-`&&` demande les deux, `||` l'un ou l'autre, et `!` le contraire.
+Ces mots composent les conditions, dans `grade` comme dans `if` :
+
+| Mot                              | Vrai quand…                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `a and b`                        | les deux tiennent                                                                 |
+| `a or b`                         | l'un des deux tient, ou les deux ; avec `and`, des parenthèses : `(a or b) and c` |
+| `not a`                          | `a` ne tient pas ; `not` porte jusqu'au `and` ou au `or` qui suit                 |
+| `a is parts`, `a is not parts`   | `a` est ce choix, ou ne l'est pas                                                 |
+| `a is missing`, `is not missing` | `a` n'a pas de valeur, comme une donnée que la page laisse de côté, ou en a une   |
 
 `±` termine une comparaison avec `==` ou `!=`, et donne sa tolérance.
 Tapez `+-` après `==` : l'éditeur, VS Code comme celui du site, écrit `±`.

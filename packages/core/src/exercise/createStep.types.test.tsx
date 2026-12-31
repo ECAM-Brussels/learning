@@ -267,7 +267,7 @@ describe('Step', () => {
   })
 })
 
-describe("A mistake's helper, `if [sign] from diagnosis gives part`", () => {
+describe("A mistake's helper, `with part from diagnosis`", () => {
   const diagnosis = (name: string) => ({
     name,
     values: (scope: { attempt: number }) => ({ part: scope.attempt }),

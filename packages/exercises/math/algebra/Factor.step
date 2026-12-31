@@ -53,7 +53,7 @@ step Factor
     Factorise <strong>complètement</strong> l'expression suivante :
     attempt $#expr =$ [attempt]
 
-  grade equal && factored
+  grade equal and factored
 
   feedback
     reducibleFactor = equal ? findReducibleFactor(attempt, expr) : null
@@ -61,7 +61,7 @@ step Factor
     accept { expr: $x^2 - 5x + 6$, attempt: $(3 - x)(2 - x)$ }
     accept { expr: $2x^2 + 4x + 2$, attempt: $2(x + 1)^2$ }
 
-    if [not-equal] !equal
+    if [not-equal] not equal
       example { expr: $x^2 - 1$, attempt: $(x - 1)^2$ }
       say
         <p>Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient</p>
@@ -72,7 +72,7 @@ step Factor
       say Ta réponse est bien égale à $#expr$, mais le facteur $#reducibleFactor$ peut encore être factorisé. Factorise-le d'abord.
       again { expr: reducibleFactor, variable }
 
-    else if [common-factor] technique === 'algebra/factoring/common-factor'
+    else if [common-factor] technique is algebra/factoring/common-factor
       example { expr: $2x^2 + 4x$, attempt: $2x(x + 4)$ }
       say Les termes de $#expr$ ont un facteur commun : le mettre en évidence est la première étape.
       ask CommonFactor { expr } as commonFactor
@@ -80,21 +80,21 @@ step Factor
       say <UseFactorAndQuotient expr={expr} />
       again
 
-    else if [difference-of-squares] technique === 'algebra/factoring/difference-of-squares'
+    else if [difference-of-squares] technique is algebra/factoring/difference-of-squares
       example { expr: $x^2 - 9$, attempt: $(x - 3)^2$ }
       say $#expr$ est une différence de deux carrés, et $#identityFor(differenceOfSquares.form, expr) = #identityFor(differenceOfSquares.factored, expr)$.
       ask RemarkableIdentity { expr, identity: $a^2 - b^2$ }
       say <UseIdentity expr={expr} />
       again
 
-    else if [perfect-square] technique === 'algebra/factoring/perfect-square'
+    else if [perfect-square] technique is algebra/factoring/perfect-square
       example { expr: $x^2 + 6x + 9$, attempt: $(x + 3)(x - 3)$ }
       say $#expr$ est un carré parfait, et $#identityFor(perfectSquare.form, expr) = #identityFor(perfectSquare.factored, expr)$.
       ask RemarkableIdentity { expr, identity: $a^2 + 2ab + b^2$ }
       say <UseIdentity expr={expr} />
       again
 
-    else if [from-roots] technique === 'algebra/factoring/from-roots' && variable
+    else if [from-roots] technique is algebra/factoring/from-roots and variable
       example { expr: $x^2 - 5x + 6$, attempt: $(x + 2)(x + 3)$ }
       say Il y a un lien fort entre la factorisation de $#expr$ et ses racines : cherchons-en une.
       ask Root { expr, variable } as root

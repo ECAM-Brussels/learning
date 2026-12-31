@@ -37,100 +37,88 @@ step Derivative
     answer { attempt: expected }
     accept { f: $x^2\sin(3x)$, attempt: $x(2\sin(3x) + 3x\cos(3x))$ }
 
-    if [stuck] previous is mistake && mistake
+    if [stuck] mistake again
       example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$, previous: 'chain-inner-forgotten' }
       part = mistake.part
       use breakDown
       again
 
-    else if [chain-inner-forgotten] from diagnosis gives part
-      example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$ }
-      say $#part$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
-      mistake
+    with part from diagnosis
+      mistake chain-inner-forgotten
+        example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$ }
+        say $#part$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
         description J'ai oublié de multiplier par la dérivée de l'intérieur de $#part$
         tip On dérive une composée de l'extérieur vers l'intérieur : $\big(g(u)\big)' = g'(u) \cdot u'$.
 
-    else if [product-as-product] from diagnosis gives part
-      example { f: $x^2\sin(3x)$, attempt: $2x \cdot 3\cos(3x)$ }
-      say Regarde le produit $#part$ : comment dérive-t-on un produit ?
-      mistake
+      mistake product-as-product
+        example { f: $x^2\sin(3x)$, attempt: $2x \cdot 3\cos(3x)$ }
+        say Regarde le produit $#part$ : comment dérive-t-on un produit ?
         description J'ai dérivé le produit $#part$ facteur par facteur
         tip La dérivée d'un produit n'est pas le produit des dérivées : $(uv)' = u'v + uv'$.
 
-    else if [product-one-term] from diagnosis gives part
-      example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x)$ }
-      say Regarde le produit $#part$ : combien de termes a la dérivée d'un produit ?
-      mistake
+      mistake product-one-term
+        example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x)$ }
+        say Regarde le produit $#part$ : combien de termes a la dérivée d'un produit ?
         description J'ai oublié un des deux termes de la dérivée du produit $#part$
         tip Chaque facteur est dérivé à son tour : $(uv)' = u'v + uv'$.
 
-    else if [quotient-sign] from diagnosis gives part
-      example { f: $\frac{e^{2x}}{x+1}$, attempt: $\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}$ }
-      say Regarde le numérateur de la dérivée de $#part$ : dans quel ordre viennent ses termes ?
-      mistake
+      mistake quotient-sign
+        example { f: $\frac{e^{2x}}{x+1}$, attempt: $\frac{e^{2x} - 2e^{2x}(x+1)}{(x+1)^2}$ }
+        say Regarde le numérateur de la dérivée de $#part$ : dans quel ordre viennent ses termes ?
         description J'ai inversé les termes du numérateur de la dérivée de $#part$
         tip Le terme où l'on dérive le numérateur vient en premier : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
-    else if [quotient-no-square] from diagnosis gives part
-      example { f: $\frac{x}{x+1}$, attempt: $\frac{1}{x+1}$ }
-      say Regarde le dénominateur de la dérivée de $#part$.
-      mistake
+      mistake quotient-no-square
+        example { f: $\frac{x}{x+1}$, attempt: $\frac{1}{x+1}$ }
+        say Regarde le dénominateur de la dérivée de $#part$.
         description J'ai oublié le carré au dénominateur de la dérivée de $#part$
         tip Le dénominateur est élevé au carré : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
-    else if [quotient-as-quotient] from diagnosis gives part
-      example { f: $\frac{x^2}{x+1}$, attempt: $2x$ }
-      say Regarde le quotient $#part$ : comment dérive-t-on un quotient ?
-      mistake
+      mistake quotient-as-quotient
+        example { f: $\frac{x^2}{x+1}$, attempt: $2x$ }
+        say Regarde le quotient $#part$ : comment dérive-t-on un quotient ?
         description J'ai divisé la dérivée du numérateur de $#part$ par celle de son dénominateur
         tip La dérivée d'un quotient n'est pas le quotient des dérivées : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
 
-    else if [power-exponent-kept] from diagnosis gives part
-      example { f: $x^3 - 2x$, attempt: $3x^3 - 2$ }
-      say Regarde l'exposant dans la dérivée de $#part$.
-      mistake
+      mistake power-exponent-kept
+        example { f: $x^3 - 2x$, attempt: $3x^3 - 2$ }
+        say Regarde l'exposant dans la dérivée de $#part$.
         description J'ai gardé l'exposant de $#part$ au lieu de le diminuer de 1
         tip L'exposant descend en coefficient et diminue de 1 : $(x^n)' = n x^{n-1}$.
 
-    else if [power-no-coefficient] from diagnosis gives part
-      example { f: $x^3 - 2x$, attempt: $x^2 - 2$ }
-      say Dans la dérivée de $#part$, où est passé l'exposant ?
-      mistake
+      mistake power-no-coefficient
+        example { f: $x^3 - 2x$, attempt: $x^2 - 2$ }
+        say Dans la dérivée de $#part$, où est passé l'exposant ?
         description J'ai oublié de multiplier par l'exposant dans la dérivée de $#part$
         tip L'exposant descend en coefficient : $(x^n)' = n x^{n-1}$.
 
-    else if [trig-sign] from diagnosis gives part
-      example { f: $\sqrt{x}\cos(x)$, attempt: $\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x$ }
-      say Vérifie le signe de la dérivée de $#part$.
-      mistake
+      mistake trig-sign
+        example { f: $\sqrt{x}\cos(x)$, attempt: $\frac{\cos x}{2\sqrt{x}} + \sqrt{x}\sin x$ }
+        say Vérifie le signe de la dérivée de $#part$.
         description Je me suis trompé·e de signe en dérivant $#part$
         tip Seule la dérivée du cosinus a un signe moins : $(\sin x)' = \cos x$ et $(\cos x)' = -\sin x$.
 
-    else if [constant-kept] from diagnosis gives part
-      example { f: $x^2 + 3$, attempt: $2x + 3$ }
-      say Que vaut la dérivée de $#part$ ?
-      mistake
+      mistake constant-kept
+        example { f: $x^2 + 3$, attempt: $2x + 3$ }
+        say Que vaut la dérivée de $#part$ ?
         description J'ai gardé la constante $#part$
         tip Une constante ne varie pas : sa dérivée est nulle.
 
-    else if [exponential-as-power] from diagnosis gives part
-      example { f: $e^{x^2}$, attempt: $x^2 e^{x^2 - 1} \cdot 2x$ }
-      say Dans $#part$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
-      mistake
+      mistake exponential-as-power
+        example { f: $e^{x^2}$, attempt: $x^2 e^{x^2 - 1} \cdot 2x$ }
+        say Dans $#part$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
         description J'ai dérivé l'exponentielle $#part$ comme une puissance
         tip Une exponentielle n'est pas une puissance de $x$ : $(e^x)' = e^x$ et $(a^x)' = a^x \ln a$.
 
-    else if [exponential-no-log] from diagnosis gives part
-      example { f: $2^x$, attempt: $2^x$ }
-      say Regarde la base de $#part$ : est-ce $e$ ?
-      mistake
+      mistake exponential-no-log
+        example { f: $2^x$, attempt: $2^x$ }
+        say Regarde la base de $#part$ : est-ce $e$ ?
         description J'ai dérivé $#part$ comme si sa base était $e$
         tip Une autre base que $e$ donne un logarithme : $(a^x)' = a^x \ln a$.
 
-    else if [log-base-forgotten] from diagnosis gives part
-      example { f: $\log(x)$, attempt: $\frac{1}{x}$ }
-      say Regarde la base du logarithme $#part$.
-      mistake
+      mistake log-base-forgotten
+        example { f: $\log(x)$, attempt: $\frac{1}{x}$ }
+        say Regarde la base du logarithme $#part$.
         description J'ai dérivé $#part$ comme le logarithme népérien
         tip Une autre base que $e$ divise par son logarithme : $(\log_a x)' = \frac{1}{x \ln a}$.
 
@@ -160,15 +148,15 @@ fragment breakDown: BreakDownScope
     each inner in listParts(part, variable)
       ask Derivative { f: inner, variable, notation }
     say
-      if rule === 'sum'
+      if rule is sum
         On additionne les dérivées des termes.
-      else if rule === 'constant-multiple'
+      else if rule is constant-multiple
         Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
-      else if rule === 'quotient'
+      else if rule is quotient
         $#part$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      else if rule === 'chain'
+      else if rule is chain
         $#part$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
-      else if rule === 'table'
+      else if rule is table
         Retrouve la dérivée de $#part$ dans le tableau des dérivées usuelles.
     if isOnlyAPart(part, f)
       ask Derivative { f: part, variable, notation }
@@ -203,7 +191,7 @@ function locateMistake({ f, variable, attempt }: Data & Inputs, code: Derivative
 }
 
 /**
- * Recognises the frequent mistake that a branch `if [name] from diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
+ * Recognises the frequent mistake that `mistake name` below `with diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
  * The mistake is only considered when the function allows it: forgetting the inside needs a composition.
  * Its texts and its guide read `part`, the part of the function where it was made, such as `\sin(3x)`.
  */

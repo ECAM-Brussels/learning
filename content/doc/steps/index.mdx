@@ -112,11 +112,10 @@ grade attempt == expected
 
 feedback
   answer { attempt: expected }
-  if [doubled] attempt == a * 2 + 1
+  mistake doubled if attempt == a * 2 + 1
     example { attempt: $7$ }
     say As-tu calculé $#a^2$ comme $2 \cdot #a$ ?
-    mistake
-      description J'ai doublé au lieu d'élever au carré
+    description J'ai doublé au lieu d'élever au carré
   else
     say Remplace $x$ par $#a$ dans $#f$, puis calcule.
     again

@@ -27,7 +27,7 @@ DiffAtPoint
   data
     a: number
     b: number
-    require a !== b
+    require a != b
       The two points must be different
   inputs
     attempt: exact
@@ -48,12 +48,11 @@ DiffAtPoint
     exampleData { a: 1, b: 4 }
     question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
-    if [reversed] attempt == a - b
+    mistake reversed if attempt == a - b
       example { attempt: $-3$ }
       say Une longueur peut-elle être négative ?
-      mistake
-        description J'ai soustrait dans le mauvais ordre
-        tip Soustrais toujours la plus petite valeur de la plus grande.
+      description J'ai soustrait dans le mauvais ordre
+      tip Soustrais toujours la plus petite valeur de la plus grande.
 
     else [on-the-line]
       example { attempt: $5$ }
@@ -89,7 +88,7 @@ DiffAtPoint
 
   grade
     if exact
-      attempt.isExact() && attempt == expected
+      attempt.isExact() and attempt == expected
     else
       attempt.isRoundingOf(expected, decimals)
 
@@ -113,20 +112,19 @@ DiffAtPoint
             Il faut l'arrondir à #decimals décimale.
       again
 
-    else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
-      possible if !exact
+    else mistake radians if attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
+      possible if not exact
       example { attempt: $0.9$ }
       say Ta réponse est en radians : passe ta calculatrice en degrés.
-      mistake
-        description J'ai calculé l'angle en radians
-        tip Vérifie le mode de ta calculatrice avant de calculer un angle.
+      description J'ai calculé l'angle en radians
+      tip Vérifie le mode de ta calculatrice avant de calculer un angle.
 
     else
       say L'angle dont le cosinus vaut $\\frac{#adjacent}{#hypotenuse}$ s'obtient avec $\\arccos$.
       again
 
     correct
-      if !exact
+      if not exact
         say Sa valeur exacte est $\\arccos\\left(\\frac{#adjacent}{#hypotenuse}\\right)$.
 `,
   /** Guidance that several cases share, written once. */
@@ -158,19 +156,18 @@ step Antiderivative
     terms = f.terms()
     answer { attempt: f.integrate(variable) }
 
-    if [stuck] previous is mistake && mistake
+    if [stuck] mistake again
       example { f: $x^2$, attempt: $2x$, previous: 'derivative-instead' }
       use checkByDifferentiating
       move on
 
-    else if [derivative-instead] attempt == f.derivative(variable)
+    else mistake derivative-instead if attempt == f.derivative(variable)
       example { f: $x^2$, attempt: $2x$ }
       say Dérive ta réponse : retrouves-tu $#f$ ?
-      mistake
-        description J'ai dérivé au lieu de chercher une primitive
-        tip #checkTip
+      description J'ai dérivé au lieu de chercher une primitive
+      tip #checkTip
 
-    else if [first-term] terms.length > 1 && previous is sum
+    else if [first-term] terms.length > 1 and previous is sum
       example { f: $x^2 + x$, attempt: $x^3$, previous: 'sum' }
       again { f: terms[0], variable }
 
@@ -214,6 +211,48 @@ export const simplifyFunction = <T extends { f: { simplify(): unknown } }>(data:
   ...data,
   f: data.f.simplify(),
 })
+`,
+  /** An exercise whose frequent mistakes a helper recognises. */
+  diagnosis: `import { type Expr } from '@learning/core'
+
+step DifferentiateSine
+  prompt
+    Dérive $\\sin(3x)$.
+  grade attempt == $3\\cos(3x)$
+  feedback
+    answer { attempt: $3\\cos(3x)$ }
+
+    with part from diagnosis
+      mistake sign
+        example { attempt: $-3\\cos(3x)$ }
+        say Regarde le signe de $#part$.
+        description Je me suis trompé·e de signe
+        tip La dérivée de $\\sin(x)$ est $\\cos(x)$, sans signe moins.
+
+      mistake inner-forgotten
+        example { attempt: $\\cos(3x)$ }
+        say As-tu dérivé l'intérieur, $#part$ ?
+        description J'ai oublié de dériver l'intérieur
+
+    else
+      say Quelle est la dérivée du sinus ?
+      again
+
+helpers
+
+const mistakes = {
+  sign: { value: expr('-3\\\\cos(3x)'), part: expr('\\\\cos(3x)') },
+  'inner-forgotten': { value: expr('\\\\cos(3x)'), part: expr('3x') },
+}
+
+/** Recognises a frequent mistake in the student's derivative, and where it was made. */
+function diagnosis(name: keyof typeof mistakes) {
+  const { value, part } = mistakes[name]
+  return {
+    when: ({ attempt }: { attempt: Expr }) => attempt.isEqual(value),
+    values: () => ({ part }),
+  }
+}
 `,
   /** An existing exercise, a multiple choice, asked about data of its own. */
   derived: `import { MultipleChoice } from '@learning/core'
