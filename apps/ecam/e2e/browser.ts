@@ -58,7 +58,8 @@ let opened = 0
 /**
  * A test that drives pages opened with `openPage`, in place of Bun's own, as Playwright extends its `test`.
  * If it fails, it leaves in `artifacts/<its name>` a Playwright trace of each page
- * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open.
+ * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open,
+ * with what a trace leaves out: the requests that got no answer, and the clicks the page received.
  */
 export function test(name: string, run: () => Promise<void>) {
   bunTest(name, async () => {
@@ -74,6 +75,22 @@ export function test(name: string, run: () => Promise<void>) {
       pages.clear()
     }
   })
+}
+
+type RecordingWindow = Window & { receivedClicks: string[] }
+
+/** Runs in the page: keeps the last mouse events it received, and on what. */
+function recordClicks() {
+  const received: string[] = ((window as unknown as RecordingWindow).receivedClicks = [])
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'submit']) {
+    const record = ({ target }: Event) => {
+      const element = target instanceof HTMLElement ? target : undefined
+      const text = element?.innerText.trim().slice(0, 30) ?? ''
+      received.push(`${Math.round(performance.now())} ms ${type} ${element?.tagName ?? ''} ${text}`)
+      if (received.length > 50) received.shift()
+    }
+    window.addEventListener(type, record, { capture: true })
+  }
 }
 
 /**
@@ -102,6 +119,12 @@ export async function openPage(
   const page: Page = await context.newPage()
   const down = site.symapi === 'down'
   const errors: string[] = []
+  const unanswered = new Set<string>()
+  const nameRequest = (request: Request) => `${request.method()} ${request.url()}`
+  page.on('request', (request) => unanswered.add(nameRequest(request)))
+  page.on('requestfinished', (request) => unanswered.delete(nameRequest(request)))
+  page.on('requestfailed', (request) => unanswered.delete(nameRequest(request)))
+  await page.addInitScript(recordClicks)
   const id = ++opened
   let trace: Buffer | undefined
   const open: OpenPage = {
@@ -109,6 +132,13 @@ export async function openPage(
     async save(folder) {
       mkdirSync(folder, { recursive: true })
       if (!page.isClosed()) {
+        const clicks = await page.evaluate(
+          () => (window as unknown as RecordingWindow).receivedClicks,
+        )
+        writeFileSync(
+          `${folder}/page-${id}.txt`,
+          ['Unanswered requests', ...unanswered, '', 'Clicks', ...clicks].join('\n'),
+        )
         await page.screenshot({ path: `${folder}/page-${id}.png`, fullPage: true })
         writeFileSync(`${folder}/page-${id}.html`, await page.content())
         await context.tracing.stop({ path: `${folder}/trace-${id}.zip` })
@@ -119,7 +149,10 @@ export async function openPage(
   // WebKit reports what leaving a page cancels as it does a real failure, without saying which request it was:
   // the requests themselves tell them apart.
   const isVague = (text: string) =>
-    inWebKit && /^TypeError: (Load failed|Importing a module script failed\.)$/.test(text)
+    inWebKit &&
+    /^(Unhandled Promise Rejection: )?TypeError: (Load failed|Importing a module script failed\.)$/.test(
+      text,
+    )
   if (inWebKit) {
     page.on('requestfailed', (request) => {
       const reason = request.failure()?.errorText ?? ''
