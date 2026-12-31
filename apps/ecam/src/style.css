@@ -96,3 +96,8 @@ html {
 body {
   @apply bg-slate-50;
 }
+
+/* In the frame of an example, taller than the window, the keyboard stays in sight (Preview.tsx in packages/playground). */
+body > .ML__keyboard {
+  height: calc(100% - var(--below-window, 0px));
+}

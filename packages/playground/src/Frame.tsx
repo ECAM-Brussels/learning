@@ -201,6 +201,10 @@ export default function Frame() {
         document.querySelectorAll('h1, h2, h3')[message.heading]?.scrollIntoView({ block: 'start' })
         return
       }
+      if (message.type === 'below') {
+        document.documentElement.style.setProperty('--below-window', `${message.height}px`)
+        return
+      }
       Promise.all([runPage(message.page, message.files), mountKeyboard()]).then(
         ([{ Page, components }]) =>
           setShownPage({
@@ -228,9 +232,11 @@ export default function Frame() {
     }
     document.addEventListener('dblclick', showSource)
     const observer = new ResizeObserver(() =>
-      send({ type: 'size', height: document.documentElement.scrollHeight }),
+      // The body's own height, which also shrinks: the document's is never less than the frame's.
+      send({ type: 'size', height: document.body.offsetHeight }),
     )
-    observer.observe(document.body)
+    // With its padding, by which the keyboard makes room for itself.
+    observer.observe(document.body, { box: 'border-box' })
     // The page around it can't name the frame's origin, opaque: the frame names the page's, which serves it.
     window.parent.postMessage({ type: 'ready' }, new URL(location.href).origin, [channel.port2])
     return () => {
