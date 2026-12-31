@@ -1,4 +1,4 @@
-import { listMistakes, type NamedMistake } from './branches'
+import { type Given, listMistakes, type NamedMistake } from './branches'
 import { type Definition, readDefinition, writeStringsAsWritten } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
@@ -219,7 +219,6 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     scopeFunction,
     clause,
     computed,
-    valueName,
   } = c
   const { textFunction } = proseCompiler
 
@@ -450,6 +449,19 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
   /** The name of a branch's line, `if [name] …`, if it has one. */
   const readBranchName = (line: Line) => readBranch(line, line.keyword === 'if')?.name?.text
 
+  /** The names that a `with` gives a mistake's data, each with its value; `mistake` is the diagnosis and the mistake's name. */
+  const writeGiven = (given: Given, mistake: string) => {
+    if ('name' in given) {
+      const { text, start } = given.name
+      c.out.emit('{ ').emit(text, start, true).emit(`: $findMistake(${mistake})!.data }`)
+      return
+    }
+    c.out.emit(`$pickData(${mistake}, { `, given.start)
+    for (const { field, name } of given.fields)
+      c.out.emit(name.text, name.start).emit(`: '`).emit(field.text, field.start).emit(`', `)
+    c.out.emit('})')
+  }
+
   /**
    * Branches chosen by conditions, `if`, then any `else if` and an optional `else`: the first that holds,
    * whose steps run, then what follows, unless they close. When each closes and the last is an `else` (`closes`),
@@ -468,7 +480,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         fail('Write the name between the brackets: `if [ratio] …`', line.restStart)
       if (condition && /^from\s/.test(condition.text))
         fail(
-          'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with part from diagnose(…)` and each `mistake name` below it',
+          'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with { part } from diagnose(…)` and each `mistake name` below it',
           condition.start,
         )
       if (condition?.text === '') fail('Write the condition: `if [name] condition`', line.start)
@@ -493,18 +505,24 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         c.out.emit(', ')
         emitName()
       } else if (diagnosis) {
-        const found = `$findMistake(scope.${diagnosis.value}, '${name!.text}')`
+        const mistake = `scope.${diagnosis.value}, '${name!.text}'`
         c.out
           .emit(`possible: (scope) => !!$findMistake(scope.${diagnosis.value}, '`)
           .emit(name!.text, name!.start, true)
-          .emit(`'), when: (scope) => !!${found}?.made, `)
-        values = diagnosis.given.map((given) => ({
-          line: { ...line, start: given.start },
-          name: given.name,
-          text: `${found}!.${given.name}`,
-          start: given.start,
-          written: true,
-        }))
+          .emit(`'), when: (scope) => !!$findMistake(${mistake})?.made, `)
+        const { given } = diagnosis
+        if (given)
+          values = [
+            {
+              line,
+              name: 'data',
+              text: '',
+              start: line.start,
+              write: () => {
+                writeGiven(given, mistake)
+              },
+            },
+          ]
       } else if (condition) {
         parts = splitConditions(condition.text).map((part) => {
           const start = condition.start + part.start
@@ -560,10 +578,9 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       c.block.bindingCase = line
       c.out.emit('steps: (b) => ')
       if (values.length > 0) {
-        c.out.emit('b.withValues((scope) => ({ ', line.start)
-        for (const value of values)
-          valueName(value).emit(': ').emit(value.text, value.start).emit(', ')
-        c.out.emit('}))')
+        c.out.emit('b.withValues((scope) => (', line.start)
+        for (const value of values) value.write?.()
+        c.out.emit('))')
       }
       chain(line.children, values.length > 0 ? '' : 'b', {
         closes: true,

@@ -45,28 +45,44 @@ feedback: feedback({
 })
 ```
 
-| `.step`                         | TypeScript                                                                             |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| `say …`                         | `.say((scope) => <>…</>)`                                                              |
-| `show …`                        | `.show((scope) => <… />)`                                                              |
-| `ask Derivative { f } as found` | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                               |
-| `use breakDown`                 | `.use(breakDown)`                                                                      |
-| `each term in terms`            | `.each('term', (scope) => scope.terms, (b) => …)`                                      |
-| `if … else if … else`           | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                                |
-| `again`, `again { f: part }`    | `.again()`, `.again((scope) => ({ f: scope.part }))`                                   |
-| `move on`                       | `.moveOn()`                                                                            |
-| `mistake reversed if …`         | un cas `name: 'reversed'` dont la chaîne finit par `.mistake()`                        |
-| `example { … }`                 | `examples: [{ … }]`                                                                    |
-| `with part from diagnose(…)`    | une valeur de `compute`, que chaque `mistake` lit par `findMistake(diagnosis, 'sign')` |
+| `.step`                          | TypeScript                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `say …`                          | `.say((scope) => <>…</>)`                                                         |
+| `show …`                         | `.show((scope) => <… />)`                                                         |
+| `ask Derivative { f } as found`  | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                          |
+| `use breakDown`                  | `.use(breakDown)`                                                                 |
+| `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                                 |
+| `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                           |
+| `again`, `again { f: part }`     | `.again()`, `.again((scope) => ({ f: scope.part }))`                              |
+| `move on`                        | `.moveOn()`                                                                       |
+| `mistake reversed if …`          | un cas `name: 'reversed'` dont la chaîne finit par `.mistake()`                   |
+| `example { … }`                  | `examples: [{ … }]`                                                               |
+| `with { part } from diagnose(…)` | une valeur de `compute`, que chaque `mistake` lit par `findMistake` et `pickData` |
 
 :::definition[Un diagnostic]
 `Diagnosis`, de `@learning/core` : la liste des erreurs que ces données permettent,
-`{ name: 'trig-sign', made: true, part }`,
-où `made` dit si la réponse vient de cette erreur, et `part` est une valeur que lisent les textes.
+`{ name: 'trig-sign', made: true, data: { part } }`,
+où `made` dit si la réponse vient de cette erreur, et `data` est ce que lisent les textes.
 Une erreur possible à plusieurs endroits y est une fois pour chacun :
 `findMistake` prend celui où elle est faite, sinon le premier.
 La fonction peut attendre SymAPI ; le guidage ne l'appelle qu'une fois par réponse.
 :::
+
+Un exercice écrit la sienne sous `helpers` :
+
+```tsx
+import { type Expression } from '@learning/core'
+
+/** The mistakes in the mean of 4, 8 and 9, each with the total it divides by 3. */
+const diagnose = async (attempt: Expression<'output'>) => [
+  { name: 'last-forgotten' as const, made: await attempt.isEqual(4), data: 12 },
+  { name: 'first-forgotten' as const, made: await attempt.isEqual('\\frac{17}{3}'), data: 17 },
+]
+```
+
+`with total from diagnose(attempt)` nomme alors `total` la valeur de `data`.
+Donnez plutôt un objet, `data: { total: 12 }`, à une fonction que plusieurs exercices partagent :
+un champ de plus n'y change rien pour ceux qui la lisent déjà.
 
 :::definition[Une chaîne fermée]
 Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.

@@ -220,11 +220,15 @@ export function createContext(
     for (const _ of c.block.caseValues) c.out.emit('((scope) => ')
     body()
     for (const value of c.block.caseValues.toReversed()) {
-      c.out.emit(`)($flatScope({ `, value.line.start)
-      valueName(value).emit(': ')
-      if (value.written) c.out.emit(value.text, value.start)
-      else expression(value.text, value.start)
-      c.out.emit(' }, scope))')
+      c.out.emit(')($flatScope(', value.line.start)
+      if (value.write) value.write()
+      else {
+        c.out.emit('{ ')
+        valueName(value).emit(': ')
+        expression(value.text, value.start)
+        c.out.emit(' }')
+      }
+      c.out.emit(', scope))')
     }
   }
 

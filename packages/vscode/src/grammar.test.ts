@@ -128,7 +128,7 @@ describe('The colours of a .step file', () => {
       '      description Le signe',
       '    else mistake length from distance.length',
       '      description La longueur',
-      '    with part, from from diagnose(attempt)',
+      '    with { part, from: place } from diagnose(attempt)',
       '      mistake inner-forgotten',
       '        description L’intérieur',
     ].join('\n')

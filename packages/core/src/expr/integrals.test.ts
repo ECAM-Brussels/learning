@@ -3,10 +3,13 @@ import { expr } from '.'
 import { diagnoseAntiderivative, integrateByTable } from './integrals'
 
 const list = (f: string, answer: string) =>
-  diagnoseAntiderivative(expr(f), expr(answer), 'x').map(({ part, ...mistake }) => ({
-    ...mistake,
-    part: JSON.stringify(part.json),
-  }))
+  diagnoseAntiderivative(expr(f), expr(answer), 'x').map(
+    ({ data: { part, ...data }, ...mistake }) => ({
+      ...mistake,
+      ...data,
+      part: JSON.stringify(part.json),
+    }),
+  )
 
 const findMade = (f: string, answer: string) => list(f, answer).filter(({ made }) => made)
 

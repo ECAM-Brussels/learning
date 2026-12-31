@@ -20,6 +20,7 @@ import { createStepCompiler } from './step'
 const imports = {
   '@learning/core': [
     'findMistake',
+    'pickData',
     'checkAlias',
     'checkModuleName',
     'checkRead',

@@ -348,8 +348,8 @@ function findMistakes(f: Json, answer: Json, x: string) {
  * @example
  * diagnoseDerivative(expr('\\sin(3x)'), expr('\\cos(3x)'), 'x')
  * // [
- * //   { name: 'chain-inner-forgotten', part: expr('\\sin(3x)'), made: true },
- * //   { name: 'trig-sign', part: expr('\\sin(3x)'), made: false },
+ * //   { name: 'chain-inner-forgotten', made: true, data: { part: expr('\\sin(3x)') } },
+ * //   { name: 'trig-sign', made: false, data: { part: expr('\\sin(3x)') } },
  * // ]
  */
 export function diagnoseDerivative(
@@ -361,8 +361,8 @@ export function diagnoseDerivative(
   const possible = (listCandidates(f.json, x, 1) ?? []).flatMap((c) => c.mistakes)
   return uniqueMistakes([...made, ...possible]).map((mistake) => ({
     name: mistake.code,
-    part: expr({ json: mistake.at }).asWritten(),
     made: made.includes(mistake),
+    data: { part: expr({ json: mistake.at }).asWritten() },
   }))
 }
 

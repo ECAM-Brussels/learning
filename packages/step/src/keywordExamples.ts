@@ -222,7 +222,7 @@ step DifferentiateSine
   feedback
     answer { attempt: $3\\cos(3x)$ }
 
-    with part from diagnoseDerivative($\\sin(3x)$, attempt, 'x')
+    with { part } from diagnoseDerivative($\\sin(3x)$, attempt, 'x')
       mistake trig-sign
         example { attempt: $-3\\cos(3x)$ }
         say Regarde le signe de $#part$.

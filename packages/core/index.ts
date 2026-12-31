@@ -80,7 +80,7 @@ export {
 } from './src/expr'
 export { CONSTANTS, constant, type ConstantName } from './src/expr/constants'
 export { diagnoseDerivative, findDerivativeRule, type DerivativeRule } from './src/expr/derivatives'
-export { findMistake, type Diagnosis } from './src/expr/diagnosis'
+export { findMistake, pickData, type Diagnosis, type Found } from './src/expr/diagnosis'
 export { diagnoseAntiderivative, findLinearInside, integrateByTable } from './src/expr/integrals'
 export { isMathJsonFunction } from './src/expr/mathjson'
 export { describeRounding, diagnoseNumber, type DimensionVector } from './src/expr/physics'

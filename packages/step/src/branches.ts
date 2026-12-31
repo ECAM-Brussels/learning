@@ -10,10 +10,15 @@ export type NamedMistake = Line & {
     name: { text: string; start: number }
     condition?: { text: string; start: number }
     from?: { text: string; start: number }
-    /** Below a `with`, the value that holds its diagnosis, and the names it gives, each where the file writes it. */
-    diagnosis?: { value: string; given: { name: string; start: number }[] }
+    /** Below a `with`, the value that holds its diagnosis, and what the file names of a mistake's data. */
+    diagnosis?: { value: string; given?: Given }
   }
 }
+
+type Name = { text: string; start: number }
+
+/** The data of a mistake, named whole, `with total from …`, or by field, `with { part, factor: times } from …`. */
+export type Given = { name: Name } | { fields: { field: Name; name: Name }[]; start: number }
 
 type Fail = (message: string, offset: number) => never
 
@@ -73,25 +78,50 @@ function readMistake(line: Line, rest: string, start: number, fail: Fail) {
   }
 }
 
+/** Reads what a `with` names of its mistakes' data, `total` or `{ part, factor: times }`, written at `start`. */
+function readGiven(text: string, start: number, fail: Fail): Given {
+  if (!text.startsWith('{')) return { name: { text, start } }
+  const inside = text.slice(1, -1)
+  const fields = [...inside.matchAll(/[^,]+/g)].flatMap((written) => {
+    if (written[0].trim() === '') return []
+    const at = start + 1 + written.index
+    const parts = /^(\s*)([A-Za-z_]\w*)(?:(\s*:\s*)([A-Za-z_]\w*))?\s*$/.exec(written[0])
+    if (!parts)
+      return fail(
+        'Between the braces, write fields of the data, `{ part }`, or `{ part: place }` to name one otherwise',
+        at + /^\s*/.exec(written[0])![0].length,
+      )
+    const [, lead = '', field = '', colon = '', name] = parts
+    const fieldAt = at + lead.length
+    return [
+      {
+        field: { text: field, start: fieldAt },
+        name: {
+          text: name ?? field,
+          start: name ? fieldAt + field.length + colon.length : fieldAt,
+        },
+      },
+    ]
+  })
+  if (fields.length === 0) fail('Name a field of the data between the braces, `{ part }`', start)
+  return { fields, start }
+}
+
 /**
- * The mistakes below `with part from diagnose(…)`, each `mistake name`, which the diagnosis lists (`Diagnosis` in `@learning/core`)
- * with its `part`, for what the coach says; or `with diagnose(…)`, which gives nothing.
+ * The mistakes below `with { part } from diagnose(…)`, each `mistake name`, which the diagnosis lists (`Diagnosis` in `@learning/core`)
+ * with its data, for what the coach says; `with total from diagnose(…)`, which names the data whole; or `with diagnose(…)`, which names none.
  */
 function readWith(line: Line, value: string, fail: Fail) {
-  const [named = '', given = ''] =
-    /^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s+from(?:\s+|$)/.exec(line.rest) ?? []
+  const [named = '', data] = /^(\{[^}]*\}|[A-Za-z_]\w*)\s+from(?:\s+|$)/.exec(line.rest) ?? []
   const text = line.rest.slice(named.length)
-  if (text === '' || /^\w+\s+\w/.test(text))
+  if (text === '' || /^(?:\w+\s+\w|\w+\s*,|\{)/.test(text))
     fail(
-      'Write `with diagnose(…)`, or `with part from diagnose(…)` when it gives values, then each `mistake name` below it',
+      'Write `with diagnose(…)`, or `with { part } from diagnose(…)` to read its data, then each `mistake name` below it',
       line.restStart,
     )
   if (line.children.length === 0)
     fail('Write each mistake below it, indented: `mistake name`, then its lines', line.start)
-  const names = [...given.matchAll(/\w+/g)].map((name) => ({
-    name: name[0],
-    start: line.restStart + name.index,
-  }))
+  const given = data === undefined ? undefined : readGiven(data, line.restStart, fail)
   const mistakes = line.children.map((child) => {
     if (child.keyword !== 'mistake' || !/^[\w-]+$/.test(child.rest))
       fail('`with` holds mistakes only, each `mistake name`, its lines below it', child.start)
@@ -101,7 +131,7 @@ function readWith(line: Line, value: string, fail: Fail) {
       line: child,
       mistake: {
         name: { text: child.rest, start: child.restStart },
-        diagnosis: { value, given: names },
+        diagnosis: { value, given },
       },
     }
   })
@@ -142,7 +172,7 @@ export function listMistakes(lines: Line[], fail: Fail, diagnoses: Definition[])
   for (const line of lines) {
     if (/^\[[\w-]+\]\s+from\s+[\w.]+(?:\s+gives\s[\w\s,]+)?$/.test(line.rest.replace(/^if\s+/, '')))
       fail(
-        'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with part from diagnose(…)` and each `mistake name` below it',
+        'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with { part } from diagnose(…)` and each `mistake name` below it',
         line.start,
       )
     if (line.keyword === 'mistake' && line.rest === '')

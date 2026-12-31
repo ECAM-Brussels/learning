@@ -269,8 +269,8 @@ function findMistakes(f: Json, answer: Json, x: string): AntiderivativeMistake[]
  * @example
  * diagnoseAntiderivative(expr('\\cos(3x)'), expr('\\sin(3x) + C'), 'x')
  * // [
- * //   { name: 'inner-not-divided', part: expr('\\cos(3x)'), made: true },
- * //   { name: 'trig-sign', part: expr('\\cos(3x)'), made: false }, …
+ * //   { name: 'inner-not-divided', made: true, data: { part: expr('\\cos(3x)') } },
+ * //   { name: 'trig-sign', made: false, data: { part: expr('\\cos(3x)') } }, …
  * // ]
  */
 export function diagnoseAntiderivative(
@@ -285,9 +285,11 @@ export function diagnoseAntiderivative(
   ]
   return uniqueMistakes([...made, ...possible]).map((mistake) => ({
     name: mistake.code,
-    part: expr({ json: mistake.at }).asWritten(),
     made: made.includes(mistake),
-    ...(mistake.factor === undefined ? {} : { factor: mistake.factor }),
+    data: {
+      part: expr({ json: mistake.at }).asWritten(),
+      ...(mistake.factor === undefined ? {} : { factor: mistake.factor }),
+    },
   }))
 }
 

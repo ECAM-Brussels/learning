@@ -7,8 +7,9 @@ const codes = (f: string, answer: string) =>
 
 /** Every mistake of a diagnosis, with the place it is made in MathJSON. */
 const list = (f: string, answer: string) =>
-  diagnoseDerivative(expr(f), expr(answer), 'x').map(({ part, ...mistake }) => ({
+  diagnoseDerivative(expr(f), expr(answer), 'x').map(({ data: { part, ...data }, ...mistake }) => ({
     ...mistake,
+    ...data,
     part: JSON.stringify(part.json),
   }))
 

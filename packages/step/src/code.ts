@@ -33,8 +33,8 @@ export type Definition = {
   name: string
   text: string
   start: number
-  /** Code the compiler writes for what starts at `start`, rather than copies from it: what a diagnosis gives of a mistake. */
-  written?: boolean
+  /** Writes the values that the compiler makes itself, an object of them, such as a mistake's data, rather than copies one. */
+  write?: () => void
 }
 
 /** The value a line defines, `expected = to.subtract(from).norm()`, if it defines one. */

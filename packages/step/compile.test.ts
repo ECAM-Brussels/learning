@@ -1499,7 +1499,7 @@ describe('the mistakes a diagnosis lists', () => {
         '  grade y.isEqual(1)',
         '  feedback',
         '    answer { y: 1 }',
-        '    with part from diagnose(y)',
+        '    with { part, factor: times } from diagnose(y)',
         '      mistake sign',
         "        example { y: '-1' }",
         '        say Regarde $#part$.',
@@ -1516,11 +1516,19 @@ describe('the mistakes a diagnosis lists', () => {
       "{ name: 'sign', possible: (scope) => !!$findMistake(scope.$diagnosis, 'sign'), when: (scope) => !!$findMistake(scope.$diagnosis, 'sign')?.made, ",
     )
     expect(code).toContain(
-      "$flatScope({ part: $findMistake(scope.$diagnosis, 'sign')!.part }, scope)",
+      "$flatScope($pickData(scope.$diagnosis, 'sign', { part: 'part', times: 'factor', }), scope)",
     )
     expect(code).toContain(
-      "b.withValues((scope) => ({ part: $findMistake(scope.$diagnosis, 'sign')!.part, })).say(",
+      "b.withValues((scope) => ($pickData(scope.$diagnosis, 'sign', { part: 'part', times: 'factor', }))).say(",
     )
+  })
+
+  test('names their data whole, without braces', () => {
+    const code = feedback([
+      ...['with total from diagnose(attempt)', '  mistake sign', '    description Vois $#total$'],
+      ...['else', '  again'],
+    ])
+    expect(code).toContain("{ total: $findMistake(scope.$diagnosis, 'sign')!.data }")
   })
 
   test('is diagnosed once for all the mistakes below a `with`, and apart for those of another', () => {
@@ -1576,7 +1584,7 @@ describe('the mistakes a diagnosis lists', () => {
   })
 
   test.each([
-    [['if [sign] from diagnosis gives part', '  again'], 'with part from diagnose(…)'],
+    [['if [sign] from diagnosis gives part', '  again'], 'with { part } from diagnose(…)'],
     [
       ['if [sign] attempt == -1', '  say Non.', '  mistake'],
       'Name the mistake where its branch starts',
@@ -1587,6 +1595,10 @@ describe('the mistakes a diagnosis lists', () => {
     ],
     [['mistake sign attempt == -1', '  say Non.'], 'Write `mistake name if condition`'],
     [['with part diagnosis', '  mistake sign', '    say Non.'], 'Write `with diagnose(…)`'],
+    [['with part, factor from diagnose(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
+    [['with { a: { b } } from f(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
+    [['with { a.b } from f(attempt)', '  mistake sign'], 'write fields of the data'],
+    [['with {} from f(attempt)', '  mistake sign'], 'Name a field'],
     [['with diagnose(attempt)', '  say Non.'], '`with` holds mistakes only'],
     [['with diagnose(attempt)', '  mistake sign'], 'Write what the coach does below the mistake'],
     [

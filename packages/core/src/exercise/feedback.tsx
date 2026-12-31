@@ -243,7 +243,7 @@ type BranchChain<Scope, DataInput, Ex = never> = Chain<Scope, DataInput, Ex> & {
   /**
    * Adds the values `values` returns to the scope, for what follows, whatever they are:
    * `part = f` at the start of a branch in a `.step` file,
-   * or the place of a mistake that a diagnosis finds, `with part from diagnose(…)` (`findMistake`).
+   * or the place of a mistake that a diagnosis finds, `with { part } from diagnose(…)` (`pickData`).
    * Unlike `when`, the branch holds whatever they are.
    */
   withValues: <V extends object>(

@@ -24,14 +24,14 @@ test('the editor checks an English course’s .step file as English, though the 
 })
 
 // The editor colours, describes and renames what a mapping copies as the code it maps to:
-// `with part from diagnoseDerivative(…)` once coloured `diag` as a string, and `nosis` as a function.
-test('the editor reads the mistakes of a diagnosis, `with part from diagnoseDerivative(…)`, as their names, the diagnosis and the names it gives, each as itself', async () => {
+// `with { part } from diagnoseDerivative(…)` once coloured `diag` as a string, and `nosis` as a function.
+test('the editor reads the mistakes of a diagnosis, `with { part } from diagnoseDerivative(…)`, as their names, the diagnosis and the names it gives, each as itself', async () => {
   const path = join(import.meta.dir, '../exercises/math/calculus/Derivative.step')
   const source = await Bun.file(path).text()
   const compiled = compileStep(source, 'Derivative.step', () => {})
   const branches = [
     ...source.matchAll(
-      /^[ \t]+with part from diagnoseDerivative\(f, attempt, variable\)$|(?<=^[ \t]+mistake )([\w-]+)$/gm,
+      /^[ \t]+with \{ part \} from diagnoseDerivative\(f, attempt, variable\)$|(?<=^[ \t]+mistake )([\w-]+)$/gm,
     ),
   ]
   const cases = branches.map((match) => [match.index, match.index + match[0].length] as const)
@@ -55,7 +55,6 @@ test('the editor reads the mistakes of a diagnosis, `with part from diagnoseDeri
       ...['diagnoseDerivative(', 'f, ', 'attempt, ', 'variable)'].map(
         (name) => `${name} → ${name}`,
       ),
-      'part → part',
       ...branches.flatMap(([, name]) => (name ? [`${name} → ${name}`] : [])),
     ]),
   )

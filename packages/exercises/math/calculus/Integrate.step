@@ -1,5 +1,5 @@
 // `expr` as `parse`: in the steps, `expr` is the function to integrate.
-import { integrateByTable, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, findMistake, expr as parse } from '@learning/core'
+import { integrateByTable, diagnoseAntiderivative, type Expression, findDerivativeRule, findLinearInside, expr as parse } from '@learning/core'
 import { Derivative } from './Derivative.step'
 import { techniqueScaffold } from './IntegrationTechniques'
 /**
@@ -35,7 +35,6 @@ step Antiderivative
   grade isAntiderivative and withConstant
 
   feedback
-    wrongFactor = findWrongFactor(expr, attempt, variable)
     answer { attempt: expr.integrate(variable) + $C$ }
     accept { expr: $x^3$, attempt: $\frac{1}{4}x^4 + K$ }
 
@@ -53,7 +52,7 @@ step Antiderivative
         use checkByDifferentiating
       again
 
-    with part from diagnoseAntiderivative(expr, attempt, variable)
+    with { part, factor } from diagnoseAntiderivative(expr, attempt, variable)
       mistake inner-not-divided
         example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$ }
         say Dérive ta primitive de $#part$ : que donne l'intérieur ?
@@ -128,7 +127,7 @@ step Antiderivative
 
       mistake coefficient
         example { expr: $x\cos(x^2)$, attempt: $\sin(x^2) + C$ }
-        say Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
+        say Dérive ta réponse : tu obtiens $#factor$ fois la fonction à intégrer.
         description Je me suis trompé·e d'un facteur constant
         tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
 
@@ -300,16 +299,6 @@ export type FunctionTerms = { terms: Expression<'output'>[]; variable: string }
 /** A part of the function, written as the student sees it in the question: `\frac{1}{x^2}`, not `x^{-2}`. */
 const asPart = (json: Json) => parse({ json }).asWritten()
 
-/**
- * The number by which the student's antiderivative is off, when that is the mistake:
- * for `\cos(3x)`, the answer `\sin(3x)` differentiates to `3\cos(3x)`, 3 times the function; none for another mistake.
- */
-export const findWrongFactor = (
-  f: Expression<'output'>,
-  attempt: Expression<'output'>,
-  variable: string,
-) => findMistake(diagnoseAntiderivative(f, attempt, variable), 'coefficient')?.factor ?? ''
-
 /** Whether the student's antiderivative has a constant of integration, such as the `+ C` of `x^2 + C`. */
 export const hasConstant = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) =>
   attempt
@@ -327,7 +316,7 @@ export function findWrongInside(
   const found = diagnoseAntiderivative(f, attempt, variable).find(
     ({ name, made }) => made && (name === 'inner-not-divided' || name === 'inner-multiplied'),
   )
-  return found && findLinearInside(found.part, variable) ? found.part : null
+  return found && findLinearInside(found.data.part, variable) ? found.data.part : null
 }
 
 /** The terms of the function when it is a sum of functions of the table: `x^2` and `\cos x` for `x^2 + \cos x`; none otherwise. */

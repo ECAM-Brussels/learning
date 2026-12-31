@@ -396,13 +396,19 @@ const stepClauses: LanguageRegistration['patterns'] = [
     },
   },
   {
-    // `with part from diagnoseDerivative(f, attempt, variable)`: what the diagnosis gives of the mistakes below it.
-    begin: '^\\s+(with)\\s+(?:(\\w+(?:\\s*,\\s*\\w+)*)\\s+(from)\\b)?',
+    // `with { part, factor: times } from diagnose(…)`: what the coach's words read of the data of the mistakes below it.
+    begin: '^\\s+(with)\\b(?:\\s+(?:(\\{[^}]*\\})|([A-Za-z_]\\w*))\\s+(from)\\b)?',
     end: '$',
     beginCaptures: {
       1: { name: 'keyword.control.step' },
-      2: { name: 'variable.other.constant.step' },
-      3: { name: 'keyword.control.step' },
+      2: {
+        patterns: [
+          { match: '[{},:]', name: 'punctuation.definition.block.step' },
+          { match: '[A-Za-z_]\\w*', name: 'variable.other.constant.step' },
+        ],
+      },
+      3: { name: 'variable.other.constant.step' },
+      4: { name: 'keyword.control.step' },
     },
     contentName: 'meta.embedded.expression.step',
     patterns: [{ include: 'source.tsx' }],
