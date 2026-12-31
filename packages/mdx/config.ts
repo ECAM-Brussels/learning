@@ -70,10 +70,7 @@ const code = defineMdastPlugin({
         fence.step.name,
         fence.step.sequence || inSequence(node, ctx) ? {} : { id: fence.step.id },
       )
-    return jsx('Highlight', {
-      lang: node.lang === 'mdx' ? 'jsx' : node.lang,
-      code: node.value,
-    })
+    return jsx('Highlight', { lang: node.lang, code: node.value })
   },
 })
 

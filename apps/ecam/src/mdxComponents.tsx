@@ -91,7 +91,7 @@ export const mdxComponents: Components = {
       playground={paths.playground()}
       fallback={
         <Boundary>
-          <Highlight lang="jsx" code={attrs.code} />
+          <Highlight lang="mdx" code={attrs.code} />
         </Boundary>
       }
     />

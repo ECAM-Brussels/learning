@@ -78,7 +78,7 @@ describe('what a teacher writes becomes', () => {
       lang: 'python',
       code: 'print(1)',
     })
-    expect(page('```mdx\n# Titre\n```')).toMatchObject({ type: 'Highlight', lang: 'jsx' })
+    expect(page('```mdx\n# Titre\n```')).toMatchObject({ type: 'Highlight', lang: 'mdx' })
   })
 
   test("an exercise for a step block, saved under its id, or in a sequence under the sequence's", () => {

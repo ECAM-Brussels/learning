@@ -75,6 +75,36 @@ describe('The colours of a .step file', () => {
     expect(findScopes('%').map((scopes) => scopes.includes('unit'))).toEqual([true, false])
   })
 
+  test('show where each path of a feedback ends, unlike the other keywords', async () => {
+    const source = [
+      'step S',
+      '  feedback',
+      '    if [stuck] previous is mistake && mistake',
+      '      say Regarde.',
+      '      move on',
+      '    else if [sign] attempt == -x',
+      '      mistake',
+      '        description Le signe',
+      '    else if [other] attempt == 0',
+      '      again { x: 2 }',
+      '    else',
+      '      again',
+      'exercise E from PythonCode',
+      '  mistake Il manque un `print`.',
+    ].join('\n')
+    await loadLanguage('step')
+    const { tokens } = (await loadHighlighter()).codeToTokens(source, {
+      lang: 'step',
+      theme: 'github-light',
+      includeExplanation: true,
+    })
+    const green = '#22863A'
+    expect(
+      tokens.flat().flatMap((token) => (token.color === green ? [token.content.trim()] : [])),
+    ).toEqual(['move on', 'mistake', 'again', 'again'])
+    expect(await listUncoloured(source)).toEqual([])
+  })
+
   test('show a branch whose name starts with from as named', async () => {
     const source =
       'step S\n  feedback\n    if [from-roots] !equal\n      say Cherchons une racine.\n      again\n'

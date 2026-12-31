@@ -168,6 +168,12 @@ const stepCode = (keywords: string, name = 'keyword.control.step') => ({
 
 type Rule = LanguageRegistration['patterns'][number]
 
+/**
+ * A command that ends a path of a feedback, `again`, `move on` or `mistake`, as `return` ends a function:
+ * coloured as a tag, unlike the other keywords, so that a reader sees where each path stops.
+ */
+const closingCommand = 'keyword.control.step entity.name.tag.closing.step'
+
 /** A value inserted into Python, `#{n + 1}`, and `\#{`, which writes the sign. */
 const pythonValue = {
   begin: '#\\{',
@@ -392,7 +398,13 @@ const stepClauses: LanguageRegistration['patterns'] = [
     patterns: [{ include: '#codeCheck' }, { include: 'source.tsx' }],
   },
   {
-    match: '^\\s+(prompt|then|feedback|correct|again|move on|mistake|math)\\s*$',
+    match: '^\\s+(move on|mistake)\\s*$',
+    captures: { 1: { name: closingCommand } },
+  },
+  // `again { expr: factor }` asks about other data first.
+  stepCode('again', closingCommand),
+  {
+    match: '^\\s+(prompt|then|feedback|correct|math)\\s*$',
     captures: { 1: { name: 'keyword.control.step' } },
   },
   {
@@ -415,7 +427,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     ],
   },
   stepCode(
-    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|again|use|each|mode|layout|explainErrors',
+    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|use|each|mode|layout|explainErrors',
   ),
   // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
   stepCode('prompt(?=\\s+\\S)'),
