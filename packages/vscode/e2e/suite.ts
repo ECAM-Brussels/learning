@@ -313,7 +313,7 @@ const tests: Record<string, () => Promise<void>> = {
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('added if attempt == (coordinateQ') + 'added if '.length
+    const at = document.getText().indexOf('[added] attempt == (coordinateQ') + '[added] '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,
