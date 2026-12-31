@@ -1,7 +1,7 @@
 // What a script that reached a page could do with what it reads there.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { openPage, test, useChrome } from './browser'
+import { openPage, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -11,7 +11,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -56,6 +56,11 @@ test("another site can't show a page in a frame", async () => {
   )
   await page.goto('https://example.com/')
   await page.waitForTimeout(1000)
-  expect(await page.frameLocator('iframe').getByRole('heading').count()).toBe(0)
+  // Read from the frame itself: looking for an element in a frame that WebKit refused never ends.
+  const [, frame] = page.frames()
+  const showsSite = () => document.querySelector('nav') !== null
+  expect(await frame!.evaluate(showsSite)).toBe(false)
+  await page.goto('/')
+  expect(await page.evaluate(showsSite)).toBe(true)
   await close()
 })

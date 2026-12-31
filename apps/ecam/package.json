@@ -16,6 +16,7 @@
     "test:solutions": "bun test --conditions=browser ./solutions.test.tsx",
     "test:hydration": "cd e2e && bun test ./hydration.test.ts",
     "test:e2e": "cd e2e && bun test --path-ignore-patterns='**/hydration.test.ts'",
+    "install:webkit": "playwright-core install --with-deps webkit",
     "test:watch": "bun test --conditions=browser --watch ./src"
   },
   "license": "AGPL-3.0-or-later",

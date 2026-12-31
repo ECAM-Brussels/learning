@@ -22,6 +22,7 @@ await mock.module('@learning/components', async () => {
   const notation = await import('../../../components/src/MathNotation')
   const hero = await import('../../../components/src/Hero')
   const classHelpers = await import('../../../components/src/classes')
+  const keyboard = await import('../../../components/src/keyboardOpen')
   const { GraphDiagram, TreeDiagram } = await import('../../../components/src/Diagrams')
   const { Figure } = await import('../../../components/src/Figure')
   await import('../../../components/src/jsxgraphStubs')
@@ -58,6 +59,7 @@ await mock.module('@learning/components', async () => {
     ...notation,
     ...hero,
     ...classHelpers,
+    ...keyboard,
     Attempt,
     Board,
     CheckMark,

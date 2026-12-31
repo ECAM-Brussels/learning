@@ -2,27 +2,40 @@ import { test as bunTest, expect } from 'bun:test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import {
   chromium,
+  webkit,
   type Browser,
   type BrowserContextOptions,
   type Locator,
   type Page,
+  type Request,
 } from 'playwright-core'
 import { artifacts, type Site } from './site'
 import { symapiDown } from './symapi'
 
-let chrome: Promise<Browser> | undefined
+/** Whether the scenarios run in WebKit, Safari's engine, rather than in Chrome (`E2E_BROWSER=webkit`). */
+export const inWebKit = Bun.env.E2E_BROWSER === 'webkit'
+
+/** The key of the editors' shortcuts: they take WebKit for Safari on a Mac, whatever system it runs on. */
+export const commandKey = inWebKit ? 'Meta' : 'ControlOrMeta'
+
+let shared: Promise<Browser> | undefined
 
 /**
- * The machine's Chrome (Playwright's own browsers aren't installed), launched once for the whole run:
+ * The machine's Chrome, or Playwright's WebKit, launched once for the whole run:
  * under Bun, a second Chrome launched in the same process may lose its pipe to Playwright, which then waits forever.
  * `setup.ts` closes it after the last file.
  */
-export function useChrome() {
-  return (chrome ??= launchChrome())
+export function useBrowser() {
+  return (shared ??= inWebKit ? launchWebKit() : launchChrome())
 }
 
-export async function closeChrome() {
-  await (await chrome)?.close()
+export async function closeBrowser() {
+  await (await shared)?.close()
+}
+
+/** WebKit runs on few systems: elsewhere, `E2E_WEBKIT` is the address of one in a container (`AGENTS.md`). */
+function launchWebKit() {
+  return Bun.env.E2E_WEBKIT ? webkit.connect(Bun.env.E2E_WEBKIT) : webkit.launch()
 }
 
 function launchChrome() {
@@ -45,7 +58,8 @@ let opened = 0
 /**
  * A test that drives pages opened with `openPage`, in place of Bun's own, as Playwright extends its `test`.
  * If it fails, it leaves in `artifacts/<its name>` a Playwright trace of each page
- * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open.
+ * (`bunx playwright-core show-trace <file>`), and a screenshot and the HTML of those still open,
+ * with what a trace leaves out: the requests that got no answer, and the clicks the page received.
  */
 export function test(name: string, run: () => Promise<void>) {
   bunTest(name, async () => {
@@ -54,12 +68,29 @@ export function test(name: string, run: () => Promise<void>) {
     try {
       await run()
     } catch (error) {
-      await Promise.all([...pages].map((open) => open.save(folder)))
+      // A page closing meanwhile may not be saved: what failed still shows.
+      await Promise.allSettled([...pages].map((open) => open.save(folder)))
       throw error
     } finally {
       pages.clear()
     }
   })
+}
+
+type RecordingWindow = Window & { receivedClicks: string[] }
+
+/** Runs in the page: keeps the last mouse events it received, and on what. */
+function recordClicks() {
+  const received: string[] = ((window as unknown as RecordingWindow).receivedClicks = [])
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'submit']) {
+    const record = ({ target }: Event) => {
+      const element = target instanceof HTMLElement ? target : undefined
+      const text = element?.innerText.trim().slice(0, 30) ?? ''
+      received.push(`${Math.round(performance.now())} ms ${type} ${element?.tagName ?? ''} ${text}`)
+      if (received.length > 50) received.shift()
+    }
+    window.addEventListener(type, record, { capture: true })
+  }
 }
 
 /**
@@ -88,6 +119,12 @@ export async function openPage(
   const page: Page = await context.newPage()
   const down = site.symapi === 'down'
   const errors: string[] = []
+  const unanswered = new Set<string>()
+  const nameRequest = (request: Request) => `${request.method()} ${request.url()}`
+  page.on('request', (request) => unanswered.add(nameRequest(request)))
+  page.on('requestfinished', (request) => unanswered.delete(nameRequest(request)))
+  page.on('requestfailed', (request) => unanswered.delete(nameRequest(request)))
+  await page.addInitScript(recordClicks)
   const id = ++opened
   let trace: Buffer | undefined
   const open: OpenPage = {
@@ -95,6 +132,13 @@ export async function openPage(
     async save(folder) {
       mkdirSync(folder, { recursive: true })
       if (!page.isClosed()) {
+        const clicks = await page.evaluate(
+          () => (window as unknown as RecordingWindow).receivedClicks,
+        )
+        writeFileSync(
+          `${folder}/page-${id}.txt`,
+          ['Unanswered requests', ...unanswered, '', 'Clicks', ...clicks].join('\n'),
+        )
         await page.screenshot({ path: `${folder}/page-${id}.png`, fullPage: true })
         writeFileSync(`${folder}/page-${id}.html`, await page.content())
         await context.tracing.stop({ path: `${folder}/trace-${id}.zip` })
@@ -102,11 +146,28 @@ export async function openPage(
     },
   }
   pages.add(open)
-  page.on('pageerror', (error) => errors.push(String(error)))
+  // WebKit reports what leaving a page cancels as it does a real failure, without saying which request it was:
+  // the requests themselves tell them apart.
+  const isVague = (text: string) =>
+    inWebKit &&
+    /^(Unhandled Promise Rejection: )?TypeError: (Load failed|Importing a module script failed\.)$/.test(
+      text,
+    )
+  if (inWebKit) {
+    page.on('requestfailed', (request) => {
+      const reason = request.failure()?.errorText ?? ''
+      if (!/cancel|interrupted/i.test(reason)) errors.push(`${reason} ${request.url()}`)
+    })
+  }
+  page.on('pageerror', (error) => {
+    // A notice that observers wait for the next frame, which WebKit gives as an error and Chrome keeps to itself.
+    if (error.message.startsWith('ResizeObserver loop') || isVague(String(error))) return
+    errors.push(String(error))
+  })
   page.on('console', (message) => {
     const text = message.text()
     // Told by the response below, which names the request.
-    if (text.startsWith('Failed to load resource')) return
+    if (text.startsWith('Failed to load resource') || isVague(text)) return
     if (message.type() === 'error' && !(down && text.includes(symapiDown))) errors.push(text)
   })
   page.on('response', (response) => {
@@ -165,6 +226,37 @@ export async function scrollToExercise(page: Page, sequenceId: string) {
     { polling: 100 },
   )
   return page.locator(`#${id}`)
+}
+
+/**
+ * Waits until the page has asked nothing of the server for half a second.
+ * Playwright's own `networkidle` never comes in WebKit on a page with playgrounds.
+ */
+export async function waitUntilIdle(page: Page) {
+  let last = Date.now()
+  const pending = new Set<Request>()
+  const start = (request: Request) => {
+    last = Date.now()
+    pending.add(request)
+  }
+  const end = (request: Request) => {
+    last = Date.now()
+    pending.delete(request)
+  }
+  page.on('request', start).on('requestfinished', end).on('requestfailed', end)
+  await eventually(() => Promise.resolve(pending.size === 0 && Date.now() - last > 500), true)
+  page.off('request', start).off('requestfinished', end).off('requestfailed', end)
+}
+
+/** Drags from a point of the window to another, holding still before letting go, as a hand does. */
+export async function drag(page: Page, from: [number, number], to: [number, number]) {
+  await page.mouse.move(...from)
+  await page.mouse.down()
+  await page.mouse.move(...to, { steps: 10 })
+  // JSXGraph ignores a move that comes within 40 ms of the one before, the last one included.
+  await page.waitForTimeout(100)
+  await page.mouse.move(...to)
+  await page.mouse.up()
 }
 
 /** The mark beside a graded answer, as shown: those of a sequence's hidden exercises are left out. */

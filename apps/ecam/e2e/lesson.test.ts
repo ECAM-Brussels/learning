@@ -1,7 +1,7 @@
 // A teacher gives a lesson on a deck, and the students' screens follow it.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Page } from 'playwright-core'
-import { eventually, openPage, test, useChrome } from './browser'
+import { eventually, openPage, test, useBrowser } from './browser'
 import { admin, startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -14,7 +14,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {

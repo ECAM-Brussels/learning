@@ -3,27 +3,29 @@ import { Glob } from 'bun'
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { devices, type Browser, type Page } from 'playwright-core'
-import { eventually, openPage, test, useChrome } from './browser'
+import { devices, type Browser, type Locator, type Page } from 'playwright-core'
+import { commandKey, eventually, inWebKit, openPage, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(5 * 60_000)
 
 /**
- * A phone whose browser doesn't say it is Android: there, CodeMirror expects the events of an on-screen keyboard,
+ * An iPhone in WebKit; in Chrome, a phone whose browser doesn't say it is Android: there, CodeMirror expects the events of an on-screen keyboard,
  * and loses its place with the keys that Playwright presses.
  */
-const phone = {
-  ...devices['Galaxy S8'],
-  userAgent: devices['Galaxy S8'].userAgent.replace(/Android [\d.]+/, 'X11'),
-}
+const phone = inWebKit
+  ? devices['iPhone 15']
+  : {
+      ...devices['Galaxy S8'],
+      userAgent: devices['Galaxy S8'].userAgent.replace(/Android [\d.]+/, 'X11'),
+    }
 
 let site: Site
 let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -50,9 +52,16 @@ const readSource = (page: Page) =>
 
 /** Replaces the whole text of the editor, as someone who types. */
 async function write(page: Page, editor: string, text: string) {
-  await page.locator(editor).locator('visible=true').first().click()
-  await page.keyboard.press('ControlOrMeta+a')
-  await page.keyboard.press('Delete')
+  const shown = page.locator(editor).locator('visible=true').first()
+  await shown.click()
+  // On a slow machine, CodeMirror may miss the first keys after the click.
+  await eventually(async () => {
+    await page.keyboard.press(`${commandKey}+a`)
+    await page.keyboard.press('Delete')
+    // On an iPhone, CodeMirror handles a deletion a quarter of a second later.
+    await page.waitForTimeout(300)
+    return (await shown.innerText()).trim()
+  }, '')
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) await page.keyboard.press('Enter')
     await page.keyboard.type(line)
@@ -171,11 +180,10 @@ for (const [name, device, editor] of [
     await page.locator('iframe').first().contentFrame().getByText('Mais').waitFor()
     if (editor === '.monaco-editor') {
       // ESLint reports an import that nothing uses, and nothing else.
-      await page.keyboard.press('ControlOrMeta+Home')
+      await page.keyboard.press(inWebKit ? 'Meta+ArrowUp' : 'ControlOrMeta+Home')
       await page.keyboard.type("import { expr as unused } from '@learning/core'")
       await page.keyboard.press('Enter')
-      await page.locator('.squiggly-error').first().waitFor()
-      expect(await page.locator('.squiggly-error').count()).toBe(1)
+      await eventually(() => page.locator('.squiggly-error').count(), 1, 30_000)
     }
     expect(errors).toEqual([])
     await close()
@@ -194,7 +202,7 @@ test('on a computer, +- typed after == becomes ± in a `.step` file and in a pag
   await write(page, '.monaco-editor .view-lines', '1 == 1 +-2\n\n```step A\ngrade attempt == 2 +-')
   await eventually(async () => (await shown()).includes('grade attempt == 2 ±'), true)
   expect(await shown()).toContain('1 == 1 +-2')
-  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press(`${commandKey}+z`)
   await eventually(async () => (await shown()).includes('grade attempt == 2 +-'), true)
 
   page.on('dialog', (dialog) => void dialog.accept('Racine.step'))
@@ -298,7 +306,81 @@ test("a student's quantity in an example of the documentation is told what is wr
   await frame.scrollIntoViewIfNeeded()
   await answer('30', 'km/h')
   await example.getByText("C'est une vitesse").waitFor()
-
   await close()
   expect(errors).toEqual([])
 })
+
+test("on a phone, a student taps a quantity's value, then its unit, and fills both", async () => {
+  const { page, errors, close } = await openPage(browser, site, undefined, {
+    ...phone,
+    // Chrome may miss giving an emulated density to a frame, whose taps then fall elsewhere.
+    deviceScaleFactor: 1,
+  })
+  await page.goto('/doc/steps/physics')
+  await page.locator('iframe').first().scrollIntoViewIfNeeded()
+  const field = page.locator('iframe').first().contentFrame().locator('math-field').first()
+  await field.waitFor()
+  /** Taps the box, again until MathLive has started, then types in it. */
+  const fill = async (findX: (width: number) => number, text: string, filled: string) => {
+    await eventually(async () => {
+      const { width, height } = (await field.boundingBox())!
+      await field.tap({ position: { x: findX(width), y: height / 2 } })
+      await page.waitForTimeout(500)
+      await page.keyboard.type(text)
+      return (await field.evaluate((el) => (el as HTMLInputElement).value)).includes(filled)
+    }, true)
+    expect(await field.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true)
+  }
+  await fill(() => 20, '3', '[magnitude]{3}')
+  await fill((width) => width - 22, 'm', '[unit]{m}')
+  await close()
+  expect(errors).toEqual([])
+})
+
+const screens = [
+  // At a density of 1: Chrome may miss giving an emulated one to a frame, whose taps then fall elsewhere.
+  ['a phone', { ...phone, deviceScaleFactor: 1 }],
+  ['a computer', { viewport: { width: 1280, height: 720 } }],
+] as const
+for (const [device, screen] of screens) {
+  test(`on ${device}, the math keyboard opens in sight, below the field it fills`, async () => {
+    const { page, errors, close } = await openPage(browser, site, undefined, screen)
+    /** Presses the field, then waits until the window shows the field and its button whole, and the whole keyboard below them. */
+    const check = async (frame: Locator) => {
+      const field = frame.contentFrame().locator('math-field').first()
+      await field.waitFor()
+      await field.click()
+      const keys = frame.contentFrame().locator('.ML__keyboard .MLK__plate')
+      const submit = frame.contentFrame().getByRole('button', { name: 'Soumettre' }).first()
+      await eventually(async () => {
+        const [fieldBox, keysBox] = [await field.boundingBox(), await keys.boundingBox()]
+        if (!fieldBox || !keysBox) return 'no keyboard'
+        if (fieldBox.y < 0) return 'the field is above the window'
+        if (fieldBox.y + fieldBox.height > keysBox.y) return 'the keyboard covers the field'
+        const submitBox = await submit.boundingBox()
+        if (submitBox && submitBox.y + submitBox.height > keysBox.y)
+          return 'the keyboard covers the button'
+        if (keysBox.y + keysBox.height > page.viewportSize()!.height + 2)
+          return 'the keyboard is out of sight'
+        return 'in sight'
+      }, 'in sight')
+    }
+
+    await page.goto('/playground')
+    await page.locator('.cm-editor, .monaco-editor').first().waitFor()
+    await page
+      .getByRole('combobox', { name: 'Nouvelle page' })
+      .selectOption({ label: 'Un exercice dans la page' })
+    if (device === 'a phone') await page.getByRole('tab', { name: 'Aperçu' }).tap()
+    await check(page.locator('iframe').first())
+
+    // An example of the documentation, its frame as tall as its page.
+    await page.goto('/doc/steps/physics')
+    const example = page.locator('iframe').first()
+    await example.scrollIntoViewIfNeeded()
+    await check(example)
+
+    await close()
+    expect(errors).toEqual([])
+  })
+}

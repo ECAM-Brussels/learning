@@ -5,6 +5,7 @@ import {
   ErrorFallback,
   Formula,
   Highlight,
+  KEYBOARD_OPEN,
   PageRecorder,
   Steps,
 } from '@learning/components'
@@ -170,6 +171,7 @@ export default function Frame() {
     send = (message) => port.postMessage(message)
     const calls = new Map<number, (answer: ServerAnswer | { error: string }) => void>()
     let nextCall = 0
+    let grows = false
 
     configureServerFunctionsClient({
       fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -201,6 +203,11 @@ export default function Frame() {
         document.querySelectorAll('h1, h2, h3')[message.heading]?.scrollIntoView({ block: 'start' })
         return
       }
+      if (message.type === 'below') {
+        document.documentElement.style.setProperty('--below-window', `${message.height}px`)
+        grows = message.grow
+        return
+      }
       Promise.all([runPage(message.page, message.files), mountKeyboard()]).then(
         ([{ Page, components }]) =>
           setShownPage({
@@ -227,14 +234,28 @@ export default function Frame() {
       if (line) send({ type: 'source', line })
     }
     document.addEventListener('dblclick', showSource)
+    // A frame as tall as its page has nothing to scroll, and can't scroll the page around it reliably: it asks for it.
+    const showField = (event: Event) => {
+      if (!grows) return
+      event.preventDefault()
+      send({
+        type: 'keyboard',
+        height: window.mathVirtualKeyboard.boundingRect.height,
+        fieldBottom: (event.target as Element).getBoundingClientRect().bottom,
+      })
+    }
+    document.addEventListener(KEYBOARD_OPEN, showField)
     const observer = new ResizeObserver(() =>
-      send({ type: 'size', height: document.documentElement.scrollHeight }),
+      // The body's own height, which also shrinks: the document's is never less than the frame's.
+      send({ type: 'size', height: document.body.offsetHeight }),
     )
-    observer.observe(document.body)
+    // With its padding, by which the keyboard makes room for itself.
+    observer.observe(document.body, { box: 'border-box' })
     // The page around it can't name the frame's origin, opaque: the frame names the page's, which serves it.
     window.parent.postMessage({ type: 'ready' }, new URL(location.href).origin, [channel.port2])
     return () => {
       document.removeEventListener('dblclick', showSource)
+      document.removeEventListener(KEYBOARD_OPEN, showField)
       observer.disconnect()
       port.close()
     }

@@ -1,7 +1,7 @@
 // An exam, the doc's live example, seen by a student before, during and after its hour (1 December 2026, 8:00 to 9:00).
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
+import { eventually, findMark, openPage, scrollToExercise, test, useBrowser } from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -11,7 +11,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {

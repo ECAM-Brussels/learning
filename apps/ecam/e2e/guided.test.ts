@@ -2,13 +2,14 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser, Locator } from 'playwright-core'
 import {
+  commandKey,
   eventually,
   findMark,
   openPage,
   scrollToExercise,
   test,
   typeFormula,
-  useChrome,
+  useBrowser,
 } from './browser'
 import { startSite, type Site } from './site'
 
@@ -19,7 +20,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -84,7 +85,7 @@ test("a student's Python runs in their browser, and the coach names the mistake 
     // The code as the page shows it, or Monaco's lines, which replace it on the first click.
     await exercise.locator('[role="textbox"][aria-label="Code"], .view-lines').first().click()
     await exercise.locator('.monaco-editor').first().waitFor()
-    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.press(`${commandKey}+a`)
     await page.keyboard.type(code)
     await exercise.getByRole('button', { name: 'Soumettre' }).click()
   }

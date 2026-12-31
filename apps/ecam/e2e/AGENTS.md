@@ -2,7 +2,7 @@
 
 These rules add to the root `AGENTS.md`, for work in this folder.
 
-`apps/ecam/e2e` drives the site in Chrome with Playwright (`playwright-core`, over the machine's Chrome),
+`apps/ecam/e2e` drives the site in Chrome with Playwright (`playwright-core`, over the machine's Chrome), and in WebKit,
 as students and teachers do, from answering an exercise to its regrade:
 `bun run test:e2e` in `apps/ecam` runs these scenarios, and CI runs them as a job of their own.
 `site.ts` starts the site over an in-memory database, as the hydration test does,
@@ -19,9 +19,26 @@ when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it o
 and a screenshot and the HTML of those still open, which CI uploads.
 Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.
 An exercise's own verdict is the image « Réussi » or « À revoir »; « Correct » and « Incorrect » mark a choice, a formula or a check inside it.
-Cut the connection (`setOffline`) only once the page is idle: what it was still loading fails too.
+Cut the connection (`setOffline`) only once the page is idle (`waitUntilIdle`): what it was still loading fails too.
 An exercise far down a page renders only once the reader nears it: reach it with `scrollToExercise`, again after a reload.
 `E2E_LOG=file` keeps the test site's output.
+
+## In Safari
+
+`E2E_BROWSER=webkit` runs the same scenarios in WebKit, Safari's engine, as the CI job "End to end (Safari)" does.
+Playwright's WebKit (`bun run install:webkit` in `apps/ecam`) runs on Ubuntu and Debian;
+elsewhere, run it in a container of Playwright's version, and give its address:
+
+```sh
+docker run --rm --network host --ipc host mcr.microsoft.com/playwright:v1.66.0-noble \
+  npx -y playwright@1.66.0 run-server --port 3939 --host 127.0.0.1
+E2E_BROWSER=webkit E2E_WEBKIT=ws://127.0.0.1:3939/ bun run test:e2e
+```
+
+There, the editors take their shortcuts from a Mac: press `commandKey`, not `ControlOrMeta`.
+A figure's point is dragged with `drag`, which holds still before letting go, as a hand does.
+Wait for the page with `waitUntilIdle`, not Playwright's `networkidle`, which WebKit may never reach.
+What differs otherwise is a bug for whoever uses Safari: fix the site, not the scenario.
 
 ## On a phone
 

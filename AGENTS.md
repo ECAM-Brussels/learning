@@ -463,5 +463,5 @@ An image, a font or a script of another site goes in the repository instead.
 
 ## End-to-end tests
 
-`apps/ecam/e2e` drives the site in Chrome with Playwright, as students and teachers do (`bun run test:e2e` in `apps/ecam`):
+`apps/ecam/e2e` drives the site in Chrome, and in Safari's engine, with Playwright, as students and teachers do (`bun run test:e2e` in `apps/ecam`):
 its rules, and those of the hydration test, are in `apps/ecam/e2e/AGENTS.md`.

@@ -1,7 +1,15 @@
 // What a student sees when something the site needs doesn't answer: their connection, or SymAPI.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
-import { findMark, openPage, scrollToExercise, test, typeFormula, useChrome } from './browser'
+import {
+  findMark,
+  openPage,
+  scrollToExercise,
+  test,
+  typeFormula,
+  useBrowser,
+  waitUntilIdle,
+} from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -12,7 +20,7 @@ let browser: Browser
 beforeAll(async () => {
   // Without SymAPI: a multiple choice doesn't ask it.
   site = await startSite('down')
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -27,14 +35,14 @@ test('a student whose connection drops is told that their answer was not saved, 
   const submit = exercise.getByRole('button', { name: 'Soumettre' })
   await exercise.locator('[data-choice="B"]').check()
   // Opening the exercise saves it too, and reads the page's answers again: only the answer itself is to fail.
-  await page.waitForLoadState('networkidle')
+  await waitUntilIdle(page)
   await page.context().setOffline(true)
   await submit.click()
   await exercise.getByRole('alert').getByText("n'a pas pu être enregistrée").waitFor()
   expect(await exercise.locator('[data-choice="B"]').isChecked()).toBe(true)
   expect(await findMark(exercise, 'Correct').count()).toBe(0)
   // The page logs why, for whoever helps the student.
-  expect(errors.splice(0).join('\n')).toContain('Failed to fetch')
+  expect(errors.splice(0).join('\n')).toContain('Could not save an answer')
 
   await page.context().setOffline(false)
   // Two clicks within a second are one.

@@ -3,13 +3,14 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
 import type { Browser } from 'playwright-core'
 import {
+  drag,
   eventually,
   findMark,
   openPage,
   scrollToExercise,
   test,
   typeFormula,
-  useChrome,
+  useBrowser,
 } from './browser'
 import { startSite, type Site } from './site'
 
@@ -20,7 +21,7 @@ let browser: Browser
 
 beforeAll(async () => {
   site = await startSite()
-  browser = await useChrome()
+  browser = await useBrowser()
 })
 
 afterAll(async () => {
@@ -77,6 +78,12 @@ test('a question bank asks the same question again after a reload, then a new on
   const practice = page.locator('#exercise-demo-entrainement')
   const question = practice.getByText('Quelle est la dérivée de').filter({ visible: true })
   const first = await question.innerText()
+  // The question is saved as soon as it is seen, a moment after it shows.
+  await eventually(async () => {
+    const rows = await site.sql<{ id: string }[]>`
+      select id from steps where user_email = ${email} and sequence_id = 'demo-entrainement'`
+    return rows.length
+  }, 1)
   await page.reload()
   await eventually(() => question.innerText(), first)
 
@@ -113,10 +120,8 @@ test('a point dragged on a figure takes its coordinates, and the triangle drawn 
   const board = (await figure.locator('svg').first().boundingBox())!
   const unit = board.width / 9
   const [x, y] = await readVertex()
-  await page.mouse.move(board.x + x!, board.y + y!)
-  await page.mouse.down()
-  await page.mouse.move(board.x + x! + 2 * unit, board.y + y! - unit, { steps: 10 })
-  await page.mouse.up()
+  const from: [number, number] = [board.x + x!, board.y + y!]
+  await drag(page, from, [from[0] + 2 * unit, from[1] - unit])
 
   const readCoordinates = () =>
     field.evaluate((el) =>

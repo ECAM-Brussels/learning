@@ -14,7 +14,8 @@ const settle = 3000
 const key = 'reloaded-after-deploy'
 let reloading = false
 
-if (!isServer)
+// The playground's sandboxed frame, of an opaque origin, has no storage: the page around it reloads for both.
+if (!isServer && origin !== 'null')
   addEventListener('vite:preloadError', () => {
     // A page's chunks fail together, each with an event of its own.
     if (reloading || Date.now() - Number(sessionStorage.getItem(key)) < 10_000) return
