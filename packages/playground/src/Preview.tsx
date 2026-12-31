@@ -1,4 +1,4 @@
-import { cn, Spinner } from '@learning/components'
+import { cn, ROOM_BELOW_FIELD, Spinner } from '@learning/components'
 import type { AnswerStore } from '@learning/core'
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
 import { checkPage, checkStepFile } from './check'
@@ -256,7 +256,11 @@ export function PagePreview(props: {
       opened.onmessage = (message: MessageEvent<FromFrame>) => {
         const data = message.data
         if (data.type === 'size') setHeight(data.height)
-        else if (data.type === 'shown') setShownRun((last) => Math.max(last, data.id))
+        else if (data.type === 'keyboard') {
+          const fieldBottom = frame.getBoundingClientRect().top + data.fieldBottom
+          const covered = fieldBottom + ROOM_BELOW_FIELD - (innerHeight - data.height)
+          if (covered > 0) window.scrollBy({ top: covered, behavior: 'smooth' })
+        } else if (data.type === 'shown') setShownRun((last) => Math.max(last, data.id))
         else if (data.type === 'source') props.onSource?.(data.line)
         // An error is what the run shows, until the next.
         else if (data.type === 'error') setShownRun(sent())
@@ -281,15 +285,15 @@ export function PagePreview(props: {
 
   // An example's frame is as tall as its page, so that its bottom, where its keyboard would be, may be out of the window.
   createEffect(
-    () => [port(), height()] as const,
-    ([opened]) => {
+    () => [port(), height(), props.grow ?? false] as const,
+    ([opened, , grow]) => {
       if (!opened) return
       let last: number | undefined
       const tell = () => {
         const below = Math.max(0, Math.round(frame.getBoundingClientRect().bottom - innerHeight))
         if (below === last) return
         last = below
-        const message: ToFrame = { type: 'below', height: below }
+        const message: ToFrame = { type: 'below', height: below, grow }
         opened.postMessage(message)
       }
       // After the frame has taken its new height.

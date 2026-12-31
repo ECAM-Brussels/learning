@@ -1,10 +1,13 @@
 import 'client-only'
 import type { MathfieldElement } from 'mathlive'
+import { KEYBOARD_OPEN, ROOM_BELOW_FIELD } from './keyboardOpen'
 
-/** Scrolls to what the keyboard would cover of the field, in the page and, in a frame, in the page around it. */
+/** Scrolls the field above the keyboard, which would cover it. */
 function showAboveKeyboard(field: MathfieldElement) {
   if (!field.hasFocus() || !window.mathVirtualKeyboard.visible) return
-  field.style.scrollMarginBottom = `${window.mathVirtualKeyboard.boundingRect.height + 16}px`
+  const event = new CustomEvent(KEYBOARD_OPEN, { bubbles: true, cancelable: true })
+  if (!field.dispatchEvent(event)) return
+  field.style.scrollMarginBottom = `${window.mathVirtualKeyboard.boundingRect.height + ROOM_BELOW_FIELD}px`
   field.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 

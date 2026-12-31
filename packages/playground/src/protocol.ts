@@ -26,12 +26,17 @@ export type ToFrame =
   | { type: 'answer'; id: number; answer: ServerAnswer | { error: string } }
   /** Scrolls to a heading of levels 1 to 3, by its place among them, from 0: the one the editor shows. */
   | { type: 'scroll'; heading: number }
-  /** How much of the frame, in pixels, is below the bottom of the window: its keyboard shows above that. */
-  | { type: 'below'; height: number }
+  /**
+   * How much of the frame, in pixels, is below the bottom of the window, its keyboard showing above that,
+   * and whether it is as tall as its page (`grow`), which the page around it then scrolls.
+   */
+  | { type: 'below'; height: number; grow: boolean }
 
 /** What the frame sends the page around it. */
 export type FromFrame =
   | { type: 'size'; height: number }
+  /** The keyboard, of this height, has opened for a field whose bottom is there in the frame. */
+  | { type: 'keyboard'; height: number; fieldBottom: number }
   | { type: 'save'; key: string; value: string }
   | { type: 'call'; id: number; call: ServerCall }
   /** The page's code failed: it throws as it runs, or as it shows. */
