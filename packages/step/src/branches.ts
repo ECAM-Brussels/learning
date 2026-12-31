@@ -1,21 +1,24 @@
+import type { Definition } from './code'
 import { type Line, lastLine } from './parse'
 
 /**
  * A frequent mistake of a feedback, read as the branch it is, `if [name] …`, closed by `mistake`:
- * its name, and its condition or the helper that finds it, with the values the helper gives.
+ * its name, and its condition, the helper that finds it or the diagnosis that lists it.
  */
 export type NamedMistake = Line & {
   mistake: {
     name: { text: string; start: number }
     condition?: { text: string; start: number }
-    from?: {
-      text: string
-      start: number
-      /** Each where the file names it, or for a mistake after the first below a `with`, where that mistake is. */
-      given: { name: string; start: number; written: boolean }[]
-    }
+    from?: { text: string; start: number }
+    /** Below a `with`, the value that holds its diagnosis, and what the file names of a mistake's data. */
+    diagnosis?: { value: string; given?: Given }
   }
 }
+
+type Name = { text: string; start: number }
+
+/** The data of a mistake, named whole, `with total from …`, or by field, `with { part, factor: times } from …`. */
+export type Given = { name: Name } | { fields: { field: Name; name: Name }[]; start: number }
 
 type Fail = (message: string, offset: number) => never
 
@@ -71,42 +74,68 @@ function readMistake(line: Line, rest: string, start: number, fail: Fail) {
     )
   return {
     name: { text: name, start },
-    ...(keyword === 'if' ? { condition: found } : { from: { ...found, given: [] } }),
+    ...(keyword === 'if' ? { condition: found } : { from: found }),
   }
 }
 
+/** Reads what a `with` names of its mistakes' data, `total` or `{ part, factor: times }`, written at `start`. */
+function readGiven(text: string, start: number, fail: Fail): Given {
+  if (!text.startsWith('{')) return { name: { text, start } }
+  const inside = text.slice(1, -1)
+  const fields = [...inside.matchAll(/[^,]+/g)].flatMap((written) => {
+    if (written[0].trim() === '') return []
+    const at = start + 1 + written.index
+    const parts = /^(\s*)([A-Za-z_]\w*)(?:(\s*:\s*)([A-Za-z_]\w*))?\s*$/.exec(written[0])
+    if (!parts)
+      return fail(
+        'Between the braces, write fields of the data, `{ part }`, or `{ part: place }` to name one otherwise',
+        at + /^\s*/.exec(written[0])![0].length,
+      )
+    const [, lead = '', field = '', colon = '', name] = parts
+    const fieldAt = at + lead.length
+    return [
+      {
+        field: { text: field, start: fieldAt },
+        name: {
+          text: name ?? field,
+          start: name ? fieldAt + field.length + colon.length : fieldAt,
+        },
+      },
+    ]
+  })
+  if (fields.length === 0) fail('Name a field of the data between the braces, `{ part }`', start)
+  return { fields, start }
+}
+
 /**
- * The mistakes below `with part from diagnosis`, each `mistake name`, which `diagnosis('name')` finds
- * and gives `part`, for what the coach says; or `with diagnosis`, which gives nothing.
+ * The mistakes below `with { part } from diagnose(…)`, each `mistake name`, which the diagnosis lists (`Diagnosis` in `@learning/core`)
+ * with its data, for what the coach says; `with total from diagnose(…)`, which names the data whole; or `with diagnose(…)`, which names none.
  */
-function readWith(line: Line, fail: Fail) {
-  const match = /^(?:([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s+from\s+)?([A-Za-z_][\w.]*)$/.exec(
-    line.rest,
-  )
-  if (!match)
-    return fail(
-      'Write `with diagnosis`, or `with part from diagnosis` when it gives values, then each `mistake name` below it',
+function readWith(line: Line, value: string, fail: Fail) {
+  const [named = '', data] = /^(\{[^}]*\}|[A-Za-z_]\w*)\s+from(?:\s+|$)/.exec(line.rest) ?? []
+  const text = line.rest.slice(named.length)
+  if (text === '' || /^(?:\w+\s+\w|\w+\s*,|\{)/.test(text))
+    fail(
+      'Write `with diagnose(…)`, or `with { part } from diagnose(…)` to read its data, then each `mistake name` below it',
       line.restStart,
     )
-  const [, given = '', helper] = match as unknown as [string, string | undefined, string]
   if (line.children.length === 0)
     fail('Write each mistake below it, indented: `mistake name`, then its lines', line.start)
-  return line.children.map((child, i) => {
+  const given = data === undefined ? undefined : readGiven(data, line.restStart, fail)
+  const mistakes = line.children.map((child) => {
     if (child.keyword !== 'mistake' || !/^[\w-]+$/.test(child.rest))
       fail('`with` holds mistakes only, each `mistake name`, its lines below it', child.start)
     if (child.children.length === 0)
       fail('Write what the coach does below the mistake, indented', child.start)
-    const from = {
-      text: helper,
-      start: line.restStart + line.rest.length - helper.length,
-      given: [...given.matchAll(/\w+/g)].map((name) => ({
-        name: name[0],
-        start: i === 0 ? line.restStart + name.index : child.restStart,
-        written: i === 0,
-      })),
+    return {
+      line: child,
+      mistake: {
+        name: { text: child.rest, start: child.restStart },
+        diagnosis: { value, given },
+      },
     }
-    return { line: child, mistake: { name: { text: child.rest, start: child.restStart }, from } }
   })
+  return { mistakes, definition: { line, name: value, text, start: line.restStart + named.length } }
 }
 
 const closing = new Set(['again', 'move'])
@@ -127,22 +156,23 @@ const close = (lines: Line[]): boolean =>
  * The lines of a feedback whose mistakes are branches of its chain, `if`, `else if`:
  * `mistake name if condition`, `else mistake name …`, and those below a `with`,
  * which go on with the branches above it, as each of those closes.
+ * The diagnosis of each `with` is added to `diagnoses`, a value that the feedback computes once for its mistakes.
  */
-export function listMistakes(lines: Line[], fail: Fail): Line[] {
+export function listMistakes(lines: Line[], fail: Fail, diagnoses: Definition[]): Line[] {
   const result: Line[] = []
   const open = () => {
     const last = result.at(-1)
     return last?.keyword === 'if' || last?.keyword === 'else'
   }
   const add = (line: Line, mistake: NamedMistake['mistake'], follows: boolean) => {
-    const children = closeWithMistake(line, listMistakes(line.children, fail), fail)
+    const children = closeWithMistake(line, listMistakes(line.children, fail, diagnoses), fail)
     const branch: NamedMistake = { ...line, keyword: follows ? 'else' : 'if', children, mistake }
     result.push(branch)
   }
   for (const line of lines) {
     if (/^\[[\w-]+\]\s+from\s+[\w.]+(?:\s+gives\s[\w\s,]+)?$/.test(line.rest.replace(/^if\s+/, '')))
       fail(
-        'A mistake that a helper finds is written `mistake name from helper`, or, for several, `with part from diagnosis` and each `mistake name` below it',
+        'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with { part } from diagnose(…)` and each `mistake name` below it',
         line.start,
       )
     if (line.keyword === 'mistake' && line.rest === '')
@@ -155,7 +185,10 @@ export function listMistakes(lines: Line[], fail: Fail): Line[] {
       const last = result.at(-1)
       const ended = last?.keyword === 'else' && !('mistake' in last) && !/^if(\s|$)/.test(last.rest)
       const follows = open() && !ended && close(result.slice(from))
-      readWith(line, fail).forEach(({ line: child, mistake }, i) => {
+      const value = `$diagnosis${diagnoses.length || ''}`
+      const { mistakes, definition } = readWith(line, value, fail)
+      diagnoses.push(definition)
+      mistakes.forEach(({ line: child, mistake }, i) => {
         add(child, mistake, follows || i > 0)
       })
       continue
@@ -172,7 +205,7 @@ export function listMistakes(lines: Line[], fail: Fail): Line[] {
       continue
     }
     if (line.keyword === 'if' || line.keyword === 'else' || line.keyword === 'each')
-      result.push({ ...line, children: listMistakes(line.children, fail) })
+      result.push({ ...line, children: listMistakes(line.children, fail, diagnoses) })
     else result.push(line)
   }
   return result

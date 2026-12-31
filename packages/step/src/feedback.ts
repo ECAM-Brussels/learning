@@ -1,4 +1,4 @@
-import { listMistakes, type NamedMistake } from './branches'
+import { type Given, listMistakes, type NamedMistake } from './branches'
 import { type Definition, readDefinition, writeStringsAsWritten } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
@@ -68,8 +68,9 @@ type BranchHeader = {
   name?: { text: string; start: number }
   /** The condition, as written, and where it starts; none for an `else`. */
   condition?: { text: string; start: number }
-  /** The helper that makes the branch, a frequent mistake, and the values it adds. */
+  /** The helper that makes the branch, a frequent mistake, or the diagnosis that lists it. */
   from?: NamedMistake['mistake']['from']
+  diagnosis?: NamedMistake['mistake']['diagnosis']
 }
 
 /** Reads a branch's line: its name in brackets, then its condition. */
@@ -216,7 +217,6 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     reportUnits,
     expression,
     scopeFunction,
-    sharedValues,
     clause,
     computed,
   } = c
@@ -449,24 +449,38 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
   /** The name of a branch's line, `if [name] …`, if it has one. */
   const readBranchName = (line: Line) => readBranch(line, line.keyword === 'if')?.name?.text
 
+  /** The names that a `with` gives a mistake's data, each with its value; `mistake` is the diagnosis and the mistake's name. */
+  const writeGiven = (given: Given, mistake: string) => {
+    if ('name' in given) {
+      const { text, start } = given.name
+      c.out.emit('{ ').emit(text, start, true).emit(`: $findMistake(${mistake})!.data }`)
+      return
+    }
+    c.out.emit(`$pickData(${mistake}, { `, given.start)
+    for (const { field, name } of given.fields)
+      c.out.emit(name.text, name.start).emit(`: '`).emit(field.text, field.start).emit(`', `)
+    c.out.emit('})')
+  }
+
   /**
    * Branches chosen by conditions, `if`, then any `else if` and an optional `else`: the first that holds,
    * whose steps run, then what follows, unless they close. When each closes and the last is an `else` (`closes`),
    * the branches close the chain (`cases`). An operand of the condition that names a value,
    * `if arrow = arrowToDraw(…)` or `if names`, holds when it exists, and the steps read it narrowed.
-   * `mistake name from helper` is a branch that a helper shared by several steps makes, `diagnosis('name')`.
+   * `mistake name from helper` is a branch that a helper shared by several steps makes,
+   * and one below a `with`, a mistake its diagnosis lists.
    */
   const branches = (lines: Line[], closes: boolean) => {
     c.out.emit(closes ? '.cases([' : '.choose([', lines[0]!.start)
     for (const [i, line] of lines.entries()) {
       const header = readBranch(line, i === 0)
       if (!header) fail('Write `else if [name] …`, or `else [name]`', line.restStart)
-      const { name, condition, from } = header!
+      const { name, condition, from, diagnosis } = header!
       if (name?.text === '')
         fail('Write the name between the brackets: `if [ratio] …`', line.restStart)
       if (condition && /^from\s/.test(condition.text))
         fail(
-          'A mistake that a helper finds is written `mistake name from helper`, or, for several, `with part from diagnosis` and each `mistake name` below it',
+          'A mistake that a helper finds is written `mistake name from helper`, or, for those of a diagnosis, `with { part } from diagnose(…)` and each `mistake name` below it',
           condition.start,
         )
       if (condition?.text === '') fail('Write the condition: `if [name] condition`', line.start)
@@ -485,30 +499,30 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         c.block.readers.push({
           text: helper,
           start: helperAt,
-          prefix: '$branchFrom(',
-          call: `, '${name!.text}')`,
         })
-        c.out.emit('...$branchFrom(')
+        c.out.emit('...')
         raw(helper, helperAt)
-        c.out.emit(`, '${name!.text}'), `)
+        c.out.emit(', ')
         emitName()
-        values = [
-          {
-            line,
-            name: 'name',
-            text: `'${name!.text}' as const`,
-            start: line.restStart,
-            written: true,
-          },
-          {
-            line,
-            name: name!.text,
-            text: helper,
-            start: helperAt,
-            shared: true,
-            given: from.given,
-          },
-        ]
+      } else if (diagnosis) {
+        const mistake = `scope.${diagnosis.value}, '${name!.text}'`
+        c.out
+          .emit(`possible: (scope) => !!$findMistake(scope.${diagnosis.value}, '`)
+          .emit(name!.text, name!.start, true)
+          .emit(`'), when: (scope) => !!$findMistake(${mistake})?.made, `)
+        const { given } = diagnosis
+        if (given)
+          values = [
+            {
+              line,
+              name: 'data',
+              text: '',
+              start: line.start,
+              write: () => {
+                writeGiven(given, mistake)
+              },
+            },
+          ]
       } else if (condition) {
         parts = splitConditions(condition.text).map((part) => {
           const start = condition.start + part.start
@@ -538,12 +552,14 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
             '`possible if` says whether a frequent mistake can happen: its branch closes with `mistake`',
             possible[0]!.start,
           )
+        if (diagnosis)
+          fail('The diagnosis says already whether the mistake can happen', possible[0]!.start)
         possibleClause(possible)
       }
       const statements = listStatements(line.children)
       const closing = statements.at(-1)
       if (closing?.keyword === 'mistake') {
-        // Its texts read the values its helper gives and those it computes first, for every mistake the final question offers.
+        // Its texts read the values its diagnosis gives and those it computes first, for every mistake the final question offers.
         const leading: Definition[] = []
         for (const statement of statements) {
           const value = readDefinition(source, statement)
@@ -561,17 +577,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       }
       c.block.bindingCase = line
       c.out.emit('steps: (b) => ')
-      const shared = values.find((value) => value.shared)
-      if (shared) {
-        // The branch's name, which its texts read too, as `#name`.
-        c.out.emit(
-          `b.withValues((scope) => ({ name: '${name!.text}' as const, ...`,
-          shared.line.start,
-        )
-        sharedValues(shared)
-        c.out.emit(' }))')
+      if (values.length > 0) {
+        c.out.emit('b.withValues((scope) => (', line.start)
+        for (const value of values) value.write?.()
+        c.out.emit('))')
       }
-      chain(line.children, shared ? '' : 'b', {
+      chain(line.children, values.length > 0 ? '' : 'b', {
         closes: true,
         branch: line,
         bindings: findBindings(parts, names.mistakes.has(name?.text ?? '')),
@@ -759,7 +770,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * and those they read: it reads them as the prompt does.
    */
   const feedback = (block: Line, inherited: Definition[] = []) => {
-    const lines = listMistakes(block.children, fail)
+    const diagnoses: Definition[] = []
+    const lines = listMistakes(block.children, fail, diagnoses)
     for (const line of lines)
       if (line.keyword in formerKeywords && !chainKeywords.has(line.keyword))
         fail(formerKeywords[line.keyword]!, line.start)
@@ -788,9 +800,9 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     for (const value of inherited)
       if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
     const passed = inherited.filter((value) => needed.has(value.name))
-    if (values.length > 0 || passed.length > 0) {
+    if (values.length + passed.length + diagnoses.length > 0) {
       c.out.emit('compute: (v) => v')
-      for (const value of [...passed, ...values]) computed(value, 'answered')
+      for (const value of [...passed, ...values, ...diagnoses]) computed(value, 'answered')
       c.out.emit(',\n')
     }
     const answer = lines.find((l) => l.keyword === 'answer')

@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'bun:test'
 import { expr } from '.'
-import { diagnoseDerivative, findDerivativeRule, listDerivativeMistakes } from './derivatives'
+import { diagnoseDerivative, findDerivativeRule } from './derivatives'
 
 const codes = (f: string, answer: string) =>
-  diagnoseDerivative(expr(f), expr(answer), 'x').map((mistake) => mistake.code)
+  diagnoseDerivative(expr(f), expr(answer), 'x').flatMap(({ name, made }) => (made ? [name] : []))
+
+/** Every mistake of a diagnosis, with the place it is made in MathJSON. */
+const list = (f: string, answer: string) =>
+  diagnoseDerivative(expr(f), expr(answer), 'x').map(({ data: { part, ...data }, ...mistake }) => ({
+    ...mistake,
+    ...data,
+    part: JSON.stringify(part.json),
+  }))
 
 describe('diagnoseDerivative', () => {
   test.each([
@@ -27,10 +35,31 @@ describe('diagnoseDerivative', () => {
     expect(codes(f, answer)).toEqual([code as never])
   })
 
-  test('the place of the mistake is the subexpression as written', () => {
+  test('the mistakes the function allows are listed too, each where it would be made, and only once', () => {
+    const [sine, square, product] = ['\\sin(3x)', 'x^2', 'x^2\\sin(3x)'].map((f) =>
+      JSON.stringify(expr(f).asWritten().json),
+    )
+    const listed = list('x^2\\sin(3x)', '2x\\sin(3x) + x^2\\cos(3x)')
+    expect(listed[0]).toEqual({ name: 'chain-inner-forgotten', part: sine!, made: true })
     expect(
-      diagnoseDerivative(expr('x^2\\sin(3x)'), expr('2x\\sin(3x) + x^2\\cos(3x)'), 'x'),
-    ).toEqual([{ code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] }])
+      new Set(listed.slice(1).map(({ name, part, made }) => `${name} ${part} ${made}`)),
+    ).toEqual(
+      new Set([
+        `trig-sign ${sine} false`,
+        `power-exponent-kept ${square} false`,
+        `power-no-coefficient ${square} false`,
+        `product-as-product ${product} false`,
+        `product-one-term ${product} false`,
+      ]),
+    )
+    expect(listed).toHaveLength(6)
+  })
+
+  test('a right answer still lists what could have gone wrong', () => {
+    const listed = list('x^3 - 2x', '3x^2 - 2')
+    expect(new Set(listed.map(({ name }) => name))).toEqual(
+      new Set(['power-exponent-kept', 'power-no-coefficient']),
+    )
   })
 
   test('two mistakes at once, when no single one gives the answer', () => {
@@ -51,20 +80,6 @@ describe('diagnoseDerivative', () => {
 
   test('a function these rules do not know is not diagnosed', () => {
     expect(codes('|x|', '1')).toEqual([])
-  })
-})
-
-describe('listDerivativeMistakes', () => {
-  test('lists only the mistakes this function allows', () => {
-    const listed = listDerivativeMistakes(expr('x^3 - 2x'), 'x').map((mistake) => mistake.code)
-    expect(new Set(listed)).toEqual(new Set(['power-exponent-kept', 'power-no-coefficient']))
-  })
-
-  test('names where each would be made', () => {
-    expect(listDerivativeMistakes(expr('\\sin(3x)'), 'x')).toEqual([
-      { code: 'trig-sign', at: ['Sin', ['InvisibleOperator', 3, 'x']] },
-      { code: 'chain-inner-forgotten', at: ['Sin', ['InvisibleOperator', 3, 'x']] },
-    ])
   })
 })
 
@@ -108,7 +123,9 @@ describe('findDerivativeRule', () => {
 describe('another variable', () => {
   test('diagnoses a derivative in t as in x', () => {
     expect(
-      diagnoseDerivative(expr('\\sin(3t)'), expr('\\cos(3t)'), 't').map((mistake) => mistake.code),
+      diagnoseDerivative(expr('\\sin(3t)'), expr('\\cos(3t)'), 't').flatMap(({ name, made }) =>
+        made ? [name] : [],
+      ),
     ).toEqual(['chain-inner-forgotten'])
   })
 })

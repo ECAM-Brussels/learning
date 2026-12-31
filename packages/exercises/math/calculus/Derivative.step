@@ -1,6 +1,6 @@
 import { ChainRule, DerivativeOf, ProductRule, QuotientRule } from './DerivativeRules'
 import { type Notation, notation as notationSchema } from './notation'
-import { type DerivativeMistake, type DerivativeMistakeCode, diagnoseDerivative, expr, type Expression, findDerivativeRule, listDerivativeMistakes } from '@learning/core'
+import { diagnoseDerivative, expr, type Expression, findDerivativeRule } from '@learning/core'
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
  * The answer must equal the derivative, however it is written.
@@ -43,7 +43,7 @@ step Derivative
       use breakDown
       again
 
-    with part from diagnosis
+    with { part } from diagnoseDerivative(f, attempt, variable)
       mistake chain-inner-forgotten
         example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$ }
         say $#part$ est une fonction composée : as-tu tenu compte de ce qu'elle contient ?
@@ -164,7 +164,7 @@ fragment breakDown: BreakDownScope
 helpers
 
 /** A subexpression of the function, as written, in MathJSON. */
-export type Json = DerivativeMistake['at']
+export type Json = Expression<'output'>['json']
 
 export type Data = { f: Expression<'output'>; notation: Notation; variable: string }
 
@@ -172,38 +172,6 @@ export type Inputs = { attempt: Expression<'output'> }
 
 /** A part of the function, written as the student sees it in the question: `\frac{1}{x^2}`, not `x^{-2}`. */
 const asPart = (json: Json) => expr({ json }).asWritten()
-
-/** The mistakes an answer `attempt` for the derivative of `f` comes from, diagnosed once per answer. */
-const diagnoses = new WeakMap<Expression<'output'>, DerivativeMistake[]>()
-
-const diagnose = (f: Expression<'output'>, attempt: Expression<'output'>, x: string) => {
-  if (!diagnoses.has(attempt)) diagnoses.set(attempt, diagnoseDerivative(f, attempt, x))
-  return diagnoses.get(attempt)!
-}
-
-/**
- * The part of the function where the student made the mistake `code`, such as the `\sin(3x)` whose inside was forgotten:
- * where the answer shows it, otherwise the first part where it can happen, otherwise the whole function.
- */
-function locateMistake({ f, variable, attempt }: Data & Inputs, code: DerivativeMistakeCode) {
-  const found = diagnose(f, attempt, variable).find((m) => m.code === code)
-  return (found ?? listDerivativeMistakes(f, variable).find((m) => m.code === code))?.at ?? f.json
-}
-
-/**
- * Recognises the frequent mistake that `mistake name` below `with diagnosis` names, such as `chain-inner-forgotten`, in the student's answer.
- * The mistake is only considered when the function allows it: forgetting the inside needs a composition.
- * Its texts and its guide read `part`, the part of the function where it was made, such as `\sin(3x)`.
- */
-export const diagnosis = (code: DerivativeMistakeCode) => ({
-  name: code,
-  possible: ({ f, variable }: Data) =>
-    listDerivativeMistakes(f, variable).some((m) => m.code === code),
-  when: ({ f, variable, attempt }: Data & Inputs) =>
-    diagnose(f, attempt, variable).some((m) => m.code === code),
-  /** Where the mistake is, `part`, which its texts and its scaffold read. */
-  values: (scope: Data & Inputs) => ({ part: asPart(locateMistake(scope, code)) }),
-})
 
 /** What `breakDown` reads: the part of the function to differentiate, `part`, with the function, its variable and the notation. */
 export type BreakDownScope = Data & { part: Expression<'output'> }

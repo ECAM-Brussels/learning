@@ -212,8 +212,8 @@ export const simplifyFunction = <T extends { f: { simplify(): unknown } }>(data:
   f: data.f.simplify(),
 })
 `,
-  /** An exercise whose frequent mistakes a helper recognises. */
-  diagnosis: `import { type Expr } from '@learning/core'
+  /** An exercise whose frequent mistakes a diagnosis recognises. */
+  diagnosis: `import { diagnoseDerivative } from '@learning/core'
 
 step DifferentiateSine
   prompt
@@ -222,14 +222,14 @@ step DifferentiateSine
   feedback
     answer { attempt: $3\\cos(3x)$ }
 
-    with part from diagnosis
-      mistake sign
+    with { part } from diagnoseDerivative($\\sin(3x)$, attempt, 'x')
+      mistake trig-sign
         example { attempt: $-3\\cos(3x)$ }
         say Regarde le signe de $#part$.
         description Je me suis trompé·e de signe
         tip La dérivée de $\\sin(x)$ est $\\cos(x)$, sans signe moins.
 
-      mistake inner-forgotten
+      mistake chain-inner-forgotten
         example { attempt: $\\cos(3x)$ }
         say As-tu dérivé l'intérieur, $#part$ ?
         description J'ai oublié de dériver l'intérieur
@@ -237,22 +237,6 @@ step DifferentiateSine
     else
       say Quelle est la dérivée du sinus ?
       again
-
-helpers
-
-const mistakes = {
-  sign: { value: expr('-3\\\\cos(3x)'), part: expr('\\\\cos(3x)') },
-  'inner-forgotten': { value: expr('\\\\cos(3x)'), part: expr('3x') },
-}
-
-/** Recognises a frequent mistake in the student's derivative, and where it was made. */
-function diagnosis(name: keyof typeof mistakes) {
-  const { value, part } = mistakes[name]
-  return {
-    when: ({ attempt }: { attempt: Expr }) => attempt.isEqual(value),
-    values: () => ({ part }),
-  }
-}
 `,
   /** An existing exercise, a multiple choice, asked about data of its own. */
   derived: `import { MultipleChoice } from '@learning/core'

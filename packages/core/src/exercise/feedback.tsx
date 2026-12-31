@@ -243,7 +243,7 @@ type BranchChain<Scope, DataInput, Ex = never> = Chain<Scope, DataInput, Ex> & {
   /**
    * Adds the values `values` returns to the scope, for what follows, whatever they are:
    * `part = f` at the start of a branch in a `.step` file,
-   * or the place of a mistake that a helper shared by several steps finds (`caseValues`).
+   * or the place of a mistake that a diagnosis finds, `with { part } from diagnose(…)` (`pickData`).
    * Unlike `when`, the branch holds whatever they are.
    */
   withValues: <V extends object>(
@@ -570,7 +570,7 @@ export async function classify(
   ])
   // A mistake's `when` runs only where it can happen: it may count on what `possible` checks.
   const possible = await Promise.all(
-    mistakes.map(async (branch) => (branch.possible ? branch.possible(base) : true)),
+    mistakes.map(async (branch) => (branch.possible ? branch.possible(scope) : true)),
   )
   const counts = (i: number) => possible[i] && !givesAnswer[i]
   const excluded = new Set(mistakes.filter((_, i) => givesAnswer[i]))

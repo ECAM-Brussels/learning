@@ -1,6 +1,8 @@
 import type { MathJsonExpression } from '@cortex-js/compute-engine'
 import stringify from 'safe-stable-stringify'
+import { expr, type Expression } from '.'
 import { dependsOn, differentiate, evaluate, haveSameValues, unwrap } from './derivatives'
+import type { Diagnosis } from './diagnosis'
 import { isMathJsonFunction } from './mathjson'
 
 type Json = MathJsonExpression
@@ -38,7 +40,7 @@ export type AntiderivativeMistakeCode =
  * A mistake, and the subexpression of the function, as written, where it is made:
  * the whole function for `differentiated` found on the whole, and for `coefficient`, which also gives `factor`.
  */
-export type AntiderivativeMistake = { code: AntiderivativeMistakeCode; at: Json; factor?: number }
+type AntiderivativeMistake = { code: AntiderivativeMistakeCode; at: Json; factor?: number }
 
 /** A wrong antiderivative of a term, and the mistake that gives it. */
 type Wrong = { code: AntiderivativeMistakeCode; primitive: Json }
@@ -228,55 +230,67 @@ function listVariants(node: Json, x: string): Variant[] {
 
 const key = (mistake: AntiderivativeMistake) => `${mistake.code} ${stringify(mistake.at)}`
 
-const uniqueMistakes = (mistakes: AntiderivativeMistake[]) => [
-  ...new Map(mistakes.map((m) => [key(m), m])).values(),
-]
+/** Each mistake at each place once, the first of those given. */
+const uniqueMistakes = (mistakes: AntiderivativeMistake[]) =>
+  mistakes.filter((m, i) => mistakes.findIndex((other) => key(other) === key(m)) === i)
 
 /**
- * The mistakes one could make in integrating `f` with respect to `x`, each where it would be made,
- * `coefficient` left out, as it can happen anywhere.
- *
- * @example
- * listAntiderivativeMistakes(expr('\\cos(3x)')).map((m) => m.code)
- * // ['differentiated', 'trig-sign', 'inner-not-divided', 'inner-multiplied']
+ * The mistakes that give `answer` as an antiderivative, found by differentiating it:
+ * the function it is an antiderivative of is `f` with a term integrated wrong,
+ * the derivative of `f` (`differentiated`), or `f` times a constant (`coefficient`, with its `factor`).
+ * A constant in the answer, such as `+ C`, doesn't matter.
  */
-export function listAntiderivativeMistakes(f: { json: Json }, x: string): AntiderivativeMistake[] {
-  return uniqueMistakes(listVariants(f.json, x).map((variant) => variant.mistake))
+function findMistakes(f: Json, answer: Json, x: string): AntiderivativeMistake[] {
+  const derivative = differentiate(answer, x)
+  const values = derivative === undefined ? undefined : evaluate(derivative, x)
+  const expected = evaluate(f, x)
+  if (!values || !expected || haveSameValues(values, expected)) return []
+  const matches = listVariants(f, x).filter(({ integrand }) => {
+    const variant = evaluate(integrand, x)
+    return variant !== undefined && haveSameValues(values, variant)
+  })
+  if (matches.length) return matches.map((m) => m.mistake)
+  const second = differentiate(f, x)
+  const secondValues = second === undefined ? undefined : differentiate(second, x)
+  const derivativeOfF = secondValues === undefined ? undefined : evaluate(secondValues, x)
+  if (derivativeOfF && haveSameValues(values, derivativeOfF))
+    return [{ code: 'differentiated', at: f }]
+  const factor = findConstantRatio(values, expected)
+  return factor === undefined ? [] : [{ code: 'coefficient', at: f, factor }]
 }
 
 /**
- * The mistakes that `answer`, an antiderivative of `f` with respect to `x`, comes from,
- * found by differentiating it: the function it is an antiderivative of is `f` with a term integrated wrong,
- * the derivative of `f` (`differentiated`), or `f` times a constant (`coefficient`, with its `factor`).
- * A constant in the answer, such as `+ C`, doesn't matter.
- * Empty when the answer is right, when no known mistake gives it,
- * or when the answer holds a function these rules can't differentiate.
+ * The mistakes one could make in integrating `f` with respect to `x`, each with the `part` of the function where it would be,
+ * and whether `answer` comes from it (`made`), as `diagnoseDerivative` does.
+ * A constant factor wrong, `coefficient`, can happen in any function: once made, it gives the `factor`.
+ * None is made when the answer is right, when no known mistake gives it,
+ * or when it holds a function these rules can't differentiate.
  *
  * @example
- * diagnoseAntiderivative(expr('\\cos(3x)'), expr('\\sin(3x) + C'))
- * // [{ code: 'inner-not-divided', at: ['Cos', ['InvisibleOperator', 3, 'x']] }]
+ * diagnoseAntiderivative(expr('\\cos(3x)'), expr('\\sin(3x) + C'), 'x')
+ * // [
+ * //   { name: 'inner-not-divided', made: true, data: { part: expr('\\cos(3x)') } },
+ * //   { name: 'trig-sign', made: false, data: { part: expr('\\cos(3x)') } }, …
+ * // ]
  */
 export function diagnoseAntiderivative(
   f: { json: Json },
   answer: { json: Json },
   x: string,
-): AntiderivativeMistake[] {
-  const derivative = differentiate(answer.json, x)
-  const values = derivative === undefined ? undefined : evaluate(derivative, x)
-  const expected = evaluate(f.json, x)
-  if (!values || !expected || haveSameValues(values, expected)) return []
-  const matches = listVariants(f.json, x).filter(({ integrand }) => {
-    const variant = evaluate(integrand, x)
-    return variant !== undefined && haveSameValues(values, variant)
-  })
-  if (matches.length) return uniqueMistakes(matches.map((m) => m.mistake))
-  const second = differentiate(f.json, x)
-  const secondValues = second === undefined ? undefined : differentiate(second, x)
-  const derivativeOfF = secondValues === undefined ? undefined : evaluate(secondValues, x)
-  if (derivativeOfF && haveSameValues(values, derivativeOfF))
-    return [{ code: 'differentiated', at: f.json }]
-  const factor = findConstantRatio(values, expected)
-  return factor === undefined ? [] : [{ code: 'coefficient', at: f.json, factor }]
+): Diagnosis<AntiderivativeMistakeCode, { part: Expression<'output'>; factor?: number }> {
+  const made = findMistakes(f.json, answer.json, x)
+  const possible = [
+    ...listVariants(f.json, x).map((variant) => variant.mistake),
+    { code: 'coefficient' as const, at: f.json },
+  ]
+  return uniqueMistakes([...made, ...possible]).map((mistake) => ({
+    name: mistake.code,
+    made: made.includes(mistake),
+    data: {
+      part: expr({ json: mistake.at }).asWritten(),
+      ...(mistake.factor === undefined ? {} : { factor: mistake.factor }),
+    },
+  }))
 }
 
 /** The constant `k` such that `a = k b` wherever both are defined and `b` isn't 0, at three points at least, other than 1. */

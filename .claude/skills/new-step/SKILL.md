@@ -151,8 +151,12 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and compare a choice or a code with `is`, its name without quotes, `technique is parts`, `issue?.code is not sign`.
   A condition is written in words, `and`, `or`, `not`, `is missing`, `is not missing`, never `&&`, `||`, `!`, `===` or `undefined`,
   which stay TypeScript's, below `helpers` and in TypeScript steps.
-  The mistakes a helper finds go below `with part from diagnosis`, each `mistake trig-sign` and its lines, `part` being what the helper adds, which their texts and steps read as `$#part$`
-  (`with diagnosis` when it adds nothing, `mistake lengths from distanceMistakes.lengthsAdded` for one alone);
+  The mistakes a calculation recognises go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `mistake trig-sign` and its lines, which read `$#part$`
+  (`with diagnose(…)` when nothing is read). A diagnosis returns one list, of the mistakes the question allows, `{ name, made, data }`,
+  `made` saying whether this answer comes from it, and `data` what the coach's words read, an object whose fields the braces take (`{ part: place }` renames one),
+  or, in an exercise's own helper, a single value named whole, `with total from diagnose(attempt)`; a mistake may have fields the others lack (`Diagnosis` in `@learning/core`; `diagnoseDerivative` and `diagnoseAntiderivative` give one):
+  the others are only offered by the final question. Never write a function of a mistake's name, nor a cache: the feedback computes the list once per answer.
+  A mistake that several steps share whole, its test and its words, is an object of the helpers, `mistake lengths from distanceMistakes.lengthsAdded`;
   the lines of a calculation show in a displayed formula, `$$#(attempt.expand().steps())$$`, what follows the list after its last line.
   Pages and other steps import the `.step` file itself (`./AxisLength.step`), which Vite and the tests compile as they load it
   (`packages/step/vite.ts`, `bun.ts`), and `@learning/exercises` exports it with the `.step.tsx` as its `types`.

@@ -19,7 +19,7 @@ function createBlockState() {
     stepValues: [] as { name: string; offset: number; region: [number, number] }[],
     /** The fragments and shared cases the step uses, which read their scope as their types say (`checkRead`). */
     /** What reads the step's values, copied from the source, and called with `call` when the compiler adds a call. */
-    readers: [] as { text: string; start: number; prefix?: string; call?: string }[],
+    readers: [] as { text: string; start: number; call?: string }[],
     /** Where the fragments and texts the step copies are written: what they read, the step reads. */
     copiedRegions: [] as [number, number][],
     /** The name the step gives its data, `data PythagorasData as triangle`, which reads its whole scope, and where. */
@@ -118,7 +118,6 @@ export function createContext(
       (r, i) => c.block.readers.findIndex((o) => o.text === r.text && o.call === r.call) === i,
     )
     for (const reader of distinct) {
-      c.out.emit(reader.prefix ?? '')
       raw(reader.text, reader.start).emit(`${reader.call ?? ''}, `)
     }
     c.out.emit('])\n')
@@ -221,31 +220,16 @@ export function createContext(
     for (const _ of c.block.caseValues) c.out.emit('((scope) => ')
     body()
     for (const value of c.block.caseValues.toReversed()) {
-      if (value.shared) {
-        c.out.emit(`)($flatScope(`, value.line.start)
-        sharedValues(value)
-        c.out.emit(', scope))')
-        continue
+      c.out.emit(')($flatScope(', value.line.start)
+      if (value.write) value.write()
+      else {
+        c.out.emit('{ ')
+        valueName(value).emit(': ')
+        expression(value.text, value.start)
+        c.out.emit(' }')
       }
-      c.out.emit(`)($flatScope({ `, value.line.start)
-      valueName(value).emit(': ')
-      if (value.written) c.out.emit(value.text, value.start)
-      else expression(value.text, value.start)
-      c.out.emit(' }, scope))')
+      c.out.emit(', scope))')
     }
-  }
-
-  /**
-   * The values a shared branch adds, `$caseValues($branchFrom(helper, 'name'), scope, ($values) => ({ part: $values.part }))`,
-   * each name read as a property, so that the editor gives its type where the file writes it.
-   */
-  const sharedValues = (value: Definition) => {
-    c.out.emit('$caseValues($branchFrom(')
-    raw(value.text, value.start)
-    c.out.emit(`, '${value.name}'), scope, ($values) => ({ `)
-    for (const given of value.given ?? [])
-      c.out.emit(`${given.name}: $values.`).emit(given.name, given.start, given.written).emit(', ')
-    c.out.emit('}))')
   }
 
   const clause = (line: Line) => clauseText(source, line)
@@ -289,7 +273,6 @@ export function createContext(
     isAsync,
     scopeFunction,
     withCaseValues,
-    sharedValues,
     clause,
     valueName,
     computed,

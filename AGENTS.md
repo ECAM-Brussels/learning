@@ -228,7 +228,9 @@ These rules hold whatever the task:
   a frequent mistake is a branch, `mistake reversed if attempt == a - b`, `else mistake …` after others, its `description` and `tip` last below it (`listMistakes`),
   and `mistake again` holds when one follows another;
   a feedback with mistakes gives the right `answer`, which rules out a mistake that gives it.
-  The mistakes a helper finds go below `with part from diagnosis`, each `mistake trig-sign`, `part` being a value it adds (`caseValues` checks them),
+  The mistakes a diagnosis lists go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `mistake trig-sign`:
+  a diagnosis is one list, computed once per answer, of `{ name, made, data }` for each mistake the question allows (`Diagnosis` in `@learning/core`),
+  whose `data` the braces take by field, or a name whole, `with total from diagnose(attempt)`,
   and a calculation shows as a list of lines in a displayed formula, `$$#(f.subs({ x: 2 }).steps()) \neq 0$$`, not `tex.steps`.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.

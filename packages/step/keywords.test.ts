@@ -174,7 +174,7 @@ describe('listKeywords', () => {
     const feedback = 'step S\n  feedback\n    mistake sign if attempt == -1\n      say Non.\n'
     expect(new Set(names(`${feedback}    else m`))).toEqual(new Set(['if', 'mistake']))
     expect(new Set(names('step S\n  grade\n    if a\n      b\n    else '))).toEqual(new Set(['if']))
-    expect(names(`${feedback}    with part from diagnosis\n      `)).toEqual(['mistake'])
+    expect(names(`${feedback}    with { part } from diagnose(y)\n      `)).toEqual(['mistake'])
     for (const name of ['example', 'say', 'description', 'tip'])
       expect(names(`${feedback}    else mistake two if attempt == 2\n      `)).toContain(name)
   })
@@ -293,7 +293,7 @@ describe('a shared text', () => {
     'step S',
     '  feedback',
     '    mistake m if x',
-    '    with part from diagnosis',
+    '    with { part } from diagnose(y)',
     '      tip #squareHint(side)',
     '',
     '/** What the coach asks after a square given for a length. */',

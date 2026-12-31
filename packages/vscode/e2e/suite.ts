@@ -242,7 +242,7 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(and?.t ?? '', /keyword\.control\.step/)
   },
 
-  async 'colours the mistakes a helper finds, one alone or those below with'() {
+  async 'colours a mistake a helper finds, and those a diagnosis lists below with'() {
     const lines = async (path: string) => {
       const document = await openInRepository(path)
       return vscode.commands.executeCommand<{ c: string; t: string }[]>(
@@ -262,8 +262,8 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(derivative[name]?.t ?? '', /entity\.name\.function\.step/)
     const holder = derivative.findIndex((token) => token.c.trim() === 'with')
     assert.match(derivative[holder]?.t ?? '', /keyword\.control\.step/)
-    const caseHelper = derivative.slice(holder).find((token) => token.c.trim() === 'diagnosis')
-    assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
+    const caseHelper = derivative.slice(holder).find((token) => token.c === 'diagnoseDerivative')
+    assert.match(caseHelper?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
   },
 
   async "colours a Python exercise's code as Python, and tells what its clauses do on hover"() {

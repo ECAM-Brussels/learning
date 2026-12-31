@@ -30,14 +30,7 @@ export {
   type DataOf,
   type Field,
 } from './src/exercise/fields'
-export {
-  branchFrom,
-  caseValues,
-  checkAlias,
-  checkModuleName,
-  checkRead,
-  flatScope,
-} from './src/exercise/flatScope'
+export { checkAlias, checkModuleName, checkRead, flatScope } from './src/exercise/flatScope'
 export { countOpenReports, listReports, type GradingReport } from './src/exercise/grading.remote'
 export { formatAnswer } from './src/exercise/grading/shared'
 export { MultipleChoice } from './src/exercise/MultipleChoice'
@@ -86,22 +79,9 @@ export {
   type Vector,
 } from './src/expr'
 export { CONSTANTS, constant, type ConstantName } from './src/expr/constants'
-export {
-  diagnoseDerivative,
-  findDerivativeRule,
-  listDerivativeMistakes,
-  type DerivativeMistake,
-  type DerivativeMistakeCode,
-  type DerivativeRule,
-} from './src/expr/derivatives'
-export {
-  diagnoseAntiderivative,
-  findLinearInside,
-  integrateByTable,
-  listAntiderivativeMistakes,
-  type AntiderivativeMistake,
-  type AntiderivativeMistakeCode,
-} from './src/expr/integrals'
+export { diagnoseDerivative, findDerivativeRule, type DerivativeRule } from './src/expr/derivatives'
+export { findMistake, pickData, type Diagnosis, type Found } from './src/expr/diagnosis'
+export { diagnoseAntiderivative, findLinearInside, integrateByTable } from './src/expr/integrals'
 export { isMathJsonFunction } from './src/expr/mathjson'
 export { describeRounding, diagnoseNumber, type DimensionVector } from './src/expr/physics'
 export { default as symapi } from './src/expr/symapi'

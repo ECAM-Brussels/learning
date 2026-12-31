@@ -327,7 +327,7 @@ describe('the cases of a feedback', () => {
       'else',
       '  again',
     ])
-    expect(code).toContain("{ ...$branchFrom(distance.lengths, 'lengths'), name: 'lengths', ")
+    expect(code).toContain("{ ...distance.lengths, name: 'lengths', ")
   })
 
   test("adds clauses of its own to a helper's branch, such as when it applies and its examples", () => {
@@ -1249,25 +1249,6 @@ describe('what a .step file writes once', () => {
     expect(() => compile(step([], ['  skill technique ? a : b']))).toThrow("Write a skill's id")
   })
 
-  test('a branch that a helper makes is named once, its name a value of its texts', () => {
-    const code = compile(
-      step([
-        "answer { attempt: '1' }",
-        'with comesFrom',
-        '  mistake sign',
-        "    example { attempt: '2' }",
-        '    target = at(name)',
-        '    say Vois <Part json={target} />.',
-        '    tip Regarde $#target$.',
-        'else',
-        '  again',
-      ]),
-    )
-    expect(code).toContain("{ ...$branchFrom(comesFrom, 'sign'), name: 'sign', ")
-    expect(code).toContain("$flatScope({ name: 'sign' as const }, scope)")
-    expect(code).toContain("b.withValues((scope) => ({ name: 'sign' as const, ...$caseValues(")
-  })
-
   test('the branch of a student stuck comes first, and reads the mistake the answer comes from', () => {
     const code = compile(
       step([
@@ -1506,8 +1487,8 @@ describe('the name a step gives its data', () => {
   })
 })
 
-describe('a mistake a helper makes', () => {
-  test('reads the values its helper adds and the case names, in its texts and its steps', () => {
+describe('the mistakes a diagnosis lists', () => {
+  test('give what the diagnosis says of them to their texts and their steps', () => {
     const code = compileStep(
       [
         'step S',
@@ -1518,24 +1499,58 @@ describe('a mistake a helper makes', () => {
         '  grade y.isEqual(1)',
         '  feedback',
         '    answer { y: 1 }',
-        '    with part from diagnosis',
+        '    with { part, factor: times } from diagnose(y)',
         '      mistake sign',
         "        example { y: '-1' }",
         '        say Regarde $#part$.',
         '        use explanation',
-        '        tip Le signe de $#part$.',
+        '        description Le signe de $#part$',
         '    else',
         '      again',
         '',
       ].join('\n'),
       'S.step',
     ).code
+    expect(code).toContain(".answered('$diagnosis', (scope) => {\nconst $diagnosis = ")
     expect(code).toContain(
-      "$flatScope($caseValues($branchFrom(diagnosis, 'sign'), scope, ($values) => ({ part: $values.part, })), scope)",
+      "{ name: 'sign', possible: (scope) => !!$findMistake(scope.$diagnosis, 'sign'), when: (scope) => !!$findMistake(scope.$diagnosis, 'sign')?.made, ",
     )
     expect(code).toContain(
-      "b.withValues((scope) => ({ name: 'sign' as const, ...$caseValues($branchFrom(diagnosis, 'sign'), scope, ($values) => ({ part: $values.part, })) })).say(",
+      "$flatScope($pickData(scope.$diagnosis, 'sign', { part: 'part', times: 'factor', }), scope)",
     )
+    expect(code).toContain(
+      "b.withValues((scope) => ($pickData(scope.$diagnosis, 'sign', { part: 'part', times: 'factor', }))).say(",
+    )
+  })
+
+  test('names their data whole, without braces', () => {
+    const code = feedback([
+      ...['with total from diagnose(attempt)', '  mistake sign', '    description Vois $#total$'],
+      ...['else', '  again'],
+    ])
+    expect(code).toContain("{ total: $findMistake(scope.$diagnosis, 'sign')!.data }")
+  })
+
+  test('is diagnosed once for all the mistakes below a `with`, and apart for those of another', () => {
+    const code = feedback([
+      ...[
+        'with diagnose(attempt)',
+        '  mistake sign',
+        '    description Un',
+        '  mistake two',
+        '    description Deux',
+      ],
+      ...[
+        'with diagnoseOther(attempt)',
+        '  mistake three',
+        '    description Trois',
+        'else',
+        '  again',
+      ],
+    ])
+    expect(code.match(/diagnose\(scope\.attempt\)/g)).toHaveLength(1)
+    expect(code).toContain("$findMistake(scope.$diagnosis, 'two')")
+    expect(code).toContain("$findMistake(scope.$diagnosis1, 'three')")
   })
 
   const feedback = (lines: string[]) =>
@@ -1554,16 +1569,22 @@ describe('a mistake a helper makes', () => {
     ).code
 
   test('follows the branches above it when each closes, and starts others otherwise', () => {
-    const below = ['with diagnosis', '  mistake sign', '    say Non.', 'else', '  again']
+    const below = [
+      'with diagnose(attempt)',
+      '  mistake sign',
+      '    description Non',
+      'else',
+      '  again',
+    ]
     const closed = feedback(['if [zero] attempt == 0', '  again', ...below])
     expect(closed).toContain(".cases([{ name: 'zero'")
     const open = feedback(['if [zero] attempt == 0', '  say Zéro.', ...below])
     expect(open).toContain('.choose([')
-    expect(open.indexOf(".cases([{ ...$branchFrom(diagnosis, 'sign')")).toBeGreaterThan(-1)
+    expect(open.indexOf(".cases([{ name: 'sign'")).toBeGreaterThan(-1)
   })
 
   test.each([
-    [['if [sign] from diagnosis gives part', '  again'], 'with part from diagnosis'],
+    [['if [sign] from diagnosis gives part', '  again'], 'with { part } from diagnose(…)'],
     [
       ['if [sign] attempt == -1', '  say Non.', '  mistake'],
       'Name the mistake where its branch starts',
@@ -1573,9 +1594,13 @@ describe('a mistake a helper makes', () => {
       'Name the mistake where its branch starts',
     ],
     [['mistake sign attempt == -1', '  say Non.'], 'Write `mistake name if condition`'],
-    [['with part diagnosis', '  mistake sign', '    say Non.'], 'Write `with diagnosis`'],
-    [['with diagnosis', '  say Non.'], '`with` holds mistakes only'],
-    [['with diagnosis', '  mistake sign'], 'Write what the coach does below the mistake'],
+    [['with part diagnosis', '  mistake sign', '    say Non.'], 'Write `with diagnose(…)`'],
+    [['with part, factor from diagnose(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
+    [['with { a: { b } } from f(attempt)', '  mistake sign'], 'Write `with diagnose(…)`'],
+    [['with { a.b } from f(attempt)', '  mistake sign'], 'write fields of the data'],
+    [['with {} from f(attempt)', '  mistake sign'], 'Name a field'],
+    [['with diagnose(attempt)', '  say Non.'], '`with` holds mistakes only'],
+    [['with diagnose(attempt)', '  mistake sign'], 'Write what the coach does below the mistake'],
     [
       ['mistake sign if attempt == -1', '  description Le signe', '  say Non.'],
       '`description` and `tip` go last below a mistake',
