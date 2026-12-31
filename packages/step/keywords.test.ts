@@ -13,7 +13,7 @@ import {
   listTexts,
   texts,
 } from './src/keywords'
-import { indentsAfter, stepLanguageConfiguration } from './src/language'
+import { indentsAfter, stepLanguageConfiguration, typesPlusMinus } from './src/language'
 import { parseLines, type Line, type StepError } from './src/parse'
 
 const source = [
@@ -300,4 +300,27 @@ test('an editor shows, after a step that leaves them out, the data and inputs it
     { offset: page.indexOf('\nprompt'), text: 'data {} · inputs attempt: expr' },
   ])
   expect(listDefaultClauses('step C from Root\n  data { f: x }\n')).toEqual([])
+})
+
+describe('+- typed on a keyboard', () => {
+  test.each([
+    'grade attempt == expected +-',
+    '  if [near] attempt != 9.81 m/s^2 +-',
+    'grade attempt == $\\sqrt{2}$ +-',
+    "grade kind === 'a' && attempt == b +-",
+  ])('is ± where a tolerance goes: %s', (line) => {
+    expect(typesPlusMinus(line)).toBe(true)
+  })
+
+  test.each([
+    'value = a +-',
+    'when attempt === b +-',
+    'grade a == b && c +-',
+    'grade attempt == $x +-',
+    "grade attempt == 'a +-",
+    'grade attempt == a + -',
+    '  say Une erreur de +-',
+  ])('stays as typed elsewhere: %s', (line) => {
+    expect(typesPlusMinus(line)).toBe(false)
+  })
 })

@@ -5,14 +5,15 @@ import {
   type Completion,
   type CompletionSource,
 } from '@codemirror/autocomplete'
+import { isolateHistory } from '@codemirror/commands'
 import { getIndentUnit, indentService } from '@codemirror/language'
 import { linter } from '@codemirror/lint'
 import { EditorState, Prec, type Extension } from '@codemirror/state'
-import { keymap, type Command } from '@codemirror/view'
+import { EditorView, keymap, type Command } from '@codemirror/view'
 import { toCodeMirrorSnippet } from '@learning/components/src/Code/codeMirrorSnippet'
 import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
 import { complete, diagnose } from '@learning/mdx/language'
-import { indentsAfter } from '@learning/step/language'
+import { indentsAfter, typesPlusMinus } from '@learning/step/language'
 import 'client-only'
 import { completeProps, completeStep, type Suggestion } from './complete'
 import { lintProse, type Report } from './lintProse'
@@ -103,6 +104,25 @@ const indentation = (lang: Lang) =>
     return goesDeeper(lang, state, before, pos) ? own + getIndentUnit(state) : own
   })
 
+/**
+ * `+-` typed as a tolerance becomes `±` (`typesPlusMinus`), in a `.step` file or a page's `step` block; undoing it gives `+-` back.
+ * As the text is typed, not once it has changed: `CodeMirror.tsx` would hear of the two changes in the wrong order.
+ */
+const writePlusMinus = (lang: Lang) =>
+  EditorView.inputHandler.of((view, from, _to, text, insert) => {
+    const { doc } = view.state
+    const head = from + text.length
+    const before = doc.sliceString(doc.lineAt(from).from, from) + text
+    if (!text.endsWith('-') || !typesPlusMinus(before)) return false
+    if (lang === 'mdx' && !findStepBlock(doc.toString(), from)) return false
+    view.dispatch(insert())
+    view.dispatch({
+      changes: { from: head - 2, to: head, insert: '±' },
+      annotations: isolateHistory.of('full'),
+    })
+    return true
+  })
+
 /** Enter in a list opens its next item, and on an empty item ends the list. */
 const continueList: Command = (view) => {
   const { state } = view
@@ -165,6 +185,7 @@ const checkPage = linter(
 export const helpWith = (lang: Lang): Extension => [
   autocompletion({ override: [completeSource(lang)] }),
   indentation(lang),
+  writePlusMinus(lang),
   EditorState.languageData.of(() => [
     {
       // Not `'` in a page, nor `$`: French (`l'expression`) and formulas type them alone.

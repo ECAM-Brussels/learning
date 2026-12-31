@@ -30,7 +30,7 @@ prompt
   Un train roule à 90 km/h pendant 20 minutes.
   Quelle distance parcourt-il ?
   attempt $d =$ [attempt]
-grade attempt.isEqual(expected, { tolerance: '1%' })
+grade attempt == expected ± 1%
 
 feedback
   if [speed] issue?.code === 'dimension'
@@ -57,12 +57,14 @@ Sans import, l'exercice les cherche parmi ses propres noms, et ne s'affiche pas.
 Répondez $30$ km/h, puis $3$ km, puis $25$ km, puis $30\,000$ m.
 :::
 
-`isEqual` accepte toute unité de la même nature, à la tolérance près :
+`==` accepte toute unité de la même nature, et `± 1%` une réponse à 1 % près :
 $30\,000$ m est juste.
+La tolérance est un pourcentage de la valeur attendue, ou une grandeur, `± 0.5 km`.
+Au clavier, tapez `+-` après `==` : l'éditeur écrit `±`.
 Pour exiger une unité, ajoutez `attempt.isInUnit('km')` à `grade`.
 Le calcul de `expected` n'a donc pas besoin de conversion :
 `convert('km')` sert à montrer une grandeur en kilomètres,
-ou à y lire une tolérance sans unité, comme `{ tolerance: 0.5 }`.
+ou à y lire une tolérance sans unité, comme `± 0.5`.
 
 Les grandeurs se calculent et se comparent avec les [opérateurs](/doc/steps/values), unités comprises :
 `d / t` est une vitesse, `1 / T` une fréquence en hertz,
@@ -182,7 +184,7 @@ L'éditeur propose celles que la plateforme connaît.
 
 ```exercise SameDistance from MultipleChoice
 prompt
-  La correction est `attempt.isEqual(30 km, { tolerance: '1%' })`.
+  La correction est `attempt == 30 km ± 1%`.
   Quelles réponses sont justes ?
 choices { km: '30 km', m: '30 000 m', near: '30,2 km', speed: '30 km/h' }
 answer ['km', 'm', 'near']

@@ -1,6 +1,6 @@
 import ts from 'typescript'
 import { isComparisonCall, scanCode, writeFormulas } from './code'
-import { writeQuantities } from './quantities'
+import { findMargins, writeQuantities, type UnitMistake } from './quantities'
 
 /** The operators that compute on expressions, vectors and quantities as on numbers, each by its name in `operators` of `@learning/core`. */
 const operators = new Map<ts.SyntaxKind, string>([
@@ -80,14 +80,21 @@ const isNothing = (wrapped: ts.Expression) => {
  * Code whose operators compute on expressions, vectors and quantities as on numbers:
  * `a + b` becomes `$operators.add(a, b)`, whose types say what each may be given,
  * `a == b` the comparison of what they mean, and `u @ v`, as in Python, the dot product.
+ * `a == b ± 1%` compares within a tolerance, `$operators.equals(a, b, { tolerance: '1%' })`.
  * `===` stays JavaScript's, as do operators on what is a number or a text by its form.
  */
 export function writeOperators(code: string) {
-  const unchanged = { code, toInput: (offset: number) => offset as number | undefined }
-  if (!/[-+*/@%<>]|[!=]=/.test(code)) return unchanged
+  const mistakes: UnitMistake[] = []
+  const unchanged = {
+    code,
+    toInput: (offset: number) => offset as number | undefined,
+    mistakes,
+  }
+  if (!/[-+*/@%<>±]|[!=]=/.test(code)) return unchanged
   const dots = findDots(code)
   // Read as `%`, which is as long and binds as Python's `@` does.
-  const parsed = code.split('')
+  const margins = findMargins(code)
+  const parsed = margins.hide(code).split('')
   for (const at of dots) parsed[at] = '%'
   const prefix = '('
   const file = ts.createSourceFile(
@@ -142,8 +149,48 @@ export function writeOperators(code: string) {
   }
   const isMinus = (node: ts.Node): node is ts.PrefixUnaryExpression =>
     ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken
+  /** `a == b ± t`, read as `a == b | t`, whose `|` binds less than `==`. */
+  const writeMargin = (node: ts.BinaryExpression, at: number) => {
+    const { left, right } = node
+    const name = ts.isBinaryExpression(left) && operators.get(left.operatorToken.kind)
+    const percentage = margins.percentages.get(at)
+    copy(node.pos, node.getStart(file))
+    if (
+      !name ||
+      !equalities.has(name) ||
+      isNothing(left.left) ||
+      isNothing(left.right) ||
+      (percentage && !ts.isNumericLiteral(right))
+    ) {
+      mistakes.push({
+        message:
+          '`±` goes last in a comparison with `==` or `!=`: `attempt == expected ± 0.01`, or `± 1%`',
+        at,
+      })
+      return writeTrimmed(left)
+    }
+    call(name, left.operatorToken.getStart(file), [
+      () => writeTrimmed(left.left),
+      () => writeTrimmed(left.right),
+      () => {
+        const add = (text: string, place: (i: number) => number | undefined) => {
+          for (let i = 0; i < text.length; i++) from.push(place(i))
+          result += text
+        }
+        add('{ tolerance: ', (i) => (i === 2 ? at : undefined))
+        const start = right.getStart(file) - prefix.length
+        if (percentage) add(`'${percentage}%'`, () => start)
+        else writeTrimmed(right)
+        add(' }', () => undefined)
+      },
+    ])
+  }
   const write = (node: ts.Node): void => {
     if (ts.isTypeNode(node)) return copy(node.pos, node.end)
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.BarToken) {
+      const at = node.operatorToken.getStart(file) - prefix.length
+      if (margins.found.has(at)) return writeMargin(node, at)
+    }
     if (ts.isBinaryExpression(node)) {
       const { left, right } = node
       const name = findName(node)
@@ -200,6 +247,7 @@ export function writeOperators(code: string) {
   return {
     code: result,
     toInput: (offset: number) => (offset < from.length ? from[offset] : code.length),
+    mistakes,
   }
 }
 
@@ -224,7 +272,13 @@ export function writeComputed(code: string) {
       const at = operated.toInput(offset)
       return at === undefined ? undefined : quantities.toInput(at)
     },
-    mistakes: quantities.mistakes,
+    mistakes: [
+      ...quantities.mistakes,
+      ...operated.mistakes.map(({ message, at }) => ({
+        message,
+        at: quantities.toInput(at) ?? 0,
+      })),
+    ],
   }
 }
 

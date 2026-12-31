@@ -101,7 +101,7 @@ DiffAtPoint
       example { attempt: $127$ }
       say Un angle aigu d'un triangle rectangle est plus petit que 90°.
 
-    if [not-rounded] attempt.isEqual(expected, 0.01)
+    if [not-rounded] attempt == expected ± 0.01
       example { attempt: $53.13$ }
       if previous is not-rounded
         say Arrondis à #decimals décimale : 53,13 devient 53,1.

@@ -112,6 +112,13 @@ test('on a phone, a teacher writes a `.step` file, its keywords completed and it
   )
   await file.locator('.cm-lintRange-error').first().waitFor()
 
+  // The tolerance of a comparison, which a keyboard types as two signs.
+  await write(page, '.cm-content', 'step Racine\ngrade attempt == 2 +-0.1')
+  await eventually(
+    async () => (await file.locator('.cm-line').allTextContents()).at(-1)?.trim(),
+    'grade attempt == 2 ±0.1',
+  )
+
   expect(monaco).toEqual([])
   expect(errors).toEqual([])
   await close()
@@ -162,6 +169,31 @@ for (const [name, device, editor] of [
     await close()
   })
 }
+
+test('on a computer, +- typed after == becomes ± in a `.step` file and in a page, and undoing gives it back', async () => {
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto('/playground')
+  await page.locator('.monaco-editor .view-line').first().waitFor()
+  const shown = async () =>
+    (await page.locator('.monaco-editor:visible .view-lines').first().innerText()).replaceAll(
+      '\u00a0',
+      ' ',
+    )
+  await write(page, '.monaco-editor .view-lines', '1 == 1 +-2\n\n```step A\ngrade attempt == 2 +-')
+  await eventually(async () => (await shown()).includes('grade attempt == 2 ±'), true)
+  expect(await shown()).toContain('1 == 1 +-2')
+  await page.keyboard.press('ControlOrMeta+z')
+  await eventually(async () => (await shown()).includes('grade attempt == 2 +-'), true)
+
+  page.on('dialog', (dialog) => void dialog.accept('Racine.step'))
+  await page.getByRole('button', { name: 'Nouveau fichier .step' }).click()
+  await page.locator('.monaco-editor:visible').getByText('step Racine').first().waitFor()
+  await write(page, '.monaco-editor .view-lines', 'step Racine\ngrade attempt == 2 +-0.1')
+  await eventually(async () => (await shown()).includes('grade attempt == 2 ±0.1'), true)
+  // The page beside runs while its exercise is half written, and says that nothing defines it.
+  expect(errors.filter((error) => !error.includes('component `A`'))).toEqual([])
+  await close()
+})
 
 const content = path.resolve(import.meta.dirname, '../../../content')
 /** The documentation's pages that show a playground, by address, with how many. */

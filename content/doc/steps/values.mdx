@@ -82,7 +82,8 @@ Elle lit la réponse, les données et les valeurs :
 | Condition                                  | Juste quand la réponse…                               |
 | ------------------------------------------ | ----------------------------------------------------- |
 | `attempt == expected`                      | est égale, sous n'importe quelle forme                |
-| `attempt.isEqual(expected, 0.01)`          | est à moins de {tex`0{,}01`} près                     |
+| `attempt == expected ± 0.01`               | est à {tex`0{,}01`} près                              |
+| `attempt == expected ± 1%`                 | est à 1 % près de `expected`                          |
 | `attempt.isRoundingOf(expected, 2)`        | est arrondie à deux décimales                         |
 | `attempt.isExact() && attempt == expected` | est exacte, et égale                                  |
 | `attempt.isFactored() && attempt == f`     | est factorisée, et égale                              |
@@ -90,6 +91,13 @@ Elle lit la réponse, les données et les valeurs :
 | `attempt === 'parts'`                      | est ce choix ([Données et réponses](/doc/steps/data)) |
 
 `&&` demande les deux, `||` l'un ou l'autre, et `!` le contraire.
+
+`±` termine une comparaison avec `==` ou `!=`, et donne sa tolérance.
+Tapez `+-` après `==` : l'éditeur, VS Code comme celui du site, écrit `±`.
+Pour comparer à un arrondi, préférez `isRoundingOf`,
+qui refuse aussi trop de décimales.
+Dans le TypeScript d'une page ou sous `helpers`,
+écrivez `a.isEqual(b, { tolerance: 0.01 })` ou `{ tolerance: '1%' }`.
 
 ### Corriger selon les données
 

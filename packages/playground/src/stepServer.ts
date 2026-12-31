@@ -1,6 +1,6 @@
 import { findStepBlock, readStepBlock } from '@learning/mdx/fence'
 import { describeKeyword, describeText, listDefaultClauses } from '@learning/step/keywords'
-import { indentsAfter, stepLanguageConfiguration } from '@learning/step/language'
+import { indentsAfter, stepLanguageConfiguration, typesPlusMinus } from '@learning/step/language'
 import { readPageSteps } from '@learning/step/page'
 import { activateAutoInsertion, activateMarkers, registerProviders } from '@volar/monaco'
 import type { WorkerLanguageService } from '@volar/monaco/worker'
@@ -122,6 +122,24 @@ export function indentStepBlocks(editor: monaco.editor.IStandaloneCodeEditor) {
         text: ' '.repeat(model.getOptions().indentSize),
       },
     ])
+  })
+}
+
+/** `+-` typed as a tolerance becomes `±` (`typesPlusMinus`), in a `.step` file or a page's `step` block; undoing it gives `+-` back. */
+export function writePlusMinus(editor: monaco.editor.IStandaloneCodeEditor) {
+  return editor.onDidChangeModelContent((event) => {
+    const model = editor.getModel()
+    const [change] = event.changes
+    if (!model || event.isUndoing || event.isRedoing || event.changes.length !== 1) return
+    if (change?.text !== '-' || change.rangeLength !== 0) return
+    const { startLineNumber: line, startColumn: column } = change.range
+    if (!typesPlusMinus(model.getLineContent(line).slice(0, column))) return
+    if (readStepSource(model, change.rangeOffset) === undefined) return
+    editor.pushUndoStop()
+    editor.executeEdits('step', [
+      { range: new monaco.Range(line, column - 1, line, column + 1), text: '±' },
+    ])
+    editor.pushUndoStop()
   })
 }
 

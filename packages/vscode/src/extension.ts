@@ -18,6 +18,7 @@ import {
   listKeywords,
   listTexts,
 } from '@learning/step/keywords'
+import { typesPlusMinus } from '@learning/step/language'
 import { readPageSteps } from '@learning/step/page'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -358,6 +359,24 @@ const stepKeywordCompletion: vscode.CompletionItemProvider = {
       return item
     })
   },
+}
+
+/** `+-` typed as a tolerance becomes `±` (`typesPlusMinus`), in a `.step` file or a page's `step` block; undoing it gives `+-` back. */
+async function writePlusMinus(event: vscode.TextDocumentChangeEvent) {
+  const { document, contentChanges, reason } = event
+  const [change] = contentChanges
+  const editor = vscode.window.activeTextEditor
+  if (reason !== undefined || contentChanges.length !== 1 || editor?.document !== document) return
+  if (!['step', 'mdx'].includes(document.languageId)) return
+  if (change?.text !== '-' || change.rangeLength !== 0) return
+  const end = change.range.start.translate(0, 1)
+  const range = new vscode.Range(end.translate(0, -Math.min(2, end.character)), end)
+  // VS Code refuses an edit when a key comes before it: tried again on what is there then.
+  for (let tries = 0; tries < 5; tries++) {
+    if (!typesPlusMinus(document.lineAt(end.line).text.slice(0, end.character))) return
+    if (readStepSource(document, document.offsetAt(end)) === undefined) return
+    if (await editor.edit((edit) => edit.replace(range, '±'))) return
+  }
 }
 
 /** What the preview's webview tells the extension. */
@@ -739,6 +758,7 @@ export function activate(context: vscode.ExtensionContext) {
   keepStepsCompiled(context)
   startStepServer(context)
   context.subscriptions.push(
+    vscode.workspace.onDidChangeTextDocument((event) => void writePlusMinus(event)),
     vscode.languages.registerHoverProvider(languages, formulaHover),
     vscode.languages.registerHoverProvider(['step', 'mdx'], stepKeywordHover),
     vscode.languages.registerInlayHintsProvider(['step', 'mdx'], stepDefaults),

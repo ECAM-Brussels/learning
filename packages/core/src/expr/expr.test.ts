@@ -497,32 +497,32 @@ describe('expression', () => {
     }),
     define({
       desc: 'isEqual with error: applies sympy instructions first',
-      promise: () => expr('x^2').diff('x', 3).isEqual(6, 0.01),
+      promise: () => expr('x^2').diff('x', 3).isEqual(6, { tolerance: 0.01 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: bound is inclusive',
-      promise: () => expr(1).isEqual(1.5, 0.5),
+      promise: () => expr(1).isEqual(1.5, { tolerance: 0.5 }),
       result: true,
     }),
     define({
       desc: 'isEqual with error: complex numbers use the modulus',
-      promise: () => expr('i').isEqual('2i', 0.1),
+      promise: () => expr('i').isEqual('2i', { tolerance: 0.1 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: different symbols are not equal',
-      promise: () => expr('x').isEqual('y', 0.1),
+      promise: () => expr('x').isEqual('y', { tolerance: 0.1 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: pi does not equal 3.1 ± 0.01',
-      promise: () => expr('\\pi').isEqual(3.1, 0.01),
+      promise: () => expr('\\pi').isEqual(3.1, { tolerance: 0.01 }),
       result: false,
     }),
     define({
       desc: 'isEqual with error: pi equals 3.14 ± 0.01',
-      promise: () => expr('\\pi').isEqual(3.14, 0.01),
+      promise: () => expr('\\pi').isEqual(3.14, { tolerance: 0.01 }),
       result: true,
     }),
     define({
@@ -2222,19 +2222,19 @@ describe('requests to SymAPI', () => {
     },
     {
       desc: 'isEqual with an error is decided by Compute Engine',
-      promise: () => expr('\\pi').isEqual(3.14, 0.01),
+      promise: () => expr('\\pi').isEqual(3.14, { tolerance: 0.01 }),
       requests: [],
     },
     {
       desc: 'isEqual with an error carries out instructions first',
-      promise: () => x2.diff().subs({ x: 1 }).isEqual(2, 0.01),
+      promise: () => x2.diff().subs({ x: 1 }).isEqual(2, { tolerance: 0.01 }),
       requests: [
         { path: '/expr/apply', body: { expr: ['Subs', ['Derivative', x2.json, 'x'], 'x', 1] } },
       ],
     },
     {
       desc: 'isEqual with an error carries out the instructions of the other expression too',
-      promise: () => expr(3).isEqual(x2.diff().subs({ x: 1.5 }), 0.01),
+      promise: () => expr(3).isEqual(x2.diff().subs({ x: 1.5 }), { tolerance: 0.01 }),
       requests: [
         { path: '/expr/apply', body: { expr: ['Subs', ['Derivative', x2.json, 'x'], 'x', 1.5] } },
       ],
@@ -2685,7 +2685,7 @@ describe('vector methods for grading', () => {
     }),
     define({
       desc: 'isEqual: within an error',
-      promise: () => vector(['\\sqrt{2}', '1']).isEqual(['1.414', '1'], 0.001),
+      promise: () => vector(['\\sqrt{2}', '1']).isEqual(['1.414', '1'], { tolerance: 0.001 }),
       result: true,
     }),
     define({

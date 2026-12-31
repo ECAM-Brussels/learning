@@ -115,7 +115,7 @@ et une branche qui ne finit pas laisse jouer les suivantes :
       example { attempt: $127$ }
       say Un angle aigu d'un triangle rectangle est plus petit que 90°.
 
-    if [not-rounded] attempt.isEqual(expected, 0.01)
+    if [not-rounded] attempt == expected ± 0.01
       …
 ```
 

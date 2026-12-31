@@ -32,6 +32,47 @@ describe('operators', () => {
     expect(await $.equals($.add(b, $.negate(b)), 0)).toBe(true)
   })
 
+  test('compare within a tolerance, its limit included', async () => {
+    const root = expr('\\sqrt{2}')
+    expect(await $.equals(root, 1.414, { tolerance: 0.001 })).toBe(true)
+    expect(await $.equals(1.414, root, { tolerance: 0.001 })).toBe(true)
+    expect(await $.equals(root, '1.4', { tolerance: expr('10^{-3}') })).toBe(false)
+    expect(await $.differs(root, 1.4, { tolerance: 0.001 })).toBe(true)
+    expect(await $.equals(expr('0.4'), 0.3, { tolerance: 0.1 })).toBe(true)
+    expect($.equals(0.4, 0.3, { tolerance: 0.1 })).toBe(true)
+    expect($.equals(0.41, 0.3, { tolerance: 0.1 })).toBe(false)
+    expect(await $.equals(u, vector(['1.01', '2']), { tolerance: 0.01 })).toBe(true)
+    expect(await $.equals(u, vector(['1.02', '2']), { tolerance: 0.01 })).toBe(false)
+  })
+
+  test('compare within a percentage of the second value, whichever is a number', async () => {
+    // 1 % of 100 is 1, of 101.005 a little more.
+    expect(await $.equals(expr('101'), 100, { tolerance: '1%' })).toBe(true)
+    expect(await $.equals(101.005, expr('100'), { tolerance: '1%' })).toBe(false)
+    expect(await $.equals(expr('100'), 101.005, { tolerance: '1%' })).toBe(true)
+    expect(await $.equals(expr('-101'), -100, { tolerance: '1%' })).toBe(true)
+    expect($.equals(101, 100, { tolerance: '1%' })).toBe(true)
+  })
+
+  test('compare quantities within a percentage, a number in the unit of the second, or a quantity', async () => {
+    const g = quantity('9.81', 'm/s^2')
+    const measured = quantity('9.9', 'm/s^2')
+    expect(await $.equals(measured, g, { tolerance: '1%' })).toBe(true)
+    expect(await $.equals(measured, g, { tolerance: '0.5%' })).toBe(false)
+    expect(await $.equals(measured, g, { tolerance: 0.1 })).toBe(true)
+    expect(await $.equals(measured, g, { tolerance: quantity('5', 'cm/s^2') })).toBe(false)
+    expect(await $.equals(quantity('9.9', 'm'), g, { tolerance: '1%' })).toBe(false)
+  })
+
+  test('refuse a tolerance on what has none', () => {
+    // @ts-expect-error -- Two texts are the same or not.
+    expect(() => $.equals('a', 'b', { tolerance: 1 })).toThrow('`±`')
+    // @ts-expect-error -- A percentage of a vector says nothing of its zeros.
+    void $.equals.bind(undefined, u, v, { tolerance: '1%' })
+    // @ts-expect-error -- Nor have formulas.
+    expect(() => $.equals(formula('H2O'), formula('CO2'), { tolerance: 1 })).toThrow('`±`')
+  })
+
   test('add, subtract and scale vectors, by a factor on either side', async () => {
     expect(await $.equals($.add(u, v), vector(['4', '1']))).toBe(true)
     expect(await $.equals($.subtract(v, u), vector(['2', '-3']))).toBe(true)

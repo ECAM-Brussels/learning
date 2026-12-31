@@ -43,6 +43,15 @@ export const stepLanguageConfiguration = {
   [key: string]: unknown
 }
 
+/**
+ * Whether `+-`, just typed at the end of `before`, a line up to the cursor, stands for `±`, which keyboards lack:
+ * after `==` or `!=`, outside formulas and strings, the only place that takes a tolerance (`attempt == expected ± 0.01`).
+ */
+export const typesPlusMinus = (before: string) =>
+  /(?<![=!])[=!]=(?!=)(?:(?!&&|\|\||[?$'"`]).)*\+-$/.test(
+    before.replace(/\$[^$]*\$|'[^']*'|"[^"]*"|`[^`]*`/g, 'x'),
+  )
+
 /** Whether the line that Enter opens after `line` goes one level deeper. */
 export const indentsAfter = (line: string) =>
   stepLanguageConfiguration.onEnterRules.some(({ beforeText }) => new RegExp(beforeText).test(line))

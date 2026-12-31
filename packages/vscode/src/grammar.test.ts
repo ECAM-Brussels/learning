@@ -59,6 +59,22 @@ describe('The colours of a .step file', () => {
     expect(pieces.filter((piece) => JSON.stringify(piece.scopes).includes('unit'))).toHaveLength(1)
   })
 
+  test('show a tolerance as an operator, a number and its percent sign, unlike a remainder', async () => {
+    await loadLanguage('step')
+    const { tokens } = (await loadHighlighter()).codeToTokens(
+      'step S\n  grade attempt == a ± 0.5% && n % 2 == 0\n',
+      { lang: 'step', theme: 'github-light', includeExplanation: true },
+    )
+    const pieces = tokens[1]!.flatMap((token) => token.explanation ?? [])
+    const findScopes = (text: string) =>
+      pieces
+        .filter((piece) => piece.content.trim() === text)
+        .map((piece) => piece.scopes.map((scope) => scope.scopeName).join(' '))
+    expect(findScopes('±')[0]).toContain('keyword.operator.arithmetic.step')
+    expect(findScopes('0.5')[0]).toContain('constant.numeric.step')
+    expect(findScopes('%').map((scopes) => scopes.includes('unit'))).toEqual([true, false])
+  })
+
   test('show a branch whose name starts with from as named', async () => {
     const source =
       'step S\n  feedback\n    if [from-roots] !equal\n      say Cherchons une racine.\n      again\n'
