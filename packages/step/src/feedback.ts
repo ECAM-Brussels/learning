@@ -201,6 +201,65 @@ function rewriteHistory(
   return { code, toText }
 }
 
+type Name = { text: string; start: number }
+
+/**
+ * A fragment: `fragment compareSides { side }` lists what `use` gives it.
+ * One of an exercise's feedback (`own`) reads the exercise's values too; one that other files use has the `type` of what it reads.
+ */
+type Fragment = { line: Line; name: string; names: Name[]; own: boolean; type?: Name }
+
+/** Reads a fragment's line, `fragment name`, `fragment name { side }` or `fragment name { side }: Scope`. */
+function readFragment(line: Line, own: boolean, fail: (message: string, offset: number) => never) {
+  const match = /^(\w+)(\s*\{([^}]*)\})?(\s*:\s*(\S.*))?$/.exec(line.rest)
+  if (!match)
+    return fail(
+      'Write `fragment name`, with what `use` gives it between braces: `fragment name { side }`',
+      line.restStart,
+    )
+  const [, name = '', braces = '', inside = '', typed, type = ''] = match
+  if (typed && own)
+    fail(
+      "A fragment of the exercise needs no type: TypeScript reads the exercise's",
+      line.restStart,
+    )
+  if (typed && !braces)
+    fail(
+      `List what the fragment reads before its type: \`fragment ${name} { side }: ${type}\``,
+      line.restStart,
+    )
+  const insideStart = line.restStart + name.length + braces.indexOf('{') + 1
+  const names = [...inside.matchAll(/[^,\s][^,]*/g)].map((written) => {
+    const text = written[0].trimEnd()
+    if (!/^[A-Za-z_]\w*$/.test(text))
+      fail(
+        'Between its braces, a fragment lists names: `use` says what each is, `use name { side: opposite }`',
+        insideStart + written.index,
+      )
+    return { text, start: insideStart + written.index }
+  })
+  for (const child of line.children)
+    if (!chainKeywords.has(child.keyword))
+      fail(`A fragment holds steps, not \`${child.keyword}\``, child.start)
+  if (line.children.length === 0)
+    fail('Write the steps of the fragment below it, indented', line.start)
+  return {
+    line,
+    name,
+    names,
+    own,
+    ...(typed
+      ? { type: { text: type, start: line.restStart + line.rest.length - type.length } }
+      : {}),
+  }
+}
+
+/** The names that a `with` gives its mistakes' data. */
+const listGiven = (given: Given | undefined) => {
+  if (!given) return []
+  return 'name' in given ? [given.name.text] : given.fields.map(({ name }) => name.text)
+}
+
 /** Writes a step's feedback, its cases and the chains of steps they hold, and the fragments that share such chains. */
 export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler) {
   const {
@@ -209,7 +268,6 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     report,
     fail,
     asks,
-    noteModuleRead,
     checkModuleNames,
     noteValue,
     declare,
@@ -269,24 +327,113 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit(']')
   }
 
-  /** The fragments without `data`, by name, which each step of the file that uses them copies. */
-  const copiedFragments = new Map<string, Line>()
-  const copying: string[] = []
-  const usedFragments = new Set<string>()
+  /** The fragments written outside the exercises, which read only what `use` gives them, and those of the feedback being written. */
+  const sharedFragments = new Map<string, Fragment>()
+  let ownFragments = new Map<string, Fragment>()
+  const copying: Fragment[] = []
+  const usedFragments = new Set<Fragment>()
+
+  /** The names that the branches around what is being written give values, and every one given since each fragment being copied began. */
+  let branchNames: string[] = []
+  const givenInside: Set<string>[] = []
+  const nameValue = (name: string) => {
+    branchNames.push(name)
+    for (const names of givenInside) names.add(name)
+  }
+
+  /** Reports a mistake of a fragment once, however many times it is copied. */
+  const reported = new Set<number>()
+  const reportOnce = (message: string, offset: number) => {
+    if (reported.has(offset)) return
+    reported.add(offset)
+    report(new StepError(message, offset))
+  }
 
   /**
-   * A fragment without `data`, written where `use` stands: TypeScript reads its names in the scope there.
+   * Writes a fragment's steps by `write`, then checks the names it lists: each is read,
+   * and it reads no other, but for a fragment of the exercise, which reads the exercise's own values.
+   */
+  const checkReads = (fragment: Fragment, write: () => void) => {
+    const { line, name, names: listed, own } = fragment
+    const around = branchNames
+    const from = c.block.scopeReads.length
+    const inside = new Set<string>()
+    givenInside.push(inside)
+    for (const { text, start } of listed) declare(text, start)
+    branchNames = [...(own ? around : []), ...listed.map(({ text }) => text)]
+    write()
+    branchNames = around
+    givenInside.pop()
+    const end = lastLine(line).end
+    const reads = c.block.scopeReads
+      .slice(from)
+      .filter(({ offset }) => offset >= line.start && offset <= end)
+    for (const { text, start } of listed)
+      if (!reads.some((read) => read.name === text))
+        reportOnce(`\`${name}\` lists \`${text}\`, which it doesn't read: remove it`, start)
+    for (const read of reads) {
+      if (inside.has(read.name) || listed.some(({ text }) => text === read.name)) continue
+      const example = `\`fragment ${name} { ${read.name} }\``
+      if (!own)
+        reportOnce(
+          `A fragment outside the exercises reads only what it lists: add \`${read.name}\`, ${example}`,
+          read.offset,
+        )
+      else if (around.includes(read.name))
+        reportOnce(
+          `\`${read.name}\` is the value of a branch: list it, ${example}, and give it, \`use ${name} { ${read.name} }\``,
+          read.offset,
+        )
+    }
+  }
+
+  /** Refuses a `use` that doesn't give a fragment of the file the names it lists, and only those. */
+  const checkGiven = ({ name, names: listed }: Fragment, data: string, start: number) => {
+    const given = data === '' ? [] : listProperties(data)
+    const example =
+      listed.length > 0
+        ? `\`use ${name} { ${listed.map(({ text }) => text).join(', ')} }\``
+        : `\`use ${name}\``
+    if (!given) return fail(`Give what \`${name}\` reads between braces: ${example}`, start)
+    const missing = listed.filter(({ text }) => !given.some((property) => property.name === text))
+    if (missing.length > 0)
+      fail(
+        `\`${name}\` also reads ${missing.map(({ text }) => `\`${text}\``).join(', ')}: ${example}`,
+        start,
+      )
+    const unknown = given.find((property) => !listed.some(({ text }) => text === property.name))
+    if (unknown)
+      fail(`\`${name}\` doesn't list \`${unknown.name}\`: ${example}`, start + unknown.start)
+  }
+
+  /**
+   * A fragment without a type, written where `use` stands: TypeScript reads its names in the scope there.
    * The chain it receives bears its name, so that its name, hovered, shows what it can read.
    */
-  const copyFragment = (fragment: Line, line: Line) => {
-    const name = fragment.rest
-    if (copying.includes(name))
-      fail(`\`${name}\` uses itself, through ${[...copying, name].join(' → ')}`, line.start)
-    copying.push(name)
-    usedFragments.add(name)
-    c.block.copiedRegions.push([fragment.start, lastLine(fragment).end])
-    c.out.emit('.use((', line.start).emit(name, fragment.restStart, true).emit(') => ')
-    chain(fragment.children, name, { closes: false })
+  const copyFragment = (fragment: Fragment, line: Line, data: string, dataStart: number) => {
+    const { name, line: block, own } = fragment
+    if (copying.includes(fragment))
+      fail(
+        `\`${name}\` uses itself, through ${[...copying, fragment].map((used) => used.name).join(' → ')}`,
+        line.start,
+      )
+    checkGiven(fragment, data, data === '' ? line.restStart : dataStart)
+    copying.push(fragment)
+    usedFragments.add(fragment)
+    const alone = own && data === ''
+    c.out.emit(alone ? '.use(' : '.useWith((scope) => (', line.start)
+    if (!alone) {
+      // One of the exercise reads its values too.
+      if (own) c.out.emit('{ ...scope, ...')
+      if (data === '') c.out.emit('{}')
+      else expression(data, dataStart)
+      c.out.emit(own ? ' }), ' : '), ')
+    }
+    c.out.emit('(').emit(name, block.restStart, true).emit(') => ')
+    const { alias } = c.block
+    if (!own) c.block.alias = undefined
+    checkReads(fragment, () => chain(block.children, name, { closes: false }))
+    c.block.alias = alias
     c.out.emit(')')
     copying.pop()
   }
@@ -298,13 +445,22 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * The steps of a chain, from `g`: what the coach says, the steps asked, the branches chosen,
    * until a closing command, which nothing follows. `branch` is the branch whose chain it is, which `mistake` closes.
    * In a fragment or an item of a list, nothing closes: what follows is the step's own.
+   * `given` are the names that what holds the chain gives values, as `each` and `with` do.
    * Returns whether it closes on every path.
    */
   const chain = (
     lines: Line[],
     g: string,
-    { closes, branch, bindings = [] }: { closes: boolean; branch?: Line; bindings?: Line[] },
+    {
+      closes,
+      branch,
+      bindings = [],
+      given = [],
+    }: { closes: boolean; branch?: Line; bindings?: Line[]; given?: string[] },
   ) => {
+    const around = branchNames
+    branchNames = [...around]
+    for (const name of given) nameValue(name)
     c.out.emit(g)
     for (const line of bindings) bind(line)
     const statements = listStatements(lines)
@@ -345,6 +501,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           )
         declare(value.name, value.line.start)
         noteValue(value.name, value.line.start, branch!)
+        nameValue(value.name)
         c.out.emit(`.withValues((scope) => ({ `, line.start)
         c.out.emit(value.name, line.start, true).emit(': ')
         expression(value.text, value.start)
@@ -382,7 +539,10 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
               step.length +
               (text.length - step.length - text.slice(step.length).trimStart().length),
           )
-          if (name) c.out.emit(`, '${name}'`, start + text.lastIndexOf(name))
+          if (name) {
+            c.out.emit(`, '${name}'`, start + text.lastIndexOf(name))
+            nameValue(name)
+          }
           c.out.emit(')')
           break
         }
@@ -404,13 +564,24 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           break
         }
         case 'use': {
-          const copied = copiedFragments.get(text)
-          if (copied) {
-            copyFragment(copied, line)
+          const [, name = '', gap = ''] = /^(\w+)(\s*)/.exec(text) ?? []
+          if (name === '')
+            fail('Write the fragment to play: `use name`, or `use name { side }`', start)
+          const data = text.slice(name.length + gap.length)
+          const dataStart = start + name.length + gap.length
+          // Outside the exercises, a fragment uses the others there only.
+          const own = copying.some((used) => !used.own) ? undefined : ownFragments.get(name)
+          const found = own ?? sharedFragments.get(name)
+          if (found && !found.type) {
+            copyFragment(found, line, data, dataStart)
             break
           }
-          if (c.block.currentStep) c.block.readers.push({ text, start })
-          c.out.emit('.use(', line.start).emit(text, start, true).emit(')')
+          // A whole object, `use sidesOfAngle triangle`, is TypeScript's to check.
+          if (found && /^(\{|$)/.test(data)) checkGiven(found, data, dataStart)
+          c.out.emit('.use(', line.start).emit(name, start, true).emit(', ')
+          if (data === '') c.out.emit('() => ({})', start)
+          else scopeFunction(data, dataStart)
+          c.out.emit(')')
           break
         }
         case 'move':
@@ -435,7 +606,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           c.out.emit(`.each('${match![1]}', `, line.start)
           scopeFunction(match![2]!, listStart)
           c.out.emit(', (b) => ')
-          chain(line.children, 'b', { closes: false })
+          chain(line.children, 'b', { closes: false, given: [match![1]!] })
           c.out.emit(')')
           break
         }
@@ -443,6 +614,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           fail('`else` follows the steps of an `if`', line.start)
       }
     }
+    branchNames = around
     return closed !== undefined
   }
 
@@ -586,6 +758,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         closes: true,
         branch: line,
         bindings: findBindings(parts, names.mistakes.has(name?.text ?? '')),
+        given: listGiven(diagnosis?.given),
       })
       c.out.emit(', ')
       const examples = line.children.filter((child) => child.keyword === 'example')
@@ -615,6 +788,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     if (match[2]) {
       declare(match[1]!, start)
       if (c.block.bindingCase) noteValue(match[1]!, start, c.block.bindingCase)
+      nameValue(match[1]!)
     }
     c.out.emit(`.when('${match[1]}'`, line.start)
     c.out.emit(', ')
@@ -771,7 +945,27 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    */
   const feedback = (block: Line, inherited: Definition[] = []) => {
     const diagnoses: Definition[] = []
-    const lines = listMistakes(block.children, fail, diagnoses)
+    ownFragments = readFragments(
+      block.children.filter((line) => line.keyword === 'fragment'),
+      true,
+    )
+    const late = block.children.findLast(
+      (line, i) =>
+        chainKeywords.has(line.keyword) &&
+        block.children.slice(0, i).some((before) => before.keyword === 'fragment'),
+    )
+    if (late)
+      report(
+        new StepError(
+          'Write the fragments last in the feedback: what the coach does after a wrong answer comes first',
+          late.start,
+        ),
+      )
+    const lines = listMistakes(
+      block.children.filter((line) => line.keyword !== 'fragment'),
+      fail,
+      diagnoses,
+    )
     for (const line of lines)
       if (line.keyword in formerKeywords && !chainKeywords.has(line.keyword))
         fail(formerKeywords[line.keyword]!, line.start)
@@ -895,59 +1089,68 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         'Say where the student goes next on every path: end with `again` or `move on`, or with branches up to `else [name]` that each end so',
         (statements.at(-1) ?? block).start,
       )
+    refuseUnused(ownFragments)
     c.out.emit(',\n')
     c.out.emit('}),\n')
   }
 
   /**
-   * A fragment that declares the scope it reads, `fragment backToTheorem: Triangle`:
+   * A fragment with a type, `fragment breakDown { part, f }: BreakDownScope`, which gives those of the names it lists:
    * one that other files use, or that asks a step which uses it, as TypeScript can't type a step that reads itself.
-   * `as triangle` names its scope whole, as a step its data. A fragment without a type is copied where it is used instead.
+   * One without is copied where it is used instead.
    * The chain it receives bears its name, so that its name, hovered, shows what it can read.
    */
   const fragment = (block: Line) => {
-    for (const child of block.children)
-      if (!chainKeywords.has(child.keyword))
-        fail(`A fragment holds steps, not \`${child.keyword}\``, child.start)
-    if (copiedFragments.has(block.rest)) return
-    const match = /^(\w+)\s*:\s*(\S[\s\S]*)$/.exec(block.rest)
-    if (!match)
-      fail(
-        'Write `fragment name`, or `fragment name: Scope` when another file uses it',
-        block.restStart,
+    const read = sharedFragments.get(/^\w+/.exec(block.rest)?.[0] ?? '')!
+    const { name, names: listed, type } = read
+    if (!type) return
+    ownFragments = new Map()
+    const scopeType = () => {
+      c.out.emit('Pick<')
+      raw(type.text, type.start).emit(', ')
+      if (listed.length === 0) c.out.emit('never')
+      listed.forEach(({ text, start }, i) =>
+        c.out
+          .emit(i > 0 ? ` | '` : `'`, start)
+          .emit(text, start)
+          .emit(`'`, start + text.length - 1),
       )
-    const [, name, typeText] = match as unknown as [string, string, string]
-    const typeStart = block.restStart + block.rest.indexOf(typeText, name.length)
-    const aliased = /(?<=\s)as\s+([a-z_]\w*)\s*$/.exec(typeText)
-    const type = aliased ? typeText.slice(0, aliased.index).trimEnd() : typeText
-    const scopeType = () => raw(type, typeStart)
+      c.out.emit('>')
+    }
     c.out.emit(`export const ${name}: $Fragment<$Expanded<`, block.start)
     scopeType()
     c.out.emit('>> = (').emit(name, block.restStart, true).emit(') => ')
     c.block.moduleReads = new Map()
-    c.block.alias = aliased?.[1]
-    c.block.aliasAt = aliased ? typeStart + aliased.index + aliased[0].indexOf(aliased[1]!, 2) : -1
-    if (c.block.alias) noteModuleRead(c.block.alias, c.block.aliasAt)
-    chain(block.children, name, { closes: false })
+    checkReads(read, () => chain(block.children, name, { closes: false }))
     c.out.emit('\n')
     checkModuleNames(scopeType)
   }
 
-  /** Reads the fragments without a type, which each use copies, before the steps that use them. */
-  const readFragments = (lines: Line[]) => {
-    for (const line of lines)
-      if (line.keyword === 'fragment' && /^\w+$/.test(line.rest))
-        copiedFragments.set(line.rest, line)
+  const readFragments = (lines: Line[], own: boolean) => {
+    const fragments = new Map<string, Fragment>()
+    for (const line of lines) {
+      const read = readFragment(line, own, fail)
+      if (fragments.has(read.name))
+        fail(`Two fragments are named ${read.name}: name each its own way`, line.restStart)
+      fragments.set(read.name, read)
+    }
+    return fragments
   }
 
-  /** Reports the fragments that nothing uses. */
-  const refuseUnused = () => {
-    for (const [name, fragment] of copiedFragments)
-      if (!usedFragments.has(name))
-        report(new StepError(`\`${name}\` is used by nothing: remove it`, fragment.restStart))
+  /** Reads the fragments outside the exercises, before the steps that use them. */
+  const readSharedFragments = (lines: Line[]) => {
+    const written = lines.filter((line) => line.keyword === 'fragment')
+    for (const [name, read] of readFragments(written, false)) sharedFragments.set(name, read)
   }
 
-  return { feedback, fragment, readFragments, refuseUnused }
+  /** Reports the fragments without a type that nothing uses. */
+  const refuseUnused = (fragments = sharedFragments) => {
+    for (const [name, read] of fragments)
+      if (!read.type && !usedFragments.has(read))
+        report(new StepError(`\`${name}\` is used by nothing: remove it`, read.line.restStart))
+  }
+
+  return { feedback, fragment, readSharedFragments, refuseUnused }
 }
 
 export type FeedbackCompiler = ReturnType<typeof createFeedbackCompiler>

@@ -50,7 +50,8 @@ feedback: feedback({
 | `say …`                          | `.say((scope) => <>…</>)`                                                         |
 | `show …`                         | `.show((scope) => <… />)`                                                         |
 | `ask Derivative { f } as found`  | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                          |
-| `use breakDown`                  | `.use(breakDown)`                                                                 |
+| `use breakDown { part: f }`      | `.use(breakDown, (scope) => ({ part: scope.f }))`                                 |
+| `use drawArea`, dans l'exercice  | `.use((drawArea) => …)`, ses étapes écrites sur place                             |
 | `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                                 |
 | `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                           |
 | `again`, `again { f: part }`     | `.again()`, `.again((scope) => ({ f: scope.part }))`                              |
@@ -101,7 +102,7 @@ Comme le guidage est enregistré avant d'être joué, les outils le lisent sans 
 
 :::warning[Le JSX du guidage]
 Écrivez le JSX d'un guidage à sa place, jamais par des fonctions qui renvoient du JSX.
-Une chaîne que plusieurs étapes partagent devient un `fragment` ;
+Une chaîne que plusieurs branches partagent devient un `fragment` ;
 un autre JSX partagé, un composant au niveau du module.
 Un guidage que les branches ne savent pas dire est une seule suite plate de cas, jamais des branches imbriquées à la main.
 :::

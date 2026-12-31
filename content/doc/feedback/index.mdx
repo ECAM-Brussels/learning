@@ -62,14 +62,14 @@ elle a son propre guidage.
 
 ## Les étapes
 
-| Étape                        | Ce qu'elle fait                                                        |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `say …`                      | le coach dit un texte, sur sa ligne ou en retrait en dessous           |
-| `show <Figure … />`          | le coach montre ce qui n'est pas du texte, comme une figure            |
-| `ask Derivative { f }`       | le coach pose un autre exercice, avec ses données, avant de continuer  |
-| `ask … as found`             | et garde la réponse, que les étapes suivantes lisent, `#found.attempt` |
-| `use checkByDifferentiating` | joue les étapes d'un `fragment`                                        |
-| `each term in terms`         | joue les étapes en dessous pour chaque élément d'une liste             |
+| Étape                  | Ce qu'elle fait                                                        |
+| ---------------------- | ---------------------------------------------------------------------- |
+| `say …`                | le coach dit un texte, sur sa ligne ou en retrait en dessous           |
+| `show <Figure … />`    | le coach montre ce qui n'est pas du texte, comme une figure            |
+| `ask Derivative { f }` | le coach pose un autre exercice, avec ses données, avant de continuer  |
+| `ask … as found`       | et garde la réponse, que les étapes suivantes lisent, `#found.attempt` |
+| `use compareSides`     | joue les étapes d'un `fragment`                                        |
+| `each term in terms`   | joue les étapes en dessous pour chaque élément d'une liste             |
 
 Les données d'un exercice posé par `ask` s'écrivent comme celles d'une page :
 `{ f: $3x$, variable: 'x' }`, ou `{ f }` pour donner la valeur de même nom.
@@ -127,20 +127,59 @@ et une branche qui ne finit pas laisse jouer les suivantes :
 
 Ici, une réponse plus grande que 90° reçoit la remarque, puis continue vers les branches suivantes.
 
-## Les textes qui se répètent
+## Les étapes qui se répètent
 
-`fragment` nomme une suite d'étapes que plusieurs branches jouent, par `use` ;
-`text` nomme un texte que le coach dit en plusieurs endroits, par `#`.
-Ils s'écrivent hors de l'exercice, dans le même fichier :
+`fragment` nomme une suite d'étapes que plusieurs branches jouent, par `use`.
+Il s'écrit à la fin de `feedback`, après les branches, et lit les valeurs de l'exercice, comme elles :
 
 ```step example
-fragment checkByDifferentiating
+  feedback
+    mistake reversed if attempt == b - a
+      …
+      use compareSides { side: 'AB' }
+
+    else
+      use compareSides { side: 'BC' }
+      again
+
+    fragment compareSides { side }
+      say Compare $#side$ à l'hypoténuse, $#hypotenuse$.
+```
+
+`hypotenuse` est une valeur de l'exercice ; `side`, entre accolades, change d'un `use` à l'autre.
+Sans rien qui change, les accolades disparaissent : `fragment compareSides`, joué par `use compareSides`.
+
+:::definition[Où lire ce qu'un `fragment` utilise]
+
+| Où il est écrit    | Ce qu'il lit                                                    |
+| ------------------ | --------------------------------------------------------------- |
+| dans un `feedback` | les valeurs de l'exercice, et ce que `use` lui donne            |
+| hors des exercices | seulement ce que `use` lui donne, comme `ask` donne ses données |
+
+Une valeur calculée dans une branche, comme `part = f`, se donne aussi par `use`.
+:::
+
+Hors des exercices, plusieurs exercices du fichier partagent le même `fragment`, qui liste tout ce qu'il lit :
+
+```step example
+step Antiderivative
+  …
+  feedback
+    …
+    else
+      use checkByDifferentiating { attempt, variable }
+      again
+
+fragment checkByDifferentiating { attempt, variable }
   say Vérifions ta réponse en la dérivant.
   ask Derivative { f: attempt, variable }
-
-text checkTip
-  Dérive ta primitive : tu dois retrouver la fonction de départ.
 ```
+
+Celui qu'un autre fichier importe, ou qui pose l'exercice qui l'utilise,
+a aussi un type, écrit sous `helpers` : `fragment eachTerm { terms, variable }: FunctionTerms`.
+L'éditeur souligne un nom qui manque, au `use` ou entre les accolades, et un nom que rien ne lit.
+
+`text` nomme de même un texte que le coach dit en plusieurs endroits, par `#` ([Un texte dit plusieurs fois](/doc/steps/text)).
 
 ## Après une bonne réponse
 

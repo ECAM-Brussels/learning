@@ -263,6 +263,17 @@ describe('feedback', () => {
               .use(onExpr)
               // @ts-expect-error -- The step has no `count`.
               .use(onCount)
+              .use(onCount, () => ({ count: 2 }))
+              // @ts-expect-error -- `count` is a number.
+              .use(onCount, () => ({ count: 'two' }))
+              .useWith(
+                ({ expr }) => ({ part: expr }),
+                (g) =>
+                  g
+                    .say(({ part }) => part.latex())
+                    // @ts-expect-error -- It reads what it is given only.
+                    .say(({ expr }) => expr),
+              )
               .again(),
         }),
       })

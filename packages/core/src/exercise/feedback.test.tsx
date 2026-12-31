@@ -75,6 +75,30 @@ const eachTerm = fragment<{ a: number; b: number }>((g) =>
 
 for (const [title, run] of listFeedbackTests(Sum)) test(title, run)
 
+/** Four times a number, whose help shares the steps of a sum, given its own values under their names there. */
+const Quadruple = createStep({
+  schema: { data: { n: 'number', a: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      4 × {ctx.data.n} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === 4 * ctx.data.n,
+  feedback: feedback({
+    examples: [{ n: 3, a: 9, answer: '7' }],
+    steps: (f) =>
+      f
+        .use(eachTerm, ({ n }) => ({ a: n, b: 3 * n }))
+        .useWith(
+          ({ n }) => ({ a: 3 * n }),
+          (own) => own.say(({ a }) => `Le triple vaut ${a}.`),
+        )
+        .say(({ a }) => `La donnée a vaut toujours ${a}.`)
+        .again(),
+  }),
+})
+for (const [title, run] of listFeedbackTests(Quadruple)) test(title, run)
+
 const Product = createStep({
   schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
   prompt: (ctx) => (
@@ -288,6 +312,23 @@ describe('a feedback written as its branches', () => {
         shows('Commençons par le triple de 1.'),
         answers(Triple, '3'),
         answers(Triple, '12'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'the steps shared with another exercise, about its own values, which what follows still reads',
+    conversation(
+      () => <Quadruple n={3} a={5} />,
+      [
+        answers(Quadruple, '7'),
+        shows('Recopie chaque terme.'),
+        answers(Copy, '3'),
+        answers(Copy, '9'),
+        shows('Le triple vaut 9.'),
+        shows('La donnée a vaut toujours 5.'),
+        answers(Quadruple, '12'),
         ends(),
       ],
     ),

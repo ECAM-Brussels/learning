@@ -78,7 +78,7 @@ step AngleRelation from MultipleChoice
   feedback
     example { a: $4$, b: $3$, angle: 'A', selection: ['swapped'] }
     say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
-    use sidesOfAngle
+    use sidesOfAngle triangle
     say Avec ces côtés, choisis à nouveau l'égalité.
     again
 
@@ -87,7 +87,7 @@ step AngleRelation from MultipleChoice
  * the student picks the side opposite the angle, then the hypotenuse, opposite the right angle,
  * the side left being adjacent.
  */
-fragment sidesOfAngle: AngleTriangleData
+fragment sidesOfAngle { a, b, c, rotation, vertices, angle, sides, at }: AngleTriangleData
   ask OppositeSide { a, b, c, rotation, vertices, vertex: angle }
   say Puis l'hypoténuse.
   ask OppositeSide { a, b, c, rotation, vertices, vertex: vertices.charAt(2) }

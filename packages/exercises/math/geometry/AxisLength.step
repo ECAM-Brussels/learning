@@ -61,11 +61,11 @@ step AxisLength
       example { attempt: $4$ }
       use onTheAxis
       again
-  migration rename length to attempt
 
-/** Where each point is on the axis, before the student counts again. */
-fragment onTheAxis
-  say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.
+    // Where each point is on the axis, before the student counts again.
+    fragment onTheAxis
+      say Sur #axis.name, $#names[0]$ est en $#coordinateP$ et $#names[1]$ en $#coordinateQ$.
+  migration rename length to attempt
 
 helpers
 

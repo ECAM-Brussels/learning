@@ -127,7 +127,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Name values for a teacher who reads the file, not a programmer:
   a helper that needs the whole scope takes the name the step gives it, `data PythagorasData as triangle`, then `computeSquare(triangle)`,
   or, better, the fields it reads, `listParts(part, variable)`, never `scope`.
-  A feedback is code read in order: `say`, `show`, `ask Step {…} as x`, `use fragment`, `each x in …`,
+  A feedback is code read in order: `say`, `show`, `ask Step {…} as x`, `use fragment { … }`, `each x in …`,
   and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
   Every path ends with one closing command, which nothing follows:
@@ -185,8 +185,12 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   `correct` under `feedback` says something after a right answer, a `say`, or `if condition` and its `say`.
   A feedback writes `answer`, `accept`, `exampleData`, `example`, its values and the final question `question` above what the coach does, which the compiler checks.
   A branch says first what it is, `possible if` and `example`, then its values (`part = f`), then what the coach does, in the order the student meets it: the compiler refuses the first ones written lower.
-  A `fragment` goes after the steps and names no type: it is written where it is used, and its name, hovered, shows what it reads.
-  Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), names its scope's type, `fragment breakDown: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
+  A `fragment` goes last in the feedback whose branches share it: it reads the exercise's values,
+  and lists between braces only what changes from one use to another, `fragment compareSides { side }`, given by `use compareSides { side: 'AB' }`;
+  a value of a branch (`part = f`) is given so too.
+  One that several exercises share goes outside them and lists all it reads, which each `use` gives as `ask` gives its data: `use eachTerm { terms, variable }`.
+  Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), has a type after its braces,
+  `fragment breakDown { f, part, variable, notation }: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
   A `grade` joins its checks with `and`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
   What several branches say goes in a `text` after the steps, `text squareHint(side)`, said by `say #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
@@ -263,7 +267,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Every function of a branch reads one flat scope, the data, the inputs and the step's values by name,
   with `previous` (the branch the previous answer took) and `mistake` (the frequent mistake this answer comes from).
   - The chain says (`.say`), shows (`.show`), asks (`.ask(Step, data, 'name')`, `'name'` binding its inputs and values for what follows),
-    uses a fragment (`.use`), repeats (`.each('item', list, body)`) and chooses (`.choose([…])`, then what follows);
+    uses a fragment (`.use(fragment, data)`, which reads only what `data` returns), repeats (`.each('item', list, body)`) and chooses (`.choose([…])`, then what follows);
     `.cases([…])` is a last choice whose branches all close, the last without `when`.
   - Every path closes, which TypeScript checks: `.again()`, `.again((scope) => data)`, `.moveOn()` for a correction only read,
     or `.mistake()` in a named branch with `when`, `description` and `tip`: a frequent mistake.

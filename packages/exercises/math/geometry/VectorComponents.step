@@ -73,6 +73,14 @@ step VectorFromPoints
       example { A: [$a$, $b$], B: [$c$, $d$], attemptX: $1$, attemptY: $1$ }
       use followTheArrow
       again
+
+    // Where the arrow goes, on the figure when the points can be drawn, otherwise as the coordinates of its end minus those of its start.
+    fragment followTheArrow
+      if drawable(A) and drawable(B)
+        say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
+        show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
+      else
+        say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
   migration rename x to attemptX, y to attemptY
 
 /**
@@ -128,14 +136,6 @@ step VectorArrow
       say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
       again
   migration rename tip to attempt
-
-/** Where the arrow goes, on the figure when the points can be drawn, otherwise as the coordinates of its end minus those of its start. */
-fragment followTheArrow
-  if drawable(A) and drawable(B)
-    say Suis la flèche de $A$ à $B$ : de combien avance-t-elle le long de chaque axe ?
-    show <AxesFigure from={A.N()} to={B.N()} vector="\overrightarrow{AB}" names="AB" />
-  else
-    say Les composantes de $\overrightarrow{AB}$ sont les coordonnées de $B$ moins celles de $A$.
 
 helpers
 

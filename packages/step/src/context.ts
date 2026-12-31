@@ -17,10 +17,9 @@ function createBlockState() {
     scopeReads: [] as { name: string; offset: number }[],
     /** The values the step defines, each with the lines that may read it. */
     stepValues: [] as { name: string; offset: number; region: [number, number] }[],
-    /** The fragments and shared cases the step uses, which read their scope as their types say (`checkRead`). */
-    /** What reads the step's values, copied from the source, and called with `call` when the compiler adds a call. */
+    /** The helpers that make a mistake, which read their scope as their types say (`checkRead`), each called with `call` when the compiler adds a call. */
     readers: [] as { text: string; start: number; call?: string }[],
-    /** Where the fragments and texts the step copies are written: what they read, the step reads. */
+    /** Where the texts the step copies are written: what they read, the step reads. */
     copiedRegions: [] as [number, number][],
     /** The name the step gives its data, `data PythagorasData as triangle`, which reads its whole scope, and where. */
     alias: undefined as string | undefined,
@@ -93,7 +92,7 @@ export function createContext(
     c.block.stepValues.push({ name, offset, region: [region.start, lastLine(region).end] })
 
   /**
-   * Refuses the values of the step that nothing reads: when it uses fragments or shared cases,
+   * Refuses the values of the step that nothing reads: when it uses mistakes that helpers make,
    * TypeScript checks that one of them reads it, after the step.
    */
   const refuseUnread = () => {
@@ -212,7 +211,8 @@ export function createContext(
   const scopeFunction = (text: string, start: number, test = false) => {
     c.out.emit(isAsync(text, test) ? 'async (scope) => (' : '(scope) => (', start)
     expression(text, start, test)
-    c.out.emit(')')
+    // Mapped as the bracket that opens it: TypeScript reports a field missing about the whole, `({ f })`.
+    c.out.emit(')', start + Math.max(0, text.length - 1))
   }
 
   /** Writes `body`, a function's of the scope, with the case's values added to its scope, each reading those before it. */
