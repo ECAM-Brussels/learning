@@ -40,7 +40,7 @@ step Derivative
     if [stuck] mistake again
       example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$, previous: 'chain-inner-forgotten' }
       use breakDown { f, part: mistake.part, variable, notation }
-      again
+      go back
 
     with { part } from diagnoseDerivative(f, attempt, variable)
       case chain-inner-forgotten
@@ -137,7 +137,7 @@ step Derivative
     else [break-down]
       example { f: $x^3 - 2x$, attempt: $x^2$ }
       use breakDown { f, part: f, variable, notation }
-      again
+      go back
 /**
  * The student differentiates `part` with the rule at its top; the branch that uses it then asks the question again.
  * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs

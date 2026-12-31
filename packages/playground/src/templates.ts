@@ -114,7 +114,7 @@ feedback
     mistake
       description J'ai oublié de dériver l'intérieur du sinus
   else
-    again
+    go back
 \`\`\`
 
 Répondez $\\cos(3x)$ pour voir le coach.

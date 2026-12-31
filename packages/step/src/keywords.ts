@@ -187,7 +187,7 @@ export const keywords: Keyword[] = [
     name: 'feedback',
     in: ['step'],
     example: 'length',
-    summary: `\`feedback\` describes, on the lines below, what the coach does after a wrong answer: what it says (\`say\`), shows (\`show\`) and asks (\`ask\`), chosen by \`if\`, until a closing command says where the student goes next: the question again (\`again\`), the rest of the page (\`move on\`), or the question again after a frequent mistake (\`mistake\`). Every path through the feedback ends with one of them. Above them, clauses about the feedback as a whole: the right answer (\`answer\`), other ways of writing it (\`accept\`), examples (\`example\`, \`exampleData\`), the final question (\`question\`) and what a right answer gets (\`correct\`).`,
+    summary: `\`feedback\` describes, on the lines below, what the coach does after a wrong answer: what it says (\`say\`), shows (\`show\`) and asks (\`ask\`), chosen by \`if\`, until a closing command says where the student goes next: back to the question (\`go back\`), the rest of the page (\`move on\`), or the question again after a frequent mistake (\`mistake\`). Every path through the feedback ends with one of them. Above them, clauses about the feedback as a whole: the right answer (\`answer\`), other ways of writing it (\`accept\`), examples (\`example\`, \`exampleData\`), the final question (\`question\`) and what a right answer gets (\`correct\`).`,
   },
   {
     name: 'answer',
@@ -219,7 +219,7 @@ export const keywords: Keyword[] = [
     name: 'ask',
     in: chains,
     example: 'length',
-    summary: `\`ask\` asks the student another exercise before going on: for example, \`ask Difference { from: a, to: b }\` asks the exercise \`Difference\` with this data. \`as\` followed by a name lets the next steps read the student's answer to it: after \`ask Difference { from: a, to: b } as difference\`, \`#difference.attempt\` is that answer.`,
+    summary: `\`ask\` asks the student another exercise before going on: for example, \`ask Difference { from: a, to: b }\` asks the exercise \`Difference\` with this data. \`as\` followed by a name lets the next steps read the student's answer to it: after \`ask Difference { from: a, to: b } as difference\`, \`#difference.attempt\` is that answer. An exercise may ask itself about other data, such as a part of the expression.`,
     compiled: {
       source: `ask Difference { from: a, to: b } as difference`,
       code: `.ask(Difference, (scope) => ({ from: scope.a, to: scope.b }), 'difference')`,
@@ -299,14 +299,11 @@ export const keywords: Keyword[] = [
     },
   },
   {
-    name: 'again',
+    name: 'go',
     in: ['feedback'],
     example: 'chains',
-    summary: `\`again\` ends a path through the feedback: the question is asked again. Followed by other data, \`again { f: terms[0], variable }\`, the coach first asks the question about them, such as a part of the expression, then the question itself.`,
-    compiled: {
-      source: `again { f: terms[0], variable }`,
-      code: `.again((scope) => ({ f: scope.terms[0], variable: scope.variable }))`,
-    },
+    summary: `\`go back\` ends a path through the feedback: the student goes back to the question, which is asked again, with what the steps above gave them. \`move on\` goes on with the page instead.`,
+    compiled: { source: `go back`, code: `.goBack()` },
   },
   {
     name: 'move',
@@ -319,7 +316,7 @@ export const keywords: Keyword[] = [
     name: 'mistake',
     in: ['feedback'],
     example: 'length',
-    summary: `\`mistake\` ends a path through the feedback, as \`again\` does, in the branch of a frequent mistake: the question is asked again, and once the student finds the right answer, the final question offers the \`description\` below it among those of the other mistakes; then the coach gives its \`tip\`. Such a branch has a name and a condition, \`if [reversed] attempt == a - b\`, or is a \`case\` of a diagnosis. Write the most frequent mistakes first: the first branch that holds is played.`,
+    summary: `\`mistake\` ends a path through the feedback, as \`go back\` does, in the branch of a frequent mistake: the question is asked again, and once the student finds the right answer, the final question offers the \`description\` below it among those of the other mistakes; then the coach gives its \`tip\`. Such a branch has a name and a condition, \`if [reversed] attempt == a - b\`, or is a \`case\` of a diagnosis. Write the most frequent mistakes first: the first branch that holds is played.`,
     compiled: { source: `mistake`, code: `.mistake()` },
   },
   {

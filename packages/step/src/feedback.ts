@@ -17,7 +17,7 @@ const chainKeywords = new Set([
   'each',
   'if',
   'else',
-  'again',
+  'go',
   'move',
   'mistake',
 ])
@@ -27,7 +27,7 @@ const existing =
   /^\s*([A-Za-z_]\w*)\?\.[\w.]+\s*(?:===?\s*(?:'[^']*'|"[^"]*"|\d+(?:\.\d+)?|true|false)|is\s+(?!not\s|missing\s*$)(?:[\w/-]+|'[^']*'))\s*$/
 
 /** The commands that close a chain, each saying where the student goes next. */
-const closingKeywords = new Set(['again', 'move', 'mistake'])
+const closingKeywords = new Set(['go', 'move', 'mistake'])
 
 /** What the final question reads of a frequent mistake, below the `mistake` that ends its branch. */
 const mistakeTexts = new Set(['description', 'tip'])
@@ -45,7 +45,7 @@ const formerKeywords: Record<string, string> = {
   scaffold: 'The scaffold is the branch of a student stuck: `if [stuck] mistake again`',
   when: 'Write the condition on the line of the `if`: `if [name] condition`',
   hint: 'A hint is what the coach says: `say …`, in its branch, `if [name] condition`',
-  tell: 'What the coach says is `say …`, then `again`',
+  tell: 'What the coach says is `say …`, then `go back`',
   'tell again':
     'What the coach says when the same mistake comes back is a `say` below `if previous is name`',
   ask: 'The final question is `question …`',
@@ -471,7 +471,14 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       const line = statements[i]!
       if (closed)
         fail(
-          `Nothing follows \`${closed.keyword === 'move' ? 'move on' : closed.keyword}\`, which says where the student goes next`,
+          `Nothing follows \`${`${closed.keyword} ${closed.rest}`.trim()}\`, which says where the student goes next`,
+          line.start,
+        )
+      if (line.keyword === 'again')
+        fail(
+          line.rest === ''
+            ? '`again` is written `go back`'
+            : `Ask about the other data, then go back: \`ask ${c.block.currentStep ?? 'Factor'} ${line.rest}\`, and \`go back\` on the line below`,
           line.start,
         )
       if (line.keyword in formerKeywords && !chainKeywords.has(line.keyword))
@@ -534,8 +541,14 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           const data = alias ? rest.slice(0, alias.index).trimEnd() : rest
           const name = alias?.[1]
           if (name) declare(name, start + text.lastIndexOf(name))
-          if (c.block.currentStep) asks.push({ from: c.block.currentStep, to: step, offset: start })
-          c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
+          // Named by no one, its answer needs no type: the step asks itself without TypeScript losing its own.
+          const itself = step === c.block.currentStep && !name
+          if (itself) c.out.emit('.askSelf(', line.start)
+          else {
+            if (c.block.currentStep)
+              asks.push({ from: c.block.currentStep, to: step, offset: start })
+            c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
+          }
           scopeFunction(
             data,
             start +
@@ -549,23 +562,17 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           c.out.emit(')')
           break
         }
-        case 'again': {
-          if (line.rest !== '' && !line.rest.startsWith('{'))
-            fail(
-              'Write `again` alone, or with the other data to ask about first: `again { expr: factor }`',
-              line.restStart,
-            )
+        case 'go':
+          if (line.rest !== 'back')
+            fail('Write `go back` alone: what to ask first goes above it, `ask …`', line.start)
           if (line.children[0])
             fail(
-              'Nothing goes below `again`: write the other data on its line, `again { expr: factor }`',
+              'Nothing goes below `go back`: write what to do first above it',
               line.children[0].start,
             )
-          c.out.emit('.again(', line.start)
-          if (line.rest !== '') scopeFunction(line.rest, line.restStart)
-          c.out.emit(')')
+          c.out.emit('.goBack()', line.start)
           closed = line
           break
-        }
         case 'use': {
           const [, name = '', gap = ''] = /^(\w+)(\s*)/.exec(text) ?? []
           if (name === '')
@@ -1108,7 +1115,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit('steps: (f) => ', statements[0]?.start ?? block.start)
     if (!chain(statements, 'f', { closes: true }))
       fail(
-        'Say where the student goes next on every path: end with `again` or `move on`, or with branches up to `else [name]` that each end so',
+        'Say where the student goes next on every path: end with `go back` or `move on`, or with branches up to `else [name]` that each end so',
         (statements.at(-1) ?? block).start,
       )
     refuseUnused(ownFragments)

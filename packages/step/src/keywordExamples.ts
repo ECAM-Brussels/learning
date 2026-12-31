@@ -59,7 +59,7 @@ DiffAtPoint
       example { attempt: $5$ }
       say $A$ est en $#a$ et $B$ en $#b$ : compte les graduations entre les deux.
       ask Difference { from: a, to: b } as difference
-      again
+      go back
 
     correct
       say Bravo : $AB = #expected$.
@@ -111,7 +111,7 @@ DiffAtPoint
             Il faut l'arrondir à #decimals décimale.
       else
         say Arrondis à #decimals décimale : 53,13 devient 53,1.
-      again
+      go back
 
     else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
       possible if not exact
@@ -123,7 +123,7 @@ DiffAtPoint
 
     else
       say L'angle dont le cosinus vaut $\\frac{#adjacent}{#hypotenuse}$ s'obtient avec $\\arccos$.
-      again
+      go back
 
     correct
       if not exact
@@ -172,7 +172,8 @@ step Antiderivative
 
     else if [first-term] terms.length > 1 and previous is sum
       example { f: $x^2 + x$, attempt: $x^3$, previous: 'sum' }
-      again { f: terms[0], variable }
+      ask Antiderivative { f: terms[0], variable }
+      go back
 
     else if [sum] terms.length > 1
       example { f: $x^2 + x$, attempt: $x^3$ }
@@ -182,7 +183,7 @@ step Antiderivative
         use drawArea
       else
         say Additionne ces primitives.
-      again
+      go back
 
     else [one-term]
       example { f: $x^2$, attempt: $x$ }
@@ -244,7 +245,7 @@ step DifferentiateSine
 
     else
       say Quelle est la dérivée du sinus ?
-      again
+      go back
 `,
   /** An existing exercise, a multiple choice, asked about data of its own. */
   derived: `import { MultipleChoice } from '@learning/core'

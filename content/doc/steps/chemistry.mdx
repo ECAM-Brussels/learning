@@ -31,10 +31,10 @@ feedback
   if [charge] issue?.code is charge
     example { attempt: 'SO4' }
     say #issue.description Elle s'écrit après `^`, comme dans `Cl^-`.
-    again
+    go back
   else
     say #issue?.description
-    again
+    go back
 ```
 ````
 
@@ -105,10 +105,10 @@ feedback
   if [changed] issue?.code is changed-formula
     example { attempt: 'Fe + O2 -> FeO2' }
     say #issue.description
-    again
+    go back
   else
     say #issue?.description
-    again
+    go back
 ```
 ````
 

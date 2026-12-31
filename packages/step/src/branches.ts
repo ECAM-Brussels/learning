@@ -74,7 +74,7 @@ function readWith(line: Line, value: string, fail: Fail) {
   return { cases, definition: { line, name: value, text, start: line.restStart + named.length } }
 }
 
-const closing = new Set(['again', 'move', 'mistake'])
+const closing = new Set(['go', 'move', 'mistake'])
 
 /** Whether branches all close, so that what follows them is what is left when none holds. */
 const close = (lines: Line[]): boolean =>

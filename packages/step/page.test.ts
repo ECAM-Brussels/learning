@@ -65,7 +65,7 @@ test("a page's step block declares below its clauses the steps its step asks, wh
     'grade attempt.isEqual($3\\cos(3x)$)',
     'feedback',
     '  ask InnerDerivative { u: $3x$ }',
-    '  again',
+    '  go back',
     '',
     'step InnerDerivative',
     '  data',

@@ -131,8 +131,9 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and branches, `if [name] condition`, `else if [name] …`, `else [name]`, the first that holds played, an optional step being an `if` alone;
   `if arrow = arrowToDraw(components, figure)` holds only when the value exists, which its steps then read.
   Every path ends with one closing command, which nothing follows:
-  `again` (the question again; `again { expr: factor }`, first about other data), `move on` (what follows the step),
+  `go back` (to the question, asked again), `move on` (what follows the step),
   or `mistake` (the question again, for a frequent mistake, recognised in the final question once right).
+  `ask` is the only way down: a step may ask itself about other data, `ask Factor { expr: factor }`, then `go back`.
   A frequent mistake is a named branch, `if [reversed] attempt == a - b`: its steps, then `mistake`, with its `description` and `tip` below it.
   A branch reads the one the previous answer took, `previous is name`,
   and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:
@@ -153,7 +154,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A condition is written in words, `and`, `or`, `not`, `is missing`, `is not missing`, never `&&`, `||`, `!`, `===` or `undefined`,
   which stay TypeScript's, below `helpers` and in TypeScript steps.
   The mistakes a calculation recognises go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `case trig-sign` and its lines, which read `$#part$`,
-  and which end with `mistake`, or `again` for one the final question shouldn't offer
+  and which end with `mistake`, or `go back` for one the final question shouldn't offer
   (`with diagnose(…)` when nothing is read). A diagnosis returns one list, of the mistakes the question allows, `{ name, made, data }`,
   `made` saying whether this answer comes from it, and `data` what the coach's words read, an object whose fields the braces take (`{ part: place }` renames one),
   or, in an exercise's own helper, a single value named whole, `with total from diagnose(attempt)`; a mistake may have fields the others lack (`Diagnosis` in `@learning/core`; `diagnoseDerivative` and `diagnoseAntiderivative` give one):
@@ -268,10 +269,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A data field and an input never share a name, which `feedback` refuses: the input would hide the field in the scope.
   Every function of a branch reads one flat scope, the data, the inputs and the step's values by name,
   with `previous` (the branch the previous answer took) and `mistake` (the frequent mistake this answer comes from).
-  - The chain says (`.say`), shows (`.show`), asks (`.ask(Step, data, 'name')`, `'name'` binding its inputs and values for what follows),
+  - The chain says (`.say`), shows (`.show`), asks (`.ask(Step, data, 'name')`, `'name'` binding its inputs and values for what follows; `.askSelf(data)` for the step itself),
     uses a fragment (`.use(fragment, data)`, which reads only what `data` returns), repeats (`.each('item', list, body)`) and chooses (`.choose([…])`, then what follows);
     `.cases([…])` is a last choice whose branches all close, the last without `when`.
-  - Every path closes, which TypeScript checks: `.again()`, `.again((scope) => data)`, `.moveOn()` for a correction only read,
+  - Every path closes, which TypeScript checks: `.goBack()`, `.moveOn()` for a correction only read,
     or `.mistake()` in a named branch with `when`, `description` and `tip`: a frequent mistake.
     Those need the right answer in `answer`, as the step's inputs: each `when` reads only the data, the `asked` values and the inputs,
     since it also runs on the right answer, which a mistake offered must not give.

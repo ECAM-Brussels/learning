@@ -28,7 +28,7 @@ export const ExponentBranch = () => (
 
       feedback
         say La dérivée de $x^n$ est $n x^{n-1}$.
-        again
+        go back
       \`\`\`
     `}
     checks={{

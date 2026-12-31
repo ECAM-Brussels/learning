@@ -31,7 +31,7 @@ step Quotient
       <p>En développant ce produit, on obtient</p>
       $$#((factor * attempt).expand().steps())$$
       <p>et non $#expr$.</p>
-    again
+    go back
   migration rename quotient to attempt
 
 helpers

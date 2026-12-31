@@ -96,7 +96,7 @@ step CoordinatePythagoras
     else [right-triangle]
       example { attempt: $6$ }
       use rightTriangle
-      again
+      go back
 
     // The right triangle whose hypotenuse is `AB`, its sides then its hypotenuse computed.
     fragment rightTriangle

@@ -29,7 +29,7 @@ const source = [
   '        description Je me suis trompé·e de signe',
   '    else [g]',
   '      ask Root { expr } as root',
-  '      again { expr: f }',
+  '      go back',
   '',
 ].join('\n')
 
@@ -48,7 +48,7 @@ describe('describeKeyword', () => {
     expect(describeAt(5)?.text).toContain('is followed by a condition')
     expect(describeAt(7)?.text).toContain('ends a path through the feedback')
     expect(describeAt(8)?.text).toContain('as the student would describe it')
-    expect(describeAt(11)?.text).toContain('first asks the question about them')
+    expect(describeAt(11)?.text).toContain('goes back to the question')
   })
 
   test("tells a feedback's if as a branch, the steps below it as steps of the feedback, and a text's if as a choice of lines", () => {
@@ -57,7 +57,7 @@ describe('describeKeyword', () => {
       '  feedback',
       '    if [names] names',
       '      say Écris le théorème.',
-      '      again',
+      '      go back',
       '    else',
       '      say',
       '        if exact',
@@ -70,7 +70,7 @@ describe('describeKeyword', () => {
     expect(at('say Écris')).toContain('what the coach says at this step')
     expect(at('else\n')).toContain('when no condition of the `if` above holds')
     expect(at('if exact')).toContain('`if`, in a text')
-    expect(at('again')).toContain('ends a path')
+    expect(at('go back')).toContain('ends a path')
   })
 
   test("tells what previous and mistake read in a branch's condition, but not a property or a branch's name", () => {
@@ -79,11 +79,11 @@ describe('describeKeyword', () => {
       '  feedback',
       '    if [stuck] previous is mistake and mistake',
       '      part = mistake.part',
-      '      again',
+      '      go back',
       '    else if [sign] previous is sign or mistake is sign',
-      '      again',
+      '      go back',
       '    else [mistake-free]',
-      '      again',
+      '      go back',
       '',
     ].join('\n')
     const at = (text: string, from = 0) =>
@@ -107,7 +107,7 @@ describe('describeKeyword', () => {
       '  feedback',
       '    say This is not a sum or a product.',
       '    if [stuck] mistake again',
-      '      again',
+      '      go back',
       '    else if [sign] attempt == -1',
       '      mistake',
       '      say Non.',
@@ -162,10 +162,10 @@ describe('listKeywords', () => {
     const names = (offset: number) => listKeywords(source, offset).map((k) => k.name)
     const end = source.length
     expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'data', 'exercise'])
-    for (const name of ['question', 'if', 'else', 'say', 'again', 'mistake'])
+    for (const name of ['question', 'if', 'else', 'say', 'go', 'mistake'])
       expect(names(source.indexOf('    if [sign]'))).toContain(name)
     const inBranch = names(source.indexOf('      say'))
-    for (const name of ['example', 'possible if', 'say', 'ask', 'use', 'again', 'move', 'mistake'])
+    for (const name of ['example', 'possible if', 'say', 'ask', 'use', 'go', 'move', 'mistake'])
       expect(inBranch).toContain(name)
     for (const name of ['description', 'tip']) expect(inBranch).not.toContain(name)
     expect(names(source.indexOf('        description'))).toEqual(['description', 'tip'])
@@ -183,7 +183,7 @@ describe('listKeywords', () => {
     // A fragment goes in the feedback whose branches share it, or outside the exercises.
     for (const file of [`${feedback}    `, 'step S\n  grade true\n'])
       expect(names(file)).toContain('fragment')
-    for (const name of ['example', 'say', 'again', 'mistake'])
+    for (const name of ['example', 'say', 'go', 'mistake'])
       expect(names(`${feedback}    with diagnose(y)\n      case two\n        `)).toContain(name)
   })
 

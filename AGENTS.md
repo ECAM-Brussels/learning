@@ -244,7 +244,7 @@ These rules hold whatever the task:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core` (`packages/core/src/expr/AGENTS.md`), tested there, not as a helper in the step's file,
   and a feedback is written as its branches with `feedback({ … })` from `@learning/core`,
-  each path ending with where the student goes next (`again`, `moveOn` or `mistake`),
+  each path ending with where the student goes next (`go back`, `move on` or `mistake`; `goBack`, `moveOn` in TypeScript),
   each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;

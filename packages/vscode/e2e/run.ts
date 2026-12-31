@@ -40,7 +40,7 @@ await writeFile(join(workspace, 'content', 'demo', 'index.mdx'), page)
 // A text that a step's mistake says, which the extension shows on hover.
 await writeFile(
   join(workspace, 'content', 'demo', '_texts.step'),
-  'step Half\n  feedback\n    mistake m if attempt == 0\n      say Encore.\n      tip #halve\n    else\n      again\n\ntext halve\n  Divise par deux.\n',
+  'step Half\n  feedback\n    if [m] attempt == 0\n      say Encore.\n      mistake\n        tip #halve\n    else\n      go back\n\ntext halve\n  Divise par deux.\n',
 )
 // A step and what the compiler writes from it, which the extension opens the step in place of.
 await writeFile(

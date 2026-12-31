@@ -44,7 +44,7 @@ Une réponse fausse est marquée d'une croix, et c'est tout.
 
 `feedback` dit ce qui suit une réponse fausse.
 Le coach y parle (`say`),
-puis l'étudiant·e réessaie (`again`) :
+puis l'étudiant·e revient à la question (`go back`) :
 
 ````mdx playground
 ```step SineDerivative
@@ -56,10 +56,10 @@ feedback
   if [inside] attempt == $\cos(3x)$
     example { attempt: $\cos(3x)$ }
     say Tu as dérivé le sinus. Et son intérieur, $3x$ ?
-    again
+    go back
   else
     say Une composée se dérive de l'extérieur vers l'intérieur.
-    again
+    go back
 ```
 ````
 
@@ -79,7 +79,7 @@ par exemple parce qu'une branche écrite au-dessus le prend.
 
 :::warning[Chaque chemin finit]
 Chaque chemin finit par où va l'étudiant·e :
-`again` repose la question,
+`go back` revient à la question,
 `move on` passe à la suite de la page,
 et `mistake` reconnaît une erreur fréquente ([Guider l'étudiant·e](/doc/feedback)).
 :::
@@ -119,7 +119,7 @@ feedback
       description J'ai doublé au lieu d'élever au carré
   else
     say Remplace $x$ par $#a$ dans $#f$, puis calcule.
-    again
+    go back
 ```
 ````
 

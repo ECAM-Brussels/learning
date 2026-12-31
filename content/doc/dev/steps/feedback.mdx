@@ -38,7 +38,7 @@ feedback: feedback({
                 Compte les graduations entre {tex`${scope.a}`} et {tex`${scope.b}`}.
               </>
             ))
-            .again(),
+            .goBack(),
         examples: [{ attempt: tex.raw`2` }],
       },
     ]),
@@ -54,7 +54,8 @@ feedback: feedback({
 | `use drawArea`, dans l'exercice  | `.use((drawArea) => …)`, ses étapes écrites sur place                          |
 | `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                              |
 | `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                        |
-| `again`, `again { f: part }`     | `.again()`, `.again((scope) => ({ f: scope.part }))`                           |
+| `ask` de l'exercice lui-même     | `.askSelf((scope) => ({ f: scope.part }))`                                     |
+| `go back`                        | `.goBack()`                                                                    |
 | `move on`                        | `.moveOn()`                                                                    |
 | `mistake`                        | `.mistake()`, et la `description` et le `tip` du cas                           |
 | `example { … }`                  | `examples: [{ … }]`                                                            |
@@ -86,7 +87,7 @@ Donnez plutôt un objet, `data: { total: 12 }`, à une fonction que plusieurs ex
 un champ de plus n'y change rien pour ceux qui la lisent déjà.
 
 :::definition[Une chaîne fermée]
-Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.
+Chaque chemin finit par `.goBack()`, `.moveOn()` ou `.mistake()`.
 Les types refusent une branche qui ne finit pas,
 et une branche qui finit par `.mistake()` sans `description`.
 :::

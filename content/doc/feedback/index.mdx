@@ -14,7 +14,7 @@ C'est le **guidage**, que `feedback` écrit comme le script d'une conversation.
 Ce qui suit une réponse fausse :
 une suite d'**étapes**, `say`, `show`, `ask`,
 choisies selon la réponse par des **branches**, `if`,
-et qui finissent chacune par où va l'étudiant·e, `again`, `move on` ou `mistake`.
+et qui finissent chacune par où va l'étudiant·e, `go back`, `move on` ou `mistake`.
 :::
 
 ## Un exemple
@@ -40,13 +40,13 @@ feedback
   if [value] attempt == f.subs({ x: a })
     example { attempt: $0$ }
     say C'est la valeur de $f$ en $#a$, pas la pente de sa tangente.
-    again
+    go back
   else [derivative]
     example { attempt: $1$ }
     say La pente de la tangente est la dérivée en $#a$. Commençons par la dérivée.
     ask Derivative { f, variable: 'x' } as found
     say Tu as trouvé $f'(x) = #found.attempt$. Calcule maintenant $f'(#a)$.
-    again
+    go back
 
   correct
     say C'est la dérivée, $#derivative$, calculée en $#a$.
@@ -84,12 +84,11 @@ sans que rien ne soit écrit deux fois.
 
 Chaque chemin du guidage finit par l'une de ces lignes :
 
-| Fin                 | Ce qui suit                                                                                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `again`             | la question est reposée                                                                                                                              |
-| `again { f: part }` | la même question est d'abord posée sur d'autres données, puis la question reposée                                                                    |
-| `move on`           | la page continue, sans reposer la question                                                                                                           |
-| `mistake`           | la question est reposée, puis, une fois la réponse juste, l'étudiant·e dit d'où venait son erreur ([Les erreurs fréquentes](/doc/feedback/mistakes)) |
+| Fin       | Ce qui suit                                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `go back` | l'étudiant·e revient à la question, posée à nouveau                                                                                                  |
+| `move on` | la page continue, sans reposer la question                                                                                                           |
+| `mistake` | la question est reposée, puis, une fois la réponse juste, l'étudiant·e dit d'où venait son erreur ([Les erreurs fréquentes](/doc/feedback/mistakes)) |
 
 Les éditeurs et les exemples de ces pages écrivent ces fins en vert,
 pour voir d'un coup d'œil où chaque chemin s'arrête.
@@ -138,7 +137,7 @@ Il s'écrit à la fin de `feedback`, après les branches, et lit les valeurs de 
 
     else
       use compareSides { side: 'BC' }
-      again
+      go back
 
     fragment compareSides { side }
       say Compare $#side$ à l'hypoténuse, $#hypotenuse$.
@@ -166,7 +165,7 @@ step Antiderivative
     …
     else
       use checkByDifferentiating { attempt, variable }
-      again
+      go back
 
 fragment checkByDifferentiating { attempt, variable }
   say Vérifions ta réponse en la dérivant.
@@ -192,7 +191,7 @@ Sans `correct`, une bonne réponse est simplement marquée juste.
 prompt
   Après une réponse fausse, le coach construit la réponse pas à pas avec l'étudiant·e.
   Reposer la question n'apprendrait rien de plus. Comment finit ce chemin ?
-choices { move: 'move on', again: 'again', nothing: 'Rien : la branche s’arrête là' }
+choices { move: 'move on', again: 'go back', nothing: 'Rien : la branche s’arrête là' }
 answer 'move'
 ```
 

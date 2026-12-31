@@ -158,9 +158,9 @@ describe('a step', () => {
       'grade attempt == a ± 1% && attempt != b ± tolerance',
       'feedback',
       '  if [near] attempt == a ± 5%',
-      '    again',
+      '    go back',
       '  else',
-      '    again',
+      '    go back',
     )
     expect(code).toContain("$operators.equals(scope.attempt, scope.a, { tolerance: '1%' })")
     expect(code).toContain('scope.b, { tolerance: scope.tolerance })')

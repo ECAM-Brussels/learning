@@ -261,7 +261,7 @@ describe("A page's step block", () => {
       'grade attempt.isEqual(4)',
       'feedback',
       '  ask Successor { n: 3 }',
-      '  again',
+      '  go back',
       '',
       'step Successor',
       '  data',

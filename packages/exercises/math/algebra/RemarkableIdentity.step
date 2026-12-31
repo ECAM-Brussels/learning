@@ -67,7 +67,7 @@ step RemarkableIdentity
       example { attemptA: $x$, attemptB: $9$ }
       say D'où vient cette identité : <DrawIdentity figure={figure} />
 
-    again
+    go back
 
     correct
       if figureOfAnswer is not missing

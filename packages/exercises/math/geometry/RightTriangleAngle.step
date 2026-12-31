@@ -93,17 +93,17 @@ step RightTriangleAngle
             Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
           else
             Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#roundTo(expected, decimals + 2)\ldots$ devient $#roundTo(expected, decimals)$.
-      again
+      go back
 
     else if [rounded-to-fewer] isRoundedToFewer(triangle)
       example { attempt: $53$ }
       say Tu as arrondi #describeRounding(roundedTo ?? 0), mais il faut arrondir #describeRounding(decimals).
-      again
+      go back
 
     else if [ratio-rounded] isFromRoundedRatio(triangle)
       example { attempt: $52.4$ }
       say Tu as arrondi #ratio.its avant de calculer l'angle : garde sa valeur exacte, et n'arrondis que l'angle.
-      again
+      go back
 
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
     else if [other-unit] gives(attempt, [inOtherUnit], { error: tolerance })
@@ -112,7 +112,7 @@ step RightTriangleAngle
         say Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
       else
         say Ta calculatrice est toujours en #otherUnit : passe-la en mode #calculatorMode, puis calcule à nouveau.
-      again
+      go back
 
     else if [opposite-adjacent] gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
       example { attempt: $36.9$ }
@@ -141,7 +141,7 @@ step RightTriangleAngle
     else [sides-of-angle]
       example { attempt: $40$ }
       use findTheAngle
-      again
+      go back
 
     // The sides seen from the angle, then the equality they give; the branch that uses it then asks for the angle again.
     fragment findTheAngle

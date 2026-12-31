@@ -88,10 +88,10 @@ feedback
   if [inside] attempt == $\cos(3x)$
     example { attempt: $\cos(3x)$ }
     say Tu as dérivé le sinus, mais pas l'intérieur, $3x$.
-    again
+    go back
   else
     say Une composée se dérive de l'extérieur vers l'intérieur.
-    again
+    go back
 ```
 ````
 
@@ -101,7 +101,7 @@ Répondez `\cos(3x)`, puis `3\cos(x)`, puis la bonne réponse.
 
 Chaque ligne se lit comme une phrase :
 si la réponse est égale à $\cos(3x)$, le coach dit ceci,
-puis l'étudiant·e réessaie (`again`).
+puis l'étudiant·e revient à la question (`go back`).
 `example` donne une réponse qui mène à cette branche,
 que les tests de la plateforme rejouent pour vérifier qu'elle y mène bien.
 

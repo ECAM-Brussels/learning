@@ -62,7 +62,7 @@ step AxisLength
     else [on-the-axis]
       example { attempt: $4$ }
       use onTheAxis
-      again
+      go back
 
     // Where each point is on the axis, before the student counts again.
     fragment onTheAxis

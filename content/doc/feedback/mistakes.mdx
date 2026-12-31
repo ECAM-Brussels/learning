@@ -57,7 +57,7 @@ feedback
   else [count]
     example { attempt: $2$ }
     say Compte les graduations entre $#a$ et $#b$.
-    again
+    go back
 ```
 ````
 
@@ -82,7 +82,7 @@ avec la description de l'erreur et son conseil :
 | `tip …`         | le conseil du coach, une fois l'erreur reconnue                                 |
 | `question …`    | en tête de `feedback`, la question finale, « D'où venait cette réponse ? »      |
 
-`mistake` repose la question, comme `again`.
+`mistake` repose la question, comme `go back`.
 Une fois la bonne réponse trouvée,
 l'étudiant·e choisit la description de son erreur parmi celles des autres erreurs de l'exercice :
 reconnaître son erreur l'aide à ne plus la faire.
@@ -184,7 +184,7 @@ Pour $\sin(3x)$ dérivé en $\cos(3x)$, elle contient :
 - `data` est ce que l'on sait de l'erreur, ici l'endroit où elle est faite.
 
 Un `case` finit comme toute branche :
-par `mistake`, ou par `again` pour une erreur que le coach commente
+par `mistake`, ou par `go back` pour une erreur que le coach commente
 sans la proposer dans la question finale.
 
 `with` nomme ce que les textes et les étapes lisent de `data` :

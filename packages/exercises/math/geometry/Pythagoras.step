@@ -86,7 +86,7 @@ step PythagorasEquation
       say Clique sur « Verser » et regarde où va l'eau.
       show <PythagorasWater a={a} b={b} c={c} sides={sides} />
       say Écris maintenant le théorème à nouveau.
-      again
+      go back
   migration rename equation to attempt
 
 /**
@@ -167,7 +167,7 @@ step Pythagoras
     if [stuck] (previous is square or previous is negative) and mistake
       example { attempt: $25$, previous: 'square' }
       use backToTheorem
-      again
+      go back
 
     else if [lengths] attempt == withoutSquares(triangle)
       example { attempt: $7$ }
@@ -208,7 +208,7 @@ step Pythagoras
     else [back-to-theorem]
       example { attempt: $6$ }
       use backToTheorem
-      again
+      go back
 
     // Back to the theorem, in `Pythagoras`'s remediation: the student writes it (`PythagorasEquation`),
     // or chooses it when the vertices are named (`PythagorasTheorem`), since `AB` can't be typed as one symbol,
