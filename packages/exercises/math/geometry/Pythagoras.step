@@ -61,7 +61,7 @@ step PythagorasEquation
     <TriangleOf triangle={triangle} />
     attempt [attempt]
 
-  grade attempt.unknowns().includes(sides[missing]) && wroteRelation(triangle, relations.right)
+  grade attempt.unknowns().includes(sides[missing]) and wroteRelation(triangle, relations.right)
 
   feedback
     answer { attempt: relation(triangle, relations.right) }
@@ -70,16 +70,15 @@ step PythagorasEquation
 
     question Tu avais d'abord écrit $#attempt$. D'où venait cette réponse ?
 
-    if [hypotenuse] wroteRelation(triangle, relations.hypotenuseA) || wroteRelation(triangle, relations.hypotenuseB)
+    mistake hypotenuse if wroteRelation(triangle, relations.hypotenuseA) or wroteRelation(triangle, relations.hypotenuseB)
       example { attempt: $p^2 = q^2 + r^2$ }
       if previous is hypotenuse
         ask OppositeSide { a, b, c, names, rotation }
         say $#sides.c$ est l'hypoténuse : écris à nouveau le théorème.
       else
         say Regarde bien la figure : quel côté est opposé à l'angle droit ?
-      mistake
-        description J'ai pris un côté de l'angle droit pour l'hypoténuse
-        tip #markHypotenuse
+      description J'ai pris un côté de l'angle droit pour l'hypoténuse
+      tip #markHypotenuse
 
     else [water]
       example { attempt: $r = p + q$ }
@@ -164,46 +163,42 @@ step Pythagoras
     accept { attempt: $\sqrt{25}$ }
     accept { a: $1$, b: $1$, attempt: $\sqrt{2}$ }
 
-    if [stuck] (previous is square || previous is negative) && mistake
+    if [stuck] (previous is square or previous is negative) and mistake
       example { attempt: $25$, previous: 'square' }
       use backToTheorem
       again
 
-    else if [lengths] attempt == withoutSquares(triangle)
+    else mistake lengths if attempt == withoutSquares(triangle)
       example { attempt: $7$ }
       use backToTheorem
-      mistake
-        description
-          if missing === 'c'
-            J'ai additionné les longueurs au lieu de leurs carrés
-          else
-            J'ai soustrait les longueurs au lieu de leurs carrés
-        tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
+      description
+        if missing is c
+          J'ai additionné les longueurs au lieu de leurs carrés
+        else
+          J'ai soustrait les longueurs au lieu de leurs carrés
+      tip Écris d'abord le théorème avec les lettres, puis remplace-les par les longueurs.
 
-    else if [other-operation] attempt == withOtherOperation(triangle)
+    else mistake other-operation if attempt == withOtherOperation(triangle)
       example { attempt: $\sqrt{7}$ }
       use backToTheorem
-      mistake
-        description
-          if missing === 'c'
-            J'ai soustrait les carrés au lieu de les additionner
-          else
-            J'ai additionné les carrés au lieu de les soustraire
-        tip #markHypotenuse
+      description
+        if missing is c
+          J'ai soustrait les carrés au lieu de les additionner
+        else
+          J'ai additionné les carrés au lieu de les soustraire
+      tip #markHypotenuse
 
-    else if [square] attempt == computeSquare(triangle)
+    else mistake square if attempt == computeSquare(triangle)
       example { attempt: $25$ }
       say <SquareHint name={missingSide} />
-      mistake
-        description J'ai oublié la racine carrée
-        tip #sizeCheck
+      description J'ai oublié la racine carrée
+      tip #sizeCheck
 
-    else if [negative] attempt == -expected
+    else mistake negative if attempt == -expected
       example { attempt: $-5$ }
       say <NegativeHint />
-      mistake
-        description J'ai gardé la racine carrée négative
-        tip #sizeCheck
+      description J'ai gardé la racine carrée négative
+      tip #sizeCheck
 
     else [back-to-theorem]
       example { attempt: $6$ }
@@ -218,7 +213,7 @@ step Pythagoras
  */
 fragment backToTheorem
   say Repartons du théorème de Pythagore.
-  if vertices === undefined && names
+  if vertices is missing and names
     ask PythagorasEquation { a, b, c, names, rotation }
     say C'est bien ça : remplace les côtés connus par leurs longueurs.
     ask PythagorasSquare { a, b, c, names, rotation }

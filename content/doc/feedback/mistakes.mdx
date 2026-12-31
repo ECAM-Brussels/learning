@@ -7,12 +7,12 @@ title: Les erreurs fréquentes
 La plupart des réponses fausses viennent d'une poignée d'erreurs,
 toujours les mêmes, que l'enseignant·e reconnaît dans les copies.
 Un exercice les reconnaît aussi :
-une branche qui finit par `mistake` nomme une erreur,
+une branche `mistake` nomme une erreur,
 la fait corriger,
 puis demande à l'étudiant·e d'où venait sa première réponse.
 
 :::definition[Erreur fréquente]
-Une branche du guidage qui finit par `mistake` :
+Une branche du guidage qui commence par `mistake` et le nom de l'erreur :
 la réponse qui y mène vient d'un raisonnement faux connu,
 que l'étudiant·e reconnaît ensuite parmi d'autres, décrit à la première personne.
 :::
@@ -36,24 +36,22 @@ feedback
   answer { attempt: expected }
   question Tu avais d'abord trouvé $#attempt$. D'où venait cette réponse ?
 
-  if [stuck] previous is mistake && mistake
+  if [stuck] mistake again
     example { attempt: $-3$, previous: 'reversed' }
     say Tu t'es encore trompé·e de sens : $AB = #b - #a$.
     move on
 
-  else if [reversed] attempt == a - b
+  else mistake reversed if attempt == a - b
     example { attempt: $-3$ }
     say Une longueur peut-elle être négative ?
-    mistake
-      description J'ai soustrait dans le mauvais ordre
-      tip Soustrais toujours la plus petite valeur de la plus grande.
+    description J'ai soustrait dans le mauvais ordre
+    tip Soustrais toujours la plus petite valeur de la plus grande.
 
-  else if [added] attempt == a + b
+  else mistake added if attempt == a + b
     example { attempt: $5$ }
     say As-tu additionné les positions ? Compte les graduations entre $A$ et $B$.
-    mistake
-      description J'ai additionné les positions
-      tip La longueur est l'écart entre les deux positions.
+    description J'ai additionné les positions
+    tip La longueur est l'écart entre les deux positions.
 
   else [count]
     example { attempt: $2$ }
@@ -70,14 +68,19 @@ Recommencez avec $5$, puis $-3$, puis $3$.
 
 ## Ce qu'une erreur écrit
 
+`mistake reversed if attempt == a - b` nomme l'erreur, `reversed`, que l'étudiant·e ne voit pas,
+et dit quelles réponses la trahissent ;
+après d'autres branches, écrivez `else mistake`.
+En dessous, les étapes du coach d'abord, puis la description de l'erreur et son conseil :
+
 | Ligne           | Ce qu'elle dit                                                                  |
 | --------------- | ------------------------------------------------------------------------------- |
 | `say …`         | ce que le coach dit aussitôt : un indice, qui ne nomme pas l'erreur             |
-| `mistake`       | la fin du chemin : la question est reposée                                      |
 | `description …` | l'erreur comme l'étudiant·e la dirait, « J'ai soustrait dans le mauvais ordre » |
 | `tip …`         | le conseil du coach, une fois l'erreur reconnue                                 |
 | `question …`    | en tête de `feedback`, la question finale, « D'où venait cette réponse ? »      |
 
+La question est ensuite reposée, sans qu'il faille écrire `again`.
 Une fois la bonne réponse trouvée,
 l'étudiant·e choisit la description de son erreur parmi celles des autres erreurs de l'exercice :
 reconnaître son erreur l'aide à ne plus la faire.
@@ -100,19 +103,19 @@ sans `answer`, la question finale pourrait offrir une erreur que la réponse ne 
 :::
 
 `possible if` réserve une erreur aux données qui la permettent :
-`possible if !exact` ne cherche une erreur d'arrondi que si une valeur arrondie est demandée.
+`possible if not exact` ne cherche une erreur d'arrondi que si une valeur arrondie est demandée.
 
 ## La réponse d'avant
 
 `previous` est la branche qu'a prise la réponse précédente,
-et `mistake` l'erreur qu'elle a reconnue :
+et `mistake` l'erreur que trahit la réponse actuelle :
 
-| Condition                        | Vraie quand…                                         |
-| -------------------------------- | ---------------------------------------------------- |
-| `previous is reversed`           | la réponse précédente a pris la branche `[reversed]` |
-| `mistake`                        | cette réponse a reconnu une erreur fréquente         |
-| `previous is mistake && mistake` | deux erreurs fréquentes de suite                     |
-| `mistake is reversed`            | l'erreur reconnue est `[reversed]`                   |
+| Condition              | Vraie quand…                                         |
+| ---------------------- | ---------------------------------------------------- |
+| `previous is reversed` | la réponse précédente a pris la branche `[reversed]` |
+| `mistake`              | cette réponse a reconnu une erreur fréquente         |
+| `mistake again`        | une erreur fréquente après une autre, la même ou non |
+| `mistake is reversed`  | l'erreur reconnue est `[reversed]`                   |
 
 Ainsi, une erreur répétée reçoit une aide plus concrète,
 ou, comme dans l'exemple, la réponse elle-même.
@@ -128,11 +131,25 @@ et enfin la construction pas à pas ([Construire la réponse](/doc/feedback/scaf
 ## Des erreurs que le calcul reconnaît
 
 Quand le calcul formel sait reconnaître une erreur, une fonction de `helpers` la décrit une fois,
-et la branche la nomme :
-`if [chain-inner-forgotten] from diagnosis gives part`.
+et `with` la nomme, au-dessus des erreurs à chercher :
+
+```step example
+  feedback
+    with part from diagnosis
+      mistake chain-inner-forgotten
+        say Regarde $#part$ : as-tu dérivé l'intérieur ?
+        description J'ai oublié de dériver l'intérieur
+
+      mistake sign
+        say Regarde le signe de $#part$.
+        description Je me suis trompé·e de signe
+```
+
 `diagnosis('chain-inner-forgotten')` dit quand l'erreur est possible, quand la réponse la trahit,
 et où elle a été commise ;
-`gives part` nomme cet endroit, que la branche lit, `$#part$`.
+`part` nomme cet endroit, que lisent les textes de chaque erreur, `$#part$`.
+Sans valeur à nommer, écrivez `with diagnosis`,
+et pour une seule erreur, `mistake lengths from diagnosis`.
 C'est ainsi que `Derivative` reconnaît une quinzaine d'erreurs à n'importe quel endroit d'une fonction.
 Écrire une telle fonction demande du TypeScript ([Le guidage en TypeScript](/doc/dev/steps/feedback)).
 

@@ -19,7 +19,7 @@ import { techniqueScaffold } from './IntegrationTechniques'
  */
 step Antiderivative
   name math/calculus/Integrate/Antiderivative
-  skill #(integrateByTable(expr, variable) === undefined ? 'analysis/integrals' : 'analysis/integrals/table')
+  skill #(integrateByTable(expr, variable) is missing ? 'analysis/integrals' : 'analysis/integrals/table')
   data
     expr: expr
     variable: variable of expr
@@ -32,115 +32,103 @@ step Antiderivative
     Détermine <strong>les primitives</strong> :
     attempt $$\int #expr \, \mathrm{d}#variable =$$ [attempt]
 
-  grade isAntiderivative && withConstant
+  grade isAntiderivative and withConstant
 
   feedback
     wrongFactor = findWrongFactor(expr, attempt, variable)
     answer { attempt: expr.integrate(variable) + $C$ }
     accept { expr: $x^3$, attempt: $\frac{1}{4}x^4 + K$ }
 
-    if [constant] isAntiderivative && !withConstant
+    if [constant] isAntiderivative and not withConstant
       example { expr: $3x^2 + 2x$, attempt: $x^3 + x^2$ }
       say Est-ce l'unique primitive ? Ajoute une constante d'intégration.
       again
 
-    else if [stuck] previous is mistake && mistake
+    else if [stuck] mistake again
       example { expr: $x^3$, attempt: $x^4 + C$, previous: 'power-not-divided' }
       example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$, previous: 'inner-not-divided' }
-      if mistake is inner-not-divided || mistake is inner-multiplied
+      if mistake is inner-not-divided or mistake is inner-multiplied
         use linearInsideOrCheck
       else
         use checkByDifferentiating
       again
 
-    else if [inner-not-divided] from diagnosis gives part
-      example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$ }
-      say Dérive ta primitive de $#part$ : que donne l'intérieur ?
-      mistake
+    with part from diagnosis
+      mistake inner-not-divided
+        example { expr: $\cos(3x)$, attempt: $\sin(3x) + C$ }
+        say Dérive ta primitive de $#part$ : que donne l'intérieur ?
         description J'ai oublié de diviser par la dérivée de l'intérieur de $#part$
         tip On divise par la dérivée de l'intérieur : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
 
-    else if [inner-multiplied] from diagnosis gives part
-      example { expr: $\cos(3x)$, attempt: $3\sin(3x) + C$ }
-      say Dérive ta primitive de $#part$ : que donne l'intérieur ?
-      mistake
+      mistake inner-multiplied
+        example { expr: $\cos(3x)$, attempt: $3\sin(3x) + C$ }
+        say Dérive ta primitive de $#part$ : que donne l'intérieur ?
         description J'ai multiplié par la dérivée de l'intérieur de $#part$ au lieu de diviser
         tip Dériver multiplie par la dérivée de l'intérieur, intégrer divise par elle : $\displaystyle \int g(ax+b)\,\mathrm dx = \frac{1}{a}G(ax+b) + C$.
 
-    else if [power-not-divided] from diagnosis gives part
-      example { expr: $x^3$, attempt: $x^4 + C$ }
-      say Dérive ta primitive de $#part$ : retrouves-tu $#part$ ?
-      mistake
+      mistake power-not-divided
+        example { expr: $x^3$, attempt: $x^4 + C$ }
+        say Dérive ta primitive de $#part$ : retrouves-tu $#part$ ?
         description J'ai augmenté l'exposant de $#part$ sans diviser par le nouvel exposant
         tip On divise par le nouvel exposant : $\displaystyle \int x^n\,\mathrm dx = \frac{x^{n+1}}{n+1} + C$.
 
-    else if [differentiated] from diagnosis gives part
-      example { expr: $x^3$, attempt: $3x^2$ }
-      say On cherche une fonction dont la dérivée est $#part$ : dérive ta réponse pour le vérifier.
-      mistake
+      mistake differentiated
+        example { expr: $x^3$, attempt: $3x^2$ }
+        say On cherche une fonction dont la dérivée est $#part$ : dérive ta réponse pour le vérifier.
         description J'ai dérivé au lieu d'intégrer
         tip Une primitive $F$ de $f$ vérifie $F' = f$ : on remonte la dérivée.
 
-    else if [trig-sign] from diagnosis gives part
-      example { expr: $\sin(3x)$, attempt: $\frac{1}{3}\cos(3x) + C$ }
-      say Vérifie le signe de ta primitive de $#part$ en la dérivant.
-      mistake
+      mistake trig-sign
+        example { expr: $\sin(3x)$, attempt: $\frac{1}{3}\cos(3x) + C$ }
+        say Vérifie le signe de ta primitive de $#part$ en la dérivant.
         description Je me suis trompé·e de signe en intégrant $#part$
         tip Comme $(\cos x)' = -\sin x$, $\displaystyle \int \sin x\,\mathrm dx = -\cos x + C$ et $\displaystyle \int \cos x\,\mathrm dx = \sin x + C$.
 
-    else if [constant-kept] from diagnosis gives part
-      example { expr: $x + 3$, attempt: $\frac{x^2}{2} + 3$ }
-      say Quelle fonction a pour dérivée $#part$ ?
-      mistake
+      mistake constant-kept
+        example { expr: $x + 3$, attempt: $\frac{x^2}{2} + 3$ }
+        say Quelle fonction a pour dérivée $#part$ ?
         description J'ai gardé la constante $#part$ au lieu de l'intégrer
         tip Une constante s'intègre en $\displaystyle \int k\,\mathrm dx = kx + C$.
 
-    else if [reciprocal-power-as-log] from diagnosis gives part
-      example { expr: $\frac{1}{x^2}$, attempt: $\ln(x^2)$ }
-      say Écris $#part$ comme une puissance de $#variable$.
-      mistake
+      mistake reciprocal-power-as-log
+        example { expr: $\frac{1}{x^2}$, attempt: $\ln(x^2)$ }
+        say Écris $#part$ comme une puissance de $#variable$.
         description J'ai intégré $#part$ avec un logarithme
         tip Seul $\frac{1}{x}$ donne un logarithme : $\frac{1}{x^n} = x^{-n}$ s'intègre comme une puissance.
 
-    else if [log-of-denominator] from diagnosis gives part
-      example { expr: $\frac{1}{x^2+1}$, attempt: $\ln(x^2+1)$ }
-      say Dérive le logarithme que tu as écrit pour $#part$ : retrouves-tu $#part$ ?
-      mistake
+      mistake log-of-denominator
+        example { expr: $\frac{1}{x^2+1}$, attempt: $\ln(x^2+1)$ }
+        say Dérive le logarithme que tu as écrit pour $#part$ : retrouves-tu $#part$ ?
         description J'ai pris le logarithme du dénominateur de $#part$
         tip $\displaystyle \int \frac{u'}{u}\,\mathrm dx = \ln|u| + C$ demande la dérivée du dénominateur au numérateur.
 
-    else if [product-as-product] from diagnosis gives part
-      example { expr: $x e^x$, attempt: $\frac{x^2}{2} e^x$ }
-      say $#part$ est un produit : dérive ta réponse pour la vérifier.
-      mistake
+      mistake product-as-product
+        example { expr: $x e^x$, attempt: $\frac{x^2}{2} e^x$ }
+        say $#part$ est un produit : dérive ta réponse pour la vérifier.
         description J'ai intégré le produit $#part$ facteur par facteur
         tip La primitive d'un produit n'est pas le produit des primitives : la dérivée d'un produit a deux termes.
 
-    else if [quotient-as-quotient] from diagnosis gives part
-      example { expr: $\frac{x^2}{e^x}$, attempt: $\frac{x^3}{3e^x} + C$ }
-      say $#part$ est un quotient : dérive ta réponse pour la vérifier.
-      mistake
+      mistake quotient-as-quotient
+        example { expr: $\frac{x^2}{e^x}$, attempt: $\frac{x^3}{3e^x} + C$ }
+        say $#part$ est un quotient : dérive ta réponse pour la vérifier.
         description J'ai divisé les primitives du numérateur et du dénominateur de $#part$
         tip La primitive d'un quotient n'est pas le quotient des primitives.
 
-    else if [exponential-as-power] from diagnosis gives part
-      example { expr: $e^x$, attempt: $\frac{e^{x+1}}{x+1}$ }
-      say Dans $#part$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
-      mistake
+      mistake exponential-as-power
+        example { expr: $e^x$, attempt: $\frac{e^{x+1}}{x+1}$ }
+        say Dans $#part$, la variable est dans l'exposant : est-ce une puissance de $#variable$ ?
         description J'ai intégré l'exponentielle $#part$ comme une puissance
         tip $\displaystyle \int e^x\,\mathrm dx = e^x + C$ et $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
 
-    else if [exponential-no-log] from diagnosis gives part
-      example { expr: $2^x$, attempt: $2^x + C$ }
-      say Dérive ta primitive de $#part$ : que donne sa base ?
-      mistake
+      mistake exponential-no-log
+        example { expr: $2^x$, attempt: $2^x + C$ }
+        say Dérive ta primitive de $#part$ : que donne sa base ?
         description J'ai intégré $#part$ comme si sa base était $e$
         tip $\displaystyle \int a^x\,\mathrm dx = \frac{a^x}{\ln a} + C$.
 
-    else if [coefficient] from diagnosis gives part
-      example { expr: $x\cos(x^2)$, attempt: $\sin(x^2) + C$ }
-      say Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
-      mistake
+      mistake coefficient
+        example { expr: $x\cos(x^2)$, attempt: $\sin(x^2) + C$ }
+        say Dérive ta réponse : tu obtiens $#wrongFactor$ fois la fonction à intégrer.
         description Je me suis trompé·e d'un facteur constant
         tip Vérifie une primitive en la dérivant : on doit retrouver la fonction exactement.
 
@@ -173,7 +161,7 @@ step LinearInside
   data
     f: expr
     variable: variable of f
-    require findLinearInside(f, variable) !== undefined
+    require findLinearInside(f, variable) is not missing
       LinearInside needs a function of the table at an inside ax + b, such as \cos(3x)
   inputs
     attemptFactor: expr
@@ -183,17 +171,17 @@ step LinearInside
   factor = findFactor(f, variable)
   outside = findOuter(f, variable)
   // The derivative of a primitive of the outside at the inside: the function times the slope.
-  factorFirst = attemptFactor == factor && attemptPrimitive.diff(variable) == f * slope
-  swapped = attemptPrimitive == factor && attemptFactor.diff(variable) == f * slope
+  factorFirst = attemptFactor == factor and attemptPrimitive.diff(variable) == f * slope
+  swapped = attemptPrimitive == factor and attemptFactor.diff(variable) == f * slope
 
   prompt
     L'intérieur de $#f$ est $#inside$. Complète une primitive : un facteur, puis une primitive de l'extérieur calculée en $#inside$.
     attempt $\displaystyle \int #f \, \mathrm{d}#variable =$ [attemptFactor] $\cdot$ [attemptPrimitive] $+ C$
 
-  grade factorFirst || swapped
+  grade factorFirst or swapped
 
   feedback
-    if [factor] attemptFactor != factor && attemptPrimitive != factor
+    if [factor] attemptFactor != factor and attemptPrimitive != factor
       example { f: $\cos(3x)$, attemptFactor: $3$, attemptPrimitive: $\sin(3x)$ }
       say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
       again
@@ -251,12 +239,12 @@ step Integrate
       say Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
       again
 
-    else if [lower-forgotten] primitiveAtLow != 0 && attempt == primitiveAtHigh
+    else if [lower-forgotten] primitiveAtLow != 0 and attempt == primitiveAtHigh
       example { expr: $x$, low: $1$, high: $2$, attempt: $2$ }
       say Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
       again
 
-    else if [lower-added] primitiveAtLow != 0 && attempt == primitiveAtHigh + primitiveAtLow
+    else if [lower-added] primitiveAtLow != 0 and attempt == primitiveAtHigh + primitiveAtLow
       example { expr: $x$, low: $1$, high: $2$, attempt: $\frac{5}{2}$ }
       say On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
       again
@@ -272,7 +260,7 @@ step Integrate
  * the student chooses it and applies it instead. The branch that uses it then asks the question again.
  */
 fragment checkByDifferentiating
-  if integrateByTable(expr, variable) !== undefined
+  if integrateByTable(expr, variable) is not missing
     say Vérifions ta réponse en la dérivant.
     ask Derivative { f: attempt, variable }
     say Compare avec $#expr$, la fonction à intégrer.
@@ -353,7 +341,7 @@ function locateMistake(
 }
 
 /**
- * Recognises the frequent mistake that a branch `if [name] from diagnosis` names in the student's antiderivative.
+ * Recognises the frequent mistake that `mistake name` below `with diagnosis` names in the student's antiderivative.
  * The mistake is only considered when the function allows it: dividing by the slope of the inside needs an inside `ax + b`.
  * Its texts and its guide read `part`, the part of the function where it was made.
  */

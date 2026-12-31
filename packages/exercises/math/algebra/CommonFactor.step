@@ -27,7 +27,7 @@ step CommonFactor
     Quel est le plus grand facteur commun à tous les termes de $#expr$ ?
     attempt [attempt]
 
-  grade attempt == greatest || attempt == -greatest
+  grade attempt == greatest or attempt == -greatest
 
   feedback
     bracket = (expr / attempt).expand()

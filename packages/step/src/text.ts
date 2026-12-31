@@ -6,7 +6,7 @@ import {
   spaceNames,
 } from '@learning/playground/prose'
 import { Builder } from './map'
-import { writeComputed } from './operators'
+import { writeWorded } from './operators'
 
 /** Spaces that Solid's compiler turns into normal ones in JSX text, written as expressions instead. */
 const spaces: Record<string, string> = { '\u00a0': "{'\\u00a0'}", '\u202f': "{'\\u202f'}" }
@@ -112,7 +112,7 @@ export function proseToJsx(
   let code: number | undefined
   let bold: number | undefined
   const emitExpression = (start: number, end: number) => {
-    const written = writeComputed(text.slice(start, end))
+    const written = writeWorded(text.slice(start, end))
     for (const { message, at } of written.mistakes) report(new ProseError(message, start + at))
     out.emitMapped(written.code, (offset) => {
       const at = written.toInput(offset)

@@ -5,7 +5,7 @@ import { dedent } from 'es-toolkit'
 /** A sum of `n` rectangles, or of another method's terms, that approaches the integral of `f` on `[a, b]`, or its average. */
 step NumericalIntegral from PythonCode
   name numerical/NumericalIntegral
-  skill #(method === 'left' || method === 'right' ? 'numerical/integration' : `numerical/integration/${method}`)
+  skill #(method is left or method is right ? 'numerical/integration' : `numerical/integration/${method}`)
   data NumericalIntegralData
   prompt prompt
   given

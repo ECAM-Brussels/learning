@@ -5,12 +5,12 @@ import { type Expression } from '@learning/core'
 /** An approximation of the minimum of `f`, by Newton-Raphson's method or a gradient descent, with dual numbers. */
 step Optimisation from PythonCode
   name numerical/Optimisation
-  skill #(method === 'gradient' ? 'numerical/optimisation/gradient-descent' : 'numerical/optimisation/newton-raphson')
+  skill #(method is gradient ? 'numerical/optimisation/gradient-descent' : 'numerical/optimisation/newton-raphson')
   data { f: 'expr', error: 'expr', method: v.optional(v.union([v.literal('newton'), v.literal('gradient')]), 'newton') }
   math
   mode 'manual'
   prompt
-    À l'aide de la #(method === 'newton' ? 'méthode de Newton-Raphson' : 'descente de gradient'),
+    À l'aide de la #(method is newton ? 'méthode de Newton-Raphson' : 'descente de gradient'),
     trouvez une approximation du minimum de la fonction $$f(x) = #f$$ Comme
     condition d'arrêt, utilisez $|f'(x)| \leq #error$.
 
@@ -28,7 +28,7 @@ step Optimisation from PythonCode
     code matches /epsilon/
   check Le code emploie .dual pour dériver
     code matches /\.dual/
-  if method === 'newton'
+  if method is newton
     check Le code emploie la dérivée seconde
       code matches /delta/
   else
@@ -38,7 +38,7 @@ step Optimisation from PythonCode
     when code matches /abs\(\s*f\(\s*x\s*\)\s*\)/
   mistake Sans valeur absolue, la boucle s’arrête dès que f′(x) devient négative : compare `abs(…)` à la tolérance.
     when code matches /^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/
-  if method === 'newton'
+  if method is newton
     mistake Tu cherches où f s’annule : le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).
       when code matches /\bf\(\s*x\s*\)\s*\/(?!\/)/
 

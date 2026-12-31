@@ -223,8 +223,12 @@ These rules hold whatever the task:
   a quantity is written with its unit, `30 km` or `9.81 m/s^2`, no space in the unit (`writeQuantities`);
   a tolerance ends a comparison, `attempt == expected ± 0.01` or `± 1%` (`findMargins`), and editors write `±` for `+-` typed there (`typesPlusMinus`);
   write `attempt == a - b`, not `attempt.isEqual(a.subtract(b))`, but the methods in TypeScript, `helpers` included;
-  feedback with branches ending in `mistake` gives the right `answer`, which rules out a mistake that gives it.
-  A branch a helper makes names the values it adds, `if [trig-sign] from diagnosis gives part` (`caseValues` checks them),
+  a condition is written in words, `and`, `or`, `not`, `technique is parts` (a name, not a value), `slope is missing` (`writeWords`),
+  rather than `&&`, `||`, `!`, `===` and `undefined`, kept for TypeScript;
+  a frequent mistake is a branch, `mistake reversed if attempt == a - b`, `else mistake …` after others, its `description` and `tip` last below it (`listMistakes`),
+  and `mistake again` holds when one follows another;
+  a feedback with mistakes gives the right `answer`, which rules out a mistake that gives it.
+  The mistakes a helper finds go below `with part from diagnosis`, each `mistake trig-sign`, `part` being a value it adds (`caseValues` checks them),
   and a calculation shows as a list of lines in a displayed formula, `$$#(f.subs({ x: 2 }).steps()) \neq 0$$`, not `tex.steps`.
 - A component that waits for something of its own, as a page's `Step` for the saved answer and `Exam` for who is signed in,
   has its own `Boundary`, so that the page around it shows meanwhile; one that waits for nothing leaves it to its caller.
@@ -238,7 +242,7 @@ These rules hold whatever the task:
   a CAS task another step could use (a polynomial's terms, the factors of a product, matching an identity)
   belongs to `expr` in `@learning/core` (`packages/core/src/expr/AGENTS.md`), tested there, not as a helper in the step's file,
   and a feedback is written as its branches with `feedback({ … })` from `@learning/core`,
-  each path ending with where the student goes next (`again`, `moveOn`, `mistake`),
+  each path ending with where the student goes next (`again`, `moveOn`, or `mistake` in TypeScript, which a `.step` file's `mistake` implies),
   each named branch with the answers that lead to it (`examples`), which `listFeedbackTests` checks;
   a feedback it can't express is one flat `Switch` of cases rather than nested branches.
   Write a feedback's JSX in place, never through functions that return JSX;

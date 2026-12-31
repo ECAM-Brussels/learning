@@ -131,7 +131,7 @@ type Chain<Scope, DataInput, Ex = never> = {
   mistake: () => Closed<'mistake'>
 }
 
-/** What a branch is: a frequent mistake, whose chain ends with `mistake`, or any other. */
+/** What a branch is: a frequent mistake, whose chain ends with `.mistake()`, or any other. */
 type Branch<Scope, DataInput, Ex, Ends = Chain<unknown, DataInput, Ex> | Closed<Plain>> =
   MistakeBranch<Scope, DataInput, Ex> | PlainBranch<Scope, DataInput, Ex, Ends>
 
@@ -157,7 +157,7 @@ type PlainBranch<Scope, DataInput, Ex, Ends> = BranchBase<Scope, DataInput, Ex, 
 }
 
 /**
- * A frequent mistake: the branch of the answers that come from it, which ends with `mistake`.
+ * A frequent mistake: the branch of the answers that come from it, which ends with `.mistake()`.
  * Whether an answer comes from it is also checked on the right answer, with the values computed for it:
  * a mistake that gives the right answer for these data is none here, neither taken nor offered.
  */

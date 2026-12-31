@@ -54,9 +54,10 @@ feedback: feedback({
 | `each term in terms`            | `.each('term', (scope) => scope.terms, (b) => …)`                                      |
 | `if … else if … else`           | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                                |
 | `again`, `again { f: part }`    | `.again()`, `.again((scope) => ({ f: scope.part }))`                                   |
-| `move on`, `mistake`            | `.moveOn()`, `.mistake()`                                                              |
+| `move on`                       | `.moveOn()`                                                                            |
+| `mistake reversed if …`         | un cas `name: 'reversed'` dont la chaîne finit par `.mistake()`                        |
 | `example { … }`                 | `examples: [{ … }]`                                                                    |
-| `from diagnosis gives part`     | `...branchFrom(diagnosis, 'chain-inner-forgotten')`, ses valeurs lues par `caseValues` |
+| `with part from diagnosis`      | `...branchFrom(diagnosis, 'chain-inner-forgotten')`, ses valeurs lues par `caseValues` |
 
 :::definition[Une chaîne fermée]
 Chaque chemin finit par `.again()`, `.moveOn()` ou `.mistake()`.
@@ -69,7 +70,7 @@ et une branche `mistake` sans `description`.
 Comme le guidage est enregistré avant d'être joué, les outils le lisent sans le jouer :
 
 - `listFeedbackTests` rejoue chaque exemple et vérifie qu'il mène à sa branche ;
-- la question finale propose les `description` des autres branches `mistake`,
+- la question finale propose les `description` des autres `mistake`,
   sauf celles qu'écarte `answer` ou `possible` ;
 - l'éditeur souligne une branche nommée sans exemple.
 

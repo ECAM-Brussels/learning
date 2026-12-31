@@ -19,13 +19,13 @@ export const starterStep = dedent /* step */ `
       Factorise <strong>complètement</strong> l'expression suivante\u00a0:
       attempt $#expr =$ [attempt]
 
-    grade equal && factored
+    grade equal and factored
 
     feedback
       accept { expr: $x^2 - 5x + 6$, attempt: $(3 - x)(2 - x)$ }
       example { expr: $x^2 - 5x + 6$, attempt: $x(x - 5) + 6$ }
 
-      if [not-equal] !equal
+      if [not-equal] not equal
         example { expr: $x^2 - 1$, attempt: $(x - 1)^2$ }
         say
           <p>Ta réponse n'est pas égale à $#expr$\u00a0: en la développant, on obtient</p>

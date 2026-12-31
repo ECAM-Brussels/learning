@@ -225,7 +225,7 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(reversed?.t ?? '', /entity\.name\.function\.step/)
   },
 
-  async "colours a grade's verdicts as TypeScript, chosen by if and else"() {
+  async "colours a grade's verdicts as TypeScript, chosen by if and else, and the words of its conditions"() {
     const document = await openInRepository(
       'packages/exercises/math/geometry/RightTriangleAngle.step',
     )
@@ -238,9 +238,11 @@ const tests: Record<string, () => Promise<void>> = {
     assert.match(branch?.t ?? '', /keyword\.control\.step/)
     const rounding = tokens.slice(grade).find((token) => token.c === 'isRoundingOf')
     assert.match(rounding?.t ?? '', /meta\.embedded\.expression\.step.*entity\.name\.function/)
+    const and = tokens.slice(grade).find((token) => token.c.trim() === 'and')
+    assert.match(and?.t ?? '', /keyword\.control\.step/)
   },
 
-  async 'colours a case taken from a helper, with or without a name of its own'() {
+  async 'colours the mistakes a helper finds, one alone or those below with'() {
     const lines = async (path: string) => {
       const document = await openInRepository(path)
       return vscode.commands.executeCommand<{ c: string; t: string }[]>(
@@ -258,7 +260,9 @@ const tests: Record<string, () => Promise<void>> = {
     const derivative = await lines('packages/exercises/math/calculus/Derivative.step')
     const name = derivative.findIndex((token) => token.c.trim() === 'trig-sign')
     assert.match(derivative[name]?.t ?? '', /entity\.name\.function\.step/)
-    const caseHelper = derivative.slice(name).find((token) => token.c.trim() === 'diagnosis')
+    const holder = derivative.findIndex((token) => token.c.trim() === 'with')
+    assert.match(derivative[holder]?.t ?? '', /keyword\.control\.step/)
+    const caseHelper = derivative.slice(holder).find((token) => token.c.trim() === 'diagnosis')
     assert.match(caseHelper?.t ?? '', /entity\.name\.function\.step/)
   },
 
@@ -303,13 +307,13 @@ const tests: Record<string, () => Promise<void>> = {
     )
     assert.match(type, /attempt: Expr/)
     assert.match(await hoverAt('  expected = ', 2), /expected: Expr/)
-    assert.match(await hoverAt('      mistake', 6), /`mistake` ends a path/)
+    assert.match(await hoverAt('    mistake added', 4), /`mistake` is a branch that recognises/)
     assert.match(await hoverAt('    else [on-the-axis]', 4), /`else` is followed by the steps/)
   },
 
   async 'underlines a mistake in a step as it is typed, before it is saved'() {
     const document = await openInRepository(axisLength)
-    const at = document.getText().indexOf('[added] attempt == (coordinateQ') + '[added] '.length
+    const at = document.getText().indexOf('added if attempt == (coordinateQ') + 'added if '.length
     const edit = new vscode.WorkspaceEdit()
     edit.replace(
       document.uri,

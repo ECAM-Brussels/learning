@@ -30,9 +30,9 @@ step CoordinatePythagoras
     A: point
     B: point
     default figure = [A, B].every(drawable)
-    require !(figure || triangle) || [A, B].every(drawable)
+    require not (figure or triangle) or [A, B].every(drawable)
       A figure needs numbers as coordinates: remove figure and triangle
-    require A.N().every((a, i) => a !== B.N()[i])
+    require A.N().every((a, i) => a != B.N()[i])
       A and B on a parallel to an axis make no triangle: change a coordinate
   inputs
     attempt: exact
@@ -55,46 +55,39 @@ step CoordinatePythagoras
     exampleData { A: [$1$, $-2$], B: [$4$, $2$] }
     accept { attempt: $\sqrt{25}$ }
 
-    if [lengths] from distanceMistakes.lengthsAdded
+    mistake lengths from distanceMistakes.lengthsAdded
       example { attempt: $7$ }
       use rightTriangle
-      mistake
 
-    else if [square] from distanceMistakes.negativeSquare
+    else mistake square from distanceMistakes.negativeSquare
       example { A: [$1$, $1$], B: [$-2$, $5$], attempt: $\sqrt{7}$ }
       use rightTriangle
-      mistake
 
-    else if [sum] from distanceMistakes.coordinatesAdded
+    else mistake sum from distanceMistakes.coordinatesAdded
       example { attempt: $\sqrt{41}$ }
       use rightTriangle
-      mistake
 
-    else if [root] from distanceMistakes.rootForgotten
+    else mistake root from distanceMistakes.rootForgotten
       example { attempt: $25$ }
       if previous is mistake
         use rightTriangle
       else
         say <SquareHint name="AB" />
-      mistake
 
-    else if [origin-B] from distanceMistakes.originToB
+    else mistake origin-B from distanceMistakes.originToB
       example { attempt: $\sqrt{20}$ }
       use rightTriangle
-      mistake
 
-    else if [origin-A] from distanceMistakes.originToA
+    else mistake origin-A from distanceMistakes.originToA
       example { attempt: $\sqrt{5}$ }
       use rightTriangle
-      mistake
 
-    else if [negative] from distanceMistakes.negativeRoot
+    else mistake negative from distanceMistakes.negativeRoot
       example { attempt: $-5$ }
       if previous is mistake
         use rightTriangle
       else
         say <NegativeHint />
-      mistake
 
     else [right-triangle]
       example { attempt: $6$ }
@@ -117,7 +110,7 @@ helpers
  * `rootForgotten`, the square root forgotten;
  * `originToA` and `originToB`, the distance from the origin to one point;
  * `negativeRoot`, a negative distance.
- * A branch `if [root] from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
+ * `mistake root from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
  */
 export const distanceMistakes = makeDistanceMistakes(
   ({ A, B }: { A: Vector; B: Vector }) => [A, B] as const,

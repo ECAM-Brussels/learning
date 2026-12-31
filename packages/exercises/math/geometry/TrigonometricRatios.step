@@ -16,7 +16,7 @@ import { RightTriangleFigure, completeTriangle, known, namedTriangleEntries, sid
  */
 step OppositeSide from MultipleChoice
   name math/geometry/TrigonometricRatios/OppositeSide
-  skill #(vertices === undefined ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
+  skill #(vertices is missing ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
   data OppositeSideData as triangle
   opposite = findOpposite(triangle)
   prompt

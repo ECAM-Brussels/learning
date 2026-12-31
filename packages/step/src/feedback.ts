@@ -1,10 +1,13 @@
-import { type Definition, readDefinition, splitConditions, writeStringsAsWritten } from './code'
+import { listMistakes, type NamedMistake } from './branches'
+import { type Definition, readDefinition, writeStringsAsWritten } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
 import { listProperties, writeTyped } from './quantities'
 import { readScope, readWrittenScope } from './scope'
 import { proseToJsx } from './text'
+import { splitConditions } from './words'
+
 /** The statements of a chain: what the coach does, the branches it chooses between, and the commands that close it. */
 const chainKeywords = new Set([
   'say',
@@ -19,11 +22,11 @@ const chainKeywords = new Set([
   'mistake',
 ])
 
-/** The commands that close a chain, each saying where the student goes next. */
-/** `issue?.code === 'sign'`: a value read through `?.`, equal to a constant, so neither `null` nor `undefined`. */
+/** `issue?.code is sign`: a value read through `?.`, equal to a constant, so neither `null` nor `undefined`. */
 const existing =
-  /^\s*([A-Za-z_]\w*)\?\.[\w.]+\s*===?\s*(?:'[^']*'|"[^"]*"|\d+(?:\.\d+)?|true|false)\s*$/
+  /^\s*([A-Za-z_]\w*)\?\.[\w.]+\s*(?:===?\s*(?:'[^']*'|"[^"]*"|\d+(?:\.\d+)?|true|false)|is\s+(?!not\s|missing\s*$)(?:[\w/-]+|'[^']*'))\s*$/
 
+/** The commands that close a chain, each saying where the student goes next. */
 const closingKeywords = new Set(['again', 'move', 'mistake'])
 
 /** What a feedback says of every answer, written above what the coach does. */
@@ -36,10 +39,9 @@ const branchIdentity = new Set(['possible if', 'example'])
 const formerKeywords: Record<string, string> = {
   guide: 'A guide is a branch now: `if [name] condition`, or `else [name]` for the last',
   explain: 'An explanation is what the feedback says first: `if condition`, then `say …` below it',
-  scaffold:
-    'The scaffold is the branch of a student stuck: `if [stuck] previous is mistake && mistake`',
+  scaffold: 'The scaffold is the branch of a student stuck: `if [stuck] mistake again`',
   when: 'Write the condition on the line of the `if`: `if [name] condition`',
-  hint: 'A hint is what the coach says: `say …`, then `mistake` with its `description` below it',
+  hint: 'A hint is what the coach says: `say …`, below `mistake name if condition`, with its `description`',
   tell: 'What the coach says is `say …`, then `again`',
   'tell again':
     'What the coach says when the same mistake comes back is a `say` below `if previous is name`',
@@ -66,10 +68,14 @@ type BranchHeader = {
   name?: { text: string; start: number }
   /** The condition, as written, and where it starts; none for an `else`. */
   condition?: { text: string; start: number }
+  /** The helper that makes the branch, a frequent mistake, and the values it adds. */
+  from?: NamedMistake['mistake']['from']
 }
 
 /** Reads a branch's line: its name in brackets, then its condition. */
 function readBranch(line: Line, first: boolean): BranchHeader | undefined {
+  const mistake = (line as Partial<NamedMistake>).mistake
+  if (mistake) return { line, ...mistake }
   let rest = line.rest
   let at = line.restStart
   if (!first) {
@@ -117,21 +123,25 @@ function findGroupStart(lines: Line[]) {
   return lines[i]!
 }
 
+/** Whether a branch has a condition, rather than being the last, `else`. */
+const isConditional = (line: Line) => 'mistake' in line || /^if(\s|$)/.test(line.rest)
+
 /** The branches that start at `lines[from]`, an `if`, up to its last `else`. */
 function findGroup(lines: Line[], from: number) {
   const group = [lines[from]!]
   for (let i = from + 1; i < lines.length && lines[i]!.keyword === 'else'; i++) {
     group.push(lines[i]!)
-    if (!/^if(\s|$)/.test(lines[i]!.rest)) break
+    if (!isConditional(lines[i]!)) break
   }
   const last = group.at(-1)!
-  return { lines: group, hasElse: group.length > 1 && !/^if(\s|$)/.test(last.rest) }
+  return { lines: group, hasElse: group.length > 1 && !isConditional(last) }
 }
 
 /**
  * Rewrites what a condition says of the answer before, which TypeScript can't read as written:
  * `previous is mistake` to `previous.mistake`, `previous is ratio` to `previous.is('ratio')`,
- * and `mistake is ratio` to `mistake?.name === 'ratio'`, each name checked against those of the feedback.
+ * `mistake is ratio` to `mistake?.name === 'ratio'`, each name checked against those of the feedback, `is not` their contrary,
+ * and `mistake again`, a frequent mistake after another, to `previous.mistake && !!mistake`.
  */
 function rewriteHistory(
   text: string,
@@ -141,25 +151,29 @@ function rewriteHistory(
 ) {
   const pieces: { code: string; at: number }[] = []
   let from = 0
-  for (const match of text.matchAll(/\b(previous|mistake)\s+is\s+([\w-]+)/g)) {
-    const [whole, subject, name] = match as unknown as [string, string, string]
+  for (const match of text.matchAll(
+    /(?<![.\w$])(?:(mistake)\s+again\b|(previous|mistake)\s+is\s+(not\s+)?([\w-]+))/g,
+  )) {
+    const [whole, again, subject, negated, name = ''] = match
+    const not = negated ? '!' : ''
     pieces.push({ code: text.slice(from, match.index), at: from })
     let code: string
-    if (subject === 'previous' && name === 'mistake') code = 'previous.mistake'
+    if (again) code = '(previous.mistake && !!mistake)'
+    else if (subject === 'previous' && name === 'mistake') code = `${not}previous.mistake`
     else if (subject === 'previous') {
       if (!names.all.has(name))
         fail(
           `No branch is named ${name}: \`previous is\` names one of this feedback`,
           start + match.index,
         )
-      code = `previous.is('${name}')`
+      code = `${not}previous.is('${name}')`
     } else {
       if (!names.mistakes.has(name))
         fail(
-          `No branch named ${name} closes with \`mistake\`: \`mistake is\` names a frequent mistake`,
+          `No mistake is named ${name}: \`mistake is\` names one of this feedback, \`mistake ${name} if condition\``,
           start + match.index,
         )
-      code = `mistake?.name === '${name}'`
+      code = `mistake?.name ${negated ? '!==' : '==='} '${name}'`
     }
     pieces.push({ code, at: match.index })
     from = match.index + whole.length
@@ -175,7 +189,8 @@ function rewriteHistory(
       if (offset < at + piece.code.length || i === pieces.length - 1) {
         const copied = i % 2 === 0
         if (copied) return piece.at + (offset - at)
-        const subject = /^\w+/.exec(piece.code)![0].length
+        // `mistake again`, `!previous.is(…)`: what is written starts with another word.
+        const subject = /^\w*/.exec(piece.code)![0].length
         return offset - at < subject ? piece.at + (offset - at) : undefined
       }
       at += piece.code.length
@@ -406,17 +421,9 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         case 'mistake':
           if (!branch || !names.mistakes.has(readBranchName(branch) ?? ''))
             fail(
-              '`mistake` closes a named branch with a condition, `if [name] condition`: the frequent mistake the student learns to recognise',
+              'Name the mistake where its branch starts, `mistake name if condition`, with its `description` and its `tip` last below it',
               line.start,
             )
-          if (line.rest !== '')
-            fail('Write `mistake` alone, its `description` and its `tip` below it', line.restStart)
-          for (const child of line.children)
-            if (child.keyword !== 'description' && child.keyword !== 'tip')
-              fail(
-                `\`mistake\` takes \`description\` and \`tip\`, not \`${child.keyword}\``,
-                child.start,
-              )
           c.out.emit('.mistake()', line.start)
           closed = line
           break
@@ -447,32 +454,25 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * whose steps run, then what follows, unless they close. When each closes and the last is an `else` (`closes`),
    * the branches close the chain (`cases`). An operand of the condition that names a value,
    * `if arrow = arrowToDraw(…)` or `if names`, holds when it exists, and the steps read it narrowed.
-   * `if [name] from helper gives part` is a branch that a helper shared by several steps makes, `diagnosis('name')`.
+   * `mistake name from helper` is a branch that a helper shared by several steps makes, `diagnosis('name')`.
    */
   const branches = (lines: Line[], closes: boolean) => {
     c.out.emit(closes ? '.cases([' : '.choose([', lines[0]!.start)
     for (const [i, line] of lines.entries()) {
       const header = readBranch(line, i === 0)
       if (!header) fail('Write `else if [name] …`, or `else [name]`', line.restStart)
-      const { name, condition } = header!
+      const { name, condition, from } = header!
       if (name?.text === '')
         fail('Write the name between the brackets: `if [ratio] …`', line.restStart)
+      if (condition && /^from\s/.test(condition.text))
+        fail(
+          'A mistake that a helper finds is written `mistake name from helper`, or, for several, `with part from diagnosis` and each `mistake name` below it',
+          condition.start,
+        )
       if (condition?.text === '') fail('Write the condition: `if [name] condition`', line.start)
       if (line.children.length === 0)
         fail('Write the steps of the branch below it, indented', line.start)
       c.out.emit('{ ', line.start)
-      const from =
-        condition &&
-        /^from\s+([A-Za-z_][\w.]*)(?:\s+gives\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?\s*$/.exec(
-          condition.text,
-        )
-      if (condition && /^from\s/.test(condition.text) && !from)
-        fail(
-          'Write `from helper`, then the values it gives after `gives`: `if [trig-sign] from diagnosis gives part`',
-          condition.start,
-        )
-      if (from && !name)
-        fail('Name the branch a helper makes: `if [trig-sign] from diagnosis`', line.start)
       // After the helper's branch, whose own name this one replaces.
       const emitName = () => {
         if (name) c.out.emit(`name: '`).emit(name.text, name.start, true).emit(`', `)
@@ -481,8 +481,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       let parts: Line[] = []
       if (!from) emitName()
       if (from) {
-        const helper = from[1]!
-        const helperAt = condition.start + condition.text.indexOf(helper)
+        const { text: helper, start: helperAt } = from
         c.block.readers.push({
           text: helper,
           start: helperAt,
@@ -507,7 +506,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
             text: helper,
             start: helperAt,
             shared: true,
-            given: listGiven(condition, from[2]),
+            given: from.given,
           },
         ]
       } else if (condition) {
@@ -556,8 +555,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         c.block.caseValues = []
         if (!from && !closing.children.some((child) => child.keyword === 'description'))
           fail(
-            "Write what the student did, as they would say it: `description J'ai oublié …` below `mistake`",
-            closing.start,
+            "Write what the student did, as they would say it: `description J'ai oublié …` below the mistake",
+            line.start,
           )
       }
       c.block.bindingCase = line
@@ -616,11 +615,12 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /**
    * The value an operand reads through `?.` and finds equal to something, which then exists:
-   * `issue` in `issue?.code === 'sign' || issue?.code === 'factor'`.
+   * `issue` in `issue?.code is sign or issue?.code is factor`, and `mistake` in `mistake again`.
    */
   const findExisting = (line: Line): Line | undefined => {
     const { text, start } = clause(line)
-    const names = text.split('||').map((alternative) => existing.exec(alternative)?.[1])
+    if (/^mistake\s+again$/.test(text)) return { ...line, rest: 'mistake', end: start + 7 }
+    const names = text.split(/\|\||\sor\s/).map((alternative) => existing.exec(alternative)?.[1])
     const [name] = names
     if (!name || names.some((other) => other !== name)) return undefined
     const at = start + text.indexOf(name)
@@ -629,7 +629,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /**
    * The operands of a condition that name a value (`readBinding`), and the values that others find (`findExisting`),
-   * which the steps then read narrowed: `#issue.description` below `if [sign] issue?.code === 'sign'`.
+   * which the steps then read narrowed: `#issue.description` below `if [sign] issue?.code is sign`.
    * `mistake` branches have none of these: they test the right answer too.
    */
   const findBindings = (lines: Line[], isMistake: boolean) => {
@@ -723,13 +723,6 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     }
   }
 
-  /** The names after `gives`, each where the file writes it. */
-  const listGiven = (line: { text: string; start: number }, written: string | undefined) => {
-    if (written === undefined) return []
-    const at = line.start + line.text.lastIndexOf(written)
-    return [...written.matchAll(/\w+/g)].map((name) => ({ name: name[0], start: at + name.index }))
-  }
-
   /** The names of the branches of a feedback's lines, at every depth, each once, and those that close with `mistake`. */
   const listNames = (lines: Line[]) => {
     const all = new Set<string>()
@@ -749,8 +742,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
                 header.name!.start,
               )
             all.add(name)
-            if (header.condition && listStatements(line.children).at(-1)?.keyword === 'mistake')
-              mistakes.add(name)
+            if ('mistake' in line) mistakes.add(name)
           }
           visit(line.children)
         } else if (line.keyword === 'each') visit(line.children)
@@ -767,7 +759,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
    * and those they read: it reads them as the prompt does.
    */
   const feedback = (block: Line, inherited: Definition[] = []) => {
-    const lines = block.children
+    const lines = listMistakes(block.children, fail)
     for (const line of lines)
       if (line.keyword in formerKeywords && !chainKeywords.has(line.keyword))
         fail(formerKeywords[line.keyword]!, line.start)
@@ -888,7 +880,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit('steps: (f) => ', statements[0]?.start ?? block.start)
     if (!chain(statements, 'f', { closes: true }))
       fail(
-        'Say where the student goes next on every path: end with `again`, `move on` or `mistake`, or with branches up to `else [name]` that each end so',
+        'Say where the student goes next on every path: end with `again` or `move on`, or with branches up to `else [name]` that each end so',
         (statements.at(-1) ?? block).start,
       )
     c.out.emit(',\n')

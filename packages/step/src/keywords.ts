@@ -1,5 +1,6 @@
 import { examples, type ExampleName } from './keywordExamples'
 import { findHelpers, parseLines, type Line } from './parse'
+import { findWords } from './words'
 
 /** The blocks a chain of steps holds, after which `say`, `ask` and `if` are steps of it. */
 const chains = ['feedback', 'each', 'fragment']
@@ -9,6 +10,9 @@ export const texts = ['description', 'tip', 'question', 'say', 'show', 'ask']
 
 /** Where `if` and `else` choose lines: a prompt, a text written below its clause, or another branch; in a chain, steps. */
 const choosing = ['prompt', ...texts, 'if', 'else', 'text']
+
+/** Below a feedback's `mistake name`, unlike a Python exercise's `mistake`: the steps of a chain, then its texts. */
+export const NAMED_MISTAKE = 'named mistake'
 
 /**
  * A keyword of `.step` files, as an editor describes it on hover: the blocks it may be written in (`top` for the file itself),
@@ -87,10 +91,10 @@ export const keywords: Keyword[] = [
     name: 'require',
     in: ['data', 'inputs'],
     example: 'length',
-    summary: `\`require\` is followed by a condition, and on the line below by the message shown when it is false. Under \`data\`, it refuses data that makes no sense, and the teacher reads the message; under \`inputs\`, it refuses an answer that can't be graded, and the student reads the message before answering again. For example, \`require a !== b\` refuses two equal values.`,
+    summary: `\`require\` is followed by a condition, and on the line below by the message shown when it is false. Under \`data\`, it refuses data that makes no sense, and the teacher reads the message; under \`inputs\`, it refuses an answer that can't be graded, and the student reads the message before answering again. For example, \`require a != b\` refuses two equal values.`,
     compiled: {
-      source: `require a !== b`,
-      code: `.require((scope) => (scope.a !== scope.b), "The two points must be different")`,
+      source: `require a != b`,
+      code: `.require((scope) => ($operators.differs(scope.a, scope.b)), "The two points must be different")`,
     },
   },
   {
@@ -254,25 +258,25 @@ export const keywords: Keyword[] = [
   {
     name: 'if',
     in: chains,
-    example: 'length',
-    summary: `\`if\` is followed by a condition, and by the steps played below it when it holds; \`else if\` and \`else\` follow with the others, and the first that holds is played. A name between brackets, which students never see, names the branch: \`if [reversed] attempt == a - b\`. Its examples are checked to take it, and the next answer's feedback reads it: \`previous is reversed\` holds when the answer before took it. \`mistake\` is the frequent mistake this answer comes from, if any, and \`mistake is reversed\` tests which.`,
+    example: 'chains',
+    summary: `\`if\` is followed by a condition, and by the steps played below it when it holds; \`else if\` and \`else\` follow with the others, and the first that holds is played. A name between brackets, which students never see, names the branch: \`if [first-term] terms.length > 1\`. Its examples are checked to take it, and the next answer's feedback reads it: \`previous is first-term\` holds when the answer before took it. A branch that recognises a frequent mistake is a \`mistake\` instead: \`mistake reversed if attempt == a - b\`.`,
     compiled: {
-      source: `if [reversed] attempt == a - b`,
-      code: `{ name: 'reversed', when: (scope) => ($operators.equals(scope.attempt, $operators.subtract(scope.a, scope.b))), …`,
+      source: `if [stuck] mistake again`,
+      code: `{ name: 'stuck', when: (scope) => ((scope.previous.mistake && !!scope.mistake)), …`,
     },
   },
   {
     name: 'else',
     in: chains,
     example: 'length',
-    summary: `\`else\` is followed by the steps played when no condition of the \`if\` above holds, and \`else if\` by another condition. A branch may be named as \`if\`'s are: \`else [on-the-line]\`.`,
+    summary: `\`else\` is followed by the steps played when no condition of the \`if\` above holds, \`else if\` by another condition, and \`else mistake\` by another frequent mistake. A branch may be named as \`if\`'s are: \`else [on-the-line]\`.`,
   },
   {
     name: 'possible if',
     in: ['feedback'],
     example: 'rounding',
-    summary: `\`possible if\`, first under a branch that ends with \`mistake\`, is followed by a condition on the data: the coach looks for the mistake only when it is true. For example, \`possible if !exact\` looks for a mistake of rounding only when a rounded value is asked.`,
-    compiled: { source: `possible if !exact`, code: `possible: (scope) => (!scope.exact),` },
+    summary: `\`possible if\`, first under a \`mistake\`, is followed by a condition on the data: the coach looks for the mistake only when it is true. For example, \`possible if not exact\` looks for a mistake of rounding only when a rounded value is asked.`,
+    compiled: { source: `possible if not exact`, code: `possible: (scope) => (!scope.exact),` },
   },
   {
     name: 'example',
@@ -303,20 +307,35 @@ export const keywords: Keyword[] = [
   },
   {
     name: 'mistake',
-    in: ['feedback'],
+    in: ['feedback', 'with'],
     example: 'length',
-    summary: `\`mistake\` ends a path through the feedback, in a named branch that recognises a frequent mistake: the question is asked again, and once the student finds the right answer, the final question offers the \`description\` below it among those of the other mistakes; then the coach gives its \`tip\`. Write the most frequent mistakes first: the first branch that holds is played.`,
-    compiled: { source: `mistake`, code: `.mistake()` },
+    summary: `\`mistake\` is a branch that recognises a frequent mistake: it is followed by the mistake's name, which students never see, and by the condition that recognises it, \`mistake reversed if attempt == a - b\`; after other branches, write \`else mistake\`. Below it, what the coach does, then the mistake's \`description\` and its \`tip\`. The question is then asked again, and once the student finds the right answer, the final question offers the \`description\` among those of the other mistakes. Below \`with\`, the name is enough. Write the most frequent mistakes first: the first branch that holds is played.`,
+    compiled: {
+      source: `mistake reversed if attempt == a - b`,
+      code: `{ name: 'reversed', when: (scope) => ($operators.equals(scope.attempt, $operators.subtract(scope.a, scope.b))), …`,
+    },
   },
+
+  {
+    name: 'with',
+    in: ['feedback'],
+    example: 'diagnosis',
+    summary: `\`with\` is followed by a function of \`helpers\` that recognises frequent mistakes, and on the lines below by the ones to look for, each \`mistake\` and its name. Before \`from\`, it names what the function finds about the mistake, which the coach's words then read: for example, \`with part from diagnosis\` gives \`part\`, where the mistake was made. After other branches, its mistakes are tried when none of those holds.`,
+    compiled: {
+      source: `with part from diagnosis`,
+      code: `{ ...$branchFrom(diagnosis, 'sign'), name: 'sign', …`,
+    },
+  },
+
   {
     name: 'description',
-    in: ['mistake'],
+    in: [NAMED_MISTAKE],
     example: 'length',
     summary: `\`description\` is followed by the mistake as the student would describe it, in the first person: for example, \`description J'ai soustrait dans le mauvais ordre\`. The final question offers it among the descriptions of the other mistakes.`,
   },
   {
     name: 'tip',
-    in: ['mistake'],
+    in: [NAMED_MISTAKE],
     example: 'length',
     summary: `\`tip\` is followed by advice that the coach gives when the student recognises this mistake in the final question.`,
   },
@@ -324,7 +343,7 @@ export const keywords: Keyword[] = [
     name: 'if',
     in: ['correct'],
     example: 'rounding',
-    summary: `\`if\`, below \`correct\`, is followed by a condition: the coach says what is written below it only when it holds. For example, \`if !exact\`.`,
+    summary: `\`if\`, below \`correct\`, is followed by a condition: the coach says what is written below it only when it holds. For example, \`if not exact\`.`,
   },
   {
     name: 'say',
@@ -546,12 +565,21 @@ export const keywords: Keyword[] = [
  */
 function resolveParent(parents: string[]) {
   const block = parents.findLast((parent) => parent !== 'if' && parent !== 'else')!
+  if (block === 'mistake' && parents.includes('feedback')) return NAMED_MISTAKE
   return chains.includes(block) || block === 'correct' ? block : parents.at(-1)!
 }
 
-/** The block a line opens: an exercise of a page's sequence, `Calculator`, is an `exercise`. */
-const findBlock = (parents: string[], line: Line) =>
-  parents.at(-1) === 'sequence' && /^[A-Z]/.test(line.keyword) ? 'exercise' : line.keyword
+/** Whether a line of the block `parent` may start with `keyword`: below a mistake, as below any branch of a feedback. */
+const isIn = (keyword: Keyword, parent: string) =>
+  keyword.in.includes(parent) || (parent === NAMED_MISTAKE && keyword.in.includes('feedback'))
+
+/** The block a line opens: an exercise of a page's sequence, `Calculator`, is an `exercise`, and `else mistake` a mistake. */
+function findBlock(parents: string[], line: Line) {
+  if (parents.at(-1) === 'sequence' && /^[A-Z]/.test(line.keyword)) return 'exercise'
+  return followsBranches(line) ? 'mistake' : line.keyword
+}
+
+const followsBranches = (line: Line) => line.keyword === 'else' && /^mistake\s/.test(line.rest)
 
 /** The block a line is written in: its parent's keyword, or `top`. */
 function findParents(
@@ -581,7 +609,7 @@ export function findKeyword(source: string, offset: number) {
   if (!found) return undefined
   const [line, parent] = found
   if (offset > line.start + line.keyword.length) return undefined
-  const keyword = keywords.find((k) => k.name === line.keyword && k.in.includes(parent))
+  const keyword = keywords.find((k) => k.name === line.keyword && isIn(k, parent))
   return keyword && { keyword, line }
 }
 
@@ -605,41 +633,83 @@ export function findExamplePath(keyword: Keyword): Line[] | undefined {
 
 /** What a branch's condition reads of the conversation: the answer before this one, and the mistake this one comes from. */
 const history = {
-  previous: `\`previous\` is the branch that the previous answer to this question took: \`previous is reversed\` holds when it took the branch \`reversed\`, and \`previous is mistake\` when its branch ended with \`mistake\`, whichever it was. On the first answer, it is none. The coach can so say something else when the same mistake comes back, or build the solution with a student who makes a second one.`,
-  mistake: `\`mistake\` is the frequent mistake this answer comes from: the first branch ending with \`mistake\` whose condition holds, even when a branch above it is played, with the values that branch computed, \`mistake.part\`. \`mistake is reversed\` tests which, and \`mistake\` alone holds when there is one.`,
-  previousMistake: `\`previous is mistake\` holds when the branch that the previous answer took ended with \`mistake\`, whichever it was.`,
+  previous: `\`previous\` is the branch that the previous answer to this question took: \`previous is reversed\` holds when it took the branch \`reversed\`, and \`previous is mistake\` when it was a frequent mistake, whichever it was. On the first answer, it is none. The coach can so say something else when the same mistake comes back.`,
+  mistake: `\`mistake\` is the frequent mistake this answer comes from: the first \`mistake\` whose condition holds, even when a branch above it is played, with the values that branch computed, \`mistake.part\`. \`mistake is reversed\` tests which, and \`mistake\` alone holds when there is one.`,
+  previousMistake: `\`previous is mistake\` holds when the previous answer was a frequent mistake, whichever it was.`,
+  mistakeAgain: `\`mistake again\` holds when this answer comes from a frequent mistake and the previous one did too, the same or another. The coach can so build the solution with a student who makes a second one.`,
 }
 
-/** The word of `history` at `offset`, in the condition of a feedback's branch, or `undefined`. */
-function describeHistory(source: string, offset: number) {
+/** What the words of a condition say, each in place of a sign that few teachers know. */
+const wordSummaries = {
+  and: `\`and\` holds when what is before it and what is after it both hold: \`attempt.isFactored() and attempt == f\`.`,
+  or: `\`or\` holds when what is before it or what is after it holds, or both. Write brackets to join it with \`and\`: \`(a or b) and c\`.`,
+  not: `\`not\` holds when what follows it, up to the next \`and\` or \`or\`, doesn't: \`not attempt.isFactored()\`.`,
+  is: `\`is\` compares with a name written as it is, such as the key of a choice or the kind of a mistake: \`technique is parts\`; \`is not\` holds when they differ. To compare what two expressions are worth, write \`==\`.`,
+  missing: `\`is missing\` holds when there is no value, such as an answer not given or a field that the page leaves out, and \`is not missing\` when there is one.`,
+}
+
+/** The clauses whose text is a condition, in which words stand for signs. */
+const conditions = new Set(['grade', 'if', 'else', 'mistake', 'possible', 'require'])
+
+/** The word of a condition at `offset`, with what it says, or `undefined`. */
+function describeWord(source: string, offset: number) {
   const helpers = findHelpers(source)
   if (helpers && offset >= helpers.start) return undefined
   const found = findParents(parseLines(source.slice(0, helpers?.start)), offset)
   if (!found) return undefined
   const [line, parent] = found
-  if ((line.keyword !== 'if' && line.keyword !== 'else') || !chains.includes(parent))
-    return undefined
   const text = source.slice(line.start, line.end)
-  // Not a property, `x.mistake`, nor the branch's name between brackets.
-  for (const word of text.matchAll(/(?<![.\w[])(previous|mistake)\b(?!\])/g)) {
-    const start = line.start + word.index
-    const end = start + word[0].length
-    if (offset < start || offset > end) continue
-    const afterPrevious =
-      word[0] === 'mistake' && /\bprevious\s+is\s+$/.test(text.slice(0, word.index))
-    const key = afterPrevious ? 'previousMistake' : (word[0] as 'previous' | 'mistake')
-    return { start, end, text: history[key] }
+  const inChain = chains.includes(parent) || parent === NAMED_MISTAKE
+  const at = (index: number, length: number, summary: string) => {
+    const start = line.start + index
+    return offset >= start && offset <= start + length
+      ? { start, end: start + length, text: summary }
+      : undefined
+  }
+  if (inChain && followsBranches(line)) {
+    const mistake = keywords.find((k) => k.name === 'mistake' && k.in.includes('feedback'))!
+    const described = at(line.restStart - line.start, 'mistake'.length, mistake.summary)
+    if (described) return described
+  }
+  if (inChain && ['if', 'else', 'mistake'].includes(line.keyword))
+    // Not a property, `x.mistake`, nor a name, `[mistake-free]`.
+    for (const word of text.matchAll(
+      /(?<![.\w[-])(?:mistake\s+again|previous|mistake)\b(?![\]-])/g,
+    )) {
+      const afterPrevious = /\bprevious\s+is\s+(?:not\s+)?$/.test(text.slice(0, word.index))
+      const key = word[0].endsWith('again')
+        ? 'mistakeAgain'
+        : word[0] === 'mistake' && afterPrevious
+          ? 'previousMistake'
+          : (word[0] as 'previous' | 'mistake')
+      const described = at(word.index, word[0].length, history[key])
+      if (described) return described
+    }
+  const value = /^\w+\s*=(?!=)/.test(text)
+  if (!value && !conditions.has(line.keyword) && parent !== 'grade') return undefined
+  for (const word of findWords(text)) {
+    const key = /^is\b/.test(word.text)
+      ? /\bmissing$/.test(word.text)
+        ? 'missing'
+        : 'is'
+      : (word.text as 'and' | 'or' | 'not')
+    // `is not`, but not the name it compares with.
+    const length = key === 'is' ? /^is(?:\s+not)?/.exec(word.text)![0].length : word.text.length
+    const described = Object.hasOwn(wordSummaries, key)
+      ? at(word.start, length, wordSummaries[key])
+      : undefined
+    if (described) return described
   }
   return undefined
 }
 
 /**
  * What the keyword at `offset` of a `.step` file does, where it is written,
- * or a word of a branch's condition that reads the conversation (`previous`, `mistake`), or `undefined` elsewhere.
+ * or a word of a condition, that reads the conversation (`previous`, `mistake`) or stands for a sign (`and`, `is`), or `undefined` elsewhere.
  */
 export function describeKeyword(source: string, offset: number) {
   const found = findKeyword(source, offset)
-  if (!found) return describeHistory(source, offset)
+  if (!found) return describeWord(source, offset)
   const { keyword, line } = found
   return {
     start: line.start,
@@ -659,7 +729,7 @@ function describeCompiled({ source, code }: { source: string; code: string }) {
 /** Code in Markdown, between as many backticks as it needs to hold its own. */
 const quote = (code: string) => (code.includes('`') ? `\`\` ${code} \`\`` : `\`${code}\``)
 
-/** The keywords a line may start with, in the block that its indentation, at `offset`, puts it in. */
+/** The keywords a line may start with, in the block that its indentation, at `offset`, puts it in, or go on with after `else`. */
 export function listKeywords(source: string, offset: number) {
   const lineStart = source.lastIndexOf('\n', offset - 1) + 1
   const helpers = findHelpers(source)
@@ -677,10 +747,16 @@ export function listKeywords(source: string, offset: number) {
     level = last.children
   }
   const parent = resolveParent(parents)
+  // After `else`, another condition or another mistake.
+  if (/^\s*else\s+[a-z]*$/.test(source.slice(lineStart, offset)))
+    return keywords.filter(
+      (k) =>
+        isIn(k, parent) &&
+        (k.name === 'if' ||
+          (k.name === 'mistake' && (parent === 'feedback' || parent === NAMED_MISTAKE))),
+    )
   const seen = new Set<string>()
-  const offered = keywords.filter(
-    (k) => k.in.includes(parent) && !seen.has(k.name) && seen.add(k.name),
-  )
+  const offered = keywords.filter((k) => isIn(k, parent) && !seen.has(k.name) && seen.add(k.name))
   // In a page's block, a line from the first column is a clause of its step, or declares what the step uses.
   // A sequence's lines from the first column are its options and its exercises.
   if (indent > 0 || parent === 'sequence' || !before.some((line) => line.indent === -1))

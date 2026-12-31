@@ -1,6 +1,7 @@
 import ts from 'typescript'
 import { isComparisonCall, scanCode, writeFormulas } from './code'
 import { findMargins, writeQuantities, type UnitMistake } from './quantities'
+import { writeWords } from './words'
 
 /** The operators that compute on expressions, vectors and quantities as on numbers, each by its name in `operators` of `@learning/core`. */
 const operators = new Map<ts.SyntaxKind, string>([
@@ -263,7 +264,7 @@ export function isComparison(code: string) {
 }
 
 /** A step's code whose formulas are values already: its quantities (`writeQuantities`), then its operators (`writeOperators`). */
-export function writeComputed(code: string) {
+function writeComputed(code: string) {
   const quantities = writeQuantities(code)
   const operated = writeOperators(quantities.code)
   return {
@@ -282,17 +283,34 @@ export function writeComputed(code: string) {
   }
 }
 
-/** Code of a step as TypeScript: its formulas values (`writeFormulas`), then its quantities and its operators theirs. */
-export function writeValues(code: string) {
-  const formulas = writeFormulas(code)
-  const computed = writeComputed(formulas.code)
+/** A step's code whose formulas are values already: its words signs (`writeWords`), then its quantities and operators theirs. */
+export function writeWorded(code: string) {
+  const worded = writeWords(code)
+  const computed = writeComputed(worded.code)
   return {
     code: computed.code,
     toInput: (offset: number) => {
       const at = computed.toInput(offset)
+      return at === undefined ? undefined : worded.toInput(at)
+    },
+    mistakes: [
+      ...worded.mistakes,
+      ...computed.mistakes.map(({ message, at }) => ({ message, at: worded.toInput(at) ?? 0 })),
+    ],
+  }
+}
+
+/** Code of a step as TypeScript: its formulas values (`writeFormulas`), then its words, quantities and operators theirs. */
+export function writeValues(code: string) {
+  const formulas = writeFormulas(code)
+  const written = writeWorded(formulas.code)
+  return {
+    code: written.code,
+    toInput: (offset: number) => {
+      const at = written.toInput(offset)
       return at === undefined ? undefined : formulas.toInput(at)
     },
-    mistakes: computed.mistakes.map(({ message, at }) => ({
+    mistakes: written.mistakes.map(({ message, at }) => ({
       message,
       at: formulas.toInput(at) ?? 0,
     })),

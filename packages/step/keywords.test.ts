@@ -11,6 +11,7 @@ import {
   listDefaultClauses,
   listKeywords,
   listTexts,
+  NAMED_MISTAKE,
   texts,
 } from './src/keywords'
 import { indentsAfter, stepLanguageConfiguration, typesPlusMinus } from './src/language'
@@ -22,10 +23,9 @@ const source = [
   '    attempt [y]',
   '  feedback',
   '    question D’où venait cette réponse ?',
-  '    if [sign] attempt.isEqual(y.negate())',
+  '    mistake sign if attempt == -y',
   '      say Attention au signe.',
-  '      mistake',
-  '        description Je me suis trompé·e de signe',
+  '      description Je me suis trompé·e de signe',
   '    else [g]',
   '      ask Root { expr } as root',
   '      again { expr: f }',
@@ -41,12 +41,12 @@ const describeAt = (line: number) =>
   )
 
 describe('describeKeyword', () => {
-  test('tells what a keyword does where it is written: the final question, a step asked, the closing commands and their clauses', () => {
+  test('tells what a keyword does where it is written: the final question, a step asked, a mistake and its clauses, and where a path ends', () => {
     expect(describeAt(4)?.text).toContain('writes the final question')
-    expect(describeAt(10)?.text).toContain('asks the student another exercise')
-    expect(describeAt(7)?.text).toContain('ends a path through the feedback')
-    expect(describeAt(8)?.text).toContain('as the student would describe it')
-    expect(describeAt(11)?.text).toContain('first asks the question about them')
+    expect(describeAt(9)?.text).toContain('asks the student another exercise')
+    expect(describeAt(5)?.text).toContain('recognises a frequent mistake')
+    expect(describeAt(7)?.text).toContain('as the student would describe it')
+    expect(describeAt(10)?.text).toContain('first asks the question about them')
   })
 
   test("tells a feedback's if as a branch, the steps below it as steps of the feedback, and a text's if as a choice of lines", () => {
@@ -75,10 +75,10 @@ describe('describeKeyword', () => {
     const feedback = [
       'step S',
       '  feedback',
-      '    if [stuck] previous is mistake && mistake',
+      '    if [stuck] previous is mistake and mistake',
       '      part = mistake.part',
       '      again',
-      '    else if [sign] previous is sign || mistake is sign',
+      '    else if [sign] previous is sign or mistake is sign',
       '      again',
       '    else [mistake-free]',
       '      again',
@@ -89,14 +89,37 @@ describe('describeKeyword', () => {
     expect(at('previous is mistake')).toContain(
       'the branch that the previous answer to this question took',
     )
-    expect(at('mistake &&')).toContain(
-      'holds when the branch that the previous answer took ended with',
-    )
+    expect(at('mistake and')).toContain('holds when the previous answer was a frequent mistake')
     expect(at('mistake\n')).toContain('the frequent mistake this answer comes from')
     expect(at('mistake is sign')).toContain('the frequent mistake this answer comes from')
     expect(at('mistake.part')).toBeUndefined()
     expect(at('part')).toBeUndefined()
     expect(at('mistake-free')).toBeUndefined()
+  })
+
+  test('tells what the words of a condition say, but not of a sentence or a name', () => {
+    const step = [
+      'step S',
+      '  ready = attempt is not missing',
+      '  grade attempt.isFactored() and not (kind is sum-or-product or ready)',
+      '  feedback',
+      '    say This is not a sum or a product.',
+      '    if [stuck] mistake again',
+      '      again',
+      '    else mistake [sign] if attempt == -1',
+      '      say Non.',
+      '',
+    ].join('\n')
+    const at = (text: string) => describeKeyword(step, step.indexOf(text) + 1)?.text
+    expect(at('is not missing')).toContain('when there is no value')
+    expect(at('and not')).toContain('both hold')
+    expect(at('not (')).toContain("doesn't")
+    expect(at('is sum')).toContain('compares with a name')
+    expect(at('or ready')).toContain('or both')
+    expect(at('or-product')).toBeUndefined()
+    expect(at('is not a sum')).toBeUndefined()
+    expect(at('mistake again')).toContain('the same or another')
+    expect(at('mistake [sign]')).toContain('recognises a frequent mistake')
   })
 
   test('covers the keyword only, not the text after it', () => {
@@ -137,13 +160,23 @@ describe('listKeywords', () => {
     const end = source.length
     expect(names(end)).toEqual(['step', 'helpers', 'fragment', 'text', 'data', 'exercise'])
     for (const name of ['question', 'if', 'else', 'say', 'again', 'mistake'])
-      expect(names(source.indexOf('    if [sign]'))).toContain(name)
+      expect(names(source.indexOf('    mistake sign'))).toContain(name)
     const inBranch = names(source.indexOf('      say'))
     for (const name of ['example', 'possible if', 'say', 'ask', 'use', 'again', 'move', 'mistake'])
       expect(inBranch).toContain(name)
-    // A Python exercise's `mistake` takes `when`, which a closing `mistake` refuses.
-    for (const name of ['description', 'tip'])
-      expect(names(source.indexOf('        description'))).toContain(name)
+    for (const name of ['description', 'tip']) expect(inBranch).toContain(name)
+    // A Python exercise's `mistake` takes `when`, which a feedback's refuses.
+    expect(inBranch).not.toContain('when')
+  })
+
+  test('offers another condition or mistake after `else`, and only mistakes below `with`', () => {
+    const names = (text: string) => listKeywords(text, text.length).map((k) => k.name)
+    const feedback = 'step S\n  feedback\n    mistake sign if attempt == -1\n      say Non.\n'
+    expect(new Set(names(`${feedback}    else m`))).toEqual(new Set(['if', 'mistake']))
+    expect(new Set(names('step S\n  grade\n    if a\n      b\n    else '))).toEqual(new Set(['if']))
+    expect(names(`${feedback}    with part from diagnosis\n      `)).toEqual(['mistake'])
+    for (const name of ['example', 'say', 'description', 'tip'])
+      expect(names(`${feedback}    else mistake two if attempt == 2\n      `)).toContain(name)
   })
 
   test("offers in a page's block its step's clauses and what it may declare, then the clauses of what it declares", () => {
@@ -193,7 +226,9 @@ test('VS Code and the playground indent the line after a keyword that opens a bl
   const aloneBlocks = [...texts, 'grade', 'data', 'inputs']
   expect(alone!.toSorted()).toEqual(aloneBlocks.toSorted())
   expect(always!.toSorted()).toEqual(
-    [...blocks].filter((block) => !aloneBlocks.includes(block)).toSorted(),
+    [...blocks]
+      .filter((block) => !aloneBlocks.includes(block) && block !== NAMED_MISTAKE)
+      .toSorted(),
   )
   expect(indentsAfter('  prompt')).toBe(true)
   // An exercise of a page's sequence, its props below it.
@@ -257,7 +292,8 @@ describe('a shared text', () => {
   const source = [
     'step S',
     '  feedback',
-    '    mistake m',
+    '    mistake m if x',
+    '    with part from diagnosis',
     '      tip #squareHint(side)',
     '',
     '/** What the coach asks after a square given for a length. */',
@@ -316,6 +352,7 @@ describe('+- typed on a keyboard', () => {
     'value = a +-',
     'when attempt === b +-',
     'grade a == b && c +-',
+    'grade a == b and c +-',
     'grade attempt == $x +-',
     "grade attempt == 'a +-",
     'grade attempt == a + -',

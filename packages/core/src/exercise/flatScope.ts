@@ -74,17 +74,17 @@ export function checkRead<const Readers extends readonly unknown[]>(_readers: Re
 type CaseValues<Case> = Case extends { values: (scope: never) => infer V } ? V : object
 
 /**
- * The names a `.step` file says a shared case gives, `if [part-wrong] from diagnosis gives part`, checked against its `values`:
+ * The names a `.step` file says a shared case gives, `with part from diagnosis`, checked against its `values`:
  * reading a name it doesn't give is TypeScript's own error, and one it gives is refused when the file leaves it out,
  * so that the file says where each name its texts read comes from.
  */
 type CheckGiven<Values, Given> = [Exclude<keyof Values & string, keyof Given>] extends [never]
   ? unknown
-  : `The helper also gives ${Exclude<keyof Values & string, keyof Given>}: name it after \`gives\``
+  : `The helper also gives ${Exclude<keyof Values & string, keyof Given>}: name it before \`from\`, \`with … from\``
 
 /**
  * The values a case shared by several steps adds to its scope, such as where the mistake is,
- * which `if [name] from helper gives part` in a `.step` file names and reads as its own: `{}` for a case without them.
+ * which `with part from helper` in a `.step` file names and reads as its own: `{}` for a case without them.
  * `given` picks them by name, `(values) => ({ part: values.part })`, so that the editor gives each name's type where the file writes it.
  * The code `.step` files compile to gives them to the case's texts and its steps (`withValues`).
  */
@@ -110,7 +110,7 @@ export function checkAlias<Scope>() {
 }
 
 /**
- * The branch a helper shared by several steps makes for a frequent mistake, `if [quotient-sign] from diagnosis`:
+ * The branch a helper shared by several steps makes for a frequent mistake, `with diagnosis` and `mistake quotient-sign` below it:
  * a function of the branch's name, called with it, as `diagnosis('quotient-sign')`,
  * or a branch written whole, as `distanceMistakes.rootForgotten`.
  */

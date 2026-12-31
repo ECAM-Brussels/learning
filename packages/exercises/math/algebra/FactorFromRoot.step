@@ -25,12 +25,12 @@ step FactorFromRoot
     Quel facteur du premier degré en $#variable$ est associé à la racine <strong>$#root$</strong> ?
     attempt [attempt]
 
-  grade degree === 1 && vanishes
+  grade degree == 1 and vanishes
 
   feedback
     exampleData { root: $2$, variable: 'x' }
 
-    if [not-zero-at-root] degree === 1
+    if [not-zero-at-root] degree == 1
       example { attempt: $2x + 1$ }
       example { root: $-1$, variable: 'x', attempt: $2x - 1$ }
       say

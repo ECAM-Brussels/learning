@@ -35,7 +35,16 @@ deux nombres comme JavaScript, deux expressions, vecteurs ou grandeurs par leurs
 Le compilateur ne connaît pas les types : ce sont ceux de `$operators` qui refusent `u * v`,
 avec un message qui dit quoi écrire.
 Il écrit `!(a < b)` comme `a >= b`, pour qu'un ordre que SymAPI ne sait pas décider ne rende pas son contraire vrai.
-Il laisse à JavaScript `===`, et ce qu'il voit être un nombre ou un texte, `names.length - 1`.
+Il laisse à JavaScript `===`, que `is` devient, et ce qu'il voit être un nombre ou un texte, `names.length - 1`.
+
+## Les mots
+
+`words.ts` écrit d'abord les mots d'une condition comme les signes de TypeScript :
+`and`, `or` et `not` deviennent `&&`, `||` et `!(…)`,
+`technique is parts` devient `technique === 'parts'`, et `slope is missing`, `slope == null`.
+Un mot n'en est un qu'à sa place, après un opérande pour `and`, `or` et `is` : un nom comme `is.or` n'en contient pas.
+`branches.ts` lit de même `mistake name if condition`, `else mistake` et `with part from diagnosis`
+comme les branches `if` et `else if` qu'ils sont, avant que `feedback.ts` les écrive.
 
 ## Les grandeurs
 

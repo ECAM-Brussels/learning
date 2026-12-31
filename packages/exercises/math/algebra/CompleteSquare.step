@@ -40,7 +40,7 @@ step CompleteSquare
     Complète le carré : écris $#expanded$ avec un seul $#variable$, sous la forme $a(#variable - h)^2 + k$.
     attempt $#expanded =$ [attempt]
 
-  grade attempt.count(variable) === 1 && attempt == expr
+  grade attempt.count(variable) == 1 and attempt == expr
 
   feedback
     answer { attempt: expected }
@@ -49,51 +49,47 @@ step CompleteSquare
     xTerms = writeXTerms(canonical.a, canonical.b, variable)
     monicTerms = writeXTerms(parse('1'), (canonical.b / canonical.a).simplify(), variable)
 
-    if [not-completed] attempt == expr && attempt.count(variable) !== 1
+    if [not-completed] attempt == expr and attempt.count(variable) != 1
       example { attempt: $x(x + 6) + 1$ }
       say Ta réponse est bien égale à $#expanded$, mais $#variable$ y apparaît plusieurs fois : il ne doit apparaître qu'une fois, dans le carré.
       again
 
-    else if [inner-sign] attempt == wrongForms.innerSign
+    else mistake inner-sign if attempt == wrongForms.innerSign
       example { attempt: $(x - 3)^2 - 8$ }
       if previous is inner-sign
         use buildTheSquare
       else
         say Développe ta réponse : retrouves-tu le terme en $#variable$ de $#expanded$ ?
-      mistake
-        description Je me suis trompé·e de signe dans la parenthèse
-        tip Comme $(#variable - h)^2 = #variable^2 - 2h#variable + h^2$, le nombre dans la parenthèse est l'opposé de la moitié du coefficient de $#variable$.
+      description Je me suis trompé·e de signe dans la parenthèse
+      tip Comme $(#variable - h)^2 = #variable^2 - 2h#variable + h^2$, le nombre dans la parenthèse est l'opposé de la moitié du coefficient de $#variable$.
 
-    else if [not-halved] attempt == wrongForms.notHalved
+    else mistake not-halved if attempt == wrongForms.notHalved
       example { attempt: $(x + 6)^2 - 35$ }
       if previous is not-halved
         use buildTheSquare
       else
         say Développe ta réponse : retrouves-tu le terme en $#variable$ de $#expanded$ ?
-      mistake
-        description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
-        tip Le terme en $#variable$ de $(#variable - h)^2$ est $-2h#variable$ : $h$ est la moitié du coefficient de $#variable$, au signe près.
+      description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
+      tip Le terme en $#variable$ de $(#variable - h)^2$ est $-2h#variable$ : $h$ est la moitié du coefficient de $#variable$, au signe près.
 
-    else if [constant-kept] attempt == wrongForms.constantKept
+    else mistake constant-kept if attempt == wrongForms.constantKept
       example { attempt: $(x + 3)^2 + 1$ }
       if previous is constant-kept
         use buildTheSquare
       else
         say Développe ta réponse : retrouves-tu le terme constant de $#expanded$ ?
-      mistake
-        description J'ai gardé le terme constant sans retirer ce que le carré ajoute
-        tip Le carré $(#variable - h)^2$ ajoute $h^2$ : retire-le pour garder l'égalité.
+      description J'ai gardé le terme constant sans retirer ce que le carré ajoute
+      tip Le carré $(#variable - h)^2$ ajoute $h^2$ : retire-le pour garder l'égalité.
 
-    else if [leading-ignored] attempt == wrongForms.leadingIgnored
-      possible if !monic
+    else mistake leading-ignored if attempt == wrongForms.leadingIgnored
+      possible if not monic
       example { expr: $2x^2 + 4x + 5$, attempt: $(x + 2)^2 + 1$ }
       if previous is leading-ignored
         use buildTheSquare
       else
         say Le coefficient de $#variable^2$ est $#canonical.a$ : où est-il dans ta réponse ?
-      mistake
-        description J'ai oublié de mettre en évidence le coefficient de $#variable^2$
-        tip Mets d'abord le coefficient de $#variable^2$ en évidence, puis complète le carré dans la parenthèse.
+      description J'ai oublié de mettre en évidence le coefficient de $#variable^2$
+      tip Mets d'abord le coefficient de $#variable^2$ en évidence, puis complète le carré dans la parenthèse.
 
     else [build-the-square]
       example { attempt: $(x + 1)^2$ }
@@ -128,31 +124,29 @@ step CompletedSquare
       <IdentityFigure kind="square-to-complete" a={parse(variable)} b={half} />
     attempt $#expr + \ldots =$ [attempt]
 
-  grade attempt.count(variable) === 1 && attempt == expected
+  grade attempt.count(variable) == 1 and attempt == expected
 
   feedback
     answer { attempt: expected }
     exampleData { expr: $x^2 + 6x$ }
 
-    if [not-halved] attempt == writeSquare(canonical.h * 2, variable)
+    mistake not-halved if attempt == writeSquare(canonical.h * 2, variable)
       example { attempt: $(x + 6)^2$ }
       if previous is not-halved
         use findP
       else
         say Développe ta réponse : retrouves-tu $#expr$ ?
-      mistake
-        description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
-        tip Sur la figure, les deux rectangles se partagent le terme en $#variable$ : chacun n'en a que la moitié.
+      description J'ai mis le coefficient de $#variable$ dans la parenthèse sans le diviser par 2
+      tip Sur la figure, les deux rectangles se partagent le terme en $#variable$ : chacun n'en a que la moitié.
 
-    else if [inner-sign] attempt == writeSquare(half, variable)
+    else mistake inner-sign if attempt == writeSquare(half, variable)
       example { attempt: $(x - 3)^2$ }
       if previous is inner-sign
         use findP
       else
         say Développe ta réponse : retrouves-tu le signe du terme en $#variable$ de $#expr$ ?
-      mistake
-        description Je me suis trompé·e de signe dans la parenthèse
-        tip Le terme en $#variable$ de $(#variable + p)^2$ est $2p#variable$ : $p$ a le signe du coefficient de $#variable$.
+      description Je me suis trompé·e de signe dans la parenthèse
+      tip Le terme en $#variable$ de $(#variable + p)^2$ est $2p#variable$ : $p$ a le signe du coefficient de $#variable$.
 
     else [expand]
       example { attempt: $(x + 1)^2$ }
@@ -194,25 +188,23 @@ step SquareRemainder
     answer { attempt: canonical.k }
     exampleData { expr: $x^2 + 6x + 1$ }
 
-    if [constant-kept] attempt == canonical.c
+    mistake constant-kept if attempt == canonical.c
       example { attempt: $1$ }
       if previous is constant-kept
         use expandTheSquare
       else
         say Développe $#square$ : a-t-il le même terme constant que $#expr$ ?
-      mistake
-        description J'ai gardé le terme constant sans retirer ce que le carré ajoute
-        tip Le carré compte déjà le coin de la figure, d'aire $#corner$ : retire-le avant d'ajouter le terme constant.
+      description J'ai gardé le terme constant sans retirer ce que le carré ajoute
+      tip Le carré compte déjà le coin de la figure, d'aire $#corner$ : retire-le avant d'ajouter le terme constant.
 
-    else if [corner-added] attempt == canonical.c + corner
+    else mistake corner-added if attempt == canonical.c + corner
       example { attempt: $10$ }
       if previous is corner-added
         use expandTheSquare
       else
         say Le carré $#square$ a déjà le coin $#corner$ : faut-il l'ajouter encore, ou le retirer ?
-      mistake
-        description J'ai ajouté le coin au lieu de le retirer
-        tip Le carré a $#corner$ de trop par rapport aux termes en $#variable$ : on le retire, puis on ajoute le terme constant.
+      description J'ai ajouté le coin au lieu de le retirer
+      tip Le carré a $#corner$ de trop par rapport aux termes en $#variable$ : on le retire, puis on ajoute le terme constant.
 
     else [expand]
       example { attempt: $2$ }
@@ -221,7 +213,7 @@ step SquareRemainder
 
 /** The square built from the terms in the variable, the leading coefficient first factored out when it isn't 1, then what remains. */
 fragment buildTheSquare
-  if !monic
+  if not monic
     say Mettons d'abord $#canonical.a$ en évidence dans les termes en $#variable$.
     ask Quotient { expr: xTerms, factor: canonical.a }
     ask CompletedSquare { expr: monicTerms, variable }

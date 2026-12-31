@@ -31,9 +31,9 @@ step VectorNorm
     A?: point
     B?: point
     default figure = [components, A, B].every(drawable)
-    require components ? !A && !B : !!A && !!B
+    require components ? not A and not B : !!A and !!B
       Give the components of the vector, or the points A and B
-    require !(figure || triangle) || [components, A, B].every(drawable)
+    require not (figure or triangle) or [components, A, B].every(drawable)
       A figure needs numbers as coordinates: remove figure and triangle
   inputs
     attempt: exact
@@ -42,7 +42,7 @@ step VectorNorm
   end = B ?? components ?? start
   expected = (end - start).norm()
   vectorName = A ? '\\overrightarrow{AB}' : '\\vec v'
-  givenByPoints = components === undefined
+  givenByPoints = components is missing
 
   prompt
     if A
@@ -69,58 +69,50 @@ step VectorNorm
     answer { attempt: expected }
     accept { components: [$3$, $4$], attempt: $\sqrt{25}$ }
 
-    if [components-added] gives(attempt, addComponents(components), { except: expected })
-      possible if !givenByPoints
+    mistake components-added if gives(attempt, addComponents(components), { except: expected })
+      possible if not givenByPoints
       example { components: [$3$, $4$], attempt: $7$ }
       use rightTriangle
-      mistake
-        description J'ai additionné les composantes au lieu de leurs carrés
-        tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
+      description J'ai additionné les composantes au lieu de leurs carrés
+      tip Dessine la flèche et son triangle rectangle, puis écris Pythagore avec ses côtés.
 
-    else if [lengths] from distanceMistakes.lengthsAdded
+    else mistake lengths from distanceMistakes.lengthsAdded
       possible if givenByPoints
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $7$ }
       use rightTriangle
-      mistake
 
-    else if [square] from distanceMistakes.negativeSquare
+    else mistake square from distanceMistakes.negativeSquare
       example { components: [$-3$, $4$], attempt: $\sqrt{7}$ }
       use rightTriangle
-      mistake
 
-    else if [sum] from distanceMistakes.coordinatesAdded
+    else mistake sum from distanceMistakes.coordinatesAdded
       possible if givenByPoints
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{41}$ }
       use rightTriangle
-      mistake
 
-    else if [root] from distanceMistakes.rootForgotten
+    else mistake root from distanceMistakes.rootForgotten
       example { components: [$3$, $4$], attempt: $25$ }
       if previous is mistake
         use rightTriangle
       else
         say <SquareHint name={`\\|${vectorName}\\|`} />
-      mistake
 
-    else if [origin-B] from distanceMistakes.originToB
+    else mistake origin-B from distanceMistakes.originToB
       possible if givenByPoints
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{20}$ }
       use rightTriangle
-      mistake
 
-    else if [origin-A] from distanceMistakes.originToA
+    else mistake origin-A from distanceMistakes.originToA
       possible if givenByPoints
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $\sqrt{5}$ }
       use rightTriangle
-      mistake
 
-    else if [negative] from distanceMistakes.negativeRoot
+    else mistake negative from distanceMistakes.negativeRoot
       example { components: [$3$, $4$], attempt: $-5$ }
       if previous is mistake
         use rightTriangle
       else
         say <NegativeHint quantity="Une norme" />
-      mistake
 
     else [right-triangle]
       example { components: [$3$, $4$], attempt: $6$ }
@@ -134,7 +126,7 @@ fragment rightTriangle
   if arrow = arrowToDraw(components, figure)
     say Représentons $\vec v$ dans un repère.
     ask VectorArrow { components: arrow }
-  if A === undefined
+  if A is missing
     say Appelons A l'origine et B l'extrémité de la flèche.
   use buildRightTriangle
   say C'est la norme de $#vectorName$.
@@ -149,7 +141,7 @@ helpers
  * `rootForgotten`, the square root forgotten;
  * `originToA` and `originToB`, the distance from the origin to one point;
  * `negativeRoot`, a negative distance.
- * A branch `if [root] from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
+ * `mistake root from distanceMistakes.rootForgotten` takes one, its choice and its tip, and writes its own examples.
  */
 export const distanceMistakes = makeDistanceMistakes(
   ({ start, end }: { start: Vector; end: Vector }) => [start, end] as const,
