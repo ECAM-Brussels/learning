@@ -1,8 +1,16 @@
 // A student moves around the site and practises: following a link, answering a formula graded with SymAPI,
 // and a question bank's generated questions.
 import { afterAll, beforeAll, expect, setDefaultTimeout } from 'bun:test'
-import type { Browser, Locator } from 'playwright-core'
-import { eventually, findMark, openPage, scrollToExercise, test, useChrome } from './browser'
+import type { Browser } from 'playwright-core'
+import {
+  eventually,
+  findMark,
+  openPage,
+  scrollToExercise,
+  test,
+  typeFormula,
+  useChrome,
+} from './browser'
 import { startSite, type Site } from './site'
 
 setDefaultTimeout(120_000)
@@ -18,21 +26,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await site.stop()
 })
-
-/**
- * Types a formula into a math field, as a student would.
- * MathLive takes over the field after it appears, and drops what was typed before: type again until it holds it.
- */
-async function typeFormula(field: Locator, latex: string) {
-  await eventually(async () => {
-    const value = await field.evaluate((el) => (el as HTMLInputElement).value)
-    if (value === latex) return true
-    await field.evaluate((el) => Object.assign(el as HTMLInputElement, { value: '' }))
-    await field.focus()
-    await field.page().keyboard.insertText(latex)
-    return false
-  }, true)
-}
 
 test('a link inside the site opens its page without loading the whole site again', async () => {
   const { page, errors, close } = await openPage(browser, site, '24003@ecam.be')
@@ -98,6 +91,44 @@ test('a question bank asks the same question again after a reload, then a new on
   await page.reload()
   await findMark(practice, 'Correct').waitFor()
   await eventually(() => question.innerText(), first)
+
+  await close()
+  expect(errors).toEqual([])
+})
+
+test('a point dragged on a figure takes its coordinates, and the triangle drawn from it, along', async () => {
+  const { page, errors, close } = await openPage(browser, site)
+  await page.goto('/doc/pages/figures')
+  const field = page.locator('math-field[aria-label="Coordonnées de C"]')
+  await field.scrollIntoViewIfNeeded()
+  // The figure whose legend is the field: its last vertex is C.
+  const figure = page.locator('.my-2').filter({ has: field }).last()
+  const triangle = figure.locator('svg polygon').first()
+  const readVertex = async () =>
+    (await triangle.getAttribute('points'))!.trim().split(/\s+/).at(2)!.split(',').map(Number)
+  await triangle.waitFor()
+  await figure.locator('svg').first().scrollIntoViewIfNeeded()
+
+  // C starts at (1, 1); 400 pixels show 9 units.
+  const board = (await figure.locator('svg').first().boundingBox())!
+  const unit = board.width / 9
+  const [x, y] = await readVertex()
+  await page.mouse.move(board.x + x!, board.y + y!)
+  await page.mouse.down()
+  await page.mouse.move(board.x + x! + 2 * unit, board.y + y! - unit, { steps: 10 })
+  await page.mouse.up()
+
+  const readCoordinates = () =>
+    field.evaluate((el) =>
+      Array.from(
+        (el as HTMLInputElement).value.matchAll(/\\placeholder\[[xy]\]\{(.*?)\}/g),
+        (m) => m[1],
+      ),
+    )
+  await eventually(readCoordinates, ['3', '2'])
+  const [toX, toY] = await readVertex()
+  expect(Math.round((toX! - x!) / unit)).toBe(2)
+  expect(Math.round((y! - toY!) / unit)).toBe(1)
 
   await close()
   expect(errors).toEqual([])

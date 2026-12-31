@@ -18,6 +18,8 @@ Write it with the `test` of `e2e/browser.ts`, never Bun's:
 when it fails, it leaves in `e2e/artifacts` a Playwright trace of each page it opened (`bunx playwright-core show-trace <file>`),
 and a screenshot and the HTML of those still open, which CI uploads.
 Bun's `expect` doesn't wait for the page as Playwright's does: wait with `waitFor` and `eventually`.
+An exercise's own verdict is the image « Réussi » or « À revoir »; « Correct » and « Incorrect » mark a choice, a formula or a check inside it.
+Cut the connection (`setOffline`) only once the page is idle: what it was still loading fails too.
 An exercise far down a page renders only once the reader nears it: reach it with `scrollToExercise`, again after a reload.
 `E2E_LOG=file` keeps the test site's output.
 

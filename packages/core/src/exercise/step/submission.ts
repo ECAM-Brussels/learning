@@ -19,6 +19,7 @@ import type { Options } from '../options'
 import { getMyMastery, getMyProgress } from '../progress.remote'
 import { answerRecorder, kinds } from '../registry'
 import { isDrawn, type StepSchema, type TypesOf } from '../stepProps'
+import type { StoredStep } from '../storedStep'
 import type { StepDraft } from './draft'
 import type { StepPlace } from './place'
 import type { Draft, StepBodyProps } from './props'
@@ -64,6 +65,8 @@ export function useSubmission<S extends StepSchema, B, A>(
   const [status, setStatus] = createOptimistic<'ready' | 'grading' | 'submitting'>('ready')
   /** How many answers were graded and saved here, marked on the form for tests (`converse`). */
   const [graded, setGraded] = createSignal(0, { name: 'step-graded' })
+  /** Whether the last answer couldn't be graded or saved, as when the connection drops: the student submits it again. */
+  const [failed, setFailed] = createSignal(false, { name: 'step-failed' })
   const submit = throttle(
     action(async function* (newState: Draft<S>) {
       if (!canSubmit()) return
@@ -93,21 +96,32 @@ export function useSubmission<S extends StepSchema, B, A>(
         state = parsed.output
         setStatus('grading')
         affects(saved.step, 'submitted')
-        correct = (await gradeParsed(grading, before.data, parsed.output)).correct
-        setStatus('submitting')
       }
-      const found = await skill.findSkill(before.data)
-      const payload = {
-        ...before,
-        state,
-        submitted,
-        correct,
-        skill: found,
-        stepName: props.name,
-        version: currentVersion(props.migrations),
+      let toSave: StoredStep
+      try {
+        if (submitted) {
+          correct = (await gradeParsed(grading, before.data, state as TypesOf<S>['inputs'])).correct
+          setStatus('submitting')
+        }
+        const payload = {
+          ...before,
+          state,
+          submitted,
+          correct,
+          skill: await skill.findSkill(before.data),
+          stepName: props.name,
+          version: currentVersion(props.migrations),
+        }
+        toSave = JSON.parse(JSON.stringify(payload)) as typeof payload
+        yield exerciseContext().saveStep(place.stepContext(), toSave, options())
+      } catch (error) {
+        // An empty answer only says that the question was seen: the student has nothing to submit again.
+        if (!submitted) throw error
+        console.error('Could not save an answer', error)
+        setFailed(true)
+        return
       }
-      const toSave = JSON.parse(JSON.stringify(payload)) as typeof payload
-      yield exerciseContext().saveStep(place.stepContext(), toSave, options())
+      setFailed(false)
       const self = props.kind ? kinds.get(props.kind) : undefined
       if (submitted && self) answerRecorder.current?.(self, toSave)
       // An empty save, as on opening the step, changes no one's progress.
@@ -116,7 +130,7 @@ export function useSubmission<S extends StepSchema, B, A>(
     }),
     1000,
   )
-  return { status, graded, submit }
+  return { status, graded, failed, submit }
 }
 
 /**

@@ -7,7 +7,10 @@ import type { MathfieldElement } from 'mathlive'
  */
 export const fieldHandlers = {
   onMount: (event: Event) => {
-    ;(event.currentTarget as MathfieldElement).menuItems = []
+    const field = event.currentTarget as MathfieldElement
+    field.menuItems = []
+    // The site has none of mathlive's sounds: it would ask for one at each key that does nothing, and log that it failed.
+    ;(field.constructor as typeof MathfieldElement).soundsDirectory = null
   },
   onFocusIn: (event: FocusEvent) => {
     const field = event.currentTarget as MathfieldElement
