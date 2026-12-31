@@ -273,13 +273,18 @@ test("a student's quantity in an example of the documentation is told what is wr
   const answer = async (magnitude: string, unit: string) => {
     await field.waitFor()
     await eventually(async () => {
+      // MathLive may take over the field in the middle of a try, and miss a key: the next one starts with empty boxes.
+      await field.evaluate((el) => {
+        // Missing until MathLive defines the field.
+        const { setPromptValue } = el as {
+          setPromptValue?: (id: string, value: string, options: object) => void
+        }
+        for (const id of ['magnitude', 'unit']) setPromptValue?.call(el, id, '', {})
+      })
       const box = (await field.boundingBox())!
       await page.mouse.click(box.x + 18, box.y + box.height / 2)
-      // What an earlier try left there, when MathLive took over the field in the middle of it.
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace')
       await page.keyboard.type(magnitude)
       await page.keyboard.press('Tab')
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace')
       await page.keyboard.type(unit)
       const value = await field.evaluate((el) => (el as HTMLInputElement).value)
       return value.includes(`[magnitude]{${magnitude}}`) && !value.includes('[unit]{}')
