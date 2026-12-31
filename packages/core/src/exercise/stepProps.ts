@@ -382,6 +382,8 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
         data: T['data']
         inputs: T['inputs']
         computed: NoInfer<Merge<B, A>>
+        /** Whether the student gave a wrong answer first, once or more. */
+        neededHelp: boolean
       }) => JSX.Element)
   /**
    * Called with the saved steps of the exercise whenever they change.

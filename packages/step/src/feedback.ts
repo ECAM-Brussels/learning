@@ -144,24 +144,33 @@ function findGroup(lines: Line[], from: number) {
  * Rewrites what a condition says of the answer before, which TypeScript can't read as written:
  * `previous is mistake` to `previous.mistake`, `previous is ratio` to `previous.is('ratio')`,
  * `mistake is ratio` to `mistake?.name === 'ratio'`, each name checked against those of the feedback, `is not` their contrary,
- * and `mistake again`, a frequent mistake after another, to `previous.mistake && !!mistake`.
+ * `mistake again`, a frequent mistake after another, to `previous.mistake && !!mistake`,
+ * and `rule needed help`, of a step asked `as rule`, to `rule.neededHelp`.
  */
 function rewriteHistory(
   text: string,
   names: { all: Set<string>; mistakes: Set<string> },
+  askedNames: Set<string>,
   fail: (message: string, offset: number) => never,
   start: number,
 ) {
   const pieces: { code: string; at: number }[] = []
   let from = 0
   for (const match of text.matchAll(
-    /(?<![.\w$])(?:(mistake)\s+again\b|(previous|mistake)\s+is\s+(not\s+)?([\w-]+))/g,
+    /(?<![.\w$])(?:(mistake)\s+again\b|(previous|mistake)\s+is\s+(not\s+)?([\w-]+)|(\w+)\s+needed\s+help\b)/g,
   )) {
-    const [whole, again, subject, negated, name = ''] = match
+    const [whole, again, subject, negated, name = '', asked] = match
     const not = negated ? '!' : ''
     pieces.push({ code: text.slice(from, match.index), at: from })
     let code: string
-    if (again) code = '(previous.mistake && !!mistake)'
+    if (asked) {
+      if (!askedNames.has(asked))
+        fail(
+          `No exercise is asked as ${asked}: \`needed help\` follows the name of one asked above, \`ask Root { expr } as ${asked}\``,
+          start + match.index,
+        )
+      code = `${asked}.neededHelp`
+    } else if (again) code = '(previous.mistake && !!mistake)'
     else if (subject === 'previous' && name === 'mistake') code = `${not}previous.mistake`
     else if (subject === 'previous') {
       if (!names.all.has(name))
@@ -442,6 +451,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
 
   /** The names of the feedback's branches, and of those that close with `mistake`, which conditions read. */
   let names = { all: new Set<string>(), mistakes: new Set<string>() }
+  /** The names given by `as` to the exercises asked so far, whose `needed help` conditions read. */
+  let askedNames = new Set<string>()
 
   /**
    * The steps of a chain, from `g`: what the coach says, the steps asked, the branches chosen,
@@ -558,6 +569,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           if (name) {
             c.out.emit(`, '${name}'`, start + text.lastIndexOf(name))
             nameValue(name)
+            askedNames.add(name)
           }
           c.out.emit(')')
           break
@@ -865,7 +877,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     const several = lines.length > 1
     const read = lines.map((line) => {
       const { text, start } = clause(line)
-      return { ...rewriteHistory(text, names, fail, start), start }
+      return { ...rewriteHistory(text, names, askedNames, fail, start), start }
     })
     c.out.emit(
       several || read.some(({ code }) => c.isAsync(code, true))
@@ -999,6 +1011,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       if (line.keyword in formerKeywords && !chainKeywords.has(line.keyword))
         fail(formerKeywords[line.keyword]!, line.start)
     names = listNames(lines)
+    askedNames = new Set()
     refuseLateHeader(lines)
     const shared = lines.find((l) => l.keyword === 'exampleData')
     if (shared && !c.block.inputNames)
@@ -1134,6 +1147,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     const { name, names: listed, type } = read
     if (!type) return
     ownFragments = new Map()
+    askedNames = new Set()
     const scopeType = () => {
       c.out.emit('Pick<')
       raw(type.text, type.start).emit(', ')
