@@ -33,4 +33,14 @@ export const fieldHandlers = {
       setTimeout(() => showAboveKeyboard(field), 350)
     })
   },
+  onPointerUp: (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') return
+    const field = event.currentTarget as MathfieldElement
+    const { position, selectionIsCollapsed } = field
+    // After mathlive's own listener, on the window: as the finger lifts, it moves the caret out of the box
+    // the finger pressed (0.109 to 0.112), where the keyboard's keys then do nothing.
+    setTimeout(() => {
+      if (selectionIsCollapsed && field.position !== position) field.position = position
+    })
+  },
 }

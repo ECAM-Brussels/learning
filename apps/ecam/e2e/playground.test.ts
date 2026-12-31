@@ -310,6 +310,33 @@ test("a student's quantity in an example of the documentation is told what is wr
   expect(errors).toEqual([])
 })
 
+test("on a phone, a student taps a quantity's value, then its unit, and fills both", async () => {
+  const { page, errors, close } = await openPage(browser, site, undefined, {
+    ...phone,
+    // Chrome may miss giving an emulated density to a frame, whose taps then fall elsewhere.
+    deviceScaleFactor: 1,
+  })
+  await page.goto('/doc/steps/physics')
+  await page.locator('iframe').first().scrollIntoViewIfNeeded()
+  const field = page.locator('iframe').first().contentFrame().locator('math-field').first()
+  await field.waitFor()
+  /** Taps the box, again until MathLive has started, then types in it. */
+  const fill = async (findX: (width: number) => number, text: string, filled: string) => {
+    await eventually(async () => {
+      const { width, height } = (await field.boundingBox())!
+      await field.tap({ position: { x: findX(width), y: height / 2 } })
+      await page.waitForTimeout(500)
+      await page.keyboard.type(text)
+      return (await field.evaluate((el) => (el as HTMLInputElement).value)).includes(filled)
+    }, true)
+    expect(await field.evaluate(() => window.mathVirtualKeyboard.visible)).toBe(true)
+  }
+  await fill(() => 20, '3', '[magnitude]{3}')
+  await fill((width) => width - 22, 'm', '[unit]{m}')
+  await close()
+  expect(errors).toEqual([])
+})
+
 const screens = [
   // At a density of 1: Chrome may miss giving an emulated one to a frame, whose taps then fall elsewhere.
   ['a phone', { ...phone, deviceScaleFactor: 1 }],
