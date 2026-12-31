@@ -136,7 +136,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A frequent mistake is a named branch, `if [reversed] attempt == a - b`: its steps, then `mistake`, with its `description` and `tip` below it.
   A branch reads the one the previous answer took, `previous is name`,
   and the mistake this answer comes from, `mistake`, with its values (`mistake.part`), tested by `mistake is name`:
-  a slip that comes back gets a `say` under `if previous is name`, and a second near miss the construction, in a first branch,
+  write what the student meets first, first: the hint under `if previous is not name`, then, below `else`, the help for a slip that comes back
+  (`previous is not mistake` when any other mistake before calls for that help too); a second near miss gets the construction, in a first branch,
   `if [stuck] mistake again`, any frequent mistake after another.
   A step only its page asks may be written in the page, as a ` ```step SineDerivative ` block where it shows,
   its clauses from the first column, saved under its name in kebab case or the block's `id="…"`, or, in a `<Sequence>`, under the sequence's;

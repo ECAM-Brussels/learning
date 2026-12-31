@@ -51,10 +51,10 @@ step AxisLength
 
     else if [reversed] attempt == -expected
       example { attempt: $-3$ }
-      if previous is reversed
-        use onTheAxis
-      else
+      if previous is not reversed
         say <NegativeHint />
+      else
+        use onTheAxis
       mistake
         description J'ai soustrait dans le mauvais ordre
         tip Soustrais toujours la plus petite coordonnée de la plus grande.

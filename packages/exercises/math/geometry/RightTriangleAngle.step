@@ -79,20 +79,20 @@ step RightTriangleAngle
     accept { b: $5$, c: $13$, angle: 'B', unit: 'radians', attempt: $\arcsin(\frac{5}{13})$ }
 
     // Within the rounding, the angle is right, but rounded badly or not exact.
-    if [not-rounded] attempt == expected ± tolerance
+    if [too-precise] attempt == expected ± tolerance
       example { attempt: $53.13$ }
-      if previous is not-rounded
-        say
-          if exact
-            Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
-          else
-            Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#roundTo(expected, decimals + 2)\ldots$ devient $#roundTo(expected, decimals)$.
-      else
+      if previous is not too-precise
         say
           if exact
             Ta réponse est une valeur approchée de $\widehat{#angle}$, mais il faut sa valeur exacte.
           else
             Il faut l'arrondir #describeRounding(decimals).
+      else
+        say
+          if exact
+            Écris $\widehat{#angle}$ sans l'arrondir : avec $#ratio.inverse$, ou comme un angle remarquable.
+          else
+            Arrondir #describeRounding(decimals), c'est #describeRoundingRule(decimals) : $#roundTo(expected, decimals + 2)\ldots$ devient $#roundTo(expected, decimals)$.
       again
 
     else if [rounded-to-fewer] isRoundedToFewer(triangle)
@@ -108,10 +108,10 @@ step RightTriangleAngle
     // Before the others: in degrees, \arcsin(\frac{1}{2}) is also the ratio \frac{1}{2}.
     else if [other-unit] gives(attempt, [inOtherUnit], { error: tolerance })
       example { attempt: $0.93$ }
-      if previous is other-unit
-        say Ta calculatrice est toujours en #otherUnit : passe-la en mode #calculatorMode, puis calcule à nouveau.
-      else
+      if previous is not other-unit
         say Ta réponse est en #otherUnit : vérifie le mode de ta calculatrice.
+      else
+        say Ta calculatrice est toujours en #otherUnit : passe-la en mode #calculatorMode, puis calcule à nouveau.
       again
 
     else if [opposite-adjacent] gives(attempt, [otherAngle, ...findSwappedSidesAngles(triangle)], { error: tolerance, except: expected })
@@ -130,10 +130,10 @@ step RightTriangleAngle
 
     else if [ratio] gives(attempt, [ratio.value], { error: tolerance, except: expected })
       example { attempt: $1.33$ }
-      if previous is ratio
-        use findTheAngle
-      else
+      if previous is not ratio
         say Ta réponse est-elle l'angle $\widehat{#angle}$, ou #ratio.its ?
+      else
+        use findTheAngle
       mistake
         description J'ai donné #ratio.the au lieu de l'angle
         tip Vérifie que ta réponse peut être un angle aigu : entre $0$ et $#rightAngle(unit)#unitMark$.

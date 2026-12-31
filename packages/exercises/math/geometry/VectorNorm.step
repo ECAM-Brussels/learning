@@ -96,10 +96,10 @@ step VectorNorm
 
     else if [root] from distanceMistakes.rootForgotten
       example { components: [$3$, $4$], attempt: $25$ }
-      if previous is mistake
-        use rightTriangle
-      else
+      if previous is not mistake
         say <SquareHint name={`\\|${vectorName}\\|`} />
+      else
+        use rightTriangle
       mistake
 
     else if [origin-B] from distanceMistakes.originToB
@@ -116,10 +116,10 @@ step VectorNorm
 
     else if [negative] from distanceMistakes.negativeRoot
       example { components: [$3$, $4$], attempt: $-5$ }
-      if previous is mistake
-        use rightTriangle
-      else
+      if previous is not mistake
         say <NegativeHint quantity="Une norme" />
+      else
+        use rightTriangle
       mistake
 
     else [right-triangle]

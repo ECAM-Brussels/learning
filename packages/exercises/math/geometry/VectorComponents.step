@@ -49,10 +49,10 @@ step VectorFromPoints
 
     if [reversed] gaveVector({ attemptX, attemptY }, A - B)
       example { attemptX: $-3$, attemptY: $-4$ }
-      if previous is reversed
-        use followTheArrow
-      else
+      if previous is not reversed
         say Pour aller de $A$ à $B$, dans quel sens avance-t-on ?
+      else
+        use followTheArrow
       mistake
         description J'ai soustrait les coordonnées de $B$ de celles de $A$
         tip Dis-toi « arrivée moins départ » : les coordonnées de $B$ moins celles de $A$.

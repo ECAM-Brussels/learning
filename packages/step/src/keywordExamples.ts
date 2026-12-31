@@ -101,16 +101,16 @@ DiffAtPoint
       example { attempt: $127$ }
       say Un angle aigu d'un triangle rectangle est plus petit que 90°.
 
-    if [not-rounded] attempt == expected ± 0.01
+    if [too-precise] attempt == expected ± 0.01
       example { attempt: $53.13$ }
-      if previous is not-rounded
-        say Arrondis à #decimals décimale : 53,13 devient 53,1.
-      else
+      if previous is not too-precise
         say
           if exact
             C'est une valeur approchée : il faut la valeur exacte.
           else
             Il faut l'arrondir à #decimals décimale.
+      else
+        say Arrondis à #decimals décimale : 53,13 devient 53,1.
       again
 
     else if [radians] attempt.isEqual(Math.acos(adjacent / hypotenuse), 0.01)
