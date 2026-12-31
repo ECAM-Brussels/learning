@@ -262,7 +262,11 @@ test('each playground of the documentation shows its page, its formulas written 
 })
 
 test('on a phone, the math keyboard opens in sight, below the field it fills', async () => {
-  const { page, errors, close } = await openPage(browser, site, undefined, phone)
+  // At a density of 1: Chrome may miss giving an emulated one to a frame, whose taps then fall elsewhere.
+  const { page, errors, close } = await openPage(browser, site, undefined, {
+    ...phone,
+    deviceScaleFactor: 1,
+  })
   /** Taps the field, then waits until the window shows the field whole, and the whole keyboard below it. */
   const check = async (frame: Locator) => {
     const field = frame.contentFrame().locator('math-field').first()
