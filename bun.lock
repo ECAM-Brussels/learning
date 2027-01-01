@@ -50,7 +50,7 @@
         "valibot": "catalog:",
       },
       "devDependencies": {
-        "@fontsource/fira-sans": "^5.3.1",
+        "@fontsource/fira-sans": "^6.0.0",
         "@learning/auth": "workspace:*",
         "@learning/components": "workspace:*",
         "@learning/core": "workspace:*",
@@ -728,7 +728,7 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
-    "@fontsource/fira-sans": ["@fontsource/fira-sans@5.3.1", "", {}, "sha512-sBUso9lfQLENKKZXRPOesCtp7t/JmiivYGGI0lmK2s4eVneQxD1gkDcu8MoU39ovpJilcfU0VYraKLBMa2MHZA=="],
+    "@fontsource/fira-sans": ["@fontsource/fira-sans@6.0.0", "", {}, "sha512-HfVK1L/+RrjnuwV2jQTjaF8QJ+9yNEGc0fxGWk7tQBj72Vy/QyGaWodfE25R3d0KVSud9PutuV6MLZ0EBhpKeg=="],
 
     "@fortawesome/fontawesome-common-types": ["@fortawesome/fontawesome-common-types@7.3.1", "", {}, "sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA=="],
 

@@ -21,7 +21,7 @@
   },
   "license": "AGPL-3.0-or-later",
   "devDependencies": {
-    "@fontsource/fira-sans": "^5.3.1",
+    "@fontsource/fira-sans": "^6.0.0",
     "@learning/auth": "workspace:*",
     "@learning/components": "workspace:*",
     "@learning/core": "workspace:*",
