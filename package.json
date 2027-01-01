@@ -6,7 +6,7 @@
     "@cspell/dict-en-gb": "^5.0.41",
     "@cspell/dict-fr-fr": "^2.3.3",
     "@eslint/js": "catalog:",
-    "@mdx-js/language-service": "^0.9.0",
+    "@mdx-js/language-service": "^0.7.4",
     "@types/bun": "catalog:",
     "@volar/typescript": "catalog:",
     "cspell": "^10.7.0",
@@ -99,6 +99,6 @@
   ],
   "patchedDependencies": {
     "monaco-editor@0.58.0": "patches/monaco-editor@0.58.0.patch",
-    "@volar/monaco@2.4.33": "patches/@volar%2Fmonaco@2.4.33.patch"
+    "@volar/monaco@2.4.36": "patches/@volar%2Fmonaco@2.4.36.patch"
   }
 }

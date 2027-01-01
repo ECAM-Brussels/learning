@@ -706,7 +706,7 @@ describe('calculus elements', () => {
         </Board.ImplicitCurve>
       )
     })
-    const radii = () => points(el() as unknown as Data).map(([x, y]) => Math.hypot(x, y))
+    const radii = () => points(el()).map(([x, y]) => Math.hypot(x, y))
     expect(radii().length).toBeGreaterThan(0)
     for (const radius of radii()) expect(radius).toBeCloseTo(1, 1)
     setR(2)
@@ -724,14 +724,12 @@ describe('calculus elements', () => {
         {ref}
       </Board.ImplicitCurve>
     ))
-    expect(points(el() as unknown as Data).some(([x]) => x < 0)).toBe(true)
+    expect(points(el()).some(([x]) => x < 0)).toBe(true)
     setDomain([
       [0, 3],
       [-3, 3],
     ])
-    await waitFor(() =>
-      expect(points(el() as unknown as Data).every(([x]) => x >= -0.1)).toBe(true),
-    )
+    await waitFor(() => expect(points(el()).every(([x]) => x >= -0.1)).toBe(true))
   })
 
   test('VectorField follows its function, domain and steps', async () => {
@@ -819,7 +817,7 @@ describe('calculus elements', () => {
       </Board.Line>
     ))
     const before = el()
-    expect(points(before as unknown as Data).length).toBeGreaterThan(0)
+    expect(points(before).length).toBeGreaterThan(0)
     setSteep(true)
     await waitFor(() => expect(el() === before).toBe(false))
     expect(before.id in before.board.objects).toBe(false)

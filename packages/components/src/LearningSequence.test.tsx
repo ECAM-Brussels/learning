@@ -6,7 +6,7 @@ import { CheckPoint, LearningSequence, Steps } from './LearningSequence'
 const shown = (...texts: string[]) =>
   texts.filter((text) => {
     const element = screen.queryByText(text)
-    return element !== null && element.closest('[hidden]') === null
+    return element?.closest('[hidden]') === null
   })
 const continueButton = () => screen.getByRole('button', { name: 'Continuer à lire ↓' })
 
