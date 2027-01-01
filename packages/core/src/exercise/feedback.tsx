@@ -54,10 +54,10 @@ type AnsweredOf<S extends AnyStep> = Simplify<
 
 /**
  * How a chain ends, which says where the student goes next:
- * `again`, the question asked again; `moveOn`, what follows the step;
+ * `goBack`, back to the question, asked again; `moveOn`, what follows the step;
  * `mistake`, the question asked again, then, once right, which frequent mistake the answer came from.
  */
-type Closing = 'again' | 'moveOn' | 'mistake'
+type Closing = 'goBack' | 'moveOn' | 'mistake'
 
 /** How a branch that is no frequent mistake closes. */
 type Plain = Exclude<Closing, 'mistake'>
@@ -87,6 +87,12 @@ type Chain<Scope, DataInput, Ex = never> = {
     DataInput,
     Ex
   >
+  /**
+   * This same step about other data, such as a factor of the answer to factor first; once right, what follows.
+   * `ask` can't take the step it is written in, whose type TypeScript would lose: a fragment with a declared scope
+   * asks it when what follows reads its answer.
+   */
+  askSelf: (data: (scope: Scope) => DataInput) => Chain<Scope, DataInput, Ex>
   /**
    * A chain several steps share (`fragment`), then what follows.
    * With `data`, the fragment reads what it returns and nothing else, as a step asked does.
@@ -120,7 +126,7 @@ type Chain<Scope, DataInput, Ex = never> = {
   ) => Chain<Scope, DataInput, Ex>
   /**
    * The steps of the first branch that holds, `if`, `else if`, `else` in a `.step` file, then what follows;
-   * a branch that closes, by `again`, `moveOn` or `mistake`, ends the chain there.
+   * a branch that closes, by `goBack`, `moveOn` or `mistake`, ends the chain there.
    */
   choose: (branches: Branch<Scope, DataInput, Ex>[]) => Chain<Scope, DataInput, Ex>
   /**
@@ -130,11 +136,8 @@ type Chain<Scope, DataInput, Ex = never> = {
   cases: (
     branches: [...Branch<Scope, DataInput, Ex, Closed<Plain>>[], Otherwise<Scope, DataInput, Ex>],
   ) => Closed<Plain>
-  /**
-   * The question again, then what follows the step once right;
-   * with `data`, first the same question about other data, as a factor of the answer to factor first.
-   */
-  again: (data?: (scope: Scope) => DataInput) => Closed<'again'>
+  /** Back to the question, asked again, then what follows the step once right. */
+  goBack: () => Closed<'goBack'>
   /**
    * What follows the step, rather than the question again:
    * for a correction that the student only reads, such as a calculation shown, or a choice corrected.
@@ -299,7 +302,7 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
   /** Wrong answers that the feedback must take, when no branch of it is named for them. */
   examples?: Example<T>[]
   /**
-   * What the coach does after a wrong answer, until a closing command (`again`, `moveOn` or `mistake`)
+   * What the coach does after a wrong answer, until a closing command (`goBack`, `moveOn` or `mistake`)
    * says where the student goes next, as every path through it must.
    * Its scope adds the answer before this one (`previous`) and the mistake this one comes from (`mistake`).
    */
@@ -343,7 +346,8 @@ type Op =
   | { kind: 'use'; data: (scope: object) => object; ops: readonly Op[] }
   | { kind: 'choose'; branches: readonly RecordedBranch[] }
   | { kind: 'ask'; step: Component<never>; data: (scope: object) => unknown; name?: string }
-  | { kind: 'again'; data?: (scope: object) => unknown }
+  | { kind: 'askSelf'; data: (scope: object) => unknown }
+  | { kind: 'goBack' }
   | { kind: 'moveOn' }
   | { kind: 'mistake' }
 
@@ -409,8 +413,11 @@ class Recorder {
   ask(step: Component<never>, data: (scope: object) => unknown, name?: string) {
     return this.add({ kind: 'ask', step, data, name })
   }
-  again(data?: (scope: object) => unknown) {
-    return this.add({ kind: 'again', data })
+  askSelf(data: (scope: object) => unknown) {
+    return this.add({ kind: 'askSelf', data })
+  }
+  goBack() {
+    return this.add({ kind: 'goBack' })
   }
   moveOn() {
     return this.add({ kind: 'moveOn' })
@@ -433,7 +440,7 @@ type AnySpec = {
 
 const holds = (value: unknown) => value !== null && value !== undefined && value !== false
 
-const closings = new Set<Op['kind']>(['again', 'moveOn', 'mistake'])
+const closings = new Set<Op['kind']>(['goBack', 'moveOn', 'mistake'])
 
 /** How a branch's chain closes, when it does by itself, not in a branch of its own. */
 const findClosing = (ops: readonly Op[]) => {
@@ -631,6 +638,8 @@ type Self = Component<{ data?: unknown; note?: string; children?: JSX.Element }>
  */
 type Ends = {
   Self: Self
+  /** The step about other data, a question of its own remediation. */
+  Part: Self
   next: () => JSX.Element
   recognise: (branch: RecordedBranch | undefined) => JSX.Element
 }
@@ -727,17 +736,10 @@ function play(
     }
     case 'moveOn':
       return to.next()
-    case 'again': {
-      const note = writeNote(context.cases, 'again')
-      // Written in place, the question again is created inside the one about other data, once that is answered.
-      return op.data ? (
-        <to.Self data={op.data(scope)}>
-          <to.Self note={note} />
-        </to.Self>
-      ) : (
-        <to.Self note={note} />
-      )
-    }
+    case 'askSelf':
+      return <to.Part data={op.data(scope)}>{go()}</to.Part>
+    case 'goBack':
+      return <to.Self note={writeNote(context.cases, 'goBack')} />
     case 'mistake':
       return (
         <to.Self note={writeNote(context.cases, 'mistake')}>{to.recognise(context.branch)}</to.Self>
@@ -773,12 +775,12 @@ export function listBranches(spec: AnySpec) {
 export function noteAfter(spec: AnySpec, name: string) {
   const branch = listBranches(spec).find((b) => b.name === name)
   if (!branch) throw new Error(`No branch is named ${name}`)
-  return writeNote([name], findClosing(branch.ops) ?? 'again')
+  return writeNote([name], findClosing(branch.ops) ?? 'goBack')
 }
 
 /**
  * A step's feedback, written as what the coach does after a wrong answer, a chain of steps and branches
- * that a closing command ends wherever it goes: `again`, the question asked again;
+ * that a closing command ends wherever it goes: `goBack`, the question asked again;
  * `moveOn`, what follows the step; `mistake`, the question again, then, once right, which frequent mistake
  * the answer came from, its `description` among the others', and its `tip`:
  * only for the exercise itself, not a step of another one's remediation, and once per question.
@@ -792,10 +794,10 @@ export function noteAfter(spec: AnySpec, name: string) {
  *     f.cases([
  *       {
  *         name: 'reducible-factor',
- *         steps: (b) => b.when('reducible').say(({ reducible }) => <>…</>).again(({ reducible }) => ({ expr: reducible })),
+ *         steps: (b) => b.when('reducible').say(({ reducible }) => <>…</>).askSelf(({ reducible }) => ({ expr: reducible })).goBack(),
  *         examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
  *       },
- *       { name: 'show', steps: (b) => b.say(() => <>…</>).again() },
+ *       { name: 'show', steps: (b) => b.say(() => <>…</>).goBack() },
  *     ]),
  * })
  */
@@ -855,6 +857,7 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
                   found().scope,
                   {
                     Self: (props) => back(<ctx.Self {...props} />),
+                    Part: (props) => <ctx.Self {...props} />,
                     // What follows the step isn't part of its remediation: its own steps keep their final question.
                     next: () => back(ctx.next),
                     recognise: (branch) => {

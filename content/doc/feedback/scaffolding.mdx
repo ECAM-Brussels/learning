@@ -30,14 +30,14 @@ et la question de départ revient à la fin.
 3. **Chaque question se suffit à elle-même** :
    elle redonne ce qu'il faut pour y répondre, figure comprise,
    sans renvoyer à la question de départ.
-4. **Finissez par la question de départ** (`again`),
+4. **Finissez par la question de départ** (`go back`),
    pour que l'étudiant·e assemble ce qu'il ou elle vient de trouver,
    ou par `move on` quand la construction a déjà donné la réponse.
    :::
 
 ## Poser une partie de la question
 
-`again` suivi d'autres données pose d'abord la même question sur elles :
+`ask` peut poser l'exercice lui-même sur d'autres données :
 
 ```step example
     else if [sum] terms.length > 1
@@ -46,12 +46,16 @@ et la question de départ revient à la fin.
       each term in terms
         ask Antiderivative { f: term, variable }
       say Additionne ces primitives.
-      again
+      go back
 ```
 
 `each` pose la question pour chaque terme, puis le coach demande la somme.
 Une autre branche, pour un étudiant·e qui reste bloqué·e,
-pose la question sur le premier terme seulement : `again { f: terms[0], variable }`.
+pose la question sur le premier terme seulement : `ask Antiderivative { f: terms[0], variable }`.
+
+`ask` descend vers une question plus simple, `go back` remonte à celle de départ :
+chaque question posée peut descendre à son tour,
+et l'étudiant·e remonte toujours avec ce qu'il ou elle vient de trouver.
 
 ## Poser un autre exercice
 
@@ -62,7 +66,7 @@ avec ses données :
     else [chain]
       example { attempt: $\cos(3x)$ }
       ask ChainRule { f, variable }
-      again
+      go back
 ```
 
 Un exercice fait pour une étape, comme `ChainRule`, pose la règle elle-même ;

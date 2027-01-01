@@ -41,7 +41,7 @@ step Antiderivative
     if [constant] isAntiderivative and not withConstant
       example { expr: $3x^2 + 2x$, attempt: $x^3 + x^2$ }
       say Est-ce l'unique primitive ? Ajoute une constante d'intégration.
-      again
+      go back
 
     else if [stuck] mistake again
       example { expr: $x^3$, attempt: $x^4 + C$, previous: 'power-not-divided' }
@@ -50,7 +50,7 @@ step Antiderivative
         use linearInsideOrCheck { expr, attempt, variable }
       else
         use checkByDifferentiating { expr, attempt, variable }
-      again
+      go back
 
     with { part, factor } from diagnoseAntiderivative(expr, attempt, variable)
       case inner-not-divided
@@ -147,14 +147,15 @@ step Antiderivative
     else if [each-term] terms = listTerms(expr, variable)
       example { expr: $3x^2 + 2x$, attempt: $x^2 + C$ }
       say Intégrons chaque terme.
-      use eachTerm { terms, variable }
+      each term in terms
+        ask Antiderivative { expr: term, variable }
       say On additionne leurs primitives, avec une seule constante.
-      again
+      go back
 
     else [check]
       example { expr: $x^3$, attempt: $x^2 + x + C$ }
       use checkByDifferentiating { expr, attempt, variable }
-      again
+      go back
 
 /**
  * Asks for an antiderivative of `g(ax + b)` in one step, as two factors written apart,
@@ -196,19 +197,19 @@ step LinearInside
     if [factor] attemptFactor != factor and attemptPrimitive != factor
       example { f: $\cos(3x)$, attemptFactor: $3$, attemptPrimitive: $\sin(3x)$ }
       say Le facteur est l'inverse de la dérivée de l'intérieur, $#inside$.
-      again
+      go back
 
     else if [outside] outside
       example { f: $\cos(3x)$, attemptFactor: $\frac{1}{3}$, attemptPrimitive: $-\sin(3x)$ }
       say Intégrons l'extérieur seul.
       ask Antiderivative { expr: outside, variable }
       say Remplace $#variable$ par $#inside$ dans cette primitive.
-      again
+      go back
 
     else [differentiate]
       example { f: $\frac{1}{2x+1}$, attemptFactor: $\frac{1}{2}$, attemptPrimitive: $\ln(x)$ }
       say Dérive ta primitive : tu dois retrouver $#f$ fois $#slope$.
-      again
+      go back
   migration rename factor to attemptFactor, primitive to attemptPrimitive
 
 /**
@@ -249,23 +250,23 @@ step Integrate
     if [bounds-swapped] attempt == primitiveAtLow - primitiveAtHigh
       example { expr: $x$, low: $0$, high: $2$, attempt: $-2$ }
       say Les bornes sont inversées : on calcule $F(b) - F(a)$, $b$ étant la borne du haut.
-      again
+      go back
 
     else if [lower-forgotten] primitiveAtLow != 0 and attempt == primitiveAtHigh
       example { expr: $x$, low: $1$, high: $2$, attempt: $2$ }
       say Tu as oublié de soustraire $F(a)$, la primitive en la borne du bas.
-      again
+      go back
 
     else if [lower-added] primitiveAtLow != 0 and attempt == primitiveAtHigh + primitiveAtLow
       example { expr: $x$, low: $1$, high: $2$, attempt: $\frac{5}{2}$ }
       say On soustrait $F(a)$, on ne l'additionne pas : $F(b) - F(a)$.
-      again
+      go back
 
     else [antiderivative]
       example { expr: $x$, low: $0$, high: $2$, attempt: $1$ }
       ask Antiderivative { expr, variable }
       say Calcule maintenant $F(#high) - F(#low)$ avec une de ces primitives.
-      again
+      go back
 
 /**
  * The answer checked by differentiating it; for an integral that needs a technique,
@@ -287,14 +288,6 @@ fragment linearInsideOrCheck { expr, attempt, variable }: AntiderivativeAnswer
   else
     use checkByDifferentiating { expr, attempt, variable }
 
-/**
- * The antiderivatives of a sum's terms, asked one after the other:
- * a fragment of its own, whose declared scope lets `Antiderivative` ask itself without TypeScript losing its type.
- */
-fragment eachTerm { terms, variable }: FunctionTerms
-  each term in terms
-    ask Antiderivative { expr: term, variable }
-
 helpers
 
 export type Json = Expression<'output'>['json']
@@ -305,9 +298,6 @@ export type Inputs = { attempt: Expression<'output'> }
 
 /** The function to integrate, its variable and the student's antiderivative: what `linearInsideOrCheck` reads. */
 export type AntiderivativeAnswer = Data & Inputs
-
-/** The terms of the function to integrate, and its variable: what `eachTerm` reads. */
-export type FunctionTerms = { terms: Expression<'output'>[]; variable: string }
 
 /** A part of the function, written as the student sees it in the question: `\frac{1}{x^2}`, not `x^{-2}`. */
 const asPart = (json: Json) => parse({ json }).asWritten()

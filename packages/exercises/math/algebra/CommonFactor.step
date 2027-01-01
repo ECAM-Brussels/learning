@@ -38,7 +38,7 @@ step CommonFactor
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         Les termes entre parenthèses ont-ils encore un facteur commun ?
-      again
+      go back
 
     else [not-a-factor]
       example { attempt: $2x^2$ }
@@ -46,7 +46,7 @@ step CommonFactor
       say
         $$#expr = #attempt.asFactor() \cdot \underbrace{\left(#bracket\right)}$$
         $#attempt$ est-il un facteur de chacun des termes ?
-      again
+      go back
   migration rename factor to attempt
 
 helpers

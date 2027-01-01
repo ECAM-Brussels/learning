@@ -63,7 +63,8 @@ describe('feedback', () => {
                       expectTypeOf(inner.factor).toEqualTypeOf<Expression<'output'>>()
                       return null
                     })
-                    .again(({ inner }) => ({ expr: inner.factor })),
+                    .askSelf(({ inner }) => ({ expr: inner.factor }))
+                    .goBack(),
                 examples: [{ expr: 'x^3 - x', attempt: 'x(x^2 - 1)' }],
               },
               {
@@ -76,7 +77,7 @@ describe('feedback', () => {
                       expectTypeOf(mistake?.name).toEqualTypeOf<string | undefined>()
                       return null
                     })
-                    .again(),
+                    .goBack(),
                 examples: [{ expr: 'x^2', attempt: 'x', previous: 'reducible' }],
               },
             ]),
@@ -103,11 +104,11 @@ describe('feedback', () => {
                 name: 'unknown',
                 // @ts-expect-error -- The step has no `other`.
                 when: ({ other }) => other,
-                steps: (b) => b.again(),
+                steps: (b) => b.goBack(),
                 // @ts-expect-error -- The step's data has no `variable`.
                 examples: [{ expr: 'x', variable: 'x' }],
               },
-              { steps: (b) => b.again() },
+              { steps: (b) => b.goBack() },
             ]),
         }),
       })
@@ -127,7 +128,7 @@ describe('feedback', () => {
             {
               name: 'always',
               // @ts-expect-error -- `attempt` always holds.
-              steps: (b) => b.when('attempt').again(),
+              steps: (b) => b.when('attempt').goBack(),
             },
             {
               name: 'late',
@@ -137,12 +138,12 @@ describe('feedback', () => {
                   // @ts-expect-error -- `when` starts the chain.
                   .when('reducible')
                   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- the refused `when` leaves no type to read.
-                  .again(),
+                  .goBack(),
             },
             {
               name: 'missing',
               // @ts-expect-error -- The feedback computes no `missing`.
-              steps: (b) => b.when('missing').again(),
+              steps: (b) => b.when('missing').goBack(),
             },
             {
               name: 'both',
@@ -157,9 +158,9 @@ describe('feedback', () => {
                     expectTypeOf(degree).toEqualTypeOf<number>()
                     return null
                   })
-                  .again(),
+                  .goBack(),
             },
-            { steps: (b) => b.again() },
+            { steps: (b) => b.goBack() },
           ]),
       }),
     })
@@ -189,7 +190,7 @@ describe('feedback', () => {
               steps: (b) => b.mistake(),
               examples: [{ expr: 'x^2', attempt: '2x' }],
             },
-            { steps: (b) => b.again() },
+            { steps: (b) => b.goBack() },
           ]),
       }),
     })
@@ -207,7 +208,7 @@ describe('feedback', () => {
             // @ts-expect-error -- A mistake says what the student did, which the final question offers.
             f.cases([
               { name: 'undescribed', when: () => true, steps: (b) => b.mistake() },
-              { steps: (b) => b.again() },
+              { steps: (b) => b.goBack() },
             ]),
         }),
       })
@@ -219,8 +220,8 @@ describe('feedback', () => {
           steps: (f) =>
             // @ts-expect-error -- A description is a mistake's, whose chain closes with `mistake`.
             f.cases([
-              { name: 'described', when: () => true, description: 'Non', steps: (b) => b.again() },
-              { steps: (b) => b.again() },
+              { name: 'described', when: () => true, description: 'Non', steps: (b) => b.goBack() },
+              { steps: (b) => b.goBack() },
             ]),
         }),
       })
@@ -236,7 +237,7 @@ describe('feedback', () => {
         // @ts-expect-error -- The final question offers mistakes, which need the right answer.
         feedback: feedback({
           question: () => null,
-          steps: (f) => f.again(),
+          steps: (f) => f.goBack(),
         }),
       })
     }).not.toThrow()
@@ -274,7 +275,7 @@ describe('feedback', () => {
                     // @ts-expect-error -- It reads what it is given only.
                     .say(({ expr }) => expr),
               )
-              .again(),
+              .goBack(),
         }),
       })
     }).not.toThrow()
@@ -307,7 +308,7 @@ describe('feedback', () => {
             )
             // @ts-expect-error -- `inner` was named for one item only.
             .say(({ inner }) => inner)
-            .again(),
+            .goBack(),
       }),
     })
   })
@@ -344,7 +345,7 @@ describe('feedback', () => {
                 steps: (b) => b.when('later', async () => 1),
               },
             ])
-            .again(),
+            .goBack(),
       }),
     })
   })
@@ -387,7 +388,7 @@ describe('feedback', () => {
             // @ts-expect-error -- The last of the cases holds whatever the answer: it has no condition.
             f.cases([
               { name: 'shown', when: () => true, steps: (b) => b.moveOn() },
-              { name: 'last', when: () => true, steps: (b) => b.again() },
+              { name: 'last', when: () => true, steps: (b) => b.goBack() },
             ]),
         }),
       })

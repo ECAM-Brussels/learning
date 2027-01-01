@@ -34,7 +34,7 @@ export const starterStep = dedent /* step */ `
       say Il y a un lien entre la factorisation de $#expr$ et ses racines\u00a0: cherchons-en une.
       ask QuadraticRoot { expr, variable } as root
       say $#variable = #root.attempt$ annule $#expr$\u00a0: utilise cette racine pour trouver un premier facteur.
-      again
+      go back
 
   step QuadraticRoot
     data
@@ -54,5 +54,5 @@ export const starterStep = dedent /* step */ `
       say
         <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
         $$#(expr.subs({ [variable]: attempt }).steps()) \\neq 0$$
-      again
+      go back
 `

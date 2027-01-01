@@ -126,7 +126,7 @@ step VectorNorm
       example { components: [$3$, $4$], attempt: $6$ }
       example { A: [$1$, $-2$], B: [$4$, $2$], attempt: $6$ }
       use rightTriangle
-      again
+      go back
 
     // The right triangle whose hypotenuse is the vector, drawn first when it is given by its components.
     fragment rightTriangle

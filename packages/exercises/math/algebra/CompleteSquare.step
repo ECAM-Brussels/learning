@@ -52,7 +52,7 @@ step CompleteSquare
     if [not-completed] attempt == expr and attempt.count(variable) != 1
       example { attempt: $x(x + 6) + 1$ }
       say Ta réponse est bien égale à $#expanded$, mais $#variable$ y apparaît plusieurs fois : il ne doit apparaître qu'une fois, dans le carré.
-      again
+      go back
 
     else if [inner-sign] attempt == wrongForms.innerSign
       example { attempt: $(x - 3)^2 - 8$ }
@@ -99,7 +99,7 @@ step CompleteSquare
       example { attempt: $(x + 1)^2$ }
       example { expr: $2x^2 + 4x + 5$, attempt: $2(x + 2)^2$ }
       use buildTheSquare
-      again
+      go back
 
     // The square built from the terms in the variable, the leading coefficient first factored out when it isn't 1, then what remains.
     fragment buildTheSquare
@@ -170,7 +170,7 @@ step CompletedSquare
     else [expand]
       example { attempt: $(x + 1)^2$ }
       use findP
-      again
+      go back
 
     // How the term in the variable gives `p` in `(x + p)^2`.
     fragment findP
@@ -234,7 +234,7 @@ step SquareRemainder
     else [expand]
       example { attempt: $2$ }
       use expandTheSquare
-      again
+      go back
 
     // The square expanded, to compare its constant term with the expression's.
     fragment expandTheSquare

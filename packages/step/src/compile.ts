@@ -218,7 +218,7 @@ export function compileStep(
 }
 
 /**
- * Refuses a step that asks itself in its feedback, directly or through other steps of the file:
+ * Refuses a step that asks itself in its feedback, through other steps of the file or to read its own answer (`as`):
  * TypeScript would lose its type, which its initializer would read.
  * A fragment, whose scope is declared, breaks the cycle.
  */

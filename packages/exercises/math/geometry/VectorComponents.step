@@ -75,7 +75,7 @@ step VectorFromPoints
       example { attemptX: $1$, attemptY: $1$ }
       example { A: [$a$, $b$], B: [$c$, $d$], attemptX: $1$, attemptY: $1$ }
       use followTheArrow
-      again
+      go back
 
     // Where the arrow goes, on the figure when the points can be drawn, otherwise as the coordinates of its end minus those of its start.
     fragment followTheArrow
@@ -127,17 +127,17 @@ step VectorArrow
     if [both-wrong] abscissaWrong and ordinateWrong
       example { attempt: [1, 1] }
       say Ni l'abscisse ni l'ordonnée de l'extrémité ne correspondent aux composantes de $\vec v$.
-      again
+      go back
 
     else if [abscissa-wrong] abscissaWrong
       example { attempt: [1, 5] }
       say L'abscisse de l'extrémité ne correspond pas à la première composante de $\vec v$.
-      again
+      go back
 
     else [ordinate-wrong]
       example { attempt: [-2, 1] }
       say L'ordonnée de l'extrémité ne correspond pas à la seconde composante de $\vec v$.
-      again
+      go back
   migration rename tip to attempt
 
 helpers

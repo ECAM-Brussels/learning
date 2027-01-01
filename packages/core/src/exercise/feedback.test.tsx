@@ -34,7 +34,7 @@ const Sum = createStep({
         {
           name: 'stuck',
           when: ({ previous, mistake }) => previous.mistake && mistake !== undefined,
-          steps: (b) => b.use(eachTerm).again(),
+          steps: (b) => b.use(eachTerm).goBack(),
           examples: [{ a: 2, b: 3, answer: '6', previous: 'product' }],
         },
         {
@@ -54,7 +54,7 @@ const Sum = createStep({
         },
         {
           name: 'each-term',
-          steps: (b) => b.use(eachTerm).again(),
+          steps: (b) => b.use(eachTerm).goBack(),
           examples: [{ a: 2, b: 3, answer: '7' }],
         },
       ]),
@@ -94,7 +94,7 @@ const Quadruple = createStep({
           (own) => own.say(({ a }) => `Le triple vaut ${a}.`),
         )
         .say(({ a }) => `La donnée a vaut toujours ${a}.`)
-        .again(),
+        .goBack(),
   }),
 })
 for (const [title, run] of listFeedbackTests(Quadruple)) test(title, run)
@@ -139,7 +139,7 @@ const Twice = createStep({
         },
         {
           name: 'add',
-          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').again(),
+          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').goBack(),
           examples: [{ n: 3, attempt: '7' }],
         },
       ]),
@@ -169,7 +169,7 @@ const Zero = createStep({
         },
         {
           name: 'add',
-          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').again(),
+          steps: (b) => b.say(() => 'Ajoute le nombre à lui-même.').goBack(),
           examples: [{ n: 0, attempt: '1' }],
         },
       ]),
@@ -201,7 +201,7 @@ const Double = createStep({
           { steps: (b) => b.say(() => 'Ajoute-le à lui-même.') },
         ])
         .say(() => 'Recommence.')
-        .again(),
+        .goBack(),
   }),
 })
 
@@ -221,12 +221,12 @@ const Half = createStep({
         {
           name: 'wrong-again',
           when: ({ previous }) => previous.is('wrong'),
-          steps: (b) => b.say(({ n }) => `Divise ${n} par 2.`).again(),
+          steps: (b) => b.say(({ n }) => `Divise ${n} par 2.`).goBack(),
           examples: [{ n: 4, answer: '3', previous: 'wrong' }],
         },
         {
           name: 'wrong',
-          steps: (b) => b.say(() => 'La moitié se calcule en divisant par 2.').again(),
+          steps: (b) => b.say(() => 'La moitié se calcule en divisant par 2.').goBack(),
           examples: [{ n: 4, answer: '3' }],
         },
       ]),
@@ -249,7 +249,11 @@ const Triple = createStep({
   grade: (ctx) => Number(ctx.inputs.answer) === 3 * ctx.data.n,
   feedback: feedback({
     examples: [{ n: 4, answer: '7' }],
-    steps: (f) => f.say(() => 'Commençons par le triple de 1.').again(() => ({ n: 1 })),
+    steps: (f) =>
+      f
+        .say(() => 'Commençons par le triple de 1.')
+        .askSelf(() => ({ n: 1 }))
+        .goBack(),
   }),
 })
 

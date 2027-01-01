@@ -80,7 +80,7 @@ step AngleRelation from MultipleChoice
     say Repérons d'abord les côtés vus de l'angle $#hat(angle)$.
     use sidesOfAngle triangle
     say Avec ces côtés, choisis à nouveau l'égalité.
-    again
+    go back
 
 /**
  * The sides of a right triangle seen from its acute angle:

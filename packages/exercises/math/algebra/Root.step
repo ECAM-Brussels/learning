@@ -43,7 +43,7 @@ step Root
       say Ses racines entières divisent son terme constant, $#facts.constant$ : essaie ses diviseurs, positifs et négatifs.
     else if facts.hint is fractions
       say Ses racines rationnelles s'écrivent $\frac{p}{q}$, où $p$ divise $#facts.constant$ et $q$ divise $#facts.leading$.
-    again
+    go back
   migration rename root to attempt
 
 helpers

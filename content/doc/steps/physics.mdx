@@ -34,14 +34,14 @@ feedback
   if [speed] issue?.code is dimension
     example { attempt: 30 km/h }
     say C'est une vitesse : une distance se mesure en mètres ou en kilomètres.
-    again
+    go back
   else if [power-of-ten] issue?.code is power-of-ten
     example { attempt: 3 km }
     say #issue.description
-    again
+    go back
   else
     say Convertis d'abord 20 minutes en heures.
-    again
+    go back
 ```
 ````
 
@@ -136,14 +136,14 @@ feedback
   if [meaningless] issue
     example { attempt: $gh + h$ }
     say #issue.description
-    again
+    go back
   else if [not-a-speed] not attempt.hasDimension('m/s', units)
     example { attempt: $gh$ }
     say Ta réponse ne se mesure pas en m/s : ce n'est pas une vitesse.
-    again
+    go back
   else
     say Écris la conservation de l'énergie : $mgh = \frac{1}{2}mv^2$.
-    again
+    go back
 ```
 ````
 

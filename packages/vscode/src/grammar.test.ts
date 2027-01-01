@@ -86,9 +86,9 @@ describe('The colours of a .step file', () => {
       '      mistake',
       '        description Le signe',
       '    else if [other] attempt == 0',
-      '      again { x: 2 }',
+      '      go back',
       '    else',
-      '      again',
+      '      go back',
       'exercise E from PythonCode',
       '  mistake Il manque un `print`.',
     ].join('\n')
@@ -101,7 +101,7 @@ describe('The colours of a .step file', () => {
     const green = '#22863A'
     expect(
       tokens.flat().flatMap((token) => (token.color === green ? [token.content.trim()] : [])),
-    ).toEqual(['move on', 'mistake', 'again', 'again'])
+    ).toEqual(['move on', 'mistake', 'go back', 'go back'])
     expect(await listUncoloured(source)).toEqual([])
   })
 
@@ -157,7 +157,7 @@ describe('The colours of a .step file', () => {
       '  feedback',
       "    use compare { side: 'AB' }",
       '    use drawArea',
-      '    again',
+      '    go back',
       '    fragment compare { side }',
       '      say Compare $#side$.',
       'fragment eachTerm { terms }: FunctionTerms',
@@ -180,7 +180,7 @@ describe('The colours of a .step file', () => {
       '  grade slope is not missing and (kind is sum-or-product or not equal)',
       '  feedback',
       '    if [stuck] mistake again',
-      '      again',
+      '      go back',
     ].join('\n')
     expect(await listColoured(source, red)).toEqual([
       'step',
