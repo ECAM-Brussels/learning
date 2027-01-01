@@ -46,7 +46,7 @@
     "@solidjs/compiler": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
-    "@volar/monaco": "2.4.33",
+    "@volar/monaco": "2.4.36",
     "acorn": "catalog:",
     "es-toolkit": "catalog:",
     "eslint": "catalog:",

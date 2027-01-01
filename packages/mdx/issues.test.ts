@@ -7,12 +7,10 @@ import { syntaxIssues } from './issues.ts'
 
 /** The issues of a page, parsed by the site's own parser, with the line of each. */
 const issues = (source: string) =>
-  syntaxIssues(mdxToMdast(source, { features: config.features }) as never).map(
-    ({ message, node }) => ({
-      message,
-      line: (node as { position?: { start: { line: number } } }).position?.start.line,
-    }),
-  )
+  syntaxIssues(mdxToMdast(source, { features: config.features })).map(({ message, node }) => ({
+    message,
+    line: (node as { position?: { start: { line: number } } }).position?.start.line,
+  }))
 const messages = (source: string) => issues(source).map((issue) => issue.message)
 
 describe('readFence', () => {

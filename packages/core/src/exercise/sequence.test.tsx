@@ -423,8 +423,8 @@ describe('Sequence with a next component', () => {
 
 describe('Sequence with an exercise and a next generator', () => {
   test('renders the exercise with the props generated for each position', async () => {
-    const next = mock(async ({ position }: { position: number; progress: object }) => ({
-      a: position * 10,
+    const next = mock(async (at: { position: number; progress: object }) => ({
+      a: at.position * 10,
     }))
     render(() => <Sequence id="gen" exercise={Sum} next={next} />)
     await waitFor(() => expect(sums()).toHaveLength(1))

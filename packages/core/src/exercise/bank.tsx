@@ -153,7 +153,7 @@ export function createQuestionBank<const Q extends readonly AnyQuestion[]>(...li
   /** The skills its questions can practise, found by drawing those whose skill depends on their parameters. */
   function listSkills(filter: Filter = {}): SkillId[] {
     const found = list
-      .filter((question) => filter.questions?.includes(question.id as Id) ?? true)
+      .filter((question) => filter.questions?.includes(question.id) ?? true)
       .flatMap((question) => {
         if (typeof question.skill !== 'function') return [question.skill]
         // Seeded, to find the same skills each time.

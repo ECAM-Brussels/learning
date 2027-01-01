@@ -1510,7 +1510,7 @@ export const Board = Object.assign(
           {(plane: JXG.Plane3D) => {
             createEffect(
               () => [deepArray(props.point), deepArray(props.directions), deepArray(props.range)],
-              () => refresh(plane as unknown as { board: JXG.Board }),
+              () => refresh(plane),
             )
             return props.children?.(plane)
           }}

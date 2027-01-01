@@ -31,6 +31,11 @@ updates:
       # so the group of minor updates mustn't carry it: upgrade it by hand, with the steps' tests.
       - dependency-name: '@cortex-js/compute-engine'
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # From 0.8, it no longer has the Volar plugin that the MDX type-check (scripts/typecheck.mjs) runs.
+      - dependency-name: '@mdx-js/language-service'
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Follows engines.vscode in packages/vscode/package.json: vsce refuses types of a later VS Code.
+      - dependency-name: '@types/vscode'
 
   - package-ecosystem: uv
     directory: /apps/symapi
@@ -59,6 +64,10 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    ignore:
+      # Python moves with .python-version, once onnxruntime, which the voice needs, has a wheel for it.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   # The features of devcontainer.json, pinned in devcontainer-lock.json.
   - package-ecosystem: devcontainers
