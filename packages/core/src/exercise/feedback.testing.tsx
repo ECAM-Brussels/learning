@@ -11,7 +11,7 @@ import type { FeedbackProps, StepConfig, StepSchema, TypesOf } from './stepProps
 
 /** What the tests read of a step, whatever its schema and values. */
 type TestedStep<S extends StepSchema, B, A> = {
-  config: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute' | 'feedback' | 'name'>
+  config: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute' | 'feedback' | 'help' | 'name'>
 }
 type AnyStep = TestedStep<StepSchema, object, object>
 
@@ -168,12 +168,63 @@ export function listFeedbackTests<S extends StepSchema, B, A>(
   return tests
 }
 
-/** The tests of the feedback of each step a module exports whose feedback `feedback({…})` made, as `listFeedbackTests` gives them. */
+/**
+ * The tests of a step's help: « Aide » shows it, for each data of its feedback's examples,
+ * or without data for a step whose feedback has none.
+ */
+function listHelpTests(step: AnyStep): [string, () => Promise<void>][] {
+  if (!step.config.help) return []
+  const name = step.config.name ?? 'the step'
+  const inputNames = Object.keys(step.config.schema.inputs)
+  const spec = findSpec(step.config.feedback)
+  const examples = spec
+    ? [
+        ...(spec.accept ?? []),
+        ...(spec.examples ?? []),
+        ...listBranches(spec).flatMap((branch) => branch.examples ?? []),
+      ]
+    : []
+  const given = new Map(
+    (examples.length > 0 ? examples : [{}]).map((example) => {
+      const data = Object.fromEntries(
+        Object.entries(example).filter(([key]) => !inputNames.includes(key) && key !== 'previous'),
+      )
+      return [show(data), data]
+    }),
+  )
+  return [...given].map(([shown, data]) => {
+    const title = `${name}: its help${shown && ` for ${shown}`}`
+    return [
+      title,
+      async () => {
+        localStorage.clear()
+        const Step = step as unknown as Component<Record<string, unknown>>
+        const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+        const student = converse(() => (
+          <StepContext value={() => ({ url: '/', sequenceId, sequencePosition: 0, position: 0 })}>
+            <Step {...data} />
+          </StepContext>
+        ))
+        await student.askHelp()
+        await student.help()
+      },
+    ]
+  })
+}
+
+/**
+ * The tests of each step a module exports: of its feedback, when `feedback({…})` made it, as `listFeedbackTests` gives them,
+ * and of its help.
+ */
 export function listModuleFeedbackTests(module: Record<string, unknown>) {
   return Object.values(module).flatMap((value) => {
     const step = value as Partial<AnyStep> | undefined
-    return typeof value === 'function' && findSpec(step?.config?.feedback)
-      ? listFeedbackTests(value as unknown as Parameters<typeof listFeedbackTests>[0])
-      : []
+    if (typeof value !== 'function' || !step?.config) return []
+    return [
+      ...(findSpec(step.config.feedback)
+        ? listFeedbackTests(value as unknown as Parameters<typeof listFeedbackTests>[0])
+        : []),
+      ...listHelpTests(value as unknown as AnyStep),
+    ]
   })
 }

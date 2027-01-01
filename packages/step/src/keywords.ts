@@ -3,7 +3,7 @@ import { findHelpers, parseLines, type Line } from './parse'
 import { findWords } from './words'
 
 /** The blocks a chain of steps holds, after which `say`, `ask` and `if` are steps of it. */
-const chains = ['feedback', 'each', 'fragment']
+const chains = ['feedback', 'help', 'each', 'fragment']
 
 /** The clauses whose text, written alone on its line, `if` may choose below it. */
 export const texts = ['description', 'tip', 'question', 'say', 'show', 'ask']
@@ -37,7 +37,7 @@ export const keywords: Keyword[] = [
     name: 'step',
     in: ['top'],
     example: 'length',
-    summary: `\`step\` starts an exercise. It is followed by the exercise's name, which pages use to show it: for example, \`step Length\` defines an exercise that a page shows with \`<Length … />\`. The lines below it describe the exercise: what the page gives (\`data\`), what the student answers (\`inputs\`), the question (\`prompt\`), how the answer is checked (\`grade\`) and what happens after a wrong answer (\`feedback\`).`,
+    summary: `\`step\` starts an exercise. It is followed by the exercise's name, which pages use to show it: for example, \`step Length\` defines an exercise that a page shows with \`<Length … />\`. The lines below it describe the exercise: what the page gives (\`data\`), what the student answers (\`inputs\`), the question (\`prompt\`), the help offered before any answer (\`help\`), how the answer is checked (\`grade\`) and what happens after a wrong answer (\`feedback\`).`,
     compiled: { source: `step Length`, code: `export const Length = $createStep({ … })` },
   },
   {
@@ -60,7 +60,7 @@ export const keywords: Keyword[] = [
     name: 'fragment',
     in: ['top'],
     example: 'chains',
-    summary: `\`fragment\`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each \`use\` gives: for example, \`use checkByDifferentiating { attempt, variable }\` plays the steps of \`fragment checkByDifferentiating { attempt, variable }\`. One that another file uses, or that asks the exercise that uses it, also has a type: \`fragment eachTerm { terms, variable }: FunctionTerms\`.`,
+    summary: `\`fragment\`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each \`use\` gives: for example, \`use checkByDifferentiating { attempt, variable }\` plays the steps of \`fragment checkByDifferentiating { attempt, variable }\`. One that another file uses also has a type: \`fragment eachTerm { terms, variable }: FunctionTerms\`.`,
     compiled: {
       source: `use checkByDifferentiating { attempt, variable }`,
       code: `.useWith((scope) => ({ attempt: scope.attempt, variable: scope.variable }), (checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
@@ -146,6 +146,16 @@ export const keywords: Keyword[] = [
     compiled: {
       source: `attempt $AB =$ [attempt]`,
       code: `<$Attempt>{$tex\`AB =\`} {scope.fields.attempt}</$Attempt>`,
+    },
+  },
+  {
+    name: 'help',
+    in: ['step'],
+    example: 'length',
+    summary: `\`help\` describes, on the lines below, what the student gets by pressing « Aide » before answering: what the coach says (\`say\`), shows (\`show\`) and asks (\`ask\`), chosen by \`if\`. It reads the data, never the answer, and no command ends it: the question still waits above it. Asking for it counts as a mistake for the mastery of the skill, as it gives part of the answer.`,
+    compiled: {
+      source: `help`,
+      code: `help: $help((h): $HelpSteps => h.say(…`,
     },
   },
   {
@@ -583,7 +593,10 @@ function resolveParent(parents: string[]) {
     (parent, i) => !branching.has(parent) && !(parent === 'with' && i < parents.length - 1),
   )!
   if (block === 'mistake' && parents.includes('feedback')) return CLOSING_MISTAKE
-  return chains.includes(block) || block === 'correct' ? block : parents.at(-1)!
+  // The lines an `if` of a prompt chooses are a prompt's, its answer's included.
+  return chains.includes(block) || block === 'correct' || block === 'prompt'
+    ? block
+    : parents.at(-1)!
 }
 
 /** Whether a line of the block `parent` may start with `keyword`. */

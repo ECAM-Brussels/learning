@@ -1,5 +1,5 @@
-import { ChainRule, DerivativeOf, ProductRule, QuotientRule } from './DerivativeRules'
-import { type Notation, notation as notationSchema } from './notation'
+import { ChainRule, DerivativeOf, isRule, ProductRule, QuotientRule } from './DerivativeRules.step'
+import { notation as notationSchema } from './notation'
 import { diagnoseDerivative, expr, type Expression, findDerivativeRule } from '@learning/core'
 /**
  * Asks for the derivative of a function, with respect to its variable: `variable`, or else its only unknown.
@@ -39,7 +39,7 @@ step Derivative
 
     if [stuck] mistake again
       example { f: $x^2\sin(3x)$, attempt: $2x\sin(3x) + x^2\cos(3x)$, previous: 'chain-inner-forgotten' }
-      use breakDown { f, part: mistake.part, variable, notation }
+      use breakDown { part: mistake.part }
       go back
 
     with { part } from diagnoseDerivative(f, attempt, variable)
@@ -136,56 +136,44 @@ step Derivative
 
     else [break-down]
       example { f: $x^3 - 2x$, attempt: $x^2$ }
-      use breakDown { f, part: f, variable, notation }
+      use breakDown { part: f }
       go back
-/**
- * The student differentiates `part` with the rule at its top; the branch that uses it then asks the question again.
- * A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs
- * (`ChainRule`, `ProductRule`, `QuotientRule`), so that the student practises the rule where the mistake is,
- * and goes down to a part only after getting its box wrong.
- * Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
- * each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
- */
-fragment breakDown { f, part, variable, notation }: BreakDownScope
-  if isRule(part, variable, 'chain')
-    ask ChainRule { f: part, variable, notation }
-  else if isRule(part, variable, 'product')
-    ask ProductRule { f: part, variable, notation }
-  else if isRule(part, variable, 'quotient')
-    ask QuotientRule { f: part, variable, notation }
-  else if rule = findRule(part, variable)
-    if countParts(part, variable) > 0
-      say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#part$.
-    each inner in listParts(part, variable)
-      ask Derivative { f: inner, variable, notation }
-    say
-      if rule is sum
-        On additionne les dérivées des termes.
-      else if rule is constant-multiple
-        Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
-      else if rule is quotient
-        $#part$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
-      else if rule is chain
-        $#part$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
-      else if rule is table
-        Retrouve la dérivée de $#part$ dans le tableau des dérivées usuelles.
-    if isOnlyAPart(part, f)
-      ask Derivative { f: part, variable, notation }
+
+    // The student differentiates `part` with the rule at its top; the branch that uses it then asks the question again.
+    // A composition, a product or a quotient is asked in one step, the rule written out with a box for each derivative it needs,
+    // so that the student practises the rule where the mistake is, and goes down to a part only after getting its box wrong.
+    // Otherwise (a sum, a constant factor, a function of the table), the parts the rule needs, one after the other,
+    // each remediated in turn, then the rule, then `part` itself when it is only a part of the function.
+    fragment breakDown { part }
+      if isRule(part, variable, 'chain')
+        ask ChainRule { f: part, variable, notation }
+      else if isRule(part, variable, 'product')
+        ask ProductRule { f: part, variable, notation }
+      else if isRule(part, variable, 'quotient')
+        ask QuotientRule { f: part, variable, notation }
+      else if rule = findRule(part, variable)
+        if countParts(part, variable) > 0
+          say Dérivons d'abord #(countParts(part, variable) > 1 ? 'les parties' : 'la partie') de $#part$.
+        each inner in listParts(part, variable)
+          ask Derivative { f: inner, variable, notation }
+        say
+          if rule is sum
+            On additionne les dérivées des termes.
+          else if rule is constant-multiple
+            Une constante en facteur reste en facteur : $(k\,u)' = k\,u'$.
+          else if rule is quotient
+            $#part$ est un quotient : $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}$.
+          else if rule is chain
+            $#part$ est une composée : $\big(g(u)\big)' = g'(u) \cdot u'$.
+          else if rule is table
+            Retrouve la dérivée de $#part$ dans le tableau des dérivées usuelles.
+        if isOnlyAPart(part, f)
+          ask Derivative { f: part, variable, notation }
 
 helpers
 
-/** A subexpression of the function, as written, in MathJSON. */
-export type Json = Expression<'output'>['json']
-
-export type Data = { f: Expression<'output'>; notation: Notation; variable: string }
-
-export type Inputs = { attempt: Expression<'output'> }
-
 /** A part of the function, written as the student sees it in the question: `\frac{1}{x^2}`, not `x^{-2}`. */
-const asPart = (json: Json) => expr({ json }).asWritten()
-
-/** What `breakDown` reads: the part of the function to differentiate, `part`, with the function, its variable and the notation. */
-export type BreakDownScope = Data & { part: Expression<'output'> }
+const asPart = (json: Expression<'output'>['json']) => expr({ json }).asWritten()
 
 /** The parts whose derivatives the rule of `part` needs: `x^2` and `\sin x` for `x^2 + \sin x`; never the variable alone. */
 export const listParts = (part: Expression<'output'>, variable: string) =>
@@ -206,19 +194,3 @@ export const findRule = (part: Expression<'output'>, variable: string) =>
 /** Whether `part` is only a part of the function, not the whole: its derivative is then asked on its own. */
 export const isOnlyAPart = (part: Expression<'output'>, f: Expression<'output'>) =>
   JSON.stringify(part.json) !== JSON.stringify(f.json)
-
-/**
- * Whether `part` is a composition (`'chain'`), a product or a quotient whose derivative is asked in one step,
- * the rule written out with a box for each derivative it needs, as `ChainRule` does for `\sin(3x)`.
- */
-export function isRule(
-  part: Expression<'output'>,
-  variable: string,
-  rule: 'chain' | 'product' | 'quotient',
-) {
-  const found = findDerivativeRule(part, variable)
-  if (rule === 'chain') return found.rule === 'chain' && found.outer !== undefined
-  if (rule === 'quotient') return found.rule === 'quotient' && found.parts.length === 2
-  return found.rule === rule
-}
-

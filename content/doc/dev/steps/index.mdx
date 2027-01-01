@@ -73,6 +73,7 @@ export const Length = createStep({
 | `inputs`                  | `schema.inputs`, `field('expr').require(…, 'message')`                            |
 | `expected = …`            | `compute: (v) => v.asked('expected', …)`                                          |
 | `prompt`                  | `prompt: (ctx) => <>…</>`, ses champs dans `ctx.fields`                           |
+| `help`                    | `help: help((h) => h.say(…).ask(…))`                                              |
 | `grade`                   | `grade: (ctx) => …`                                                               |
 | `feedback`                | `feedback: feedback({ … })` ([Le guidage en TypeScript](/doc/dev/steps/feedback)) |
 | `name`, `skill`           | `name: '…'`, `skill: '…'` ou une fonction des données                             |

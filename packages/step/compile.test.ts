@@ -632,7 +632,7 @@ describe('values', () => {
       '  go back',
     ])
     expect(code).toContain(
-      "steps: (f) => f.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })),  }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
+      "steps: (f): $FeedbackEnd => f.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })),  }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
     )
     expect(code).toMatch(/\]\)\.say\(\(scope\) => <>Ensuite\.<\/>\)\.goBack\(\)/)
   })
@@ -925,35 +925,16 @@ describe('the mistakes a .step file could hide', () => {
     ).not.toThrow()
   })
 
-  test('a step that reads its own answer to other data, or that a step it asks asks back, is refused: TypeScript would lose its type', () => {
-    expect(() =>
-      compile(
-        [],
-        step('S', ['feedback', '  ask S { x } as part', '  say #part.attempt', '  go back']),
-      ),
-    ).toThrow('S asks S: ask it through a fragment')
-    expect(() =>
-      compile(
-        [],
-        [
-          ...step('A', ['feedback', '  ask B { x }', '  go back']),
-          ...step('B', ['feedback', '  ask A { x }', '  go back']),
-        ],
-      ),
-    ).toThrow('A asks B asks A')
-  })
-
-  test('a step asks itself through a fragment, whose declared scope keeps its type', () => {
-    expect(() =>
-      compile(
-        [],
-        [
-          'fragment asked { x }: { x: number }',
-          '  ask S { x }',
-          ...step('S', ['feedback', '  use asked { x }', '  go back']),
-        ],
-      ),
-    ).not.toThrow()
+  test('steps may ask each other, and read the answer to one they ask: the type of their feedback is written, so that neither loses its own', () => {
+    const code = compile(
+      [],
+      [
+        ...step('A', ['feedback', '  ask B { x } as b', '  say #b.attempt', '  go back']),
+        ...step('B', ['feedback', '  ask A { x }', '  go back']),
+      ],
+    )
+    expect(code).toContain("steps: (f): $FeedbackEnd => f.ask(B, (scope) => ({ x: scope.x }), 'b')")
+    expect(code).toContain('steps: (f): $FeedbackEnd => f.ask(A, ')
   })
 
   const withFeedback = (feedback: string[], outside: string[] = [], values: string[] = []) =>
@@ -1831,5 +1812,89 @@ describe('correct', () => {
 
   test('refuses a correct without say', () => {
     expect(() => compile(['correct', '  if doubled.isEqual(2)'])).toThrow('say')
+  })
+})
+
+describe('the help of a step', () => {
+  const compile = (help: string[], values: string[] = [], outside: string[] = []) =>
+    compileStep(
+      [
+        'step S',
+        '  data',
+        '    f: expr',
+        ...values.map((line) => `  ${line}`),
+        '  prompt',
+        '    Que vaut $#f$\u202f?',
+        '  help',
+        ...help.map((line) => `    ${line}`),
+        '  grade attempt == f',
+        ...outside,
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+
+  test('is steps as a feedback has, which read the data, and never close', () => {
+    const code = compile([
+      "ask ChooseU { f, technique: 'parts' } as chosen",
+      'say Prends $#chosen.u$.',
+    ])
+    expect(code).toContain(
+      "help: $help((h): $HelpSteps => h.ask(ChooseU, (scope) => ({ f: scope.f, technique: 'parts' as const }), 'chosen').say(",
+    )
+  })
+
+  test('reads the values computed from the data', () => {
+    expect(compile(['say Pense à $#half$.'], ['half = f.divide(2)'])).toContain('scope.half')
+  })
+
+  test('chooses what to show by the data, and uses the fragments outside the exercise', () => {
+    const code = compile(
+      ['if f.isPolynomial()', '  use recall { f }', 'else', '  say Lis la table.'],
+      [],
+      ['', 'fragment recall { f }', '  say Regarde le degré de $#f$.'],
+    )
+    expect(code).toContain('h.choose([{ when: (scope) => (scope.f.isPolynomial()), ')
+  })
+
+  for (const [refused, help, values, message] of [
+    ['the answer', ['say Tu as écrit $#attempt$.'], [], "it can't read `attempt`"],
+    [
+      'a value of the answer',
+      ['say Il reste $#rest$.'],
+      ['rest = attempt - f'],
+      "it can't read `rest`",
+    ],
+    [
+      'the answer before',
+      ['if previous is mistake', '  say Encore.'],
+      [],
+      "it can't read `previous`",
+    ],
+    ['a closing command', ['say Regarde.', 'go back'], [], 'A help never ends with `go back`'],
+    [
+      'a mistake in a branch',
+      ['if f == 1', '  say Non.', '  mistake'],
+      [],
+      'never ends with `mistake`',
+    ],
+    [
+      'an example',
+      ['if f == 1', '  example { attempt: $1$ }', '  say Non.'],
+      [],
+      'is about an answer',
+    ],
+    ['a named branch', ['if [one] f == 1', '  say Non.'], [], "A help's branch has no name"],
+    ['the exercise itself', ['ask S { f }'], [], 'asks another one, never itself'],
+    ['a value of its own', ['half = f', 'say $#half$.'], [], 'above `prompt`'],
+  ] as const)
+    test(`refuses ${refused}`, () => {
+      expect(() => compile([...help], [...values])).toThrow(message)
+    })
+
+  test('refuses a closing command in a fragment it uses', () => {
+    expect(() =>
+      compile(['use end'], [], ['', 'fragment end', '  if 1 < 2', '    go back']),
+    ).toThrow('A help never ends with `go back`')
   })
 })
