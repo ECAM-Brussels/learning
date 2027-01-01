@@ -176,6 +176,6 @@
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^3.6.2",
     "mathjax-full": "^3.2.2",
-    "vscode-languageclient": "^9.0.1"
+    "vscode-languageclient": "^12.0.0"
   }
 }
