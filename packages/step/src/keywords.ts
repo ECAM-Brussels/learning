@@ -60,7 +60,7 @@ export const keywords: Keyword[] = [
     name: 'fragment',
     in: ['top'],
     example: 'chains',
-    summary: `\`fragment\`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each \`use\` gives: for example, \`use checkByDifferentiating { attempt, variable }\` plays the steps of \`fragment checkByDifferentiating { attempt, variable }\`. One that another file uses, or that asks the exercise that uses it, also has a type: \`fragment eachTerm { terms, variable }: FunctionTerms\`.`,
+    summary: `\`fragment\`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each \`use\` gives: for example, \`use checkByDifferentiating { attempt, variable }\` plays the steps of \`fragment checkByDifferentiating { attempt, variable }\`. One that another file uses also has a type: \`fragment eachTerm { terms, variable }: FunctionTerms\`.`,
     compiled: {
       source: `use checkByDifferentiating { attempt, variable }`,
       code: `.useWith((scope) => ({ attempt: scope.attempt, variable: scope.variable }), (checkByDifferentiating) => checkByDifferentiating.say(…).ask(…))`,
@@ -583,7 +583,10 @@ function resolveParent(parents: string[]) {
     (parent, i) => !branching.has(parent) && !(parent === 'with' && i < parents.length - 1),
   )!
   if (block === 'mistake' && parents.includes('feedback')) return CLOSING_MISTAKE
-  return chains.includes(block) || block === 'correct' ? block : parents.at(-1)!
+  // The lines an `if` of a prompt chooses are a prompt's, its answer's included.
+  return chains.includes(block) || block === 'correct' || block === 'prompt'
+    ? block
+    : parents.at(-1)!
 }
 
 /** Whether a line of the block `parent` may start with `keyword`. */

@@ -1,0 +1,543 @@
+// `expr` as `parse`: in the steps, `expr` is the function to integrate.
+import { Figure, type FigurePoint } from '@learning/components'
+import { Choices, type Expression, expr as parse, integrateByTable, isMathJsonFunction, StepContext, tex } from '@learning/core'
+import type { SkillId } from '@learning/skills'
+import { Show, useContext } from 'solid-js'
+import { Antiderivative } from './Integrate.step'
+
+/** What a technique's step asks about: the function to integrate, in LaTeX, and its variable. */
+data Integrand
+  expr: expr
+  variable: variable of expr
+
+/**
+ * Asks which technique computes an integral, among those of the course, as a multiple choice.
+ * The right one is SymAPI's (`findIntegrationTechnique`), as taught; after a wrong choice,
+ * the coach says which, and what in the function calls for it.
+ *
+ * @example
+ * <IntegrationTechnique id="technique" expr="x e^x" />
+ */
+step IntegrationTechnique
+  name math/calculus/IntegrationTechniques/IntegrationTechnique
+  skill #findSkill(expr, variable)
+  data Integrand
+  inputs
+    technique: choice
+      table: La table et la linéarité
+      substitution: Un changement de variable
+      parts: Une intégration par parties
+      cyclic-parts: Deux intégrations par parties (cas cyclique)
+      partial-fractions: Une décomposition en fractions simples
+      trigonometric-identities: Une formule de trigonométrie
+      trigonometric-substitution: Une substitution trigonométrique
+  found = expr.findIntegrationTechnique(variable, chooseAngle(expr))
+
+  prompt
+    Quelle technique permet de calculer $\displaystyle \int #expr \, \mathrm{d}#variable$ ?
+
+  grade found?.technique == technique
+
+  feedback
+    accept { expr: $x e^x$, technique: 'parts' }
+
+    if found
+      if [table] found.technique is table
+        example { expr: $x^3$, technique: 'substitution' }
+        say Les fonctions de la table suffisent, avec la linéarité.
+
+      else if [substitution] u = found.u and found.technique is substitution
+        example { expr: $x\cos(x^2)$, technique: 'parts' }
+        say Un changement de variable : $#found.at$ contient $#chooseNewVariable(expr) = #u$ et, à un facteur près, sa dérivée.
+
+      else if [parts] u = found.u and found.technique is parts
+        example { expr: $x e^x$, technique: 'substitution' }
+        say Une intégration par parties : $#found.at$ est un produit, dont le facteur $u = #u$ se simplifie en le dérivant.
+
+      else if [cyclic-parts] found.technique is cyclic-parts
+        example { expr: $e^x \sin x$, technique: 'substitution' }
+        say Deux intégrations par parties : la seconde fait réapparaître l'intégrale de départ, qu'on isole.
+
+      else if [partial-fractions] found.technique is partial-fractions
+        example { expr: $\frac{1}{x(x+1)}$, technique: 'substitution' }
+        say Une décomposition en fractions simples : $#found.at$ est une fraction rationnelle dont le dénominateur se factorise.
+
+      else if [trigonometric-identities] rewritten = found.rewritten and found.technique is trigonometric-identities
+        example { expr: $\sin^2 x$, technique: 'substitution' }
+        say Une formule de trigonométrie ramène $#found.at$ à la table : $#rewritten$.
+
+      else if [trigonometric-substitution] x = found.x and found.technique is trigonometric-substitution
+        example { expr: $\sqrt{4 - x^2}$, technique: 'substitution' }
+        say Une substitution trigonométrique : avec $#variable = #x$, la racine se simplifie.
+    move on
+
+/**
+ * `u` for a substitution or an integration by parts, as a multiple choice among parts of the function,
+ * the help of `Substitution` and `IntegrationByParts`: SymAPI's `u` is right (`listCandidates`).
+ * The choice is saved as the expression, so that a regrade reads it whatever the order of the choices.
+ */
+step ChooseU
+  name math/calculus/IntegrationTechniques/ChooseU
+  data
+    ...Integrand
+    technique: 'substitution' | 'parts'
+  inputs
+    u: expr
+  // A substitution's new variable, or the factor `u` of `\int u\,\mathrm{d}v`.
+  letter = technique is substitution ? chooseNewVariable(expr) : 'u'
+  candidates = expr.listCandidates(technique, variable)
+
+  prompt
+    Quel $#letter$ choisir ?
+    <ExpressionChoices bind="u" letter={letter} choices={[candidates.right, ...candidates.others]} />
+
+  grade candidates.right is not missing and u == candidates.right
+
+/**
+ * Asks for a change of variable in one step: `u`, then the integral written in `u` alone.
+ * Any `u` that fits is right if it leads to the table, not only SymAPI's.
+ * After a `u` that leaves `x`, or makes the integral no simpler, the coach says so;
+ * after a wrong integral in `u`, the coach writes `du`.
+ * Its help (« Aide ») asks `u` as a multiple choice.
+ *
+ * @example
+ * <Substitution id="substitution" expr="x\cos(x^2)" />
+ */
+step Substitution
+  name math/calculus/IntegrationTechniques/Substitution
+  skill analysis/integrals/substitution
+  data Integrand
+  inputs
+    u: expr
+    integral: expr
+  // The new variable's name, `u` unless the function holds it already.
+  letter = chooseNewVariable(expr)
+  inU = expr.changeVariable({ [letter]: u }, variable)
+  simpler = leadsToTable(inU, letter)
+
+  prompt
+    Choisis $#letter$, puis écris l'intégrale avec $#letter$ seul :
+    attempt $#letter =$ [u] $\qquad$ $\displaystyle \int #expr \, \mathrm{d}#variable = \int$ [integral] $\,\mathrm{d}#letter$
+
+
+  grade inU is not missing and simpler and integral == inU
+
+  feedback
+    accept { expr: $x\cos(x^2)$, u: $x^2$, integral: $\frac{\cos u}{2}$ }
+    accept { expr: $t\cos(t^2)$, u: $t^2$, integral: $\frac{\cos u}{2}$ }
+    accept { expr: $u\cos(u^2)$, u: $u^2$, integral: $\frac{\cos t}{2}$ }
+
+    if [variable-left] inU is missing
+      example { expr: $x\cos(x^2)$, u: $x + \sin x$, integral: $\cos u$ }
+      say Avec $#letter = #u$, $#variable$ ne disparaît pas de l'intégrale. Choisis une fonction dont la dérivée apparaît en facteur.
+      go back
+
+    else if [no-simpler] not simpler
+      example { expr: $x\cos(x^2)$, u: $\cos(x^2)$, integral: $u$ }
+      say Avec $#letter = #u$, l'intégrale devient $\displaystyle \int #inU \, \mathrm{d}#letter$, qui n'est pas plus simple. Choisis une fonction dont la dérivée apparaît en facteur.
+      go back
+
+    else [differential]
+      example { expr: $x\cos(x^2)$, u: $x^2$, integral: $\cos u$ }
+      du = differentiate(u, variable)
+      say Avec $#letter = #u$, on a $\mathrm{d}#letter = #du \, \mathrm{d}#variable$ : remplace $\mathrm{d}#variable$ par $\mathrm{d}#letter$ divisé par $#du$, puis exprime le reste avec $#letter$.
+      go back
+
+/**
+ * Asks for integration by parts in one step: `u`, then `v`, an antiderivative of the rest,
+ * with the formula `\int u v' = uv - \int v u'` written out.
+ * A `u` is right if it is SymAPI's, either factor in the cyclic case, or leaves an integral of the table.
+ * After a wrong `v`, the student integrates the rest (`Antiderivative`), then answers again.
+ * Its help (« Aide ») asks `u` as a multiple choice among the factors.
+ *
+ * @example
+ * <IntegrationByParts id="parties" expr="x e^x" />
+ */
+step IntegrationByParts
+  name math/calculus/IntegrationTechniques/IntegrationByParts
+  skill analysis/integrals/parts
+  data Integrand
+  inputs
+    u: expr
+    v: expr
+  verdict = judgeParts(expr, variable, { u, v })
+
+  prompt
+    Choisis $u$, puis $v$, une primitive de ce qui reste :
+    attempt $\displaystyle \int #expr \, \mathrm{d}#variable = u v - \int v \, u' \, \mathrm{d}#variable$ $\qquad u =$ [u] $\qquad v =$ [v]
+
+
+  grade verdict is right
+
+  feedback
+    // Simplified, so that the coach and the antiderivative asked show e^x for x e^x / x.
+    rest = (expr / u).simplify().apply()
+    accept { expr: $x e^x$, u: $x$, v: $e^x$ }
+    accept { expr: $t e^t$, u: $t$, v: $e^t$ }
+    accept { expr: $e^x \sin x$, u: $e^x$, v: $-\cos x$ }
+
+    if [no-antiderivative] verdict is rest-has-no-antiderivative
+      say Ce qui reste, $#rest$, n'a pas de primitive connue. Choisis $u$ autrement.
+      go back
+
+    else if [no-simpler] verdict is no-simpler
+      example { expr: $x e^x$, u: $e^x$, v: $\frac{x^2}{2}$ }
+      say Avec $u = #u$, il reste à intégrer $v u'$, qui n'est pas plus simple. Prends pour $u$ le facteur qui se simplifie en le dérivant.
+      go back
+
+    else [wrong-v]
+      example { expr: $x e^x$, u: $x$, v: $e^{x+1}$ }
+      say $v$ est une primitive de ce qui reste, $#rest$.
+      ask Antiderivative { expr: rest, variable }
+      go back
+
+/**
+ * Asks to decompose a rational function into partial fractions, before integrating each.
+ * After a decomposition that isn't equal to the function, or isn't one, the coach says so.
+ *
+ * @example
+ * <PartialFractions id="fractions" expr="\frac{1}{x(x+1)}" />
+ */
+step PartialFractions
+  name math/calculus/IntegrationTechniques/PartialFractions
+  skill analysis/integrals/partial-fractions
+  data
+    /** The rational function of `x`, in LaTeX. */
+    expr: expr
+  inputs
+    decomposition: expr
+  equal = decomposition == expr
+
+  prompt
+    Décompose en fractions simples :
+    attempt $#expr =$ [decomposition]
+
+  grade equal and decomposition.isPartialFractionDecomposition()
+
+  feedback
+    accept { expr: $\frac{1}{x(x+1)}$, decomposition: $\frac{1}{x} - \frac{1}{x+1}$ }
+
+    if [not-equal] not equal
+      example { expr: $\frac{1}{x(x+1)}$, decomposition: $\frac{1}{x} + \frac{1}{x+1}$ }
+      say Ta décomposition ne vaut pas $#expr$ : remets-la au même dénominateur pour le vérifier.
+      go back
+
+    else [not-decomposed]
+      example { expr: $\frac{1}{x(x+1)}$, decomposition: $\frac{1}{x^2+x}$ }
+      say C'est la bonne fonction, mais pas une somme de fractions simples, chacune avec un facteur du dénominateur.
+      go back
+
+/**
+ * Asks to rewrite a product or power of sines and cosines with a trigonometric formula,
+ * as a function that the table and linearity integrate.
+ *
+ * @example
+ * <TrigonometricRewrite id="formule" expr="\sin^2 x" />
+ */
+step TrigonometricRewrite
+  name math/calculus/IntegrationTechniques/TrigonometricRewrite
+  skill analysis/integrals/trigonometric-identities
+  data Integrand
+  inputs
+    rewritten: expr
+  inTable = integrateByTable(rewritten, variable) is not missing
+
+  prompt
+    Réécris la fonction avec une formule de trigonométrie, sans produit ni puissance de sinus ou de cosinus :
+    attempt $#expr =$ [rewritten]
+
+  grade inTable and rewritten == expr
+
+  feedback
+    accept { expr: $\sin^2 x$, rewritten: $\frac{1 - \cos(2x)}{2}$ }
+
+    if [product-left] not inTable
+      example { expr: $\sin^2 x$, rewritten: $1 - \cos^2 x$ }
+      say Il reste un produit ou une puissance : utilise $\sin^2 x = \frac{1 - \cos 2x}{2}$, $\cos^2 x = \frac{1 + \cos 2x}{2}$ ou $\sin x \cos x = \frac{\sin 2x}{2}$.
+      go back
+
+    else [not-equal]
+      example { expr: $\sin^2 x$, rewritten: $\frac{1 + \cos(2x)}{2}$ }
+      say Ta réécriture ne vaut pas $#expr$.
+      go back
+
+/**
+ * Asks to isolate the integral after two integrations by parts, which give `I = A + kI`:
+ * the relation is SymAPI's (`findIntegrationTechnique`), the answer any antiderivative.
+ *
+ * @example
+ * <CyclicParts id="cyclique" expr="e^x \sin x" />
+ */
+step CyclicParts
+  name math/calculus/IntegrationTechniques/CyclicParts
+  skill analysis/integrals/parts/cyclic
+  data Integrand
+  inputs
+    attempt: expr
+  found = expr.findIntegrationTechnique(variable)
+
+  prompt
+    if found?.remainder and found.coefficient
+      Deux intégrations par parties donnent, avec $\displaystyle I = \int #expr \, \mathrm{d}#variable$ : $I = #found.remainder #writeTerm(found.coefficient).sign #writeTerm(found.coefficient).factor I$. Isole $I$ :
+    attempt $I =$ [attempt] $+ C$
+
+  grade attempt.diff(variable) == expr
+
+  feedback
+    accept { expr: $e^x \sin x$, attempt: $\frac{e^x(\sin x - \cos x)}{2}$ }
+
+    example { expr: $e^x \sin x$, attempt: $e^x(\sin x - \cos x)$ }
+    say Rassemble les $I$ dans le membre de gauche, $(1 - k) I = A$, puis divise par $1 - k$.
+    go back
+
+/**
+ * Asks for a trigonometric substitution in one step: `x` as a function of `θ`, then the integral in `θ`.
+ * Any substitution that removes the root is right.
+ * After one that leaves `x` or the root, the coach gives the three forms; after a wrong integral, `dx`.
+ *
+ * @example
+ * <TrigonometricSubstitution id="substitution-trigo" expr="\sqrt{4 - x^2}" />
+ */
+step TrigonometricSubstitution
+  name math/calculus/IntegrationTechniques/TrigonometricSubstitution
+  skill analysis/integrals/trigonometric-substitution
+  /** The function has a root of `a^2 - x^2`, `a^2 + x^2` or `x^2 - a^2`. */
+  data Integrand
+  inputs
+    substitution: expr
+    integral: expr
+  angle = chooseAngle(expr)
+  inAngle = expr.substituteTrigonometric({ [variable]: substitution }, angle)
+
+  prompt
+    Pose $#variable$ en fonction de $#angle$, puis écris l'intégrale en $#angle$ :
+    attempt $#variable =$ [substitution] $\qquad$ $\displaystyle \int #expr \, \mathrm{d}#variable = \int$ [integral] $\,\mathrm{d}#angle$
+
+  grade inAngle is not missing and integral == inAngle
+
+  feedback
+    accept { expr: $\sqrt{4 - x^2}$, substitution: $2\sin\theta$, integral: $4\cos^2\theta$ }
+    accept { expr: $\sqrt{4 - t^2}$, substitution: $2\sin\theta$, integral: $4\cos^2\theta$ }
+
+    if [root-left] inAngle is missing
+      example { expr: $\sqrt{4 - x^2}$, substitution: $2\tan\theta$, integral: $\theta$ }
+      say Cette substitution ne fait pas disparaître la racine. Pose $#variable = a \sin #angle$ pour $a^2 - #variable^2$, $#variable = a \tan #angle$ pour $a^2 + #variable^2$ et $#variable = \frac{a}{\cos #angle}$ pour $#variable^2 - a^2$.
+      go back
+
+    else [differential]
+      example { expr: $\sqrt{4 - x^2}$, substitution: $2\sin\theta$, integral: $2\cos\theta$ }
+      dx = differentiate(substitution, angle)
+      say Avec $#variable = #substitution$, $\mathrm{d}#variable = #dx \, \mathrm{d}#angle$ : remplace aussi $#variable$ sous la racine, et simplifie avec $\cos^2 #angle + \sin^2 #angle = 1$.
+      go back
+
+/**
+ * The help for an integral that needs a technique: which one (`IntegrationTechnique`),
+ * then the technique's step on the term that needs it, then what follows, such as the question again.
+ */
+fragment techniqueScaffold { expr, variable }: Integrand
+  ask IntegrationTechnique { expr, variable } as chosen
+  if found = chosen.found
+    if found.technique is substitution
+      ask Substitution { expr: found.at, variable }
+    else if found.technique is parts
+      ask IntegrationByParts { expr: found.at, variable }
+    else if found.technique is partial-fractions
+      ask PartialFractions { expr: found.at }
+    else if found.technique is trigonometric-identities
+      ask TrigonometricRewrite { expr: found.at, variable }
+    else if found.technique is cyclic-parts
+      ask IntegrationByParts { expr: found.at, variable }
+      say Il reste une intégrale du même type : intègre-la encore par parties, en dérivant le même type de facteur.
+      ask CyclicParts { expr: found.at, variable }
+    else if substitution = found.x and found.technique is trigonometric-substitution
+      ask TrigonometricSubstitution { expr: found.at, variable }
+      say Intègre en $#chooseAngle(expr)$, puis reviens à $#variable$ avec $#variable = #substitution$ et ce triangle :
+      show <SubstitutionTriangle substitution={substitution} variable={variable} angle={chooseAngle(expr)} />
+
+helpers
+
+/** A subexpression of a function, as written, in MathJSON. */
+type Json = Expression<'output'>['json']
+
+type Technique = NonNullable<
+  Awaited<ReturnType<Expression<'output'>['findIntegrationTechnique']>>
+>['technique']
+
+const SKILLS: Record<Technique, SkillId> = {
+  table: 'analysis/integrals/table',
+  substitution: 'analysis/integrals/substitution',
+  parts: 'analysis/integrals/parts',
+  'cyclic-parts': 'analysis/integrals/parts/cyclic',
+  'partial-fractions': 'analysis/integrals/partial-fractions',
+  'trigonometric-identities': 'analysis/integrals/trigonometric-identities',
+  'trigonometric-substitution': 'analysis/integrals/trigonometric-substitution',
+}
+
+/** The skill an integral practises, its technique's: that of changes of variable for `x\cos(x^2)`. */
+const findSkill = async (f: Expression<'output'>, variable: string) => {
+  const found = await f.findIntegrationTechnique(variable)
+  return found ? SKILLS[found.technique] : 'analysis/integrals'
+}
+
+/** The variable a substitution brings in: `u`, or else the first of `t`, `v`, `w` that `f` doesn't hold already. */
+const chooseNewVariable = (f: Expression<'output'>) =>
+  ['u', 't', 'v', 'w'].find((name) => !f.unknowns().includes(name)) ?? 'u'
+
+/** The angle of a trigonometric substitution: θ, or else φ or α when `f` holds θ already. */
+const chooseAngle = (f: Expression<'output'>) =>
+  ['theta', 'phi', 'alpha'].find((name) => !f.unknowns().includes(name)) ?? 'theta'
+
+/** The derivative of `f`, factored as it is written in `du = …`: `2x` for `x^2`. */
+const differentiate = async (f: Expression<'output'>, variable: string) =>
+  (await f.diff(variable).apply()).asFactor()
+
+/** Whether an integral, once the variable changed, is computed with the table: `\frac{\cos u}{2}` is, `u\,e^u` isn't. */
+const leadsToTable = async (inU: Expression<'output'> | null, variable: string) =>
+  inU !== null && (await inU.findIntegrationTechnique(variable))?.technique === 'table'
+
+/** Expressions to choose from, each as `u = x^2`, in the same order on every visit, so that the right one isn't always first. */
+function ExpressionChoices(props: {
+  letter: string
+  choices: (Expression<'output'> | null)[]
+  value: unknown
+  onChange: (value: { json: Json }) => void
+  readOnly: boolean
+}) {
+  const step = useContext(StepContext)
+  const group = () => {
+    const s = step?.()
+    return `choose-u:${s?.url}:${s?.sequenceId}:${s?.sequencePosition}:${s?.position}`
+  }
+  const entries = () =>
+    props.choices
+      .filter((choice) => choice !== null)
+      .map(
+        (choice) =>
+          [JSON.stringify(choice.json), tex`${props.letter} = ${choice.asWritten()}`] as const,
+      )
+      .toSorted(([a], [b]) => a.localeCompare(b))
+  const selection = () => {
+    const { value } = props
+    if (value === undefined) return []
+    return [
+      JSON.stringify(
+        typeof value === 'object' && value !== null && 'json' in value ? value.json : value,
+      ),
+    ]
+  }
+  return (
+    <Choices
+      entries={entries()}
+      single
+      group={group()}
+      field="u"
+      selection={selection()}
+      readOnly={props.readOnly}
+      onChange={([choice]) => props.onChange({ json: JSON.parse(choice!) as Json })}
+    />
+  )
+}
+
+/** What is right or wrong in a choice of `u` and `v`, for integration by parts. */
+async function judgeParts(
+  f: Expression<'output'>,
+  x: string,
+  { u, v }: { u: Expression<'output'>; v: Expression<'output'> },
+) {
+  const [parts, found] = await Promise.all([
+    f.findPartsFactors(u, x),
+    f.findIntegrationTechnique(x),
+  ])
+  if (!parts) return 'rest-has-no-antiderivative'
+  const ofSympy = found?.u ? await u.isEqual(found.u) : false
+  const otherFactor =
+    found?.technique === 'cyclic-parts' && found.dv ? await u.isEqual(found.dv) : false
+  const left = await parts.v.multiply(parts.du).findIntegrationTechnique(x)
+  const simpler = ofSympy || otherFactor || left?.technique === 'table'
+  if (!simpler) return 'no-simpler'
+  return (await v.diff(x).isEqual(f.divide(u))) ? 'right' : 'wrong-v'
+}
+
+/** The sign and size of `k`, to write `kI` after another term: `-` and nothing for -1, `-` and `\\frac{9}{4}` for -9/4. */
+function writeTerm(k: Expression<'output'>) {
+  const json = k.json
+  const rational = isMathJsonFunction(json, 2, ['Rational']) ? json : undefined
+  const [p, q] = rational ? [Number(rational[1]), rational[2]] : [Number(json), undefined]
+  const size: Json = q === undefined ? Math.abs(p) : ['Rational', Math.abs(p), q]
+  return { sign: p < 0 ? '-' : '+', factor: size === 1 ? '' : parse({ json: size }).asWritten() }
+}
+
+/** A trigonometric substitution `x = a f(θ)`, read from its MathJSON: `f` and `a`. */
+function readTrigonometricSubstitution(json: Json) {
+  const factors: Json[] =
+    isMathJsonFunction(json) && json[0] === 'Multiply' ? json.slice(1) : [json]
+  const fn = factors.find((f) => isMathJsonFunction(f, 1, ['Sin', 'Tan', 'Sec']))
+  if (!isMathJsonFunction(fn)) return undefined
+  const rest = factors.filter((f) => f !== fn)
+  const a: Json = rest.length === 0 ? 1 : rest.length === 1 ? rest[0]! : ['Multiply', ...rest]
+  return { fn: fn[0] as 'Sin' | 'Tan' | 'Sec', a }
+}
+
+/**
+ * The right triangle that takes a trigonometric substitution back to `x`: its angle θ,
+ * and sides `a`, `x` and the root, placed by the function, so that `\sin θ`, `\cos θ` or `\tan θ` read in it.
+ */
+function SubstitutionTriangle(props: {
+  substitution: Expression<'output'>
+  variable: string
+  angle: string
+}) {
+  const read = () => readTrigonometricSubstitution(props.substitution.json)
+  // θ at B; CA is opposite it, BC adjacent, AB the hypotenuse.
+  const A: FigurePoint = [0, 3]
+  const B: FigurePoint = [4, 0]
+  const C: FigurePoint = [0, 0]
+  const sides = () => {
+    const found = read()
+    if (!found) return undefined
+    const a = parse({ json: found.a }).asWritten()
+    const square: Json = typeof found.a === 'number' ? found.a * found.a : ['Power', found.a, 2]
+    const root = (json: Json) => parse({ json: ['Sqrt', json] }).asWritten()
+    const x = props.variable
+    switch (found.fn) {
+      case 'Sin':
+        return {
+          opposite: tex`${x}`,
+          adjacent: tex`${root(['Subtract', square, ['Power', x, 2]])}`,
+          hypotenuse: tex`${a}`,
+        }
+      case 'Tan':
+        return {
+          opposite: tex`${x}`,
+          adjacent: tex`${a}`,
+          hypotenuse: tex`${root(['Add', square, ['Power', x, 2]])}`,
+        }
+      case 'Sec':
+        return {
+          opposite: tex`${root(['Subtract', ['Power', x, 2], square])}`,
+          adjacent: tex`${a}`,
+          hypotenuse: tex`${x}`,
+        }
+    }
+  }
+  return (
+    <Show when={sides()}>
+      {(sides) => (
+        <Figure
+          fit={[A, B, C]}
+          unit={50}
+          padding={44}
+          label="Triangle rectangle de la substitution"
+        >
+          <Figure.Polygon
+            points={[A, B, C]}
+            fill="#eff6ff"
+            sides={[sides().hypotenuse, sides().adjacent, sides().opposite]}
+          />
+          <Figure.RightAngle at={C} towards={[A, B]} />
+          <Figure.Angle at={B} between={[C, A]} label={tex`${props.angle}`} />
+        </Figure>
+      )}
+    </Show>
+  )
+}

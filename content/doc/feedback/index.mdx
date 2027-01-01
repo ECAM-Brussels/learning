@@ -172,8 +172,9 @@ fragment checkByDifferentiating { attempt, variable }
   ask Derivative { f: attempt, variable }
 ```
 
-Celui qu'un autre fichier importe, ou qui pose l'exercice qui l'utilise,
-a aussi un type, écrit sous `helpers` : `fragment eachTerm { terms, variable }: FunctionTerms`.
+Celui qu'un autre fichier importe a aussi un type,
+souvent celui de données partagées, `data FunctionData` :
+`fragment eachTerm { f, variable }: FunctionData`.
 L'éditeur souligne un nom qui manque, au `use` ou entre les accolades, et un nom que rien ne lit.
 
 `text` nomme de même un texte que le coach dit en plusieurs endroits, par `#` ([Un texte dit plusieurs fois](/doc/steps/text)).

@@ -38,7 +38,10 @@
       "types": "./math/calculus/Derivative.step.tsx",
       "default": "./math/calculus/Derivative.step"
     },
-    "./math/calculus/DerivativeRules": "./math/calculus/DerivativeRules.tsx",
+    "./math/calculus/DerivativeRules": {
+      "types": "./math/calculus/DerivativeRules.step.tsx",
+      "default": "./math/calculus/DerivativeRules.step"
+    },
     "./math/geometry/CoordinatePythagoras": {
       "types": "./math/geometry/CoordinatePythagoras.step.tsx",
       "default": "./math/geometry/CoordinatePythagoras.step"
@@ -64,12 +67,18 @@
       "types": "./math/geometry/VectorNorm.step.tsx",
       "default": "./math/geometry/VectorNorm.step"
     },
-    "./math/calculus/DerivativeAtPoint": "./math/calculus/DerivativeAtPoint.tsx",
+    "./math/calculus/DerivativeAtPoint": {
+      "types": "./math/calculus/DerivativeAtPoint.step.tsx",
+      "default": "./math/calculus/DerivativeAtPoint.step"
+    },
     "./math/calculus/Integrate": {
       "types": "./math/calculus/Integrate.step.tsx",
       "default": "./math/calculus/Integrate.step"
     },
-    "./math/calculus/IntegrationTechniques": "./math/calculus/IntegrationTechniques.tsx",
+    "./math/calculus/IntegrationTechniques": {
+      "types": "./math/calculus/IntegrationTechniques.step.tsx",
+      "default": "./math/calculus/IntegrationTechniques.step"
+    },
     "./math/Simple": "./math/Simple.tsx",
     "./numerical/AutomaticDifferentiation": {
       "types": "./numerical/AutomaticDifferentiation.step.tsx",

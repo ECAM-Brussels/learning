@@ -70,6 +70,12 @@ type Plain = Exclude<Closing, 'mistake'>
 type Closed<C extends Closing = Closing> = { readonly closed: C }
 
 /**
+ * What a feedback's `steps` return. Written as their type, `steps: (f): FeedbackEnd => …`, as `.step` files compile,
+ * it lets TypeScript type the step without reading them, so that two steps may ask each other.
+ */
+export type FeedbackEnd = Closed<Plain>
+
+/**
  * What the coach does after a wrong answer, in order: what it says, what is shown, other steps to answer,
  * and the branches it chooses between, until a closing command says where the student goes next.
  * A step asked with a name binds its inputs and values under that name, for what follows it.
@@ -114,7 +120,8 @@ type Chain<Scope, DataInput, Ex = never> = {
    */
   useWith: <Given extends object>(
     data: (scope: Scope) => Given,
-    chain: Fragment<Given>,
+    // It may ask the step itself (`askSelf`), as what stands around it may.
+    chain: (chain: Chain<Given, DataInput>) => Chain<unknown, DataInput>,
   ) => Chain<Scope, DataInput, Ex>
   /**
    * `body` for each item of the list, in order, which it reads as `name`, then what follows:

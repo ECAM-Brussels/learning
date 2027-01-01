@@ -632,7 +632,7 @@ describe('values', () => {
       '  go back',
     ])
     expect(code).toContain(
-      "steps: (f) => f.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })),  }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
+      "steps: (f): $FeedbackEnd => f.choose([{ steps: (b) => b.when('arrow', (scope) => (scope.findArrow(scope.y))).ask(Equation, (scope) => ({ names: scope.arrow })),  }, { when: (scope) => (scope.y.isEqual(3)), steps: (b) => b.say(",
     )
     expect(code).toMatch(/\]\)\.say\(\(scope\) => <>Ensuite\.<\/>\)\.goBack\(\)/)
   })
@@ -925,35 +925,16 @@ describe('the mistakes a .step file could hide', () => {
     ).not.toThrow()
   })
 
-  test('a step that reads its own answer to other data, or that a step it asks asks back, is refused: TypeScript would lose its type', () => {
-    expect(() =>
-      compile(
-        [],
-        step('S', ['feedback', '  ask S { x } as part', '  say #part.attempt', '  go back']),
-      ),
-    ).toThrow('S asks S: ask it through a fragment')
-    expect(() =>
-      compile(
-        [],
-        [
-          ...step('A', ['feedback', '  ask B { x }', '  go back']),
-          ...step('B', ['feedback', '  ask A { x }', '  go back']),
-        ],
-      ),
-    ).toThrow('A asks B asks A')
-  })
-
-  test('a step asks itself through a fragment, whose declared scope keeps its type', () => {
-    expect(() =>
-      compile(
-        [],
-        [
-          'fragment asked { x }: { x: number }',
-          '  ask S { x }',
-          ...step('S', ['feedback', '  use asked { x }', '  go back']),
-        ],
-      ),
-    ).not.toThrow()
+  test('steps may ask each other, and read the answer to one they ask: the type of their feedback is written, so that neither loses its own', () => {
+    const code = compile(
+      [],
+      [
+        ...step('A', ['feedback', '  ask B { x } as b', '  say #b.attempt', '  go back']),
+        ...step('B', ['feedback', '  ask A { x }', '  go back']),
+      ],
+    )
+    expect(code).toContain("steps: (f): $FeedbackEnd => f.ask(B, (scope) => ({ x: scope.x }), 'b')")
+    expect(code).toContain('steps: (f): $FeedbackEnd => f.ask(A, ')
   })
 
   const withFeedback = (feedback: string[], outside: string[] = [], values: string[] = []) =>

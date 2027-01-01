@@ -193,7 +193,7 @@ step Antiderivative
     fragment drawArea
       show <AreaFigure f={f} />
 
-/** The antiderivative of each term, asked one after the other: its declared scope keeps \`Antiderivative\`'s type. */
+/** The antiderivative of each term, asked one after the other; other files use it too, hence its type. */
 fragment eachTerm { terms, variable }: FunctionTerms
   each term in terms
     ask Antiderivative { f: term, variable }

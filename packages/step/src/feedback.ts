@@ -278,7 +278,6 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     known,
     report,
     fail,
-    asks,
     checkModuleNames,
     noteValue,
     declare,
@@ -552,14 +551,9 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           const data = alias ? rest.slice(0, alias.index).trimEnd() : rest
           const name = alias?.[1]
           if (name) declare(name, start + text.lastIndexOf(name))
-          // Named by no one, its answer needs no type: the step asks itself without TypeScript losing its own.
           const itself = step === c.block.currentStep && !name
           if (itself) c.out.emit('.askSelf(', line.start)
-          else {
-            if (c.block.currentStep)
-              asks.push({ from: c.block.currentStep, to: step, offset: start })
-            c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
-          }
+          else c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
           scopeFunction(
             data,
             start +
@@ -1125,7 +1119,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           line.start,
         )
     const statements = lines.filter((line) => chainKeywords.has(line.keyword))
-    c.out.emit('steps: (f) => ', statements[0]?.start ?? block.start)
+    // Its type is written, so that TypeScript types the step without reading the steps it asks, which may ask it.
+    c.out.emit('steps: (f): $FeedbackEnd => ', statements[0]?.start ?? block.start)
     if (!chain(statements, 'f', { closes: true }))
       fail(
         'Say where the student goes next on every path: end with `go back` or `move on`, or with branches up to `else [name]` that each end so',
@@ -1137,8 +1132,8 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
   }
 
   /**
-   * A fragment with a type, `fragment breakDown { part, f }: BreakDownScope`, which gives those of the names it lists:
-   * one that other files use, or that asks a step which uses it, as TypeScript can't type a step that reads itself.
+   * A fragment with a type, `fragment techniqueScaffold { expr, variable }: Integrand`, which gives those of the names it lists:
+   * one that other files use, which a page or a step imports.
    * One without is copied where it is used instead.
    * The chain it receives bears its name, so that its name, hovered, shows what it can read.
    */

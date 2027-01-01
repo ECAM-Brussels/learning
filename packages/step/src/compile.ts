@@ -1,7 +1,7 @@
 import { nameSequence } from '@learning/mdx/fence'
 import { providedNames, snippets } from '@learning/mdx/snippets'
 import { findDeclarations } from './code'
-import { type Ask, createContext } from './context'
+import { createContext } from './context'
 import { createDataCompiler } from './data'
 import { createExerciseCompiler } from './exercise'
 import { createFeedbackCompiler } from './feedback'
@@ -38,6 +38,7 @@ const imports = {
     'operators',
     'quantity',
     'type Expanded',
+    'type FeedbackEnd',
     'type Fragment',
     'tex',
     'unsaved',
@@ -213,27 +214,5 @@ export function compileStep(
   }
   feedbackCompiler.refuseUnused()
   proseCompiler.refuseUnsaid()
-  refuseCycles(c.asks, c.fail)
   return c.out
-}
-
-/**
- * Refuses a step that asks itself in its feedback, through other steps of the file or to read its own answer (`as`):
- * TypeScript would lose its type, which its initializer would read.
- * A fragment, whose scope is declared, breaks the cycle.
- */
-function refuseCycles(asks: Ask[], fail: (message: string, offset: number) => never) {
-  const steps = new Set(asks.map((ask) => ask.from))
-  const visit = (step: string, path: Ask[]): void => {
-    for (const ask of asks.filter((a) => a.from === step && steps.has(a.to))) {
-      const cycle = [...path, ask]
-      if (cycle[0]!.from === ask.to)
-        fail(
-          `${cycle.map((a) => a.from).join(' asks ')} asks ${ask.to}: ask it through a fragment outside the exercise, with the type of what it reads, \`fragment name { side }: Scope\`, or TypeScript loses its type`,
-          cycle[0]!.offset,
-        )
-      if (!path.some((a) => a.from === ask.to)) visit(ask.to, cycle)
-    }
-  }
-  for (const step of steps) visit(step, [])
 }
