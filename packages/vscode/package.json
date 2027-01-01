@@ -174,7 +174,7 @@
     "@types/bun": "catalog:",
     "@types/vscode": "1.100.0",
     "@vscode/test-electron": "^4.0.0",
-    "@vscode/vsce": "^3.6.2",
+    "@vscode/vsce": "^4.1.1",
     "mathjax-full": "^3.2.2",
     "vscode-languageclient": "^12.0.0"
   }
