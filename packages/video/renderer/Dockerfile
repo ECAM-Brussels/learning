@@ -2,7 +2,7 @@
 # (docker-compose.yaml's `videos`, .github/workflows/deploy.yaml).
 
 # pycairo and manimpango have no wheels for Linux: they compile here.
-FROM python:3.13-slim-trixie AS environment
+FROM python:3.15-slim-trixie AS environment
 RUN apt-get update \
   && apt-get install -y --no-install-recommends build-essential pkg-config libcairo2-dev libpango1.0-dev \
   && rm -rf /var/lib/apt/lists/*
@@ -14,7 +14,7 @@ RUN uv sync --frozen --no-dev
 
 
 # The same Python, so that the environment's interpreter is where it was built.
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern dvisvgm \
