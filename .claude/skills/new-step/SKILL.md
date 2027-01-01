@@ -233,8 +233,11 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (an expression), not its place among them (`ChooseU`).
 - `help` is what the student may ask for before answering, with a button « Aide »,
   such as `u` as a multiple choice in `Substitution`: asking for it counts against mastery, as a mistake.
-  Its steps' answers aren't saved, and it holds no `Self`.
-  Test it with `asksHelp(Step)` in a conversation.
+  In a `.step` file, it is a `help` block between `prompt` and `grade`, its steps written as a feedback's
+  (`ask ChooseU { expr, variable, technique: 'parts' }`), `help: help((h) => h.ask(…))` in TypeScript:
+  it reads the data, never the answer, and nothing closes it, as the question still waits.
+  Its steps' answers aren't saved, and it never asks its own step.
+  The tests open it with the data of each of the feedback's examples; a whole conversation starts with `asksHelp(Step)`.
 - A feedback remembers the earlier answers to the same question in the conversation, `ctx.attempts`,
   the first first, each with its `inputs`, `correct`, and the `note` the feedback gave it when asking again,
   `<ctx.Self note="near" />`: write « the second time… » from it, never with a context of your own.

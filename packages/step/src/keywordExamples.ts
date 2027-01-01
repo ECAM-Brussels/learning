@@ -40,6 +40,9 @@ DiffAtPoint
     Calcule la longueur $AB$.
     attempt $AB =$ [attempt]
 
+  help
+    say Compte les graduations de $A$ à $B$.
+
   grade attempt == expected
 
   feedback

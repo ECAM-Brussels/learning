@@ -22,9 +22,11 @@ export { Exam } from './src/exercise/exam'
 export {
   feedback,
   fragment,
+  help,
   type Expanded,
   type FeedbackEnd,
   type Fragment,
+  type HelpSteps,
 } from './src/exercise/feedback'
 export {
   choice,

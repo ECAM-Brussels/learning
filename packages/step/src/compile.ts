@@ -40,6 +40,8 @@ const imports = {
     'type Expanded',
     'type FeedbackEnd',
     'type Fragment',
+    'help',
+    'type HelpSteps',
     'tex',
     'unsaved',
     'variableOf',

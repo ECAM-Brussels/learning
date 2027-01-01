@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
 await import('./test.mocks')
-const { conversation, listFeedbackTests } = await import('../../testing')
-const { answers, asks, ends, shows } = await import('./turns')
+const { conversation, listFeedbackTests, listModuleFeedbackTests } = await import('../../testing')
+const { answers, asks, asksHelp, ends, shows } = await import('./turns')
 const { createStep } = await import('./createStep')
-const { feedback, fragment } = await import('./feedback')
+const { feedback, fragment, help } = await import('./feedback')
 const { converse } = await import('./conversation')
 const { MultipleChoice } = await import('./MultipleChoice')
 
@@ -431,4 +431,87 @@ describe('a feedback written as its branches', () => {
       ],
     ),
   )
+})
+
+/** A sum whose help, before any answer, recalls the sign, and has a large term copied first. */
+const HelpedSum = createStep({
+  name: 'HelpedSum',
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  compute: (v) => v.asked('largest', ({ a, b }) => Math.max(a, b)),
+  prompt: (ctx) => (
+    <p>
+      Calcule {ctx.data.a} + {ctx.data.b} {ctx.fields.answer}
+    </p>
+  ),
+  help: help((h) =>
+    h
+      .say(() => 'Le signe + demande une somme.')
+      .choose([
+        {
+          when: ({ largest }) => largest > 10,
+          steps: (b) => b.ask(Copy, ({ largest }) => ({ n: largest })),
+        },
+      ])
+      .say(() => 'Additionne maintenant.'),
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
+  feedback: feedback({
+    accept: [
+      { a: 2, b: 3, answer: '5' },
+      { a: 2, b: 30, answer: '32' },
+    ],
+    steps: (f) => f.say(() => 'Recompte.').goBack(),
+  }),
+})
+
+describe('a help written as its steps', () => {
+  test(
+    'shows what the coach says, and leaves the question to answer',
+    conversation(
+      () => <HelpedSum a={2} b={3} />,
+      [
+        asksHelp(HelpedSum),
+        shows('Le signe + demande une somme.'),
+        shows('Additionne maintenant.'),
+        asks(HelpedSum),
+        answers(HelpedSum, '5'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'asks a step that the data call for, then goes on',
+    conversation(
+      () => <HelpedSum a={2} b={30} />,
+      [
+        asksHelp(HelpedSum),
+        asks(Copy, 'Recopie 30'),
+        answers(Copy, '30'),
+        shows('Additionne maintenant.'),
+        answers(HelpedSum, '32'),
+        ends(),
+      ],
+    ),
+  )
+
+  const tests = listModuleFeedbackTests({ HelpedSum })
+  test('is opened by the tests for each data of the examples', () => {
+    const titles = tests.map(([title]) => title)
+    expect(titles).toContain('HelpedSum: its help for a: 2, b: 3')
+    expect(titles).toContain('HelpedSum: its help for a: 2, b: 30')
+  })
+  for (const [title, run] of tests) test(title, run)
+
+  test('fails its tests when it shows nothing', async () => {
+    const Silent = createStep({
+      ...HelpedSum.config,
+      name: 'Silent',
+      help: help((h) =>
+        h.choose([{ when: ({ a }) => a > 100, steps: (b) => b.say(() => 'Grand') }]),
+      ),
+    })
+    const [, run] = listModuleFeedbackTests({ Silent }).find(([title]) => title.includes('help'))!
+    await expect(run()).rejects.toThrow('Its help shows nothing')
+  })
 })

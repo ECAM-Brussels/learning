@@ -272,6 +272,18 @@ export function converse(ui: () => JSX.Element, options: { timeout?: number } = 
       fireEvent.click(help!)
       await symapiIdle()
     },
+    /** Waits for the help asked for (`data-help`) to show something, whole and without an error. */
+    async help() {
+      await symapiIdle()
+      await until(() => {
+        const help = document.querySelector('[data-help]')
+        if (!help?.textContent.trim() && !help?.querySelector('svg, img, canvas'))
+          throw new Error(`Its help shows nothing: ${page()}`)
+        if (help.querySelector('[aria-busy="true"]')) throw new Error('Its help still loads')
+        if (help.querySelector('[role="alert"]'))
+          throw new Error(`Its help fails: ${help.textContent}`)
+      })
+    },
     /** How many steps are waiting for an answer: 0 once the conversation is over. */
     async waitingCount() {
       await symapiIdle()

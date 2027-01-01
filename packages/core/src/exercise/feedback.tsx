@@ -922,3 +922,43 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
   specs.set(component, run)
   return component
 }
+
+/**
+ * What a help's `steps` return. Written as their type, `(h): HelpSteps => …`, as `.step` files compile,
+ * it lets TypeScript type the step without reading them, as `FeedbackEnd` does for a feedback.
+ * Any chain that isn't closed, told by one of its steps.
+ */
+export type HelpSteps = { readonly say: unknown }
+
+/** Where a help's chain would go once closed: nowhere, as its question still waits for an answer. */
+const nowhere: Ends = {
+  Self: () => undefined,
+  Part: () => undefined,
+  next: () => undefined,
+  recognise: () => undefined,
+}
+
+/**
+ * A step's help (« Aide »), written as the steps of a feedback are, without a closing command:
+ * the student hasn't answered yet, and the question stays open above it.
+ * It reads the data and the values computed from them, and asks other steps, never its own.
+ *
+ * @example
+ * help: help((h) => h.ask(ChooseU, ({ expr, variable }) => ({ expr, variable, technique: 'parts' })))
+ */
+export function help<Data, B>(
+  steps: (chain: Chain<Simplify<Data & B>, never>) => HelpSteps,
+): (ctx: { data: Data; computed: B }) => JSX.Element {
+  const { ops } = (steps as unknown as (chain: Recorder) => Recorder)(new Recorder())
+  return (ctx) => (
+    // Marked for its tests. A step it asks leaves the final question to the exercise, as in a feedback.
+    <div class="contents" data-help>
+      <ScaffoldDepth value={1}>
+        {play(ops, 0, { ...(ctx.data as object), ...(ctx.computed as object) }, nowhere, {
+          cases: [],
+          excluded: new Set(),
+        })}
+      </ScaffoldDepth>
+    </div>
+  )
+}

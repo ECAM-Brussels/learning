@@ -448,6 +448,34 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     copying.pop()
   }
 
+  /**
+   * The data of a step asked. A word, `technique: 'parts'`, keeps its type, `as const`,
+   * which TypeScript would widen to any string there, and refuse where the step takes one of a few words.
+   */
+  const askedData = (data: string, start: number) => {
+    const words = (listProperties(data) ?? []).flatMap((property) =>
+      /:\s*(?:'[^'\\]*'|"[^"\\]*")$/.test(property.text)
+        ? [property.start + property.text.length]
+        : [],
+    )
+    if (words.length === 0) {
+      scopeFunction(data, start)
+      return
+    }
+    const written = ' as const'
+    const ends = words.map((end, i) => end + i * written.length)
+    let code = data
+    for (const end of ends) code = code.slice(0, end) + written + code.slice(end)
+    c.out.emit(c.isAsync(data) ? 'async (scope) => (' : '(scope) => (', start)
+    expression(code, start, false, (offset) => {
+      const before = ends.filter((end) => end <= offset)
+      const last = before.at(-1)
+      if (last !== undefined && offset < last + written.length) return undefined
+      return offset - before.length * written.length
+    })
+    c.out.emit(')', start + Math.max(0, data.length - 1))
+  }
+
   /** The names of the feedback's branches, and of those that close with `mistake`, which conditions read. */
   let names = { all: new Set<string>(), mistakes: new Set<string>() }
   /** The names given by `as` to the exercises asked so far, whose `needed help` conditions read. */
@@ -554,7 +582,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
           const itself = step === c.block.currentStep && !name
           if (itself) c.out.emit('.askSelf(', line.start)
           else c.out.emit('.ask(', line.start).emit(step, start, true).emit(', ')
-          scopeFunction(
+          askedData(
             data,
             start +
               step.length +
@@ -1131,6 +1159,59 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     c.out.emit('}),\n')
   }
 
+  /** Refuses what only a wrong answer has a use for, in a help's steps, at every depth, those of its fragments included. */
+  const refuseInHelp = (lines: Line[], visited: Fragment[] = []) => {
+    for (const line of lines) {
+      if (closingKeywords.has(line.keyword))
+        fail(
+          `A help never ends with \`${`${line.keyword} ${line.rest}`.trim()}\`: the question still waits for an answer above it`,
+          line.start,
+        )
+      if (branchIdentity.has(line.keyword))
+        fail(
+          `\`${line.keyword}\` is about an answer, which a help comes before: the tests open it with the data of the feedback's examples`,
+          line.start,
+        )
+      if (line.keyword === 'if' || line.keyword === 'else') {
+        const name = readBranch(line, line.keyword === 'if')?.name
+        if (name) fail("A help's branch has no name: nothing reads it", name.start)
+      }
+      if (line.keyword === 'ask' && /^\w+/.exec(clause(line).text)?.[0] === c.block.currentStep)
+        fail('The help of an exercise asks another one, never itself', line.start)
+      const used =
+        line.keyword === 'use' ? sharedFragments.get(/^\w+/.exec(line.rest)?.[0] ?? '') : undefined
+      if (used && !visited.includes(used)) refuseInHelp(used.line.children, [...visited, used])
+      if (['if', 'else', 'each'].includes(line.keyword)) refuseInHelp(line.children, visited)
+    }
+  }
+
+  /**
+   * A step's help, what the button « Aide » shows before any answer: steps as a feedback's, which never close.
+   * It reads the data and the values computed from them; `answered` are the names it can't, which the answer gives.
+   */
+  const help = (block: Line, answered: Set<string>) => {
+    const lines = block.children
+    if (block.rest !== '') fail('Write what the help does below it, indented', block.restStart)
+    if (lines.length === 0) fail('Write the steps of the help below it, indented', block.start)
+    const value = lines.find((line) => readDefinition(source, line))
+    if (value) fail('Write it as a value of the step, above `prompt`', value.start)
+    refuseInHelp(lines)
+    names = { all: new Set(), mistakes: new Set() }
+    ownFragments = new Map()
+    askedNames = new Set()
+    const from = c.block.scopeReads.length
+    // Its type is written, as a feedback's is.
+    c.out.emit('help: $help((h): $HelpSteps => ', block.start)
+    chain(lines, 'h', { closes: false })
+    c.out.emit('),\n')
+    for (const read of c.block.scopeReads.slice(from))
+      if (answered.has(read.name) || read.name === 'previous' || read.name === 'mistake')
+        reportOnce(
+          `A help is shown before the student answers: it can't read \`${read.name}\``,
+          read.offset,
+        )
+  }
+
   /**
    * A fragment with a type, `fragment techniqueScaffold { expr, variable }: Integrand`, which gives those of the names it lists:
    * one that other files use, which a page or a step imports.
@@ -1188,7 +1269,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         report(new StepError(`\`${name}\` is used by nothing: remove it`, read.line.restStart))
   }
 
-  return { feedback, fragment, readSharedFragments, refuseUnused }
+  return { feedback, help, fragment, readSharedFragments, refuseUnused }
 }
 
 export type FeedbackCompiler = ReturnType<typeof createFeedbackCompiler>

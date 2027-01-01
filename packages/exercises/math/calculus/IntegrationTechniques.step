@@ -119,6 +119,8 @@ step Substitution
     Choisis $#letter$, puis écris l'intégrale avec $#letter$ seul :
     attempt $#letter =$ [u] $\qquad$ $\displaystyle \int #expr \, \mathrm{d}#variable = \int$ [integral] $\,\mathrm{d}#letter$
 
+  help
+    ask ChooseU { expr, variable, technique: 'substitution' }
 
   grade inU is not missing and simpler and integral == inU
 
@@ -166,6 +168,8 @@ step IntegrationByParts
     Choisis $u$, puis $v$, une primitive de ce qui reste :
     attempt $\displaystyle \int #expr \, \mathrm{d}#variable = u v - \int v \, u' \, \mathrm{d}#variable$ $\qquad u =$ [u] $\qquad v =$ [v]
 
+  help
+    ask ChooseU { expr, variable, technique: 'parts' }
 
   grade verdict is right
 
