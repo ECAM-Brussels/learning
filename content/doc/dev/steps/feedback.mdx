@@ -52,6 +52,7 @@ feedback: feedback({
 | `ask Derivative { f } as found`  | `.ask(Derivative, (scope) => ({ f: scope.f }), 'found')`                       |
 | `use breakDown { part: f }`      | `.use(breakDown, (scope) => ({ part: scope.f }))`                              |
 | `use drawArea`, dans l'exercice  | `.use((drawArea) => …)`, ses étapes écrites sur place                          |
+| `if rule needed help`            | `when: ({ rule }) => rule.neededHelp`, après un `ask … as rule`                |
 | `each term in terms`             | `.each('term', (scope) => scope.terms, (b) => …)`                              |
 | `if … else if … else`            | `.cases([…])`, ou `.choose([…])` au milieu d'une chaîne                        |
 | `ask` de l'exercice lui-même     | `.askSelf((scope) => ({ f: scope.part }))`                                     |

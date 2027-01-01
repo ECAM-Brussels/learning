@@ -133,6 +133,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   Every path ends with one closing command, which nothing follows:
   `go back` (to the question, asked again), `move on` (what follows the step),
   or `mistake` (the question again, for a frequent mistake, recognised in the final question once right).
+  A step asked `as rule` also says whether a wrong answer came first, `if rule needed help` (`rule.neededHelp` in TypeScript), never how many.
   `ask` is the only way down: a step may ask itself about other data, `ask Factor { expr: factor }`, then `go back`.
   A frequent mistake is a named branch, `if [reversed] attempt == a - b`: its steps, then `mistake`, with its `description` and `tip` below it.
   A branch reads the one the previous answer took, `previous is name`,

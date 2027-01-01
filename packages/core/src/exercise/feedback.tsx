@@ -42,14 +42,18 @@ type Unshared<T extends StepTypes> = [Shared<T['data'], T['inputs']>] extends [n
 type AnyStep = { config: { schema: StepSchema } }
 type DataInputOf<S extends AnyStep> = InferShape<S['config']['schema']['data']>
 type InputsOf<S extends AnyStep> = InferShape<S['config']['schema']['inputs'], 'output'>
-/** A step's answer as a chain binds it: its inputs and its values, side by side, as the step's own scope. */
+/**
+ * A step's answer as a chain binds it: its inputs and its values, side by side, as the step's own scope,
+ * and whether the student gave a wrong answer to it first (`neededHelp`).
+ * How many they gave would depend on how the step guides them, which its caller must not know.
+ */
 type AnsweredOf<S extends AnyStep> = Simplify<
   InputsOf<S> &
     (S['config'] extends { grade: (ctx: infer C) => unknown }
       ? C extends { computed: infer V }
         ? V
         : unknown
-      : unknown)
+      : unknown) & { neededHelp: boolean }
 >
 
 /**
@@ -723,13 +727,28 @@ function play(
     case 'ask': {
       const Step = op.step as Component<{
         data: unknown
-        children: (answered: { inputs: object; computed: object }) => JSX.Element
+        children: (answered: {
+          inputs: object
+          computed: object
+          neededHelp: boolean
+        }) => JSX.Element
       }>
       const { name } = op
       return (
         <Step data={op.data(scope)}>
           {(answered) =>
-            go(name ? { ...scope, [name]: { ...answered.computed, ...answered.inputs } } : scope)
+            go(
+              name
+                ? {
+                    ...scope,
+                    [name]: {
+                      ...answered.computed,
+                      ...answered.inputs,
+                      neededHelp: answered.neededHelp,
+                    },
+                  }
+                : scope,
+            )
           }
         </Step>
       )

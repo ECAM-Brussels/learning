@@ -304,6 +304,25 @@ describe('the cases of a feedback', () => {
     expect(code).toContain('steps: (b) => b.goBack()')
   })
 
+  test('adapts to whether the student needed help with an exercise asked above, by its name', () => {
+    const asking = (condition: string, name = ' as copy') =>
+      feedback([
+        'if [zero] y.isZero()',
+        '  mistake',
+        "    description J'ai répondu zéro",
+        'else',
+        `  ask Copy { y }${name}`,
+        `  if ${condition}`,
+        '    say Relis.',
+        '  go back',
+      ])
+    expect(asking('copy needed help')).toContain('when: (scope) => (scope.copy.neededHelp)')
+    expect(asking('not copy needed help')).toContain('!scope.copy.neededHelp')
+    expect(asking('copy needed help and y.isZero()')).toContain('scope.copy.neededHelp')
+    expect(() => asking('copy needed help', '')).toThrow('No exercise is asked as copy')
+    expect(() => asking('other needed help')).toThrow('No exercise is asked as other')
+  })
+
   test('asks the question about other data first, then goes back to it, and says so to who writes `again`', () => {
     const last = (lines: string[]) =>
       feedback([

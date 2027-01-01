@@ -99,6 +99,14 @@ describe('describeKeyword', () => {
     expect(at('mistake-free')).toBeUndefined()
   })
 
+  test('tells when an exercise asked needed help, but not in what the coach says', () => {
+    const feedback =
+      'step S\n  feedback\n    ask Root { x } as root\n    if root needed help\n      say You needed help.\n    go back\n'
+    const at = (text: string) => describeKeyword(feedback, feedback.indexOf(text) + 1)?.text
+    expect(at('needed help\n')).toContain('gave a wrong answer to it before the right one')
+    expect(at('needed help.')).toBeUndefined()
+  })
+
   test('tells what the words of a condition say, but not of a sentence or a name', () => {
     const step = [
       'step S',

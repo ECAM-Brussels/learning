@@ -180,6 +180,9 @@ describe('The colours of a .step file', () => {
       '  grade slope is not missing and (kind is sum-or-product or not equal)',
       '  feedback',
       '    if [stuck] mistake again',
+      '      ask Root { x } as root',
+      '      if root needed help',
+      '        say Relis.',
       '      go back',
     ].join('\n')
     expect(await listColoured(source, red)).toEqual([
@@ -198,6 +201,12 @@ describe('The colours of a .step file', () => {
       'feedback',
       'if',
       'again',
+      'ask',
+      'as',
+      'if',
+      'needed',
+      'help',
+      'say',
     ])
   })
 })

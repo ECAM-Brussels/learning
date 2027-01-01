@@ -645,12 +645,13 @@ export function findExamplePath(keyword: Keyword): Line[] | undefined {
   return search(parseLines(source.slice(0, helpers?.start)), [])
 }
 
-/** What a branch's condition reads of the conversation: the answer before this one, and the mistake this one comes from. */
+/** What a branch's condition reads of the conversation: the answer before this one, the mistake this one comes from, and how a step asked went. */
 const history = {
   previous: `\`previous\` is the branch that the previous answer to this question took: \`previous is reversed\` holds when it took the branch \`reversed\`, and \`previous is mistake\` when it was a frequent mistake, whichever it was. On the first answer, it is none. The coach can so say something else when the same mistake comes back.`,
   mistake: `\`mistake\` is the frequent mistake this answer comes from: the first branch ending with \`mistake\` whose condition holds, even when a branch above it is played, with the values that branch computed, \`mistake.part\`. \`mistake is reversed\` tests which, and \`mistake\` alone holds when there is one.`,
   previousMistake: `\`previous is mistake\` holds when the previous answer was a frequent mistake, whichever it was.`,
   mistakeAgain: `\`mistake again\` holds when this answer comes from a frequent mistake and the previous one did too, the same or another. The coach can so build the solution with a student who makes a second one.`,
+  neededHelp: `\`needed help\`, after the name of an exercise asked above, \`ask ChainRule { f } as rule\`, holds when the student gave a wrong answer to it before the right one: \`if rule needed help\`. The flow can so adapt before it goes back to the question.`,
 }
 
 /** What the words of a condition say, each in place of a sign that few teachers know. */
@@ -683,14 +684,16 @@ function describeWord(source: string, offset: number) {
   if (inChain && ['if', 'else'].includes(line.keyword))
     // Not a property, `x.mistake`, nor a name, `[mistake-free]`.
     for (const word of text.matchAll(
-      /(?<![.\w[-])(?:mistake\s+again|previous|mistake)\b(?![\]-])/g,
+      /(?<![.\w[-])(?:mistake\s+again|needed\s+help|previous|mistake)\b(?![\]-])/g,
     )) {
       const afterPrevious = /\bprevious\s+is\s+(?:not\s+)?$/.test(text.slice(0, word.index))
       const key = word[0].endsWith('again')
         ? 'mistakeAgain'
-        : word[0] === 'mistake' && afterPrevious
-          ? 'previousMistake'
-          : (word[0] as 'previous' | 'mistake')
+        : word[0].endsWith('help')
+          ? 'neededHelp'
+          : word[0] === 'mistake' && afterPrevious
+            ? 'previousMistake'
+            : (word[0] as 'previous' | 'mistake')
       const described = at(word.index, word[0].length, history[key])
       if (described) return described
     }
@@ -714,7 +717,7 @@ function describeWord(source: string, offset: number) {
 
 /**
  * What the keyword at `offset` of a `.step` file does, where it is written,
- * or a word of a condition, that reads the conversation (`previous`, `mistake`) or stands for a sign (`and`, `is`), or `undefined` elsewhere.
+ * or a word of a condition, that reads the conversation (`previous`, `mistake`, `needed help`) or stands for a sign (`and`, `is`), or `undefined` elsewhere.
  */
 export function describeKeyword(source: string, offset: number) {
   const found = findKeyword(source, offset)

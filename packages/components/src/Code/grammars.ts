@@ -572,6 +572,14 @@ export const stepFormula: LanguageRegistration = {
       name: 'variable.other.readwrite.step',
     },
     {
+      // `rule needed help`, of an exercise asked `as rule`.
+      match: '(?<=[\\w$]\\s+)(needed)\\s+(help)\\b',
+      captures: {
+        1: { name: 'keyword.control.step' },
+        2: { name: 'keyword.control.step' },
+      },
+    },
+    {
       // `mistake again`, any frequent mistake after another, and `is`, before the name it compares with.
       match: '(?<![\\w$.])(mistake)\\s+(again)\\b',
       captures: {

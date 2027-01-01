@@ -257,6 +257,31 @@ const Triple = createStep({
   }),
 })
 
+/** Six times a number, whose help goes down into its triple, which has a help of its own. */
+const Sextuple = createStep({
+  schema: { data: { n: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      6 × {ctx.data.n} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === 6 * ctx.data.n,
+  feedback: feedback({
+    examples: [{ n: 4, answer: '7' }],
+    steps: (f) =>
+      f
+        .ask(Triple, ({ n }) => ({ n }), 'triple')
+        .choose([
+          {
+            when: ({ triple }) => triple.neededHelp,
+            steps: (b) => b.say(({ triple }) => `Garde ce triple, ${triple.answer}.`),
+          },
+          { steps: (b) => b.say(() => 'Il reste à doubler.') },
+        ])
+        .goBack(),
+  }),
+})
+
 describe('a feedback written as its branches', () => {
   test(
     'the same branch twice in a row: the one that reads previous, then a word after the right answer',
@@ -316,6 +341,25 @@ describe('a feedback written as its branches', () => {
         shows('Commençons par le triple de 1.'),
         answers(Triple, '3'),
         answers(Triple, '12'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'an exercise asked and answered at once, then asked again: help is needed only when a wrong answer came first',
+    conversation(
+      () => <Sextuple n={4} />,
+      [
+        answers(Sextuple, '7'),
+        answers(Triple, '12'),
+        shows('Il reste à doubler.'),
+        answers(Sextuple, '8'),
+        answers(Triple, '7'),
+        answers(Triple, '3'),
+        answers(Triple, '12'),
+        shows('Garde ce triple, 12.'),
+        answers(Sextuple, '24'),
         ends(),
       ],
     ),

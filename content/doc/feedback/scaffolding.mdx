@@ -73,6 +73,25 @@ Un exercice fait pour une étape, comme `ChainRule`, pose la règle elle-même�
 `as` garde la réponse, que la suite lit :
 `ask Root { expr: f } as root`, puis `#root.attempt`.
 
+La suite peut aussi s'adapter à la façon dont l'étudiant·e y a répondu :
+
+```step example
+    else [chain]
+      example { attempt: $\cos(3x)$ }
+      ask ChainRule { f, variable } as rule
+      if rule needed help
+        say Relis la règle que tu viens d'écrire, puis reprends $#f$.
+      go back
+```
+
+`rule needed help` est vrai quand une réponse fausse a précédé la bonne,
+et `not rule needed help`, quand la première réponse était juste.
+
+:::remark[Pourquoi pas un nombre d'essais ?]
+Le nombre de questions posées dépend de la façon dont `ChainRule` guide l'étudiant·e :
+un exercice qui la pose changerait de comportement dès que quelqu'un améliore ce guidage.
+:::
+
 :::tip[Écrire les questions d'étayage]
 Les questions d'étayage servent à plusieurs exercices :
 écrivez-les comme des exercices à part, dans un fichier `.step`,

@@ -78,6 +78,7 @@ export function Next<S extends StepSchema, B, A>(props: {
   data: TypesOf<S>['data']
   inputs: TypesOf<S>['inputs']
   computed: Merge<B, A>
+  neededHelp: boolean
 }) {
   return (
     <Show
@@ -86,7 +87,14 @@ export function Next<S extends StepSchema, B, A>(props: {
     >
       {(next) => {
         const NextComponent = dynamic(() => next())
-        return <NextComponent data={props.data} inputs={props.inputs} computed={props.computed} />
+        return (
+          <NextComponent
+            data={props.data}
+            inputs={props.inputs}
+            computed={props.computed}
+            neededHelp={props.neededHelp}
+          />
+        )
       }}
     </Show>
   )
