@@ -1,0 +1,56 @@
+import { Derivative } from './Derivative.step'
+
+/** A function and a point, `f="5t^2"` and `x="3"`: the point is a value of the function's variable, here `t`. */
+data FunctionAtPoint
+  /** The function, in LaTeX. */
+  f: expr
+  /** The point, the value of the function's variable, in LaTeX, such as `'2'` or `'\\pi'`. */
+  x: expr
+  variable: variable of f
+
+/**
+ * Asks for the value of a function's derivative at a point.
+ * After a wrong answer, the student is guided:
+ * compute the derivative, then its value at the point.
+ *
+ * @example
+ * <DerivativeAtPoint id="derivee-en-2" f="x^3" x="2" />
+ * <DerivativeAtPoint id="vitesse" f="5t^2" x="3" /> // at t = 3
+ */
+step DerivativeAtPoint
+  name math/calculus/DerivativeAtPoint
+  skill analysis/derivatives
+  data FunctionAtPoint
+  inputs
+    attempt: expr
+
+  prompt
+    Calcule la dérivée de $#f$ en $#variable = #x$
+    attempt $\frac{\mathrm d}{\mathrm d #variable} \left. \left( #f \right) \right|_{#variable = #x} =$ [attempt]
+
+  grade attempt == f.diff(variable, x)
+
+  feedback
+    accept { f: $x^3$, x: $2$, attempt: $12$ }
+    accept { f: $5t^2$, x: $3$, attempt: $30$ }
+
+    example { f: $x^3$, x: $2$, attempt: $6$ }
+    ask Derivative { f, variable } as derivative
+    ask ValueAtPoint { f: derivative.attempt, x, variable }
+    move on
+
+/**
+ * Asks for the value of a function at a point, such as that of `3x^2` at `x = 2`.
+ * A step of `DerivativeAtPoint`'s remediation.
+ *
+ * @example
+ * <ValueAtPoint f="3x^2" x="2" />
+ */
+step ValueAtPoint
+  name math/calculus/DerivativeAtPoint/ValueAtPoint
+  data FunctionAtPoint
+
+  prompt
+    Maintenant, évalue $#f$ en $#variable = #x$.
+
+  grade attempt == f.subs({ [variable]: x })

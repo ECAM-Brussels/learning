@@ -193,8 +193,10 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   and lists between braces only what changes from one use to another, `fragment compareSides { side }`, given by `use compareSides { side: 'AB' }`;
   a value of a branch (`part = f`) is given so too.
   One that several exercises share goes outside them and lists all it reads, which each `use` gives as `ask` gives its data: `use eachTerm { terms, variable }`.
-  Only one that another file uses, or that asks a step which uses it (a cycle, which the compiler reports), has a type after its braces,
-  `fragment breakDown { f, part, variable, notation }: BreakDownScope`, a type of the helpers with a doc comment, never a TypeScript expression.
+  Only one that another file uses has a type after its braces, `fragment techniqueScaffold { expr, variable }: Integrand`,
+  the name of a `data` block, which is also a type, or of a type of the helpers with a doc comment, never a TypeScript expression.
+  Steps may ask each other, and themselves, in one file or several, with no type to write:
+  in TypeScript, write what `steps` returns, `steps: (f): FeedbackEnd => …`, or a step that asks one which asks it loses its type.
   A `grade` joins its checks with `and`, and chooses its verdict with `if`, `else if` and `else` below it, never nested `? :`.
   What several branches say goes in a `text` after the steps, `text squareHint(side)`, said by `say #squareHint(missingSide)` alone on its line: prose, never a string or a component of the helpers, unless another file says it too.
 - Prompts and feedback are French prose: no-break spaces before `:` (U+00A0) and `? ! ;` (U+202F),
@@ -231,8 +233,11 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   (an expression), not its place among them (`ChooseU`).
 - `help` is what the student may ask for before answering, with a button « Aide »,
   such as `u` as a multiple choice in `Substitution`: asking for it counts against mastery, as a mistake.
-  Its steps' answers aren't saved, and it holds no `Self`.
-  Test it with `asksHelp(Step)` in a conversation.
+  In a `.step` file, it is a `help` block between `prompt` and `grade`, its steps written as a feedback's
+  (`ask ChooseU { expr, variable, technique: 'parts' }`), `help: help((h) => h.ask(…))` in TypeScript:
+  it reads the data, never the answer, and nothing closes it, as the question still waits.
+  Its steps' answers aren't saved, and it never asks its own step.
+  The tests open it with the data of each of the feedback's examples; a whole conversation starts with `asksHelp(Step)`.
 - A feedback remembers the earlier answers to the same question in the conversation, `ctx.attempts`,
   the first first, each with its `inputs`, `correct`, and the `note` the feedback gave it when asking again,
   `<ctx.Self note="near" />`: write « the second time… » from it, never with a context of your own.
@@ -387,7 +392,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   a `.step` file's are its `example` lines, which `packages/exercises/steps.test.tsx` runs for every `.step` file of the package.
 - A remediation: write the conversation as a script, `test(title, conversation(exercise, turns))`
   with `conversation` from `@learning/core/testing`,
-  one line per turn, like `packages/exercises/math/calculus/DerivativeRules.remediation.test.tsx`,
+  one line per turn, like `packages/core/src/exercise/conversation.test.tsx`,
   rather than checking it in a browser.
   Write the exercise as on a page (`() => <Factor expr="x^2 - 9" />`),
   then only the script's words (`answers`, `shows`, `asks`, `refuses`, `ends`).

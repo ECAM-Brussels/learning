@@ -99,6 +99,32 @@ avec leur propre guidage.
 `ChainRule`, `Root` ou `Quotient` sont ainsi les étapes du guidage de `Derivative` et de `Factor`.
 :::
 
+## Aider avant la réponse
+
+`help` ajoute à la question un bouton « Aide »,
+pour qui ne sait pas par où commencer.
+Ses étapes s'écrivent comme celles d'un `feedback`, entre `prompt` et `grade` :
+
+```step example
+  help
+    ask ChooseU { expr, variable, technique: 'substitution' }
+```
+
+:::example[`Substitution`, son aide demandée]
+
+<Calculus.SubstitutionHelp />
+:::
+
+- L'aide lit les données et les valeurs calculées à partir d'elles, jamais la réponse : il n'y en a pas encore.
+- Aucune ligne ne la termine, ni `go back` ni `mistake` : la question attend toujours au-dessus.
+- `if` choisit ce qu'elle montre selon les données, et `use` joue un `fragment` écrit hors des exercices.
+
+:::warning[Demander l'aide compte comme une erreur]
+L'aide donne une partie de la réponse :
+la demander compte comme une réponse fausse pour la maîtrise de la compétence.
+Ce que l'étudiant·e répond aux questions de l'aide n'est pas enregistré.
+:::
+
 ## Montrer
 
 `show` montre une figure, et `say` peut écrire un calcul pas à pas,

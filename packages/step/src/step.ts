@@ -11,7 +11,7 @@ import { listProperties } from './quantities'
 import { readWrittenScope } from './scope'
 import { readValue } from './text'
 
-/** Writes a step, `createStep` or `createDerivedStep`: its schema, values, prompt, grade, feedback and migrations. */
+/** Writes a step, `createStep` or `createDerivedStep`: its schema, values, prompt, help, grade, feedback and migrations. */
 export function createStepCompiler(
   c: Context,
   promptCompiler: PromptCompiler,
@@ -37,7 +37,7 @@ export function createStepCompiler(
     computed,
   } = c
   const { prompt, promptLines, propValue } = promptCompiler
-  const { feedback } = feedbackCompiler
+  const { feedback, help } = feedbackCompiler
   const { pythonProps } = exerciseCompiler
 
   /**
@@ -169,7 +169,18 @@ export function createStepCompiler(
       definitions.some((d) => d.line === line) || line.keyword.startsWith('/**')
     const own = base
       ? ['name', 'skill', 'data', 'feedback', 'migration', 'then']
-      : ['name', 'skill', 'data', 'inputs', 'options', 'prompt', 'grade', 'feedback', 'migration']
+      : [
+          'name',
+          'skill',
+          'data',
+          'inputs',
+          'options',
+          'prompt',
+          'help',
+          'grade',
+          'feedback',
+          'migration',
+        ]
     if (!base)
       for (const line of lines)
         if (!own.includes(line.keyword) && !isDefinition(line))
@@ -227,6 +238,8 @@ export function createStepCompiler(
         )
       c.out.emit(',\n')
     }
+    /** What the answer gives: the inputs, and the values that read them, which the help comes before. */
+    const answered = new Set<string>()
     if (base)
       derivedData(
         lines.filter((line) => !own.includes(line.keyword) && !isDefinition(line)),
@@ -236,13 +249,12 @@ export function createStepCompiler(
       if (definitions.length > 0) {
         // A value that reads the answer, or a value that does, is computed once it is given.
         const inputs = find('inputs')
-        const answered = new Set(
-          !inputs
-            ? ['attempt']
-            : inputsCompiler.isBlock(inputs)
-              ? inputsCompiler.listNames(inputs)
-              : readInputNames(clause(inputs).text, clause(inputs).start, fail),
-        )
+        const inputNames = !inputs
+          ? ['attempt']
+          : inputsCompiler.isBlock(inputs)
+            ? inputsCompiler.listNames(inputs)
+            : readInputNames(clause(inputs).text, clause(inputs).start, fail)
+        for (const input of inputNames) answered.add(input)
         c.out.emit('compute: (v) => v')
         for (const value of definitions) {
           declare(value.name, value.line.start)
@@ -271,6 +283,8 @@ export function createStepCompiler(
         find('prompt') ?? fail('A step has a `prompt`', block.start),
         names.length === 1 ? names[0] : undefined,
       )
+      const helpBlock = find('help')
+      if (helpBlock) help(helpBlock, new Set([...listInputNames(), ...answered]))
     }
     const grade = base ? undefined : (find('grade') ?? fail('A step has `grade`', block.start))
     const feedbackBlock = find('feedback')

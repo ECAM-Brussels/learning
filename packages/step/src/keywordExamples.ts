@@ -40,6 +40,9 @@ DiffAtPoint
     Calcule la longueur $AB$.
     attempt $AB =$ [attempt]
 
+  help
+    say Compte les graduations de $A$ à $B$.
+
   grade attempt == expected
 
   feedback
@@ -193,7 +196,7 @@ step Antiderivative
     fragment drawArea
       show <AreaFigure f={f} />
 
-/** The antiderivative of each term, asked one after the other: its declared scope keeps \`Antiderivative\`'s type. */
+/** The antiderivative of each term, asked one after the other; other files use it too, hence its type. */
 fragment eachTerm { terms, variable }: FunctionTerms
   each term in terms
     ask Antiderivative { f: term, variable }

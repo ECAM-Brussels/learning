@@ -5,9 +5,6 @@ import { clauseText, lastLine, type Line, StepError } from './parse'
 import { type UnitMistake, writeTyped } from './quantities'
 import { readScope } from './scope'
 
-/** A step that asks another in its feedback, directly: such asks must not cycle. */
-export type Ask = { from: string; to: string; offset: number }
-
 /** What the compiler knows of the block it compiles, a step, a fragment or an exercise: each starts with its own. */
 function createBlockState() {
   return {
@@ -33,7 +30,7 @@ function createBlockState() {
     caseValues: [] as Definition[],
     /** The answer's line of the step, from which its final question is written. */
     attemptLine: undefined as Line | undefined,
-    /** The step's name, whose asks are checked for cycles. */
+    /** The step's name, which its feedback may ask about other data. */
     currentStep: undefined as string | undefined,
     /** The names of the step's inputs, which tell an example's answer from its data. */
     inputNames: undefined as Set<string> | undefined,
@@ -63,8 +60,6 @@ export function createContext(
     block: createBlockState(),
     /** The names that the code the compiler writes binds, such as the `expect` of a Python exercise's checks. */
     locals: new Set<string>(),
-    /** The steps each step of the file asks in its feedback, directly. */
-    asks: [] as Ask[],
     /** Starts a block, a step, a fragment or an exercise, with nothing of the one before. */
     startBlock: () => {
       c.block = createBlockState()

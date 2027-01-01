@@ -1,0 +1,217 @@
+// The rules of differentiation, each asked in one step, the shape of the rule written out with a box for each derivative it needs:
+// the student who knows the parts' derivatives practises the rule itself, and goes down to a part only after getting it wrong.
+import { type Expression, expr, findDerivativeRule, tex } from '@learning/core'
+import { Show } from 'solid-js'
+import { Derivative } from './Derivative.step'
+import { type Notation, notation as notationSchema } from './notation'
+
+/** The data of a rule's step: the function to differentiate, in LaTeX, its variable and how its derivative is written. */
+data RuleData
+  f: expr
+  notation: notationSchema
+  variable: variable of f
+
+/**
+ * Asks for the derivative of a composition in one step, as two factors written apart:
+ * the derivative of the outside at the inside, `\cos(3x)`, times that of the inside, `3`,
+ * so that multiplying by the derivative of the inside becomes part of differentiating a composition.
+ * The factors may come in either order: the box that holds the derivative of the inside is the inside's.
+ * After the whole derivative in one box, the coach says that each box holds a factor;
+ * after a wrong inside, the student differentiates it, then answers again;
+ * after an outside differentiated at the variable rather than at the inside, the coach says so;
+ * after any other wrong outside, the student differentiates the outside alone, then puts the inside back.
+ *
+ * @example
+ * <ChainRule id="composee" f="\sin(3x)" />
+ */
+step ChainRule
+  name math/calculus/DerivativeRules/ChainRule
+  skill analysis/derivatives
+  data
+    ...RuleData
+    require isRule(f, variable, 'chain')
+      The chain rule needs a composition of one inside, such as \sin(3x)
+  inputs
+    outer: expr
+    inner: expr
+  composition = readComposition(f, variable)
+  inside = composition.inside
+  outside = composition.outside
+  // The factors in the other order: each box holds what the other asks for.
+  swapped = inner != inside.diff(variable) and outer == inside.diff(variable)
+  insideRight = swapped or inner == inside.diff(variable)
+  outsideAnswer = swapped ? inner : outer
+
+  prompt
+    $#f$ est une composée d'intérieur $u = #inside$. Calcule sa dérivée : la dérivée de l'extérieur, calculée en $u$, fois la dérivée de l'intérieur.
+    attempt <DerivativeOf f={f} variable={variable} notation={notation} /> [outer] $\cdot$ [inner]
+
+  grade insideRight and outsideAnswer == outside.diff(variable, inside)
+
+  feedback
+    accept { f: $\sin(3x)$, outer: $\cos(3x)$, inner: $3$ }
+    accept { f: $\sin(3x)$, outer: $3$, inner: $\cos(3x)$ }
+    accept { f: $(x^2+1)^5$, outer: $5(x^2+1)^4$, inner: $2x$ }
+
+    if [whole-derivative] outer * inner == f.diff(variable)
+      example { f: $\sin(3x)$, outer: $3\cos(3x)$, inner: $1$ }
+      say Ton produit vaut bien la dérivée, mais chaque case attend un facteur : la dérivée de l'extérieur, calculée en $u = #inside$, et celle de l'intérieur.
+      go back
+
+    else if [inside] not insideRight
+      example { f: $\sin(3x)$, outer: $\cos(3x)$, inner: $1$ }
+      say Commençons par la dérivée de l'intérieur.
+      ask Derivative { f: inside, variable, notation }
+      go back
+
+    else if [outside-at-variable] outsideAnswer == outside.diff(variable)
+      example { f: $\sin(3x)$, outer: $\cos(x)$, inner: $3$ }
+      example { f: $\sin(3x)$, outer: $3$, inner: $\cos(x)$ }
+      say Tu as calculé la dérivée de l'extérieur en $#variable$ : calcule-la en $u = #inside$.
+      go back
+
+    else [outside]
+      example { f: $\sin(3x)$, outer: $-\cos(3x)$, inner: $3$ }
+      say Dérivons l'extérieur seul.
+      ask Derivative { f: outside, variable, notation }
+      say Remplace $#variable$ par $#inside$ dans cette dérivée.
+      go back
+
+/**
+ * Asks for the derivative of a product in one step, the product rule written out, `u'v + uv'`,
+ * with a box for each factor's derivative, and the constant factors in front.
+ * After a wrong box, the student differentiates that factor, then answers again.
+ *
+ * @example
+ * <ProductRule id="produit" f="x^2\sin x" />
+ */
+step ProductRule
+  name math/calculus/DerivativeRules/ProductRule
+  skill analysis/derivatives
+  data
+    ...RuleData
+    require isRule(f, variable, 'product')
+      The product rule needs a function such as x^2\sin x
+  inputs
+    du: expr
+    dv: expr
+  parts = readParts(f, variable)
+  u = parts.u
+  v = parts.v
+  constant = parts.constant
+
+  prompt
+    $#f$ est un produit. Complète sa dérivée, $(uv)' = u'v + uv'$ :
+    if constant
+      attempt <DerivativeOf f={f} variable={variable} notation={notation} /> $#constant \Big($ [du] $\cdot #v + #u \cdot$ [dv] $\Big)$
+    else
+      attempt <DerivativeOf f={f} variable={variable} notation={notation} /> [du] $\cdot #v + #u \cdot$ [dv]
+
+  grade du == u.diff(variable) and dv == v.diff(variable)
+
+  feedback
+    accept { f: $x^2\sin(3x)$, du: $2x$, dv: $3\cos(3x)$ }
+    accept { f: $3x\sin x$, du: $1$, dv: $\cos x$ }
+
+    if [first] du != u.diff(variable)
+      example { f: $x^2\sin(3x)$, du: $x$, dv: $3\cos(3x)$ }
+      use differentiatePart { part: u, variable, notation }
+      go back
+
+    else [second]
+      example { f: $x^2\sin(3x)$, du: $2x$, dv: $\cos(3x)$ }
+      use differentiatePart { part: v, variable, notation }
+      go back
+
+/**
+ * Asks for the derivative of a quotient in one step, the quotient rule written out, `(u'v - uv') / v^2`,
+ * with a box for the derivatives of the numerator and of the denominator.
+ * After a wrong box, the student differentiates that part, then answers again.
+ *
+ * @example
+ * <QuotientRule id="quotient" f="\frac{x}{x+1}" />
+ */
+step QuotientRule
+  name math/calculus/DerivativeRules/QuotientRule
+  skill analysis/derivatives
+  data
+    ...RuleData
+    require isRule(f, variable, 'quotient')
+      The quotient rule needs a function such as \frac{x}{x+1}
+  inputs
+    du: expr
+    dv: expr
+  parts = readParts(f, variable)
+  u = parts.u
+  v = parts.v
+
+  prompt
+    $#f$ est un quotient. Complète sa dérivée, $\left(\frac{u}{v}\right)' = \frac{1}{v^2}\left(u'v - uv'\right)$ :
+    attempt <DerivativeOf f={f} variable={variable} notation={notation} /> $\frac{1}{\left(#v\right)^2} \Big($ [du] $\cdot \left(#v\right) - \left(#u\right) \cdot$ [dv] $\Big)$
+
+  grade du == u.diff(variable) and dv == v.diff(variable)
+
+  feedback
+    accept { f: $\frac{x^2}{x+1}$, du: $2x$, dv: $1$ }
+
+    if [numerator] du != u.diff(variable)
+      example { f: $\frac{x^2}{x+1}$, du: $x$, dv: $1$ }
+      use differentiatePart { part: u, variable, notation }
+      go back
+
+    else [denominator]
+      example { f: $\frac{x^2}{x+1}$, du: $2x$, dv: $x$ }
+      use differentiatePart { part: v, variable, notation }
+      go back
+
+/** The student differentiates the part whose box is wrong, `u` or `v`; the branch that uses it then asks the question again. */
+fragment differentiatePart { part, variable, notation }
+  say Ta dérivée de $#part$ ne convient pas.
+  ask Derivative { f: part, variable, notation }
+
+helpers
+
+/** The derivative of `f` with respect to `variable`, as `notation` writes it, before what the student fills in: `(x^3 - 2x)' =`. */
+export const DerivativeOf = (props: {
+  f: Expression<'output'>
+  variable: string
+  notation: Notation
+}) => (
+  <Show when={props.notation === 'leibniz'} fallback={tex`\left(${props.f}\right)' =`}>
+    {tex`\frac{\mathrm d}{\mathrm d ${props.variable}}\left(${props.f}\right) =`}
+  </Show>
+)
+
+/**
+ * Whether `f` is a composition (`'chain'`), a product or a quotient whose derivative is asked in one step,
+ * the rule written out with a box for each derivative it needs, as `ChainRule` does for `\sin(3x)`.
+ */
+export function isRule(
+  f: Expression<'output'>,
+  variable: string,
+  rule: 'chain' | 'product' | 'quotient',
+) {
+  const found = findDerivativeRule(f, variable)
+  if (rule === 'chain')
+    return found.rule === 'chain' && found.parts.length === 1 && found.outer !== undefined
+  return found.rule === rule && found.parts.length === 2
+}
+
+/** The inside of a composition and its outside, a function of its variable: `3x` and `\sin x` for `\sin(3x)`. */
+const readComposition = (f: Expression<'output'>, variable: string) => {
+  const { parts, outer } = findDerivativeRule(f, variable)
+  return { inside: expr({ json: parts[0]! }), outside: expr({ json: outer! }) }
+}
+
+/**
+ * The factors of a product, or the numerator and denominator of a quotient, and the constant factor in front, if any:
+ * `x`, `\sin x` and `3` for `3x \sin x`.
+ */
+const readParts = (f: Expression<'output'>, variable: string) => {
+  const { parts, constant } = findDerivativeRule(f, variable)
+  return {
+    u: expr({ json: parts[0]! }),
+    v: expr({ json: parts[1]! }),
+    constant: constant === undefined ? undefined : expr({ json: constant }),
+  }
+}
