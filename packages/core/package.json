@@ -21,10 +21,10 @@
   },
   "scripts": {
     "codegen": "openapi-typescript http://localhost:8088/openapi.json -o ./src/expr/symapi.d.ts && bun ./symapi.codegen.ts && prettier --write ./src/expr/symapi.d.ts",
-    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:db",
-    "test:diagnostics": "bun test --conditions=development --conditions=browser ./src",
-    "test:db": "bun test --conditions=browser --coverage --coverage-reporter=lcov --coverage-dir=coverage/db ./db",
-    "test:watch": "bun test --conditions=browser --watch --coverage ./src"
+    "test": "bun test --timeout 30000 --conditions=browser --coverage --coverage-reporter=lcov ./src && bun run test:db",
+    "test:diagnostics": "bun test --timeout 30000 --conditions=development --conditions=browser ./src",
+    "test:db": "bun test --timeout 30000 --conditions=browser --coverage --coverage-reporter=lcov --coverage-dir=coverage/db ./db",
+    "test:watch": "bun test --timeout 30000 --conditions=browser --watch --coverage ./src"
   },
   "dependencies": {
     "@cortex-js/compute-engine": "catalog:",

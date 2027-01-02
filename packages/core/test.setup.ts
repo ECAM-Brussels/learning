@@ -7,6 +7,7 @@ loadRootEnv()
 watchSymapi()
 // Bun's 5 seconds fit no conversation nor feedback's example:
 // each turn renders steps and may wait for SymAPI several times, slower on CI's runners.
+// Bun applies this to the first file of a run only: the packages' scripts give `--timeout` for the others.
 setDefaultTimeout(30_000)
 
 /**
