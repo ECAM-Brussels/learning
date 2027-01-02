@@ -1,4 +1,4 @@
-import { readValue } from './text'
+import { readValue } from './value'
 
 /**
  * A text as a TypeScript template literal, and where each of its characters comes from in the text:

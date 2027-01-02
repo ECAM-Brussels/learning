@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import { clauseText, type Line } from './parse'
+import { ProseError, readValue } from './value'
 
 /** The parts of a list, `a, b`, apart by its commas outside brackets and strings, each with its offset. */
 export function splitTopLevel(text: string) {
@@ -316,10 +317,91 @@ export function scanCode(code: string, visit: (at: number, previous: string) => 
   scan(false)
 }
 
+/** The `{` and the `_` around an offset of some LaTeX that open a group there, the outermost first, a bare `_` being its index. */
+function listGroups(latex: string, at: number) {
+  const groups: number[] = []
+  for (let i = 0; i < at; i++) {
+    if (latex[i] === '\\') i++
+    else if (latex[i] === '{') groups.push(i)
+    else if (latex[i] === '}') groups.pop()
+  }
+  return /_\s*$/.test(latex.slice(0, at)) ? [...groups, at] : groups
+}
+
+/** Why a value can't stand at `at`, where the formula wants a name, or `undefined`: the index of `x_{#i}`, the variable of `d#x`. */
+function refuseName(latex: string, at: number, end: number) {
+  const index = listGroups(latex, at)
+    .map((open) => /(\\[A-Za-z]+|[^\s\\])\s*_\s*$/.exec(latex.slice(0, open))?.[1])
+    .find((base) => base !== undefined)
+  // A bound, a base: `\int_#a^#b`, `\log_#b x`, but not the letter they count with, `\sum_{#k = 1}`.
+  const takesValue = index !== undefined && /^\\(?:int|sum|prod|lim|log)$/.test(index)
+  if (index !== undefined && !takesValue)
+    return '`#` puts a value in this formula, and an index is a part of a name: write the whole name, as in `$x_1$`'
+  const counts = takesValue && /^\s*(?:=|\\to\b)/.test(latex.slice(end))
+  const differential =
+    /(?:^|[^A-Za-z\\])(?:d|\\mathrm\{d\}|\\partial)\s*$/.test(latex.slice(0, at)) &&
+    /\\int|\\frac\s*\{\s*(?:d|\\mathrm\{d\}|\\partial)/.test(latex)
+  return counts || differential
+    ? '`#` puts a value in this formula, which wants the name of a variable here: write the letter, or compute with `f.diff(x)` or `f.integrate(x)`'
+    : undefined
+}
+
+/**
+ * The LaTeX of a formula between two offsets of some code, and the values that `#` puts in it, as `#` reads them in a text (`readValue`):
+ * each is a symbol there, `v_{1}`, in braces so that it stands wherever a value may (`\int_#a^#b`), the same for the same value.
+ */
+function readInserted(code: string, start: number, end: number) {
+  const latex = code.slice(start, end)
+  const names = new Map<string, { name: string; at: number }>()
+  const pieces: { from: number; to: number; symbol?: string }[] = []
+  const mistakes: { message: string; at: number }[] = []
+  let last = 0
+  let count = 0
+  const nextName = () => {
+    do count++
+    while (latex.includes(`v_{${count}}`) || latex.includes(`v_${count}`))
+    return count
+  }
+  for (let i = 0; i < latex.length; i++) {
+    if (latex[i] === '\\') i++
+    if (latex[i] !== '#' || latex[i - 1] === '\\') continue
+    let value: { start: number; end: number } | undefined
+    try {
+      value = readValue(latex, i)
+    } catch (error) {
+      if (!(error instanceof ProseError)) throw error
+      mistakes.push({ message: error.message, at: start + error.offset })
+      continue
+    }
+    const refused = value
+      ? refuseName(latex, i, value.end)
+      : 'A # starts a value, such as #a: write \\# for the sign itself'
+    if (refused) mistakes.push({ message: refused, at: start + i })
+    if (!value) continue
+    const text = latex.slice(value.start, value.end)
+    const known = names.get(text) ?? { name: String(nextName()), at: start + value.start }
+    names.set(text, known)
+    pieces.push(
+      { from: start + last, to: start + i },
+      { from: start + i, to: start + value.end, symbol: `{v_{${known.name}}}` },
+    )
+    last = value.end
+    i = value.end - 1
+  }
+  pieces.push({ from: start + last, to: end })
+  return {
+    pieces,
+    values: [...names].map(([text, { name, at }]) => ({ text, name, at })),
+    mistakes,
+  }
+}
+
 /**
  * Code whose formulas, `$3\cos(3x)$`, are values, their LaTeX as it is written:
  * an expression (`expr`), or, where values are written as a student types them (`asTyped`: examples, defaults),
  * the LaTeX itself.
+ * A `#` puts a value in an expression, `$\sin(#a x)$`, as a part of it and not as text:
+ * the formula is read with a symbol in its place, which the value then fills (`fill`), so that `#a^2` squares the whole of `a`.
  * A `$` starts a formula where it can't continue a name, and the next `$` of its line ends it;
  * strings, template literals and comments keep theirs.
  */
@@ -385,17 +467,32 @@ export function writeFormulas(code: string, asTyped = false) {
   }
   const mistakes: { message: string; at: number }[] = []
   for (const { open, close } of formulas) {
-    const value = /(?<!\\)#/.exec(code.slice(open + 1, close))
-    if (value)
-      mistakes.push({
-        message:
-          '`#` puts a value in a text, not in a formula that is itself a value: compute with it, as in `a * $x$` or `$\\sin(u)$.subs({ u: a * $x$ })`',
-        at: open + 1 + value.index,
-      })
     copy(last, open)
     write(before, open)
-    copy(open + 1, close)
+    const typed = asTyped ? /(?<!\\)#/.exec(code.slice(open + 1, close)) : undefined
+    if (typed)
+      mistakes.push({
+        message:
+          'This formula is written as a student types it, without `#`: write the value itself, as in `$\\sin(3x)$`',
+        at: open + 1 + typed.index,
+      })
+    const inserted = asTyped ? undefined : readInserted(code, open + 1, close)
+    if (inserted) mistakes.push(...inserted.mistakes)
+    if (!inserted?.values.length) copy(open + 1, close)
+    else
+      for (const piece of inserted.pieces)
+        if (piece.symbol) write(piece.symbol, piece.from)
+        else copy(piece.from, piece.to)
     write(after, close)
+    if (inserted?.values.length) {
+      write('.fill({ ', close)
+      for (const { text, name, at } of inserted.values) {
+        write(`v_${name}: `, at)
+        copy(at, at + text.length)
+        write(', ', close)
+      }
+      write('})', close)
+    }
     last = close + 1
   }
   copy(last, code.length)

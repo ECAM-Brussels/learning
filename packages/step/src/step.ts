@@ -9,7 +9,7 @@ import { lastLine, type Line, StepError } from './parse'
 import type { PromptCompiler } from './prompt'
 import { listProperties } from './quantities'
 import { readWrittenScope } from './scope'
-import { readValue } from './text'
+import { readValue } from './value'
 
 /** Writes a step, `createStep` or `createDerivedStep`: its schema, values, prompt, help, grade, feedback and migrations. */
 export function createStepCompiler(

@@ -43,6 +43,34 @@ Une valeur est un nombre de JavaScript, ou une expression du calcul formel.
   `a + b`, `(b - a).abs()`, `f.diff()`, `f.subs({ x: a })`, `(a ** 2 + b ** 2).sqrt()`.
   Le calcul est exact : {tex`\sqrt{8}`} reste {tex`\sqrt{8}`}, que le calcul formel sait égal à {tex`2\sqrt{2}`}.
 
+### Une formule avec des valeurs
+
+Dans une formule du code, `#` met une valeur, comme dans un texte :
+
+```step example
+  data
+    a: exact
+    b: exact
+  f = $\sin(#a x + #b)$
+  slope = $\frac{#b - #a}{2}$
+```
+
+`#a` est la donnée, et `a` sans `#` la lettre $a$.
+`#` prend aussi un calcul, `#(a + b)`, ou une opération, `#f.diff()`.
+
+:::remark
+La valeur entre entière dans la formule, avec ses parenthèses et son signe :
+si `a` vaut $-3$, `$#a^2$` vaut $9$, et si `a` vaut $x + 1$, `$2 #a$` vaut $2(x + 1)$.
+:::
+
+:::warning[Où `#` ne va pas]
+
+- Dans un `example` ou un `accept` : ils contiennent ce qu'un·e étudiant·e tape, `$\sin(3x)$`.
+- Dans un indice, `$x_{#i}$`, ou comme variable d'une intégrale : ce sont des noms, pas des valeurs.
+- Devant une parenthèse qui multiplie, laissez une espace, `#a (x + 1)` : `#a(x + 1)` appelle une fonction `a`.
+
+:::
+
 ### Les opérateurs
 
 | Écrit              | Calcule                                                                                    |

@@ -1,7 +1,7 @@
 import type { Context } from './context'
 import { lastLine, type Line } from './parse'
 import type { ProseCompiler } from './prose'
-import { findTagEnd } from './text'
+import { findTagEnd } from './value'
 
 /** Writes a prompt, its paragraphs, blocks of JSX and answer's line, and a prop's value as a clause writes it. */
 /** Whether a line starts with an element that closes on it, followed by text: `<em>Note</em> : …`. */

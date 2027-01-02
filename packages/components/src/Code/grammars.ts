@@ -564,7 +564,7 @@ function declaration(keywords: string) {
 }
 
 /**
- * A formula in a step's code, `attempt.isEqual($\\cos(3x)$)`, a value written in LaTeX (`writeFormulas` in `packages/step`),
+ * A formula in a step's code, `attempt == $\\cos(#a x)$`, a value written in LaTeX (`writeFormulas` in `packages/step`), with the values `#` puts in it,
  * a quantity, `9.81 m/s^2` (`writeQuantities`), a tolerance, `± 1%` (`findMargins`),
  * or the words of a condition, `not a and technique is sum` (`writeWords`), wherever TypeScript's own rules are, as inside a call's parentheses: in a `.step` file as in a page's block.
  */
@@ -582,7 +582,7 @@ export const stepFormula: LanguageRegistration = {
       beginCaptures: { 0: { name: 'constant.character.math.tex' } },
       endCaptures: { 0: { name: 'constant.character.math.tex' } },
       contentName: 'meta.embedded.math.step',
-      patterns: [{ include: 'text.tex.latex' }],
+      patterns: [stepEscape, stepValue, { include: 'text.tex.latex' }],
     },
     {
       match:

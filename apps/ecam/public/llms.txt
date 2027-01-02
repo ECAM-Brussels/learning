@@ -18,14 +18,15 @@ An exercise is written in its page, as a block ``` ```step Name ```, its clauses
 
 - **Data and answers** have a kind: `expr`, `polynomial`, `exact` (a number in exact form), `number`, `vector`, `point`, `quantity` (with its unit), `formula` and `reaction` (chemistry), `string`, `boolean`, `jsx`, or `choice` followed by the options, one per line below, `coplanar: Les vecteurs sont coplanaires`.
 - **Values** the exercise computes have a name, `expected = f.diff()`, in a paragraph of their own between the data and the question.
-- **In code**, a formula between dollars is a value: `attempt == $3\cos(3x)$`. It holds no `#`: compute with the data instead, `a * $x$ + b`, `(c - b) / a`, or `$\sin(u)$.subs({ u: a * $x$ })` for $\sin(ax)$.
-- **In a text**, `#name` writes a value, inside a formula too, `$f(x) = #f$`, and `#(a + b)` a calculation. Only texts take `#`: the question, `say`, `show`, `description`, `tip`.
+- **In code**, a formula between dollars is a value: `attempt == $3\cos(3x)$`. `#` puts a value in it: `f = $\sin(#a x)$`, `attempt == $\frac{#c - #b}{#a}$`. Without `#`, `a` is the letter. Not in an index, nor in an `example` or `accept`, which hold what a student types.
+- **In a text**, `#name` writes a value, inside a formula too, `$f(x) = #f$`, and `#(a + b)` a calculation. Put a space before a bracket that multiplies: `#a (x + 1)`, since `#a(x + 1)` is a call.
 - Data of kind `expr`, `exact`, `polynomial` compute exactly and have the operations below. Data of kind `number` are JavaScript numbers, approximate and without these operations: `Math.abs(b - a)`. Prefer `exact`.
 - **Compare** with `==`, `!=`, `<`, `<=`, `>`, `>=`. `==` is mathematical equality: `2x + 2 == 2(x + 1)` holds. To ask for a form as well, add it: `attempt == f and attempt.isExpanded()`. Never write `===`, `.isEqual`, `&&`, `||` or `!`.
 - **Tolerance**: `attempt == expected ± 0.01`, or `± 1%`. For a rounded answer, `attempt.isRoundingOf(expected, 2)`.
 - **Calculate** with `+`, `-`, `*`, `/`, `**`, and `@` for the dot product. Combine conditions with `and`, `or`, `not`.
 - **Choices and missing values** read `attempt is coplanar`, `attempt is not coplanar`, `figure is missing`. In one line: `grade attempt is coplanar if det == 0 else notCoplanar`.
-- **Quantities** are written with their unit, `9.81 m/s^2`, without quotes.
+- **Quantities** are written with their unit, `9.81 m/s^2`, without quotes or dollars, in an `example` too: `example { attempt: 22 m }`.
+- **Decimal answers** need the kind `expr`: `exact` refuses `44.3`.
 - **Operations of an expression**: expand, factor, simplify, subs({ x: 2 }), solve, roots, degree, diff, integrate, limit, sqrt, abs, N (its decimal value), terms, factors, numerator, denominator, isExpanded, isFactored, isExact, isPolynomial, checkRoot(attempt, variable), steps (the lines of a calculation, to show in `$$#(f.expand().steps())$$`). Of a vector: norm, dot, cross.
 - **TypeScript** goes only below a last line `helpers`, in a `.step` file.
 
@@ -36,6 +37,7 @@ After a wrong answer, the coach plays the steps of `feedback`, from the top, and
 - Every path ends with one of `go back` (the question is asked again), `move on` (the page goes on), or `mistake`, for a frequent mistake, with its `description`, in the student's words, and its `tip`.
 - A branch has a name between brackets, `if [reversed] …`, and an `example` whose answer takes it: it is checked.
 - Every path must end, so finish a chain of branches with `else [name]`.
+- `ask` names an exercise and always its data between braces, `ask Distance { a: 0, b }`, or `ask Name {}` for one without data.
 - As soon as a branch ends with `mistake`, start `feedback` with the right answer, `answer { attempt: expected }`, in an exercise made `from MultipleChoice` too. Without any `mistake`, leave `answer` out.
 - `correct` holds `say` and `show` lines, or a single `if condition` with these lines below it: no second `if`, no `else`. To choose between two texts, put the `if` and `else` below `say`.
 - Good feedback starts from the mistake. It names what is right, asks a question or a simpler exercise (`ask`) about what went wrong, and doesn't give the answer.

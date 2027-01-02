@@ -223,6 +223,8 @@ These rules hold whatever the task:
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,
   which editors show after the step's name (`listDefaultClauses`).
   In a step's code, a formula is a value, `$3\cos(3x)$` an `Expr`, and in an example the LaTeX as typed (`writeFormulas`);
+  `#` puts values in it, `$\sin(#a x)$`, as expressions and never as text:
+  each is a symbol that `fill` replaces in the formula's tree, before anything is computed, where `subs` waits for an integral's result;
   `==`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/`, `%`, `**` and `@` (the dot product) compute on expressions, vectors and quantities (`writeOperators`, `operators` in `@learning/core`):
   a quantity is written with its unit, `30 km` or `9.81 m/s^2`, no space in the unit (`writeQuantities`);
   a tolerance ends a comparison, `attempt == expected ± 0.01` or `± 1%` (`findMargins`), and editors write `±` for `+-` typed there (`typesPlusMinus`);
