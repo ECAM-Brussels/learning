@@ -19,8 +19,8 @@ step FeatureVector from VectorAnswer
 
     <HousesTable areas={areas} rooms={rooms} ages={ages} />
 
-    Write house #(house + 1) as a feature vector $\mathbf{x}$, with its features in the order of the table.
-  label '\\mathbf{x}'
+    Write house #(house + 1) as a feature vector $\vec{x}$, with its features in the order of the table.
+  label '\\vec{x}'
   answer features
   feedback
     accept { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1, x3: [105, 3, 8] }
@@ -36,7 +36,7 @@ step FeatureVector from VectorAnswer
 text readFeatures
   House #(house + 1) has an area of #areas[house] m², #rooms[house] rooms and is #ages[house] years old:
 
-  $$\mathbf{x}=#features$$
+  $$\vec{x}=#features$$
 
 step NotAFeature from MultipleChoice
   data
@@ -74,13 +74,13 @@ step PriceEstimate
     A real estate agent estimates the price of a house from its area (m²), its number of rooms and its age (years),
     with these prices in euros, per m², per room and per year of age:
 
-    $$\mathbf{p}=#prices$$
+    $$\vec{p}=#prices$$
 
     Estimate the price of the house
 
-    $$\mathbf{x}=#house$$
+    $$\vec{x}=#house$$
 
-    attempt $\mathbf{p}^T\mathbf{x}=$ [attempt]
+    attempt $\vec{p}^T\vec{x}=$ [attempt]
   grade attempt == estimate
   feedback
     exampleData { prices: [2800, 12000, -900], house: [110, 4, 25] }
@@ -88,13 +88,13 @@ step PriceEstimate
     example { attempt: $300000$ }
     say
       Not quite: the estimate is not $#attempt$.
-      Go along the row $\mathbf{p}^T$ and down the column $\mathbf{x}$ at the same time,
+      Go along the row $\vec{p}^T$ and down the column $\vec{x}$ at the same time,
       multiply the components two by two, and add up the results. Try again!
     go back
     correct
       say Right!
       show
-        $$#(['\\mathbf{p}^T\\mathbf{x}', ...estimate.steps()])$$
+        $$#(['\\vec{p}^T\\vec{x}', ...estimate.steps()])$$
 
         So the estimated price is #estimate.N() €.
 
@@ -103,11 +103,11 @@ step HousesDotProduct
   prompt
     Two houses are described by their area (m²), their number of rooms and their age:
 
-    $$\mathbf{x}=\begin{pmatrix}150\\5\\30\end{pmatrix}\qquad\text{and}\qquad\mathbf{y}=\begin{pmatrix}95\\2\\8\end{pmatrix}.$$
+    $$\vec{x}=\begin{pmatrix}150\\5\\30\end{pmatrix}\qquad\text{and}\qquad\vec{y}=\begin{pmatrix}95\\2\\8\end{pmatrix}.$$
 
     Compute their dot product.
 
-    attempt $\mathbf{x}^T\mathbf{y} =$ [attempt]
+    attempt $\vec{x}^T\vec{y} =$ [attempt]
   grade attempt == 14500
   feedback
     accept { attempt: $150 \cdot 95 + 10 + 240$ }
@@ -122,7 +122,7 @@ step HousesDotProduct
     <LargestContribution />
 
 text computeHouses
-  $$\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500$$
+  $$\vec{x}^T\vec{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500$$
 
 step LargestContribution
   inputs

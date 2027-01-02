@@ -19,7 +19,7 @@ step DependenceFigure2D
     <div class="flex justify-center">
       <TwoVectors x={x} y={y} />
     </div>
-    Are $\mathbf{x}$ and $\mathbf{y}$ linearly dependent or linearly independent?
+    Are $\vec{x}$ and $\vec{y}$ linearly dependent or linearly independent?
   grade attempt is independent if ratio is missing else dependent
   feedback
     accept { x: [1, 2], y: [-2, -4], attempt: 'dependent' }
@@ -34,11 +34,11 @@ step DependenceFigure2D
 
 text compareArrows
   if ratio is missing
-    The arrows are not on the same line through the origin: no $\alpha$ gives $\mathbf{y}=\alpha\mathbf{x}$, so they are linearly independent.
+    The arrows are not on the same line through the origin: no $\alpha$ gives $\vec{y}=\alpha\vec{x}$, so they are linearly independent.
   else
     The arrows are on the same line through the origin:
 
-    $$\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio }))$$
+    $$\vec{y}=#(expr('a\\vec{x}').subs({ a: ratio }))$$
 
     So they are linearly dependent.
 
@@ -62,7 +62,7 @@ step DependenceTwoVectors
   prompt
     Are the vectors
 
-    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+    $$\vec{x}=#x,\qquad\vec{y}=#y$$
 
     linearly dependent or linearly independent?
   grade attempt is dependent if areDependent else independent
@@ -98,7 +98,7 @@ text explainDependence
     One of the vectors is the zero vector, which is a multiple of any vector:
     a set that contains the zero vector is always linearly dependent.
   else if not areDependent
-    There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
+    There is no $\alpha$ such that $\vec{y}=\alpha\vec{x}$: the vectors are linearly independent.
 
     <TwoVectors x={x} y={y} />
 
@@ -120,7 +120,7 @@ step ParallelVectors
   prompt
     Are the vectors
 
-    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+    $$\vec{x}=#x,\qquad\vec{y}=#y$$
 
     parallel?
   grade attempt is parallel if areParallel else notParallel
@@ -145,9 +145,9 @@ step ParallelVectors
 
 text whyParallel
   if areParallel
-    Both arrows lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are parallel: one of them is a multiple of the other.
+    Both arrows lie on the same line through the origin, so $\vec{x}$ and $\vec{y}$ are parallel: one of them is a multiple of the other.
   else
-    The arrows don't lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are not parallel: neither is a multiple of the other.
+    The arrows don't lie on the same line through the origin, so $\vec{x}$ and $\vec{y}$ are not parallel: neither is a multiple of the other.
 
 /** For parallel vectors, x not zero: the α such that y = αx. */
 step FindRatio
@@ -160,9 +160,9 @@ step FindRatio
   prompt
     For the vectors
 
-    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+    $$\vec{x}=#x,\qquad\vec{y}=#y$$
 
-    find $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$:
+    find $\alpha$ such that $\vec{y}=\alpha\vec{x}$:
 
     attempt $\alpha =$ [attempt]
   grade attempt == ratio!
@@ -170,10 +170,10 @@ step FindRatio
     exampleData { x: [1, 2], y: [3, 6] }
     accept { attempt: $3$ }
     example { attempt: $2$ }
-    say Not quite! Check this: is $\mathbf{y}$ equal to $#attempt$ times $\mathbf{x}$? Try again!
+    say Not quite! Check this: is $\vec{y}$ equal to $#attempt$ times $\vec{x}$? Try again!
     go back
     correct
-      say Indeed: $\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio! }))$.
+      say Indeed: $\vec{y}=#(expr('a\\vec{x}').subs({ a: ratio! }))$.
 
 /** The student places the heads of x and y, until both are right. */
 step DrawTwoVectors
@@ -185,9 +185,9 @@ step DrawTwoVectors
     attemptY: number[] = placeAtFirst(y, 1)
   prompt
     if x.dimension == 2
-      Draw $\mathbf{x}$ and $\mathbf{y}$: drag the heads of the arrows to the right points.
+      Draw $\vec{x}$ and $\vec{y}$: drag the heads of the arrows to the right points.
     else
-      Draw $\mathbf{x}$ and $\mathbf{y}$: move the sliders until the arrows are at the right places.
+      Draw $\vec{x}$ and $\vec{y}$: move the sliders until the arrows are at the right places.
 
     <PlaceTwoVectors x={x} y={y} drawnX={bind('attemptX')} drawnY={bind('attemptY')} />
   grade x == attemptX and y == attemptY

@@ -51,15 +51,15 @@ export function ThreeVectors2D(props: {
         <Board.Arrow from={[0, 0]} to={betaY()} color={X2_COLOR} dash={2} fixed />
         <Board.Segment from={alphaX()} to={z()} color={X2_COLOR} dash={2} fixed />
         <Board.Segment from={betaY()} to={z()} color={X1_COLOR} dash={2} fixed />
-        {name(alphaX(), '\\alpha\\mathbf{x}', X1_COLOR)}
-        {name(betaY(), '\\beta\\mathbf{y}', X2_COLOR)}
+        {name(alphaX(), '\\alpha\\vec{x}', X1_COLOR)}
+        {name(betaY(), '\\beta\\vec{y}', X2_COLOR)}
       </Show>
       <Board.Arrow from={[0, 0]} to={x()} color={X1_COLOR} strokeWidth={3} fixed />
       <Board.Arrow from={[0, 0]} to={y()} color={X2_COLOR} strokeWidth={3} fixed />
       <Board.Arrow from={[0, 0]} to={z()} color={X3_COLOR} strokeWidth={3} fixed />
-      {name(x(), '\\mathbf{x}', X1_COLOR)}
-      {name(y(), '\\mathbf{y}', X2_COLOR)}
-      {name(z(), '\\mathbf{z}', X3_COLOR)}
+      {name(x(), '\\vec{x}', X1_COLOR)}
+      {name(y(), '\\vec{y}', X2_COLOR)}
+      {name(z(), '\\vec{z}', X3_COLOR)}
     </Board>
   )
 }
@@ -104,7 +104,7 @@ function Draw2D(props: Placing) {
         <Board.Arrow from={[0, 0]} to={head()} color={COLORS[name]} strokeWidth={3} fixed />
         <Board.Point
           position={head()}
-          name={`\\mathbf{${name}}`}
+          name={`\\vec{${name}}`}
           color={COLORS[name]}
           snapToGrid
           fixed={props.locked}
@@ -130,7 +130,7 @@ function Draw3D(props: Placing) {
         <Board.Vector3D from={[0, 0, 0]} to={head()} strokeColor={COLORS[name]} strokeWidth={3} />
         <Board.Point3D
           position={head()}
-          name={`\\mathbf{${name}}`}
+          name={`\\vec{${name}}`}
           size={0}
           fixed
           label={{ strokeColor: COLORS[name] }}
@@ -140,7 +140,7 @@ function Draw3D(props: Placing) {
   }
   const sliders = (name: Name) => (
     <fieldset class="flex flex-col gap-1">
-      <legend style={{ color: COLORS[name] }}>{tex`\mathbf{${name}}`}</legend>
+      <legend style={{ color: COLORS[name] }}>{tex`\vec{${name}}`}</legend>
       {[1, 2, 3].map((component, i) => (
         <label class="flex items-center gap-2">
           <span class="w-6">{tex`${name}_${component}`}</span>

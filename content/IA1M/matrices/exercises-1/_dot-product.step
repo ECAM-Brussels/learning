@@ -8,8 +8,8 @@ step DotProduct
     x: vector
     y: vector
   prompt
-    Compute the dot product of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
-    attempt $\mathbf{x}^T\mathbf{y} =$ [attempt]
+    Compute the dot product of $\vec{x}=#x$ and $\vec{y}=#y$.
+    attempt $\vec{x}^T\vec{y} =$ [attempt]
   grade attempt == x @ y
   feedback
     exampleData { x: [5, -1, 3], y: [2, 4, -1] }
@@ -23,7 +23,7 @@ step DotProduct
       show #computeDotProduct
 
 text computeDotProduct
-  $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
+  $$#(['\\vec{x}^T\\vec{y}', ...(x @ y).steps()])$$
 
 step SimilaritySign
   data
@@ -41,7 +41,7 @@ step SimilaritySign
     <div class="flex justify-center">
       <TwoVectors x={x} y={y} />
     </div>
-    Without computing it, what is the sign of $\mathbf{x}^T\mathbf{y}$?
+    Without computing it, what is the sign of $\vec{x}^T\vec{y}$?
   grade attempt is positive if product > 0 else negative if product < 0 else zero
   feedback
     accept { x: [1, 2], y: [2, 1], attempt: 'positive' }
@@ -57,11 +57,11 @@ step SimilaritySign
 
 text explainSign
   if product > 0
-    The angle between $\mathbf{x}$ and $\mathbf{y}$ is smaller than 90°, so the dot product is positive.
+    The angle between $\vec{x}$ and $\vec{y}$ is smaller than 90°, so the dot product is positive.
   else if product < 0
-    The angle between $\mathbf{x}$ and $\mathbf{y}$ is larger than 90°, so the dot product is negative.
+    The angle between $\vec{x}$ and $\vec{y}$ is larger than 90°, so the dot product is negative.
   else
-    The angle between $\mathbf{x}$ and $\mathbf{y}$ is exactly 90°, so the dot product is zero.
+    The angle between $\vec{x}$ and $\vec{y}$ is exactly 90°, so the dot product is zero.
 
 /** The dot products of Elise's ratings with those of the three others, then whose tastes are closest to hers. */
 step SongRatings
@@ -76,11 +76,11 @@ step SongRatings
     <RatingsTable />
 
     Each person is described by the vector of their ratings.
-    Compare Elise ($\mathbf{e}$) to the others:
+    Compare Elise ($\vec{e}$) to the others:
 
-    attempt $\mathbf{e}^T\mathbf{f}=$ [attemptF]
-    attempt $\mathbf{e}^T\mathbf{g}=$ [attemptG]
-    attempt $\mathbf{e}^T\mathbf{h}=$ [attemptH]
+    attempt $\vec{e}^T\vec{f}=$ [attemptF]
+    attempt $\vec{e}^T\vec{g}=$ [attemptG]
+    attempt $\vec{e}^T\vec{h}=$ [attemptH]
   grade { attemptF: attemptF == ratings.Elise @ ratings.Farid, attemptG: attemptG == ratings.Elise @ ratings.Gaia, attemptH: attemptH == ratings.Elise @ ratings.Hugo }
   feedback
     accept { attemptF: $2$, attemptG: $-3$, attemptH: $0$ }
@@ -115,9 +115,9 @@ step ClosestTastes
       show #explainTastes
 
 text explainTastes
-  The largest dot product, $\mathbf{e}^T\mathbf{f}=2$, means the most similar tastes.
-  Gaia's ratings, with $\mathbf{e}^T\mathbf{g}=-3$, are almost the opposite of Elise's,
-  while Hugo's, with $\mathbf{e}^T\mathbf{h}=0$, tell us nothing about hers.
+  The largest dot product, $\vec{e}^T\vec{f}=2$, means the most similar tastes.
+  Gaia's ratings, with $\vec{e}^T\vec{g}=-3$, are almost the opposite of Elise's,
+  while Hugo's, with $\vec{e}^T\vec{h}=0$, tell us nothing about hers.
 
 step Orthogonal
   data
@@ -132,7 +132,7 @@ step Orthogonal
   areOrthogonal = product == 0
 
   prompt
-    Are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
+    Are $\vec{x}=#x$ and $\vec{y}=#y$ orthogonal?
   grade attempt is orthogonal if areOrthogonal else notOrthogonal
   feedback
     accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
@@ -146,7 +146,7 @@ step Orthogonal
       show #explainOrthogonal
 
 text explainOrthogonal
-  $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
+  $$#(['\\vec{x}^T\\vec{y}', ...product.steps()])$$
 
   So the vectors are #(areOrthogonal ? 'orthogonal' : 'not orthogonal').
 
@@ -160,7 +160,7 @@ step MissingComponent
   solutions = product.roots()
 
   prompt
-    For which $t$ are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
+    For which $t$ are $\vec{x}=#x$ and $\vec{y}=#y$ orthogonal?
     attempt $t =$ [attempt]
   grade attempt == solutions[0]!
   feedback
@@ -177,7 +177,7 @@ step MissingComponent
 text findComponent
   They are orthogonal when
 
-  $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()]) = 0$$
+  $$#(['\\vec{x}^T\\vec{y}', ...product.steps()]) = 0$$
 
   that is when
 
@@ -185,15 +185,15 @@ text findComponent
 
   Setting a dot product to zero gives an equation:
   in the chapters on linear models and classification,
-  $\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0$ is such an equation,
+  $\vec{\tilde{w}}^T\vec{\tilde{x}}=0$ is such an equation,
   whose solutions form the decision boundary.
 
 step SquaredNorm
   data
     x: vector
   prompt
-    Compute the squared norm of $\mathbf{x}=#x$.
-    attempt $||\mathbf{x}||^2 =$ [attempt]
+    Compute the squared norm of $\vec{x}=#x$.
+    attempt $||\vec{x}||^2 =$ [attempt]
   grade attempt == x @ x
   feedback
     exampleData { x: [2, -3, 1] }
@@ -207,7 +207,7 @@ step SquaredNorm
       show #computeNorm
 
 text computeNorm
-  $$#(['||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}', ...(x @ x).steps()])$$
+  $$#(['||\\vec{x}||^2=\\vec{x}^T\\vec{x}', ...(x @ x).steps()])$$
 
 step SquaredDistance
   data
@@ -217,8 +217,8 @@ step SquaredDistance
   difference = x - y
 
   prompt
-    Compute the squared distance between $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
-    attempt $||\mathbf{x}-\mathbf{y}||^2 =$ [attempt]
+    Compute the squared distance between $\vec{x}=#x$ and $\vec{y}=#y$.
+    attempt $||\vec{x}-\vec{y}||^2 =$ [attempt]
   grade attempt == difference @ difference
   feedback
     exampleData { x: [3, 0], y: [2, 2] }
@@ -232,9 +232,9 @@ step SquaredDistance
       show #computeDistance
 
 text computeDistance
-  The difference is $\mathbf{x}-\mathbf{y}=#difference$, and its squared norm
+  The difference is $\vec{x}-\vec{y}=#difference$, and its squared norm
 
-  $$#(['||\\mathbf{x}-\\mathbf{y}||^2', ...(difference @ difference).steps()])$$
+  $$#(['||\\vec{x}-\\vec{y}||^2', ...(difference @ difference).steps()])$$
 
 helpers
 

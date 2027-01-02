@@ -21,7 +21,7 @@ step DependenceFigure3D
     <div class="flex justify-center">
       <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
     </div>
-    Turn the figure to see whether the three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are linearly dependent or linearly independent.
+    Turn the figure to see whether the three vectors $\vec{x_1}, \vec{x_2}, \vec{x_3}$ are linearly dependent or linearly independent.
   grade attempt is dependent if areDependent else independent
   feedback
     accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [3, 1, 2], attempt: 'dependent' }
@@ -36,9 +36,9 @@ step DependenceFigure3D
 
 text comparePlanes
   if areDependent
-    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
+    The three vectors $\vec{x_1}, \vec{x_2}, \vec{x_3}$ are coplanar, so they are linearly dependent.
   else
-    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are not coplanar, so they are linearly independent.
+    The three vectors $\vec{x_1}, \vec{x_2}, \vec{x_3}$ are not coplanar, so they are linearly independent.
 
 /**
  * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
@@ -58,7 +58,7 @@ step DependenceThreeVectors
   prompt
     Are the vectors
 
-    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+    $$\vec{x_1}=#x1,\qquad\vec{x_2}=#x2,\qquad\vec{x_3}=#x3$$
 
     linearly dependent or linearly independent?
   grade attempt is dependent if areDependent else independent
@@ -84,7 +84,7 @@ step DependenceThreeVectors
 text tripleProduct
   Their triple product is
 
-  $$\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=#det=#det.simplify()$$
+  $$\vec{x_1}\cdot(\vec{x_2}\times\vec{x_3})=#det=#det.simplify()$$
 
   so the vectors are #(areDependent ? 'coplanar' : 'not coplanar'): they are linearly #(areDependent ? 'dependent' : 'independent').
 
@@ -104,7 +104,7 @@ step CoplanarVectors
   prompt
     Are the vectors
 
-    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+    $$\vec{x_1}=#x1,\qquad\vec{x_2}=#x2,\qquad\vec{x_3}=#x3$$
 
     coplanar?
   grade attempt is coplanar if areCoplanar else notCoplanar

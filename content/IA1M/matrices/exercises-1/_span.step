@@ -22,15 +22,15 @@ step InSpan
   inSpan = x3.isInSpan(x1, x2)
 
   prompt
-    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+    $$\vec{x_1}=#x1,\qquad\vec{x_2}=#x2,\qquad\vec{x_3}=#x3$$
 
-    Is $\mathbf{x_3}$ in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$?
+    Is $\vec{x_3}$ in $\mathrm{span}(\vec{x_1},\vec{x_2})$?
   grade attempt is yes if inSpan else no
   feedback
     accept { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'yes' }
     accept { x1: [1, 1, 0], x2: [0, 1, 2], x3: [1, 0, 1], attempt: 'no' }
     example { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'no' }
-    say $\mathbf{x_3}$ is in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$ exactly when the three vectors are coplanar, that is when their triple product is 0.
+    say $\vec{x_3}$ is in $\mathrm{span}(\vec{x_1},\vec{x_2})$ exactly when the three vectors are coplanar, that is when their triple product is 0.
     ask Determinant { x1, x2, x3 }
     say Let us conclude.
     show #explainSpan
@@ -42,10 +42,10 @@ step InSpan
 text explainSpan
   if inSpan
     The triple product of the three vectors is 0: they are coplanar,
-    so $\mathbf{x_3}$ is in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
+    so $\vec{x_3}$ is in the plane $\mathrm{span}(\vec{x_1},\vec{x_2})$.
   else
     The triple product of the three vectors is not 0: they are not coplanar,
-    so $\mathbf{x_3}$ is not in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
+    so $\vec{x_3}$ is not in the plane $\mathrm{span}(\vec{x_1},\vec{x_2})$.
 
   <ThreeVectors3D x1={x1} x2={x2} x3={x3} plane={[0, 1]} />
 
@@ -128,7 +128,7 @@ step ReadCoefficients
   prompt
     Read on the figure the numbers $\alpha$ and $\beta$ such that
 
-    $$\mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}$$
+    $$\vec{z}=\alpha\vec{x}+\beta\vec{y}$$
 
     <div class="flex justify-center">
       <ThreeVectors2D x={x} y={y} z={z} />
@@ -144,20 +144,20 @@ step ReadCoefficients
     // The sign of β forgotten.
     example { attemptAlpha: $2$, attemptBeta: $1$ }
     say
-      Not quite. Project $\mathbf{z}$ onto the line of $\mathbf{x}$, parallel to $\mathbf{y}$,
-      and also project $\mathbf{z}$ onto the line of $\mathbf{y}$, parallel to $\mathbf{x}$.
-      You have now formed a parallelogram whose diagonal is $\mathbf{z}$,
-      and whose sides are $\alpha\mathbf{x}$ and $\beta\mathbf{y}$.
+      Not quite. Project $\vec{z}$ onto the line of $\vec{x}$, parallel to $\vec{y}$,
+      and also project $\vec{z}$ onto the line of $\vec{y}$, parallel to $\vec{x}$.
+      You have now formed a parallelogram whose diagonal is $\vec{z}$,
+      and whose sides are $\alpha\vec{x}$ and $\beta\vec{y}$.
       Try again to read $\alpha$ and $\beta$ from the figure!
     show <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
     go back
     correct
       say Right!
       show
-        $\alpha\mathbf{x}$ and $\beta\mathbf{y}$ are the projections of $\mathbf{z}$ onto the lines of $\mathbf{x}$ and $\mathbf{y}$,
-        each parallel to the other vector, and $\mathbf{z}$ is the diagonal of the parallelogram they form:
+        $\alpha\vec{x}$ and $\beta\vec{y}$ are the projections of $\vec{z}$ onto the lines of $\vec{x}$ and $\vec{y}$,
+        each parallel to the other vector, and $\vec{z}$ is the diagonal of the parallelogram they form:
 
-        $$\mathbf{z}=#(expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: coefficients.alpha, b: coefficients.beta }))$$
+        $$\vec{z}=#(expr('a\\vec{x} + b\\vec{y}').subs({ a: coefficients.alpha, b: coefficients.beta }))$$
 
         <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
   migration rename alpha to attemptAlpha, beta to attemptBeta
@@ -180,21 +180,21 @@ step InSpanFigure
     <div class="flex justify-center">
       <ThreeVectors2D x={x} y={y} z={z} />
     </div>
-    Is $\mathbf{z}$ in $\mathrm{span}(\mathbf{x},\mathbf{y})$?
+    Is $\vec{z}$ in $\mathrm{span}(\vec{x},\vec{y})$?
   grade attempt is yes
   feedback
     exampleData { x: [2, 1], y: [-1, 1], z: [5, 1] }
     accept { attempt: 'yes' }
     example { attempt: 'no' }
-    say Not quite. First, look at $\mathbf{x}$ and $\mathbf{y}$:
+    say Not quite. First, look at $\vec{x}$ and $\vec{y}$:
     ask DependenceTwoVectors { x, y }
     say
       Two linearly independent vectors of $\mathbb{R}^2$ span the whole plane:
-      so $\mathbf{z}$ is in $\mathrm{span}(\mathbf{x},\mathbf{y})$,
-      and there is a linear combination of $\mathbf{x}$ and $\mathbf{y}$ equal to $\mathbf{z}$.
+      so $\vec{z}$ is in $\mathrm{span}(\vec{x},\vec{y})$,
+      and there is a linear combination of $\vec{x}$ and $\vec{y}$ equal to $\vec{z}$.
     move on
     correct
-      say Right! So there is a linear combination of $\mathbf{x}$ and $\mathbf{y}$ equal to $\mathbf{z}$:
+      say Right! So there is a linear combination of $\vec{x}$ and $\vec{y}$ equal to $\vec{z}$:
   next
     <ReadCoefficients x={x} y={y} z={z} />
 
@@ -203,7 +203,7 @@ helpers
 /** The vectors side by side, named x₁, x₂… */
 const VectorList = (props: { vectors: Vector[] }) => (
   <div class="flex justify-center gap-8">
-    <For each={props.vectors}>{(x, i) => <>{tex`\mathbf{x_${i() + 1}}=${x}`}</>}</For>
+    <For each={props.vectors}>{(x, i) => <>{tex`\vec{x_${i() + 1}}=${x}`}</>}</For>
   </div>
 )
 
