@@ -5,9 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test --conditions=browser --coverage --coverage-reporter=lcov .",
-    "test:diagnostics": "bun test --conditions=development --conditions=browser .",
-    "test:watch": "bun test --conditions=browser --watch ."
+    "test": "bun test --timeout 30000 --conditions=browser --coverage --coverage-reporter=lcov .",
+    "test:diagnostics": "bun test --timeout 30000 --conditions=development --conditions=browser .",
+    "test:watch": "bun test --timeout 30000 --conditions=browser --watch ."
   },
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "catalog:",

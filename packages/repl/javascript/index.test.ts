@@ -197,7 +197,7 @@ describe('run', () => {
 
   test('waits for timeouts and promises before the run is over', async () => {
     const code = dedent /* javascript */ `
-      setTimeout(() => console.log('plus tard'), 20)
+      setTimeout(() => console.log('plus tard'), 200)
       await new Promise((resolve) => setTimeout(resolve, 10))
       console.log('après 10 ms')
     `

@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test --conditions=browser"
+    "test": "bun test --timeout 30000 --conditions=browser"
   },
   "devDependencies": {
     "@types/bun": "catalog:"

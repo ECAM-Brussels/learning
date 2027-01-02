@@ -260,7 +260,7 @@ describe('expression', () => {
     define({
       desc: 'expand: (x + 1)^2 = x^2 + 2x + 1',
       promise: () => expr('(x + 1)^2').expand().latex(),
-      result: 'x^{2} + 2 x + 1',
+      result: 'x^2+2x+1',
     }),
     define({
       desc: 'expr(undefined) is undefined',
@@ -2147,19 +2147,24 @@ describe('requests to SymAPI', () => {
 
   test.each<{ desc: string; promise: () => unknown; requests: { path: string; body: unknown }[] }>([
     {
-      desc: 'isEqual asks equal with both expressions',
+      desc: 'isEqual asks nothing when Compute Engine is sure',
       promise: () => x2.isEqual('x \\cdot x'),
-      requests: [{ path: '/expr/equal', body: { expr1: x2.json, expr2: expr('x \\cdot x').json } }],
+      requests: [],
+    },
+    {
+      desc: 'isEqual asks equal with both expressions when Compute Engine is not sure',
+      promise: () => expr('\\sqrt{x^2}').isEqual('x'),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
       desc: 'isEqual awaits a promised expression first',
-      promise: () => x2.isEqual(Promise.resolve('x \\cdot x')),
-      requests: [{ path: '/expr/equal', body: { expr1: x2.json, expr2: expr('x \\cdot x').json } }],
+      promise: () => expr('\\sqrt{x^2}').isEqual(Promise.resolve('x')),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
-      desc: 'checkRoot asks whether the substituted expression equals 0',
+      desc: 'checkRoot decides a number without asking SymAPI',
       promise: () => expr('x - 2').checkRoot(2),
-      requests: [{ path: '/expr/equal', body: { expr1: expr('2 - 2').json, expr2: 0 } }],
+      requests: [],
     },
     {
       desc: 'degree asks in x by default',
@@ -2231,9 +2236,14 @@ describe('requests to SymAPI', () => {
       requests: [],
     },
     {
-      desc: 'latex asks SymAPI to carry out instructions',
+      desc: 'latex differentiates a polynomial without asking SymAPI',
       promise: () => x2.diff().latex(),
-      requests: [{ path: '/expr/latex', body: { expr: ['Derivative', x2.json, 'x'] } }],
+      requests: [],
+    },
+    {
+      desc: 'latex asks SymAPI to carry out other instructions',
+      promise: () => x2.factor().latex(),
+      requests: [{ path: '/expr/latex', body: { expr: ['Factor', x2.json] } }],
     },
     {
       desc: 'apply asks once for the result',
@@ -2303,12 +2313,9 @@ describe('requests to SymAPI', () => {
       ],
     },
     {
-      desc: 'vector isEqual asks equal once per component',
-      promise: () => vector([1, 'x']).isEqual([1, 'x']),
-      requests: [
-        { path: '/expr/equal', body: { expr1: 1, expr2: 1 } },
-        { path: '/expr/equal', body: { expr1: 'x', expr2: 'x' } },
-      ],
+      desc: 'vector isEqual asks equal only for the components Compute Engine is not sure of',
+      promise: () => vector([1, '\\sqrt{x^2}']).isEqual([1, 'x']),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
       desc: 'vector isEqual does not ask when dimensions differ',

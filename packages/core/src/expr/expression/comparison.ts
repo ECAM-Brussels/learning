@@ -3,6 +3,7 @@ import type { Context, Expr } from '.'
 import { expression, hasInstructionOp, node, undecided } from '.'
 import { writtenDecimals } from '../form'
 import { MathInput, type MaybeAsync, readJson } from '../input'
+import { areEqual } from '../local'
 import { isMathJsonFunction } from '../mathjson'
 import { computeDistance, isWithin, type NumericTolerance } from '../physics'
 import symapi from '../symapi'
@@ -37,7 +38,7 @@ export function buildComparison({ json, written }: Context) {
      * With a `tolerance`, whether a number is that close to `other`: at most that far, or a percentage of `other`,
      * `attempt == other ± 0.01` or `attempt == other ± 1%` in a `.step` file.
      * `other` is LaTeX or an expression, or a promise of one.
-     * SymAPI decides, hence the promise.
+     * Compute Engine decides in the browser when it is sure, SymAPI otherwise, hence the promise.
      * Two equations are equal when they have the same solutions, as `isEquivalent` says,
      * and an equation never equals an expression.
      *
@@ -69,7 +70,7 @@ export function buildComparison({ json, written }: Context) {
       if (isEquation(json) && isEquation(second))
         return symapi.expr.equivalent({ expr1: json, expr2: second })
       if (isEquation(json) || isEquation(second)) return false
-      return symapi.expr.equal({ expr1: json, expr2: second })
+      return areEqual(json, second) ?? symapi.expr.equal({ expr1: json, expr2: second })
     },
     /**
      * Whether two equations have the same solutions,

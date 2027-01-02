@@ -350,7 +350,8 @@ and a skill gets children only where students can master one without the other.
 
 ## SymAPI
 
-`expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide.
+`expr` in `@learning/core` asks SymAPI (`apps/symapi`, FastAPI and sympy) whatever Compute Engine can't decide
+(`packages/core/src/expr/local.ts` tries it first for an equality, an expansion and a polynomial's derivative).
 Tests ask the SymAPI that is running, at `SYMAPI_URL` (the root `.env`):
 the dev container runs it, and on the host it answers on port 8088.
 CI starts the same commit's SymAPI for the tests,
