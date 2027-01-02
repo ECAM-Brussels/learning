@@ -215,5 +215,5 @@ export const randomDependenceFigure2D = () => {
 }
 
 /** Where the head of an arrow starts: 1 along the axis `i`, 0 along the others. */
-export const placeAtFirst = (target: { dimension: number }, i: number) =>
+const placeAtFirst = (target: { dimension: number }, i: number) =>
   Array.from({ length: target.dimension }, (_, j) => (i === j ? 1 : 0))

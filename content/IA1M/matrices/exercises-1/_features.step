@@ -162,7 +162,7 @@ export const randomNotAFeature = () => ({
 })
 
 /** The choices of `NotAFeature`: the features given, and the price, which is none. */
-export const listChoices = (features: number[]): Record<string, string> => ({
+const listChoices = (features: number[]): Record<string, string> => ({
   ...Object.fromEntries(features.map((i) => [`feature${i}`, allFeatures[i]!])),
   price: 'Its selling price',
 })

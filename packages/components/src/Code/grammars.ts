@@ -412,6 +412,14 @@ const stepClauses: LanguageRegistration['patterns'] = [
   // A Python exercise: its code, its checks, and the mistakes read in its code.
   pythonBlock('initialCode|reference|checker|given|solution|accept|refuse|example'),
   {
+    // `initialCode #{initialCode ?? ''}`, a program the exercise computes.
+    begin: '^\\s+(initialCode|reference|checker|given|solution)\\s+(?=#\\{)',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
+  },
+  {
     // `accept 4 ** 3`, a program of one line.
     begin: '^\\s+(accept|refuse|example)\\s+(?=[^\\s{])',
     end: '$',

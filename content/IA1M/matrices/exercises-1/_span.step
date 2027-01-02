@@ -199,7 +199,7 @@ const VectorList = (props: { vectors: Vector[] }) => (
 )
 
 /** The α and β of z = αx + βy, for x and y independent: exactly one of each. */
-export const findCoefficients = async (x: Vector, y: Vector, z: Vector) => {
+const findCoefficients = async (x: Vector, y: Vector, z: Vector) => {
   const [alpha, beta] = (await z.coefficientsIn(x, y))!
   return { alpha: alpha!, beta: beta! }
 }
