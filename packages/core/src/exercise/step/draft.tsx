@@ -140,6 +140,7 @@ export function useDraft<S extends StepSchema, B, A>(
                 typeof label === 'string' ? label : label(),
               ])}
               single
+              unmarked
               group={group(name)}
               field={name}
               selection={state[name] === undefined ? [] : [state[name]]}

@@ -17,6 +17,7 @@ if (!('IntersectionObserver' in globalThis))
     },
   })
 
+const { Attempt } = await import('@learning/components')
 const { createStep } = await import('./createStep')
 const { choice, data } = await import('./fields')
 
@@ -37,8 +38,19 @@ const Technique = createStep({
       technique: choice({ table: 'La table', 'cyclic-parts': 'Des parties qui reviennent' }),
     },
   },
-  prompt: (ctx) => ctx.fields.technique,
+  prompt: (ctx) => <Attempt>{ctx.fields.technique}</Attempt>,
   grade: (ctx) => ctx.inputs.technique === ctx.data.expected,
+})
+
+/** A question whose wrong answer asks another one with choices. */
+const Asking = createStep({
+  schema: {
+    data: data({ expected: 'string' }),
+    inputs: { sure: choice({ yes: 'Oui', no: 'Non' }) },
+  },
+  prompt: (ctx) => <Attempt>{ctx.fields.sure}</Attempt>,
+  grade: (ctx) => ctx.inputs.sure === 'yes',
+  feedback: (ctx) => <Technique expected={ctx.data.expected} />,
 })
 
 /** A field of the prompt's own, which counts its clicks. */
@@ -68,6 +80,21 @@ describe('choice', () => {
     submit()
     await waitFor(() => expect(stored('technique')).toMatchObject({ correct: true }))
     expect(stored('technique')?.state).toEqual({ technique: 'cyclic-parts' })
+  })
+
+  test('a question asked after a wrong answer shows its own mark only, once answered', async () => {
+    render(() => <Asking id="asking" expected="table" />)
+    fireEvent.click(await screen.findByLabelText('Non'))
+    submit()
+    const option = await screen.findByLabelText('La table')
+    const asked = option.closest('form')!
+    const marks = () => asked.querySelectorAll('[aria-label="Correct"], [aria-label="Incorrect"]')
+    await waitFor(() => expect(screen.getAllByLabelText('Incorrect')).not.toHaveLength(0))
+    expect(marks().length).toBe(0)
+    fireEvent.click(option)
+    submit()
+    await waitFor(() => expect(asked.querySelectorAll('[aria-label="Correct"]').length).toBe(1))
+    expect(marks().length).toBe(1)
   })
 })
 
