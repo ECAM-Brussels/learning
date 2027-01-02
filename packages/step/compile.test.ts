@@ -1384,6 +1384,23 @@ describe('what a .step file writes once', () => {
     ...(feedback.some((line) => /^(else|go back|move on)\b/.test(line)) ? [] : ['    go back']),
   ]
 
+  test('refuses a value put with # in a formula that is itself a value, which fails only once the exercise shows', () => {
+    const refuse = (line: string) =>
+      expect(() =>
+        compile([
+          'step S',
+          '  data',
+          '    a: exact',
+          line,
+          '  prompt',
+          '    Calcule $#a$.',
+          '  grade attempt == a',
+        ]),
+      )
+    refuse('  f = $#a x$').toThrow('compute with it, as in `a * $x$`')
+    refuse('  f = a * $x$').not.toThrow('compute with it')
+  })
+
   test('refuses French prose that the site refuses: a space before ?, a masculine for people', () => {
     expect(() =>
       compile([

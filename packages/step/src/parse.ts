@@ -128,6 +128,8 @@ export class StepError extends Error {
   constructor(
     message: string,
     readonly offset: number,
+    /** For a rule of French prose, which leaves the exercise working: what to write instead, where. */
+    readonly rewrite?: { start: number; end: number; text: string },
   ) {
     super(message)
   }

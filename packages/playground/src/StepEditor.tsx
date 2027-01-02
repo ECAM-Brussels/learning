@@ -1,18 +1,6 @@
 import { Code, type CodeIssue, type EditorTools } from '@learning/components'
 import 'client-only'
-
-const tools: EditorTools = {
-  async monaco() {
-    const { startLanguageServer, writePlusMinus } = await import('./stepServer')
-    return (editor) => {
-      // It finds the file's model by its address: nothing to do for each editor.
-      void startLanguageServer()
-      const writing = writePlusMinus(editor)
-      return () => writing.dispose()
-    }
-  },
-  codemirror: async () => (await import('./codeMirror')).helpWith('step'),
-}
+import type { EditorError } from './editorErrors'
 
 /**
  * A `.step` file in the editor that `Code` chooses: Monaco colours, completes, checks and describes it on hover as VS Code does,
@@ -25,7 +13,28 @@ export default function StepEditor(props: {
   value: string
   onChange: (value: string) => void
   issues?: readonly CodeIssue[]
+  /** The errors the language server finds, as they change: only Monaco asks it, not the phones' editor. */
+  onErrors?: (errors: EditorError[]) => void
 }) {
+  const tools: EditorTools = {
+    async monaco() {
+      const [{ startLanguageServer, writePlusMinus }, { watchErrors }] = await Promise.all([
+        import('./stepServer'),
+        import('./editorErrors'),
+      ])
+      return (editor) => {
+        const errors = watchErrors(editor, (found) => props.onErrors?.(found))
+        // It finds the file's model by its address: nothing to do for each editor.
+        void startLanguageServer()
+        const writing = writePlusMinus(editor)
+        return () => {
+          errors.dispose()
+          writing.dispose()
+        }
+      }
+    },
+    codemirror: async () => (await import('./codeMirror')).helpWith('step'),
+  }
   return (
     <Code
       lang="step"

@@ -32,6 +32,7 @@ export type CompiledStep = {
  * It may import the page's other files as the page does, `./Factor.step`,
  * and the modules the frame has, which the playground checks (`checkStepFile`).
  * A page's `step` blocks (`page`, `readPageSteps`) are compiled so too, their mistakes the page's.
+ * French prose whose spaces are wrong still shows: what an assistant writes, or a teacher pastes, has none of them right.
  * It runs nothing: the frame runs it, sandboxed (`Frame.tsx`).
  */
 export function compileStepFile(file: StepFile, page = false): CompiledStep {
@@ -41,7 +42,8 @@ export function compileStepFile(file: StepFile, page = false): CompiledStep {
     issues.push({
       message: error.message,
       position: toPosition(source, error.offset),
-      severity: 'error',
+      // A course refuses French prose without its no-break spaces; here, it only says so.
+      severity: error.rewrite ? 'warning' : 'error',
       ...(page ? {} : { file: name }),
       inEditor: true,
     })
@@ -53,7 +55,8 @@ export function compileStepFile(file: StepFile, page = false): CompiledStep {
     report(error)
     return { module: null, declaration: undefined, issues }
   }
-  if (issues.length > 0) return { module: null, declaration: code, issues }
+  if (issues.some((issue) => issue.severity === 'error'))
+    return { module: null, declaration: code, issues }
 
   try {
     const javascript = ts.transpileModule(code, {

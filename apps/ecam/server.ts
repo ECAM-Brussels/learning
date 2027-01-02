@@ -14,6 +14,7 @@ const MIME: Partial<Record<string, string>> = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.html': 'text/html',
+  '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
@@ -30,7 +31,7 @@ const MIME: Partial<Record<string, string>> = {
 
 // Compressed here once per file, rather than by nginx on every request: Ruff's module takes a second.
 // nginx passes on a response that is already compressed.
-const compressible = new Set(['.js', '.css', '.json', '.svg', '.wasm', '.ttf'])
+const compressible = new Set(['.js', '.css', '.txt', '.json', '.svg', '.wasm', '.ttf'])
 const compress = promisify(gzipAsync)
 const gzipped = new Map<string, Promise<Uint8Array<ArrayBuffer>>>()
 const gzip = (path: string, file: Bun.BunFile) => {

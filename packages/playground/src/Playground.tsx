@@ -1,4 +1,10 @@
-import { faDownload, faEraser, faShareNodes, faTrashCan } from '@fortawesome/free-solid-svg-icons'
+import {
+  faDownload,
+  faEraser,
+  faRobot,
+  faShareNodes,
+  faTrashCan,
+} from '@fortawesome/free-solid-svg-icons'
 import { Fa, FileTabs, tw, type EditorHandle } from '@learning/components'
 import { findHeading } from '@learning/mdx/language'
 import { useLocation, useNavigate } from '@solidjs/router'
@@ -6,6 +12,7 @@ import 'client-only'
 import { createEffect, createMemo, createSignal, For, Show, untrack } from 'solid-js'
 import { allowed } from './components'
 import Editor from './Editor'
+import type { EditorError } from './editorErrors'
 import {
   adoptStepPlayground,
   answersAddress,
@@ -20,10 +27,11 @@ import {
   type PlaygroundPage,
 } from './pages'
 import { browserStore, PagePreview, readPage } from './Preview'
+import { listErrors, writeErrors, writePrompt } from './prompt'
 import { decodePage, decodeStepLink, encodePage } from './share'
 import StepEditor from './StepEditor'
 import { markdownSnippets, templates } from './templates'
-import { MAX_FILES, STEP_FILE_NAME, type StepFile } from './tree'
+import { MAX_FILES, STEP_FILE_NAME, type Issue, type StepFile } from './tree'
 
 const button = tw`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm whitespace-nowrap text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:cursor-default disabled:opacity-50`
 const select = tw`h-8 max-w-56 cursor-pointer rounded-md bg-white px-2 text-sm text-slate-700 ring-1 ring-slate-200 hover:ring-sky-300`
@@ -131,6 +139,24 @@ function createPages() {
     },
   }
 }
+
+/** How pages are written, for an assistant that doesn't know it (`writeGuide`), which the site serves. */
+async function fetchGuide() {
+  const response = await fetch('/llms.txt')
+  if (!response.ok) throw new Error(`The guide answered ${response.status}`)
+  return response.text()
+}
+
+/**
+ * Copies a text that may take a moment to come, handed to the clipboard as a promise:
+ * Safari refuses a copy that no longer follows the click at once.
+ */
+const copyLater = (text: Promise<string>) =>
+  navigator.clipboard.write([
+    new ClipboardItem({
+      'text/plain': text.then((written) => new Blob([written], { type: 'text/plain' })),
+    }),
+  ])
 
 /** The tab of the page's own source, beside those of its `.step` files, which are their names. */
 const PAGE = ''
@@ -297,6 +323,29 @@ export default function Playground(props: { fromStepPlayground?: string }) {
     }
   }
 
+  const copy = async (text: Promise<string>, done: string) => {
+    try {
+      await copyLater(text)
+      setStatus(done)
+    } catch {
+      setStatus("La copie a échoué\u00a0: réessayez, ou autorisez l'accès au presse-papiers.")
+    }
+  }
+  const askAssistant = () => {
+    const page = { source: playground.current().source, files: files() }
+    return copy(
+      fetchGuide().then((guide) => writePrompt(guide, page)),
+      'Copié\u00a0: collez-le dans votre assistant, puis écrivez votre demande à la fin.',
+    )
+  }
+  const copyErrors = (issues: readonly Issue[], runError: string | undefined) =>
+    copy(
+      Promise.resolve(
+        writeErrors({ source: playground.current().source, files: files() }, issues, runError),
+      ),
+      'Erreurs copiées\u00a0: collez-les dans la même conversation.',
+    )
+
   const snippets = [
     ...markdownSnippets,
     ...Object.entries(allowed)
@@ -368,6 +417,15 @@ export default function Playground(props: { fromStepPlayground?: string }) {
           <span role="status" class="text-sm text-slate-500">
             {status()}
           </span>
+          <button
+            type="button"
+            class={button}
+            title="Copie votre page et l'explication de sa syntaxe, à coller dans ChatGPT, Claude ou un autre assistant."
+            onClick={() => void askAssistant()}
+          >
+            <Fa icon={faRobot} />
+            Demander à une IA
+          </button>
           <button
             type="button"
             class={button}
@@ -447,6 +505,26 @@ export default function Playground(props: { fromStepPlayground?: string }) {
             /** Whether the page's source (`undefined`) or a file has an error, which its tab shows. */
             const hasErrors = (name: string | undefined) =>
               page.issues().some((issue) => issue.file === name && issue.severity === 'error')
+            // What only the editors find, by file (`PAGE` for the page), and what the page says as it fails to run:
+            // TypeScript alone knows that a component doesn't exist, or has no such prop.
+            const [editorErrors, setEditorErrors] = createSignal<Record<string, EditorError[]>>(
+              {},
+              { name: 'playground-editor-errors' },
+            )
+            const keepErrors = (name: string) => (errors: EditorError[]) =>
+              setEditorErrors((all) => ({ ...all, [name]: errors }))
+            const [runError, setRunError] = createSignal<string | undefined>(undefined, {
+              name: 'playground-run-error',
+            })
+            const errors = createMemo(
+              () =>
+                listErrors(
+                  page.issues(),
+                  editorErrors()[PAGE] ?? [],
+                  files().map(({ name }) => ({ name, errors: editorErrors()[name] ?? [] })),
+                ),
+              { name: 'playground-all-errors' },
+            )
             const heading = createMemo(() => findHeading(playground.current().source, topLine()), {
               name: 'playground-heading',
             })
@@ -480,6 +558,7 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                       declarations={page.declarations()}
                       onHandle={(handle) => (editor = handle)}
                       onTopLine={setTopLine}
+                      onErrors={keepErrors(PAGE)}
                     />
                   </div>
                   {/* An editor for each file, whose undo history and cursor stay its own. */}
@@ -493,10 +572,23 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                           value={file().source}
                           onChange={(source) => playground.editFile(file().name, source)}
                           issues={page.issues().filter((issue) => issue.file === file().name)}
+                          onErrors={(errors) => keepErrors(file().name)(errors)}
                         />
                       </div>
                     )}
                   </For>
+                  <Show when={errors().length > 0 || runError() !== undefined}>
+                    <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-3 py-1.5">
+                      <button
+                        type="button"
+                        class="cursor-pointer text-sm text-sky-800 hover:underline"
+                        title="Copie la page et ses erreurs, à coller dans la conversation avec votre assistant."
+                        onClick={() => void copyErrors(errors(), runError())}
+                      >
+                        Copier les erreurs pour l'IA
+                      </button>
+                    </div>
+                  </Show>
                 </div>
                 <div class={['min-h-0 min-w-0 lg:block', tab() === 'page' ? 'block' : 'hidden']}>
                   {/* Shown again once its answers are deleted, its exercises from nothing. */}
@@ -507,6 +599,7 @@ export default function Playground(props: { fromStepPlayground?: string }) {
                         store={browserStore}
                         url={answersAddress(id)}
                         heading={heading()}
+                        onRunError={setRunError}
                         onSource={(line) => {
                           setTab('code')
                           setShownFile(PAGE)

@@ -55,7 +55,13 @@ export function createProseCompiler(c: Context) {
         )
     if (lang === 'fr')
       for (const issue of checkProse(text))
-        report(new StepError(issue.message, start + issue.offset))
+        report(
+          new StepError(issue.message, start + issue.offset, {
+            ...issue.rewrite,
+            start: start + issue.rewrite.start,
+            end: start + issue.rewrite.end,
+          }),
+        )
     const scoped = c.block.unscoped
       ? { code: `<>${jsx.code}</>`, reads: [], toInput: (offset: number) => offset }
       : readScopeOf(`<>${jsx.code}</>`)

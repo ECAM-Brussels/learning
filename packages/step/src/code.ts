@@ -367,7 +367,7 @@ export function writeFormulas(code: string, asTyped = false) {
     i++
   }
   if (formulas.length === 0)
-    return { code, toInput: (offset: number) => offset as number | undefined }
+    return { code, toInput: (offset: number) => offset as number | undefined, mistakes: [] }
   const [before, after] = asTyped ? ['$tex.raw`', '`'] : ['$expr($tex.raw`', '`)']
   let result = ''
   // Each piece of the result and where it starts in the code: `undefined` for what is written in place of a `$`.
@@ -383,7 +383,15 @@ export function writeFormulas(code: string, asTyped = false) {
     pieces.push({ gen: result.length + 1, length: text.length - 1, at: undefined })
     result += text
   }
+  const mistakes: { message: string; at: number }[] = []
   for (const { open, close } of formulas) {
+    const value = /(?<!\\)#/.exec(code.slice(open + 1, close))
+    if (value)
+      mistakes.push({
+        message:
+          '`#` puts a value in a text, not in a formula that is itself a value: compute with it, as in `a * $x$` or `$\\sin(u)$.subs({ u: a * $x$ })`',
+        at: open + 1 + value.index,
+      })
     copy(last, open)
     write(before, open)
     copy(open + 1, close)
@@ -397,5 +405,5 @@ export function writeFormulas(code: string, asTyped = false) {
     if (piece.at === undefined) return undefined
     return piece.at + (offset - piece.gen)
   }
-  return { code: result, toInput }
+  return { code: result, toInput, mistakes }
 }

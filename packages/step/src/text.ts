@@ -328,20 +328,27 @@ function maskProse(text: string) {
  * What the site's French typography and inclusive writing refuse in prose (`eslint/french-typography.js`,
  * `eslint/inclusive-writing.js`), which ESLint can't read in a `.step` file: each at an offset of the text.
  */
-export function* checkProse(text: string): Generator<{ offset: number; message: string }> {
+export function* checkProse(text: string): Generator<{
+  offset: number
+  message: string
+  rewrite: { start: number; end: number; text: string }
+}> {
   const prose = maskProse(text)
   for (const match of prose.matchAll(frenchSpace())) {
     const [, before, space, mark] = match as unknown as [string, string, string, string]
     const expected = expectedSpace(mark)
     if (space === expected || (!before && match.index === 0)) continue
+    const offset = match.index + before.length
     yield {
-      offset: match.index + before.length,
+      offset,
+      rewrite: { start: offset, end: offset + space.length, text: expected },
       message: `Put a ${spaceNames[expected]} before “${mark}” in French text, not ${describeSpace(space)}`,
     }
   }
   for (const { index, found, inclusive } of findMasculine(prose))
     yield {
       offset: index,
+      rewrite: { start: index, end: index + found.length, text: inclusive },
       message: `Write “${inclusive}” rather than “${found}”: French text names everyone`,
     }
 }

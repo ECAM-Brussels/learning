@@ -79,12 +79,27 @@ function createStepCode(
   const found: CompileError[] = []
   // A missing empty line is for `bun run lint` to add, not to underline while someone types.
   const issues =
-    errors.length === 0 && compiled
+    errors.every(({ rewrite }) => rewrite) && compiled
       ? lintStep(source, compiled, isPage).filter(({ rule }) => rule !== 'spacing')
       : []
   for (const error of errors) {
     const length = findWordLength(source, error.offset)
-    found.push({ error, generated: header.length, length })
+    found.push({
+      error,
+      generated: header.length,
+      length,
+      // French prose, which the editor corrects as it does code that could be simpler.
+      ...(error.rewrite && {
+        issue: {
+          rule: 'prose',
+          message: error.message,
+          start: error.offset,
+          end: error.offset + length,
+          severity: 'error' as const,
+          fix: [error.rewrite],
+        },
+      }),
+    })
     header += `${' '.repeat(length)} `
   }
   for (const issue of issues) {

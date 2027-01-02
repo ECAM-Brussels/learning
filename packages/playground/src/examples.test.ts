@@ -7,6 +7,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
 import { collectTypes } from '../types.vite'
+import { guideExamples } from './guide'
+import type { StepFile } from './tree'
 
 const content = path.resolve(import.meta.dirname, '../../../content')
 const lib = path.dirname(createRequire(import.meta.url).resolve('typescript'))
@@ -27,14 +29,16 @@ const listExamples = () =>
  * What TypeScript says of the `step` blocks of some pages, as the editor's worker reads them (`step.worker.ts`):
  * from the platform's types alone, and as strictly as in a course, where a teacher may copy them.
  */
-function findTypeErrors(pages: { name: string; source: string }[]) {
+function findTypeErrors(pages: { name: string; source: string; files?: StepFile[] }[]) {
   const types = collectTypes()
   const files = new Map(Object.entries(types.files).map(([file, text]) => [`/${file}`, text]))
-  const examples = pages.map(({ name, source }, i) => {
-    const file = `/playground/${i}/index.tsx`
-    files.set(file, compileStep(readPageSteps(source), 'index.step', undefined, 'fr').code)
-    return { name, file }
-  })
+  const examples = pages.flatMap(({ name, source, files: steps = [] }, i) =>
+    [{ name: 'index.step', source: readPageSteps(source) }, ...steps].map((step) => {
+      const file = `/playground/${i}/${step.name}.tsx`
+      files.set(file, compileStep(step.source, step.name, undefined, 'fr').code)
+      return { name, file }
+    }),
+  )
   const options: ts.CompilerOptions = {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
@@ -82,7 +86,7 @@ function findTypeErrors(pages: { name: string; source: string }[]) {
   })
 }
 
-test("the editor underlines nothing in the documentation's exercises, but an exercise with a mistake", () => {
+test("the editor underlines nothing in the exercises of the documentation and of the assistants' guide, but an exercise with a mistake", () => {
   const mistaken = {
     name: 'mistaken',
     source:
@@ -90,7 +94,8 @@ test("the editor underlines nothing in the documentation's exercises, but an exe
   }
   const examples = listExamples()
   expect(examples.length).toBeGreaterThan(10)
-  expect(findTypeErrors([...examples, mistaken])).toEqual([
+  const guide = guideExamples.map((example) => ({ ...example, name: example.about }))
+  expect(findTypeErrors([...examples, ...guide, mistaken])).toEqual([
     "mistaken: isEqal: Property 'isEqal' does not exist on type 'Quantity'. Did you mean 'isEqual'?",
   ])
 }, 60_000)
