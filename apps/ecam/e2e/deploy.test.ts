@@ -28,7 +28,9 @@ describe.skipIf(!Bun.env.E2E_BUILD)('after a deployment', () => {
     // The old build's chunks are gone, until the page loads the new build's, here named alike.
     await page.route('**/assets/**', (route) => route.fulfill({ status: 404, body: 'Not found' }))
     page.on('request', (request) => {
-      if (request.isNavigationRequest()) void page.unrouteAll()
+      // The frame of an example may still navigate as the page closes, when there is nothing left to do:
+      // had it failed before, the page would miss its chunks, which the test sees.
+      if (request.isNavigationRequest()) page.unrouteAll().catch(() => {})
     })
     await page.getByRole('link', { name: 'Placer un exercice' }).click()
 
