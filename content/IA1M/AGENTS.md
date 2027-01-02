@@ -59,7 +59,7 @@ and lists them in its ` ```sequence ` blocks.
 - When no method of `expr` gives a value,
   propose such a method to the teacher (it is shared code) before working around it.
 - To write a combination with its numbers, `2𝐱 − 𝐲` rather than `2𝐱 + (−1)𝐲`,
-  put them in the formula: `combination = $#alpha \mathbf{x} + #beta \mathbf{y}$`.
+  put them in the formula: `combination = $#alpha \vec{x} + #beta \vec{y}$`.
 
 ### Prompt
 
@@ -86,7 +86,7 @@ feedback
     show #computeDotProduct
 
 text computeDotProduct
-  $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
+  $$#(['\\vec{x}^T\\vec{y}', ...(x @ y).steps()])$$
 ```
 
 `next` holds only a further question, never an explanation.

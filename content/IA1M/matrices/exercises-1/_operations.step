@@ -10,7 +10,7 @@ step Transpose from MultipleChoice
   reversed = vector([...x.components].reverse())
 
   prompt
-    What is $\mathbf{x}^T$ for $\mathbf{x}=#x$?
+    What is $\vec{x}^T$ for $\vec{x}=#x$?
   choices { row: tex`${x.transpose()}`, reversedRow: tex`${reversed.transpose()}`, column: tex`${x}`, reversedColumn: tex`${reversed}` }
   answer 'row'
   shuffle true
@@ -27,15 +27,15 @@ step Transpose from MultipleChoice
 text explainTranspose
   Transposing turns the column into a row, and keeps the components in the same order:
 
-  $$\mathbf{x}^T=#x.transpose()$$
+  $$\vec{x}^T=#x.transpose()$$
 
 step VectorSum from VectorAnswer
   data
     x: vector
     y: vector
   prompt
-    Compute the sum of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
-  label '\\mathbf{x}+\\mathbf{y}'
+    Compute the sum of $\vec{x}=#x$ and $\vec{y}=#y$.
+  label '\\vec{x}+\\vec{y}'
   answer x + y
   feedback
     accept { x: [1, 2, 3], y: [4, -5, 6], x3: [5, -3, 9] }
@@ -49,15 +49,15 @@ step VectorSum from VectorAnswer
       show #computeSum
 
 text computeSum
-  $$\mathbf{x}+\mathbf{y}=#x+#y=#(x + y)$$
+  $$\vec{x}+\vec{y}=#x+#y=#(x + y)$$
 
 step VectorDifference from VectorAnswer
   data
     x: vector
     y: vector
   prompt
-    Compute the difference of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
-  label '\\mathbf{x}-\\mathbf{y}'
+    Compute the difference of $\vec{x}=#x$ and $\vec{y}=#y$.
+  label '\\vec{x}-\\vec{y}'
   answer x - y
   feedback
     accept { x: [1, 2, 3], y: [4, -5, 6], x3: [-3, 7, -3] }
@@ -71,17 +71,17 @@ step VectorDifference from VectorAnswer
       show #computeDifference
 
 text computeDifference
-  $$\mathbf{x}-\mathbf{y}=#x-#y=#(x - y)$$
+  $$\vec{x}-\vec{y}=#x-#y=#(x - y)$$
 
 step ScalarMultiple from VectorAnswer
   data
     x: vector
     alpha: number
 
-  multiple = $#alpha \mathbf{x}$
+  multiple = $#alpha \vec{x}$
 
   prompt
-    Compute $#multiple$ for $\mathbf{x}=#x$.
+    Compute $#multiple$ for $\vec{x}=#x$.
   label multiple
   answer alpha * x
   feedback
@@ -105,10 +105,10 @@ step LinearCombination from VectorAnswer
     alpha: number
     beta: number
 
-  combination = $#alpha \mathbf{x} + #beta \mathbf{y}$
+  combination = $#alpha \vec{x} + #beta \vec{y}$
 
   prompt
-    Compute $#combination$ for $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+    Compute $#combination$ for $\vec{x}=#x$ and $\vec{y}=#y$.
   label combination
   answer alpha * x + beta * y
   feedback

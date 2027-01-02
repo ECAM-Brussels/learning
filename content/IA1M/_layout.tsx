@@ -30,7 +30,7 @@ export default function Layout(props: { children: JSX.Element }) {
         teachers="hil@ecam.be"
         release="2027-01-31T18:00+01:00"
       >
-        <MathNotation matrixDelimiters="parentheses">
+        <MathNotation matrixDelimiters="parentheses" vectors="bold">
           {/* Italic correction: keep italic text from crowding the following punctuation. */}
           <div class="[&_em]:pr-[0.20em]">{props.children}</div>
         </MathNotation>

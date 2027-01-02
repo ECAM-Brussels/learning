@@ -5,7 +5,7 @@
 step VectorAnswer
   data
     prompt: jsx
-    /** What comes before the `=`, such as `\mathbf{x}+\mathbf{y}`. */
+    /** What comes before the `=`, such as `\vec{x}+\vec{y}`. */
     label: expr
     answer: vector
   // The field of the answer's dimension is the one shown: the other is left empty.
