@@ -56,6 +56,13 @@ html {
     padding-block: 0.25rem;
   }
 
+  /* A vector is drawn both ways, of which `MathNotation` shows one: the arrow, unless a course chooses bold. */
+  .vec-arrow {
+    display: var(--vec-arrow, inline);
+  }
+  .vec-bold {
+    display: var(--vec-bold, none);
+  }
   pre {
     overflow-x: auto;
   }

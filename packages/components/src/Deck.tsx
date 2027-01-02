@@ -19,6 +19,7 @@ import {
 import { Annotations } from './Annotations'
 import './Deck.css'
 import { Fa } from './Fa'
+import { MathNotation } from './MathNotation'
 import { useLang, useMeta, useTeachers } from './Meta'
 import { TOCContext } from './Page'
 import { cn } from './classes'
@@ -336,7 +337,9 @@ function DeckRoot(props: DeckProps) {
     <DeckContext value={{ deck, synced, changed }}>
       {/* Out of the page's layout, which the print view hides. */}
       <Show when={printing} fallback={view()}>
-        <Portal>{view()}</Portal>
+        <Portal>
+          <MathNotation>{view()}</MathNotation>
+        </Portal>
       </Show>
     </DeckContext>
   )

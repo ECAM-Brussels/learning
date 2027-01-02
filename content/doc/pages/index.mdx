@@ -2,7 +2,9 @@
 title: Le texte et les formules
 ---
 
+import { MathNotation } from '@learning/components'
 import { LogarithmSection } from './_exercises'
+import { tex } from '@learning/core'
 
 # Le texte et les formules
 
@@ -113,14 +115,25 @@ Les nombres insérés suivent la langue de la page, une virgule décimale en fra
 
 ### La notation des vecteurs
 
+Écrivez un vecteur `\vec{x}`, dans une page comme dans un exercice ou une figure :
+c'est le cours qui choisit de le montrer avec une flèche, {tex`\vec{x}`}, ou en gras :
+
+<MathNotation vectors="bold">
+
+{tex.display`\vec{x}^T \vec{y} = 0`}
+
+</MathNotation>
+
 Les vecteurs et les matrices que la plateforme écrit elle-même,
 dans un exercice par exemple,
 sont entre crochets.
-Pour qu'un cours les écrive entre parenthèses,
+Pour qu'un cours les écrive entre parenthèses, et ses vecteurs en gras,
 entourez ses pages de `MathNotation`, dans son `_layout.tsx` :
 
 ```tsx
-<MathNotation matrixDelimiters="parentheses">{props.children}</MathNotation>
+<MathNotation matrixDelimiters="parentheses" vectors="bold">
+  {props.children}
+</MathNotation>
 ```
 
 Ce que vous écrivez vous-même, comme un `bmatrix`, garde ses délimiteurs.
