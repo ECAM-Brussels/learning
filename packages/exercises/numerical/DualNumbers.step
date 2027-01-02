@@ -1,0 +1,46 @@
+/** The product of two dual numbers, by hand: `\epsilon^2` is 0. */
+step DualMultiplication
+  name numerical/DualNumbers/DualMultiplication
+  skill numerical/automatic-differentiation/dual-numbers
+  data
+    /** The two numbers, such as `1 + 3\epsilon`. */
+    z1: expr
+    z2: expr
+  prompt
+    Calculez le produit $(#z1) (#z2)$
+    attempt $(#z1)(#z2) =$ [attempt]
+  grade attempt == (z1 * z2).taylor('\\epsilon', 0, 1)
+
+  exampleData { z1: $1 + 3\epsilon$, z2: $2 - 4\epsilon$ }
+  accept { attempt: $2 + 2\epsilon$ }
+  // The term in ε² kept, then only the real parts multiplied.
+  refuse { attempt: $2 + 2\epsilon - 12\epsilon^2$ }
+  refuse { attempt: $2$ }
+
+/** The value of a function at a dual number, by hand: f(a + bε) is f(a) + f′(a) b ε. */
+step FunctionExtension
+  name numerical/DualNumbers/FunctionExtension
+  skill numerical/automatic-differentiation/dual-numbers
+  data
+    /** The function of `x`. */
+    expr: expr
+    /** The dual number, `a + b\epsilon`. */
+    a: number
+    b: number
+  prompt
+    Calculez $f(x) = #expr$ en $x = #writeDual(a, b)$, en laissant vos réponses sous **forme exacte**.
+    attempt $f(#writeDual(a, b)) =$ [attempt]
+  grade attempt == expr.subs({ x: a }) + expr.diff('x', a) * b * $\epsilon$
+
+  exampleData { expr: $x^2$, a: 2, b: 3 }
+  accept { attempt: $4 + 12\epsilon$ }
+  accept { expr: $\sin(x)$, a: 2, b: 1, attempt: $\sin(2) + \cos(2)\epsilon$ }
+  accept { expr: $e^x$, a: 1, b: -1, attempt: $e - e\epsilon$ }
+  // The derivative not multiplied by b.
+  refuse { attempt: $4 + 4\epsilon$ }
+
+helpers
+
+/** A dual number as a formula writes it: `2 - \epsilon` for 2 and -1, without the coefficient 1 nor a real part of 0. */
+export const writeDual = (a: number, b: number) =>
+  `${a !== 0 ? a : ''} ${b > 0 ? (a !== 0 ? '+' : '') : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)} \\epsilon`

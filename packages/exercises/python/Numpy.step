@@ -22,6 +22,18 @@ step LinearCombination from PythonCode
     code matches /array[\s\S]*array/
   mistake Avec des listes, `*` les répète et `+` les met bout à bout : crée les vecteurs avec `np.array([…])`.
     when code doesn't match /array/
+    example
+      import numpy as np
+      2 * [1, 2] - [3, 4]
+
+  exampleData { c: [2, -1], v: [[1, 2], [3, 4]] }
+  accept
+    import numpy as np
+    2 * np.array([1, 2]) - np.array([3, 4])
+  // The result, typed.
+  refuse
+    import numpy as np
+    np.array([-1, 0])
 
 step VectorProduct from PythonCode
   name python/Numpy/VectorProduct
@@ -54,6 +66,21 @@ step VectorProduct from PythonCode
   check #type ou @ est utilisé
     code matches new RegExp(`${type}|@`)
 
+  exampleData { type: 'dot', v: [[1, 2, 3], [4, 5, 6]] }
+  accept
+    import numpy as np
+    np.dot(np.array([1, 2, 3]), np.array([4, 5, 6]))
+  accept
+    import numpy as np
+    np.array([1, 2, 3]) @ np.array([4, 5, 6])
+  accept { type: 'cross' }
+    import numpy as np
+    np.cross([1, 2, 3], [4, 5, 6])
+  // The result, typed.
+  refuse
+    import numpy as np
+    32
+
 step Vectorization from PythonCode
   name python/Numpy/Vectorization
   skill python/numpy/elementwise
@@ -76,8 +103,20 @@ step Vectorization from PythonCode
     code.toSatisfy((text) => text.split(fn).length < x.length)
   mistake Les fonctions de `math` ne prennent qu’un nombre : pour un vecteur, utilise celles de NumPy, `np.#(fn)(x)`.
     when code matches /\bmath\.\w+\s*\(/
+    example
+      import math
+      import numpy as np
+      math.sin(np.array([0, 1, 2]))
   mistake Applique `np.#fn` une seule fois, au vecteur entier : NumPy la calcule pour chaque coordonnée.
     when code.toSatisfy((text) => text.split(fn).length >= x.length)
+    example
+      import numpy as np
+      np.array([np.sin(0), np.sin(1), np.sin(2)])
+
+  exampleData { x: ['0', '1', '2'], fn: 'sin', latex: (x) => `\\sin(${x})` }
+  accept
+    import numpy as np
+    np.sin(np.array([0, 1, 2]))
 
 step Norm from PythonCode
   name python/Numpy/Norm
@@ -95,6 +134,14 @@ step Norm from PythonCode
       sum(x**2 for x in #{pythonList(x)})
   mistake `**` passe avant le signe `-` : `-3**2` vaut −9. Écris `(-3)**2`, ou laisse NumPy élever le vecteur au carré.
     when code matches /(?<![\w)\]])-\s*\d+(\.\d+)?\s*\*\*/
+    example
+      (-3**2 + 4**2)**0.5
+
+  exampleData { x: [-3, 4] }
+  accept
+    import numpy as np
+    np.linalg.norm([-3, 4])
+  accept ((-3)**2 + 4**2)**0.5
 
 helpers
 

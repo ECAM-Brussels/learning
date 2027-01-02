@@ -84,13 +84,23 @@
       "types": "./numerical/AutomaticDifferentiation.step.tsx",
       "default": "./numerical/AutomaticDifferentiation.step"
     },
-    "./numerical/Calculator": "./numerical/Calculator.tsx",
+    "./numerical/Calculator": {
+      "types": "./numerical/Calculator.step.tsx",
+      "default": "./numerical/Calculator.step"
+    },
     "./numerical/DifferentialQuotient": {
       "types": "./numerical/DifferentialQuotient.step.tsx",
       "default": "./numerical/DifferentialQuotient.step"
     },
-    "./numerical/DualNumbers": "./numerical/DualNumbers.tsx",
-    "./numerical/Maclaurin": "./numerical/Maclaurin.tsx",
+    "./numerical/DualNumbers": {
+      "types": "./numerical/DualNumbers.step.tsx",
+      "default": "./numerical/DualNumbers.step"
+    },
+    "./numerical/floats": "./numerical/floats.ts",
+    "./numerical/Maclaurin": {
+      "types": "./numerical/Maclaurin.step.tsx",
+      "default": "./numerical/Maclaurin.step"
+    },
     "./numerical/NewtonRaphson": {
       "types": "./numerical/NewtonRaphson.step.tsx",
       "default": "./numerical/NewtonRaphson.step"
@@ -103,7 +113,10 @@
       "types": "./numerical/Optimisation.step.tsx",
       "default": "./numerical/Optimisation.step"
     },
-    "./numerical/Representable": "./numerical/Representable.tsx",
+    "./numerical/Representable": {
+      "types": "./numerical/Representable.step.tsx",
+      "default": "./numerical/Representable.step"
+    },
     "./javascript/Code": "./javascript/Code.tsx",
     "./python/Code": "./python/Code.tsx",
     "./python/Function": "./python/Function.tsx",
@@ -113,7 +126,10 @@
       "types": "./python/Numpy.step.tsx",
       "default": "./python/Numpy.step"
     },
-    "./python/Print": "./python/Print.tsx",
+    "./python/Print": {
+      "types": "./python/Print.step.tsx",
+      "default": "./python/Print.step"
+    },
     "./python/Variables": {
       "types": "./python/Variables.step.tsx",
       "default": "./python/Variables.step"

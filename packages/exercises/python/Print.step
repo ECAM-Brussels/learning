@@ -1,0 +1,33 @@
+import { PythonCode } from './Code'
+import { stripLiterals } from './mistakes'
+
+/** A program that prints a message, which the student writes or corrects. */
+step Print from PythonCode
+  name python/Print
+  data
+    /** The message to print, found in what the program prints, case aside. */
+    message: string
+    /** The statement, when the default one, « Écrivez un programme Python qui affiche … », doesn't fit. */
+    prompt?: jsx
+    /** The code in the editor at first, to correct. */
+    initialCode?: string
+  prompt
+    if prompt
+      <>#prompt</>
+    else
+      Écrivez un programme Python qui affiche `#message`
+  initialCode #{initialCode ?? ''}
+  check affiche "#message"
+    expect.stdout().toSatisfy((stdout) => stdout.toLowerCase().includes(message.toLowerCase()))
+  mistake Le programme affiche encore le texte de départ : remplace-le par `#message`.
+    when code.toSatisfy((text) => text.trim() === initialCode?.trim())
+    example { initialCode: "print('Hello world')" }
+      print('Hello world')
+  mistake Un texte s’écrit entre guillemets : `print('#message')`.
+    when code.toSatisfy((text) => stripLiterals(text).includes(message.split(' ')[0] ?? ''))
+    example print(Vive Python)
+
+  exampleData { message: 'Vive Python' }
+  accept print('vive python')
+  refuse print('Hello world')
+  refuse x = 'Vive Python'

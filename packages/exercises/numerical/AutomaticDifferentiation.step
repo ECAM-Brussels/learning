@@ -33,12 +33,36 @@ step DiffAtPoint from PythonCode
   mistake from dualMistakes
   mistake `.real` donne f(a), la partie réelle : la dérivée est la partie `.dual`.
     when code matches /\.real\b/
+    example
+      def f(x):
+          return x**3
+
+      f(2 + epsilon).real
   mistake `f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.
     when code.toSatisfy((text) => text.includes('epsilon') and not text.includes('.dual'))
+    example
+      def f(x):
+          return x**3
+
+      f(2 + epsilon)
   then
     if check
       Vérifions que cela correspond au résultat théorique.
       <DerivativeAtPoint f={expr} x={a} />
+
+  exampleData { expr: $x^3$, a: 2 }
+  accept
+    def f(x):
+        return x**3
+
+    f(2 + epsilon).dual
+  // The derivative computed by hand.
+  refuse 12
+  refuse
+    def f(x):
+        return x**3
+
+    f(3 + epsilon).dual
 
 /** Asks for `diff2(x)`, the second derivative of `f`, with two dual numbers, `epsilon` and `delta`. */
 step SecondDerivative from PythonCode
@@ -66,5 +90,25 @@ step SecondDerivative from PythonCode
   mistake from printsInsteadOfReturning, dualMistakes
   mistake Dériver deux fois demande deux nombres duaux distincts : `x + epsilon + delta`, car `epsilon * epsilon` vaut 0.
     when code doesn't match /delta/
+    example
+      def f(x):
+          return x**2 - 6*x + 13
+
+      def diff2(x):
+          return f(x + epsilon).dual
   mistake `.dual` une seule fois donne encore un nombre dual : la dérivée seconde est la partie `.dual.dual`.
     when code.toSatisfy((text) => text.includes('.dual') and !/\.dual\s*\.dual/.test(text))
+    example
+      def f(x):
+          return x**2 - 6*x + 13
+
+      def diff2(x):
+          return f(x + epsilon + delta).dual
+
+  exampleData { f: $x^2 - 6x + 13$ }
+  accept
+    def f(x):
+        return x**2 - 6*x + 13
+
+    def diff2(x):
+        return f(x + epsilon + delta).dual.dual

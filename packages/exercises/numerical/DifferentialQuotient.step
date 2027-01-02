@@ -37,6 +37,31 @@ step DifferentialQuotient from PythonCode
       <DerivativeAtPoint f={f} x={x} />
     </ExerciseOptions>
 
+  exampleData { f: $x^2$, x: $1$, h: $0.1$ }
+  accept
+    f = lambda x: x**2
+    print((f(1 + 0.1) - f(1)) / 0.1)
+  accept { f: $\sin x$, x: $1$, h: $0.01$, type: 'central' }
+    import numpy as np
+
+    f = lambda x: np.sin(x)
+    h = 0.01
+    print((f(1 + h) - f(1 - h)) / (2 * h))
+  accept { h: $10^{-6}$ }
+    f = lambda x: x**2
+    h = 10**-6
+    print((f(1 + h) - f(1)) / h)
+  // The backward quotient, then one that is never shown.
+  refuse
+    f = lambda x: x**2
+    print((f(1) - f(1 - 0.1)) / 0.1)
+  refuse
+    f = lambda x: x**2
+    q = (f(1 + 0.1) - f(1)) / 0.1
+  // The derivative by hand, which the loss of precision tells from the quotient Python computes.
+  refuse { h: $10^{-6}$ }
+    print(2.000001)
+
 helpers
 
 /** Each quotient as the model answer computes it, in Python, at `x`: `forward` is `(f(x + h) - f(x)) / h`. */
