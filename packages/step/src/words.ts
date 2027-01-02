@@ -2,7 +2,7 @@ import { scanCode } from './code'
 import type { UnitMistake } from './quantities'
 
 /** A name that `is` compares with, `common-factor` or `algebra/factoring/common-factor`, or the text between its quotes. */
-const comparedName = String.raw`[A-Za-z][\w-]*(?:\/[\w-]+)*|'[^'\n]*'`
+export const comparedName = String.raw`[A-Za-z][\w-]*(?:\/[\w-]+)*|'[^'\n]*'`
 const isPhrase = new RegExp(String.raw`^is\s+(not\s+)?(${comparedName})(?![\w$])`)
 
 /** Whether a word of the language, rather than a name, starts at `at`: `x.or` and `$or` hold none. */

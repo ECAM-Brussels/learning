@@ -152,6 +152,12 @@ export function createContext(
     })
   }
 
+  /** Keeps an expression of the file for `lintStep`, once, though a shared text is compiled wherever it is said. */
+  const noteExpression = (text: string, start: number) => {
+    if (!out.expressions.some((other) => other.start === start))
+      out.expressions.push({ text, start })
+  }
+
   const readScopeOf = (code: string) =>
     readScope(
       code,
@@ -171,6 +177,8 @@ export function createContext(
     test = false,
     toText: (offset: number) => number | undefined = (offset) => offset,
   ) => {
+    // One that the compiler writes itself, as Python's, isn't the file's.
+    if (text === source.slice(start, start + text.length)) noteExpression(text, start)
     const values = writeValues(text)
     reportUnits(values.mistakes, (at) => start + (toText(at) ?? 0))
     const awaited = test
@@ -310,6 +318,7 @@ export function createContext(
     reportUnits,
     readScopeOf,
     expression,
+    noteExpression,
     isAsync,
     scopeFunction,
     withCaseValues,

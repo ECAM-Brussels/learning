@@ -21,18 +21,45 @@ export const stepErrors: LanguageServicePlugin = {
   name: 'step-errors',
   capabilities: {
     diagnosticProvider: { interFileDependencies: false, workspaceDiagnostics: false },
+    codeActionProvider: { codeActionKinds: ['quickfix'] },
   },
   create: (context) => ({
+    provideCodeActions(document, range) {
+      const uri = context.decodeEmbeddedDocumentUri(URI.parse(document.uri))?.[0]
+      const script = uri && context.language.scripts.get(uri)
+      if (!script) return []
+      const file = context.documents.get(uri, script.languageId, script.snapshot)
+      const [from, to] = [document.offsetAt(range.start), document.offsetAt(range.end)]
+      return (compileErrors.get(String(uri)) ?? []).flatMap(({ issue, generated, length }) =>
+        issue?.fix && generated <= to && from <= generated + length
+          ? {
+              title: issue.message,
+              kind: 'quickfix',
+              isPreferred: issue.severity === 'error',
+              // Of the file itself, not of the code it compiles to, where the blanks are.
+              edit: {
+                changes: {
+                  [String(uri)]: issue.fix.map(({ start, end, text }) => ({
+                    range: { start: file.positionAt(start), end: file.positionAt(end) },
+                    newText: text,
+                  })),
+                },
+              },
+            }
+          : [],
+      )
+    },
     provideDiagnostics(document) {
       const source = context.decodeEmbeddedDocumentUri(URI.parse(document.uri))?.[0]
       return (source ? (compileErrors.get(String(source)) ?? []) : []).map(
-        ({ error, generated, length }) => ({
+        ({ error, generated, length, issue }) => ({
           range: {
             start: document.positionAt(generated),
             end: document.positionAt(generated + length),
           },
           message: error.message,
-          severity: 1,
+          // An error stops nothing here, as the file compiles: only CI refuses it.
+          severity: issue ? 2 : 1,
           source: 'step',
         }),
       )

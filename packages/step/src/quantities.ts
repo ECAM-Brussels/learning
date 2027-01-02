@@ -9,6 +9,8 @@ const symbol = '[A-Za-z°µμΩ²³·]+'
 const factor = `(?:${symbol}|\\([^()\\s]+\\))(?:\\^-?\\d+)?`
 /** `km`, `m/s^2`, `J/(kg*K)`: no space, so that `90 km / h` divides by the value `h`. */
 const unit = `${symbol}(?:\\^-?\\d+)?(?:[*/]${factor})*`
+/** A whole unit that code can write after a number. */
+export const unitPattern = new RegExp(`^${unit}$`, 'u')
 const written = new RegExp(`${number}(?:${space}+(${unit}))?`, 'uy')
 /** What JavaScript or TypeScript writes after a number, `3 in x`: never a unit. */
 const keywords = new Set(['as', 'in', 'instanceof', 'of', 'satisfies'])
@@ -76,6 +78,23 @@ export function findMargins(code: string) {
     return hidden
   }
   return { found, percentages, hide }
+}
+
+/** Code as long, whose quantities and numbers with digits by three are names, for TypeScript to parse. */
+export function hideQuantities(code: string) {
+  let hidden = code
+  scanCode(code, (at) => {
+    if (!/\d/.test(code[at]!) || /[\w$.]/.test(code[at - 1] ?? '')) return 0
+    written.lastIndex = at
+    const [whole, digits, decimals = '', exponent = '', name] = written.exec(code) ?? []
+    if (!whole) return 0
+    const isUnit = name !== undefined && !keywords.has(name)
+    const length = isUnit ? whole.length : digits!.length + decimals.length + exponent.length
+    if (isUnit || /\D/.test(digits!))
+      hidden = hidden.slice(0, at) + '$'.padEnd(length, '_') + hidden.slice(at + length)
+    return length
+  })
+  return hidden
 }
 
 /**

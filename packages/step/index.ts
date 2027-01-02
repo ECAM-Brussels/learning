@@ -1,6 +1,7 @@
 export { compileStep, compiledImports } from './src/compile'
 export { findExamples } from './src/examples'
 export { findLang } from './src/lang'
+export { fixStep, lintStep } from './src/lint'
 export { loadStep } from './src/load'
 export { locate } from './src/map'
 export { StepError } from './src/parse'

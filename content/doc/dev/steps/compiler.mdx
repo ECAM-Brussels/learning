@@ -64,6 +64,16 @@ une erreur qui laisse le reste entier, comme un `#` sans valeur, est signalée s
 Les messages disent ce qu'il faut écrire, en anglais, à la manière d'une règle :
 « Write the wrong answer below it, as the right one is written ».
 
+## Ce qui se lirait mieux
+
+`lint.ts` signale ce que la langue écrit plus simplement, `a.isEqual(b)` pour `a == b`.
+Il ne lit que les expressions que le compilateur a lues comme du code (`expressions`),
+jamais une phrase, ni les `helpers`, qui restent du TypeScript.
+Une règle de sévérité `error` a un équivalent exact, qu'elle écrit (`fix`) : la CI la refuse.
+Un `warning` demande un jugement.
+`bun run steps --lint` les liste, pages comprises, et `--fix` corrige :
+chaque correction est recompilée, et abandonnée si le fichier ne se compile plus.
+
 ## Les éditeurs
 
 | Où                       | Ce qui le fournit                                                         |

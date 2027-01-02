@@ -214,6 +214,8 @@ These rules hold whatever the task:
   A block from the first column may also be an exercise of a JSX `<Sequence>`, beside imported ones.
   In an exercise's prop, a formula is its LaTeX as typed (`raw`), `prompt $\sqrt{67}$`, and `prop check` writes a prop named as a clause.
   The blocks have the provided steps that have a snippet (`MultipleChoice`) without the page importing them.
+  What the language writes more simply, `a == b` for `a.isEqual(b)`, is a rule of `packages/step/src/lint.ts`:
+  give a new shortcut its rule there, an `error` with its `fix` when the two are equivalent, a `warning` otherwise.
   Below its step's clauses, a block declares what that step uses, as a `.step` file does: `step`, `fragment` and `text` from the first column,
   their clauses indented below; the page shows only the step the fence names.
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,

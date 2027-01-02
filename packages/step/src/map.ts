@@ -27,6 +27,8 @@ const writtenBefore = /(?:scope|\$operators)\.$/
 /** Generated code, built piece by piece, and where each piece comes from in the source. */
 export class Builder {
   code = ''
+  /** The expressions the source writes, each with where it starts, for `lintStep`. */
+  readonly expressions: { text: string; start: number }[] = []
   private readonly segments: Segment[] = []
 
   /** Writes `text`, which stands for the source at `src`, or is copied from it when `exact`. */

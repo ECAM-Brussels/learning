@@ -421,7 +421,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
 
 ## 7. Finish
 
-- `bun run typecheck` (it covers MDX) and `bun run lint`.
+- `bun run typecheck` (it covers MDX) and `bun run lint`, which rewrites what the language writes more simply (`packages/step/src/lint.ts`)
+  and lists the rest as warnings: settle each, or leave it when the other way reads worse.
 - If the change affects what teachers write or see (a new package step, new props),
   update `content/doc` and its live examples (`_demo.tsx`) in the same change.
 - Keep the gallery (`content/doc/exercises/catalog`) in step with
