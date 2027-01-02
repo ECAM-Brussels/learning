@@ -4,6 +4,7 @@ import * as v from 'valibot'
 import type { Context } from '.'
 import { expression, hasInstructionOp, node, undecided, writtenNode } from '.'
 import { ce, MathInput, readJson, sanitize } from '../input'
+import { isMathJsonFunction } from '../mathjson'
 import { set } from '../set'
 import symapi from '../symapi'
 import { writeCoefficients } from '../written'
@@ -192,6 +193,26 @@ export function buildAlgebra({ json, variable }: Context) {
       return hasInstructionOp(substituted)
         ? node(substituted)
         : writtenNode(writeCoefficients(substituted))
+    },
+    /**
+     * The expression with symbols filled by expressions, LaTeX or numbers, all at once, displayed as `subs` does.
+     * A filled symbol stands for what is written there, so an integral or a derivative computes with the value:
+     * `subs` would put it in the result.
+     * Give it symbols that the expression uses for nothing else, as `$\\int_0^1 #f dx$` does in a `.step` file.
+     *
+     * @example
+     * expr('\\int_0^1 u dx').fill({ u: '2x' }) // 1, while `subs` gives 2x
+     */
+    fill: (rawValues: Record<string, MathInput>) => {
+      const values = mapValues(v.parse(v.record(v.string(), MathInput), rawValues), (v) => v.json)
+      const replace = (part: MathJsonExpression): MathJsonExpression => {
+        if (typeof part === 'string') return Object.hasOwn(values, part) ? values[part]! : part
+        if (!isMathJsonFunction(part)) return part
+        const [head, ...operands] = part
+        return [head, ...operands.map(replace)]
+      }
+      const filled = sanitize(replace(json))
+      return hasInstructionOp(filled) ? node(filled) : writtenNode(writeCoefficients(filled))
     },
     /**
      * The solutions of the equation in `x`, or the variable given, as a set:

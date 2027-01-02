@@ -59,7 +59,7 @@ and lists them in its ` ```sequence ` blocks.
 - When no method of `expr` gives a value,
   propose such a method to the teacher (it is shared code) before working around it.
 - To write a combination with its numbers, `2𝐱 − 𝐲` rather than `2𝐱 + (−1)𝐲`,
-  substitute them: `expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })`.
+  put them in the formula: `combination = $#alpha \mathbf{x} + #beta \mathbf{y}$`.
 
 ### Prompt
 

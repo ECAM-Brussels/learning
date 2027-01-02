@@ -270,6 +270,12 @@ describe("The colours of a page's step block", () => {
     expect(await scopesOf(page, '\\cos')).toContain('markup.math.inline.step')
   })
 
+  test('colour a value put in a formula of the code as one in a text', async () => {
+    const written = '```step Sine\nf = $\\sin(#slope x)$\n```\n'
+    expect(await scopesOf(written, 'slope')).toContain('meta.embedded.expression.step')
+    expect(await scopesOf(written, 'x)$')).not.toContain('meta.embedded.expression.step')
+  })
+
   test('show what it declares below its clauses as a .step file shows it, up to its closing fence', async () => {
     const declaring = [
       '```step SineDerivative',

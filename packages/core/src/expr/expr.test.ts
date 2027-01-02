@@ -3172,3 +3172,28 @@ describe('matrix', () => {
     ).rejects.toThrow(/square/)
   })
 })
+
+describe('fill', () => {
+  const square = expr('(x + 1)^2')
+  const filled = (latex: string, values: Record<string, Expression>) => expr(latex).fill(values)
+
+  test.each([
+    ['a value under a function', filled('\\sin(u x)', { u: -3 }), '\\sin(-3x)'],
+    ['a power of a negative value, or of a sum', filled('u^2', { u: 'x - 3' }), '(x - 3)^2'],
+    ['two values that name each other', filled('u - v', { u: 'v', v: 'u' }), 'v - u'],
+    [
+      'values still to be computed',
+      filled('\\sin(u + v)', { u: square.expand(), v: square.diff() }),
+      '\\sin(x^2 + 4x + 3)',
+    ],
+    ['an equation', filled('u x + v = 0', { u: 2, v: -6 }), 'x = 3'],
+    ['what an integral integrates', filled('\\int_0^1 u dx', { u: square.diff() }), 3],
+    ['the bounds of an integral', filled('\\int_u^v x dx', { u: 1, v: 3 }), 4],
+  ] as const)('puts values in an expression: %s', async (_, value, expected) => {
+    expect(await value.isEqual(expected)).toBe(true)
+  })
+
+  test('shows the signs and coefficients as written by hand', async () => {
+    expect(await expr('u x^2 + v x + w').fill({ u: 1, v: -5, w: 6 }).latex()).toBe('x^2 - 5x + 6')
+  })
+})

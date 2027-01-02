@@ -2,7 +2,8 @@ import { splitTopLevel } from './code'
 import type { Context } from './context'
 import type { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
-import { checkProse, ProseError, proseToJsx, readValue } from './text'
+import { checkProse, proseToJsx } from './text'
+import { ProseError, readValue } from './value'
 
 /** Writes prose as JSX: what the coach says, lines that `if` chooses, and the texts several cases share. */
 export function createProseCompiler(c: Context) {

@@ -146,7 +146,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   it reads the page's imports, declares below its clauses the steps, fragments and texts its step uses (`step Inner` from the first column),
   and leaves out `data` when it has none,
   and `inputs` when it asks for one expression, `attempt: expr`, whose box then follows the prompt.
-  In its code, as in a `.step` file's, a formula is a value: `attempt == $\cos(3x)$`, `example { attempt: $\cos(3x)$ }`.
+  In its code, as in a `.step` file's, a formula is a value: `attempt == $\cos(3x)$`, `example { attempt: $\cos(3x)$ }`;
+  `#` puts a value in it, except in an example: `f = $\sin(#a x)$`.
   Its operators compute on expressions, vectors and quantities as on numbers: `attempt == a - b`, `attempt != 0`, `a < b`, `(B - A).norm()`, `a ** 2`, `u @ v` for the dot product;
   a quantity is written `30 km`, `3 000 m` or `9.81 m/s^2`, without importing `quantity`, in an example too;
   a tolerance ends a comparison, `attempt == expected ± 0.01`, or `± 1%` of the expected value;

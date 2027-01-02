@@ -6,7 +6,7 @@ import type {
 import type * as ts from 'typescript'
 import { create as createTypeScriptServices, type Provide } from 'volar-service-typescript'
 import { URI } from 'vscode-uri'
-import { readValue } from './text'
+import { readValue } from './value'
 import { compileErrors } from './volar'
 
 /** What an editor of `.step` files knows of them, in VS Code's language server (`server.ts`) as in the playground. */
