@@ -48,6 +48,9 @@
   },
   // The ruff that uv.lock pins, as lefthook and CI run, rather than the extension's own.
   "ruff.importStrategy": "fromEnvironment",
+  // SymAPI's environment outside the dev container. By default, the Python extension looks through the whole folder,
+  // `node_modules` included, and gives up before it has read any interpreter, the dev container's too.
+  "python-envs.workspaceSearchPaths": ["apps/symapi/.venv"],
   "python.testing.pytestEnabled": true,
   "python.testing.cwd": "${workspaceFolder}/apps/symapi",
   // Coverage keeps the debugger from stopping at breakpoints.
