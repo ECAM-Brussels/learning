@@ -142,7 +142,7 @@ export function writeCoefficients(json: Json): Json {
     const [first, ...rest] = inner
     if (first === undefined || !isNumber(first) || rest.length === 0 || rest.some(isNumber))
       return [op, ...inner]
-    const magnitude = negative(first) ? (bare(first) as [string, Json])[1] : first
+    const magnitude = negative(first) ? absolute(first) : first
     const letters: Json = rest.length === 1 ? rest[0]! : [op, ...rest]
     const term: Json = bare(magnitude) === 1 ? letters : [op, magnitude, ...rest]
     return negative(first) ? ['Negate', term] : term

@@ -1,5 +1,8 @@
 import { Glob } from 'bun'
-import { describe, test } from 'bun:test'
+import { describe, setDefaultTimeout, test } from 'bun:test'
+
+// Python takes seconds to load on the first run.
+setDefaultTimeout(120_000)
 
 // The exercises of the courses, in `.step` files and in their pages' blocks, are checked as the platform's are
 // (`packages/exercises/steps.test.tsx`): each example leads to its case, and each `accept` is right.

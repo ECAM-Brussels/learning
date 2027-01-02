@@ -1093,6 +1093,21 @@ describe('expression', () => {
       ],
     }),
     define({
+      desc: 'subs: writes a negative coefficient that was computed, rather than typed',
+      promise: async () => {
+        const write = async (x: number[], y: number[]) =>
+          expr('a\\mathbf{x}')
+            .subs({ a: (await vector(x).scaleFactorTo(y))! })
+            .latex()
+        return [
+          await write([2, -1], [-6, 3]),
+          await write([1, 2], [-1, -2]),
+          await write([2, 4], [-3, -6]),
+        ]
+      },
+      result: ['-3\\mathbf{x}', '-\\mathbf{x}', '-\\frac{3}{2}\\mathbf{x}'],
+    }),
+    define({
       desc: 'subs: does not substitute the variable of a derivative',
       promise: () => expr('x^2').diff().subs({ x: 3 }).isEqual(6),
       result: true,

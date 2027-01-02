@@ -38,8 +38,18 @@ function mdx(text: string) {
   return [...imports, ...members].join(';\n')
 }
 
-/** What knip reads of a `.step` file, which pages import as the file itself: its code, parsed as `.ts`, without JSX. */
-const step = async (text: string, path: string) => (await compileStepToJs(path, text, 'calls')).code
+/**
+ * What knip reads of a `.step` file, which pages import as the file itself: its code, parsed as `.ts`, without JSX.
+ * The compiler exports every step and `data` block: one that the file itself uses, such as a question asked
+ * after a wrong answer, needs no page to import it.
+ */
+const step = async (text: string, path: string) => {
+  const { code } = await compileStepToJs(path, text, 'calls')
+  const declared = [...text.matchAll(/^(?:step|exercise|data)\s+(\w+)/gm)].map(([, name]) => name!)
+  return declared
+    .filter((name) => [...code.matchAll(new RegExp(`\\b${name}\\b`, 'g'))].length > 1)
+    .reduce((left, name) => left.replace(new RegExp(`^export (?=const ${name}\\b)`, 'm'), ''), code)
+}
 
 export default {
   compilers: { mdx },

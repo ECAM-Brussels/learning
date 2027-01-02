@@ -1,0 +1,163 @@
+import { expr, tex, vector } from '@learning/core'
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
+import { randomInt, range, sample, shuffle } from 'es-toolkit'
+import { VectorAnswer } from '../_vector-answer.step'
+
+step Transpose from MultipleChoice
+  data
+    x: vector
+  reversed = vector([...x.components].reverse())
+  prompt
+    What is $\mathbf{x}^T$ for $\mathbf{x}=#x$?
+  choices { row: tex`${x.transpose()}`, reversedRow: tex`${reversed.transpose()}`, column: tex`${x}`, reversedColumn: tex`${reversed}` }
+  answer 'row'
+  shuffle true
+  feedback
+    accept { x: [1, 2, 3], selection: ['row'] }
+    example { x: [1, 2, 3], selection: ['column'] }
+    say Not quite.
+    show #explainTranspose
+    move on
+    correct
+      say Right!
+      show #explainTranspose
+
+text explainTranspose
+  Transposing turns the column into a row, and keeps the components in the same order:
+
+  $$\mathbf{x}^T=#x.transpose()$$
+
+step VectorSum from VectorAnswer
+  data
+    x: vector
+    y: vector
+  prompt
+    Compute the sum of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+  label '\\mathbf{x}+\\mathbf{y}'
+  answer x + y
+  feedback
+    accept { x: [1, 2, 3], y: [4, -5, 6], x3: [5, -3, 9] }
+    // One component wrong.
+    example { x: [1, 2, 3], y: [4, -5, 6], x3: [5, 7, 9] }
+    say Not quite.
+    show #computeSum
+    move on
+    correct
+      say Right!
+      show #computeSum
+
+text computeSum
+  $$\mathbf{x}+\mathbf{y}=#x+#y=#(x + y)$$
+
+step VectorDifference from VectorAnswer
+  data
+    x: vector
+    y: vector
+  prompt
+    Compute the difference of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+  label '\\mathbf{x}-\\mathbf{y}'
+  answer x - y
+  feedback
+    accept { x: [1, 2, 3], y: [4, -5, 6], x3: [-3, 7, -3] }
+    // Subtracted the wrong way.
+    example { x: [1, 2, 3], y: [4, -5, 6], x3: [3, -7, 3] }
+    say Not quite.
+    show #computeDifference
+    move on
+    correct
+      say Right!
+      show #computeDifference
+
+text computeDifference
+  $$\mathbf{x}-\mathbf{y}=#x-#y=#(x - y)$$
+
+step ScalarMultiple from VectorAnswer
+  data
+    x: vector
+    alpha: number
+  multiple = expr('a\\mathbf{x}').subs({ a: alpha })
+  prompt
+    Compute $#multiple$ for $\mathbf{x}=#x$.
+  label multiple
+  answer alpha * x
+  feedback
+    accept { x: [1, 2, -3], alpha: -2, x3: [-2, -4, 6] }
+    example { x: [1, 2, -3], alpha: -2, x3: [-2, -4, -6] }
+    say Not quite.
+    show #computeMultiple
+    move on
+    correct
+      say Right!
+      show #computeMultiple
+
+text computeMultiple
+  $$#multiple=#alpha#x=#(alpha * x)$$
+
+/** A combination of two vectors of ℝ² or ℝ³, written with its numbers, `2𝐱 − 𝐲`. */
+step LinearCombination from VectorAnswer
+  data
+    x: vector
+    y: vector
+    alpha: number
+    beta: number
+  combination = expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })
+  prompt
+    Compute $#combination$ for $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+  label combination
+  answer alpha * x + beta * y
+  feedback
+    accept { x: [1, 2], y: [3, 4], alpha: 2, beta: -1, x2: [-1, 0] }
+    accept { x: [1, 2, 3], y: [4, 5, 6], alpha: 2, beta: -1, x3: [-2, -1, 0] }
+    // One component wrong.
+    example { x: [1, 2, 3], y: [4, 5, 6], alpha: 2, beta: -1, x3: [-2, -1, 1] }
+    say Not quite.
+    show #computeCombination
+    move on
+    correct
+      say Right!
+      show #computeCombination
+
+text computeCombination
+  $$#combination=#(alpha * x)+#(beta * y)=#(alpha * x + beta * y)$$
+
+helpers
+
+// Each question's numbers are drawn by a function below,
+// given in the page as `generate randomTranspose`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomTranspose = () => {
+  // The first and last components differ, so that the reversed choices differ from the right ones.
+  const [a, c] = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]).slice(0, 2)
+  return { x: [a!, randomInt(-5, 6), c!] }
+}
+
+export const randomVectorSum = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})
+
+export const randomVectorDifference = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})
+
+export const randomScalarMultiple = () => ({
+  x: range(3).map(() => randomInt(-5, 6)),
+  alpha: sample([-4, -3, -2, 2, 3, 4]),
+})
+
+export const randomLinearCombination2D = () => ({
+  x: range(2).map(() => randomInt(-4, 5)),
+  y: range(2).map(() => randomInt(-4, 5)),
+  alpha: sample([-3, -2, -1, 1, 2, 3]),
+  beta: sample([-3, -2, -1, 1, 2, 3]),
+})
+
+export const randomLinearCombination3D = () => ({
+  x: range(3).map(() => randomInt(-4, 5)),
+  y: range(3).map(() => randomInt(-4, 5)),
+  alpha: sample([-3, -2, -1, 1, 2, 3]),
+  beta: sample([-3, -2, -1, 1, 2, 3]),
+})

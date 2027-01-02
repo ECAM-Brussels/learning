@@ -178,18 +178,56 @@ step OppositeSide from MultipleChoice
     Quel côté est opposé à l'angle $#vertex$ ?
   choices ['AB', 'BC', 'AC']
   answer side
-  then
-    Le côté opposé à $#vertex$ est $#side$ : il ne touche pas l'angle.
+  feedback
+    say Le côté opposé à $#vertex$ ne touche pas l'angle.
+    go back
 ```
 
 Ses lignes donnent les données de l'exercice de départ, `choices` et `answer`,
 à partir des siennes.
-`then` est ce qui s'affiche une fois la réponse juste.
 
 :::tip
 Faites un exercice d'un autre quand il pose la même question sur d'autres données,
 avec la même correction et le même guidage.
 S'il faut en changer la moitié, écrivez-en un nouveau.
+:::
+
+## Un exercice qui en amène un autre
+
+`next`, hors du guidage, donne la question qui suit l'exercice :
+
+```step example
+step DotProduct
+  data
+    x: vector
+    y: vector
+  prompt
+    Calculez $\mathbf{x}^T\mathbf{y}$ pour $\mathbf{x} = #x$ et $\mathbf{y} = #y$.
+  grade attempt == x @ y
+  feedback
+    say Pas tout à fait.
+    show #solution
+    move on
+    correct
+      say Bien !
+      show #solution
+  next
+    <AreOrthogonal x={x} y={y} />
+
+text solution
+  Multiplie les composantes deux à deux, puis additionne :
+
+  $$#(x @ y).steps()$$
+```
+
+Elle apparaît une fois la réponse juste,
+ou après une réponse fausse dont le guidage finit par `move on`.
+Quand un autre exercice pose celui-ci avec `ask`, elle n'apparaît pas :
+c'est l'autre exercice qui dit la suite.
+
+:::warning
+Une solution détaillée va dans un `show` de `feedback`, pas dans `next`.
+Écrivez-la une fois, dans un `text`, pour la montrer après une bonne réponse comme après une mauvaise.
 :::
 
 :::question[Vérifiez]

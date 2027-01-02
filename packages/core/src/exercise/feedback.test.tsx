@@ -8,6 +8,55 @@ const { feedback, fragment, help } = await import('./feedback')
 const { converse } = await import('./conversation')
 const { MultipleChoice } = await import('./MultipleChoice')
 
+describe('The examples of a step', () => {
+  const named = { 7: 'Tu as additionné.' } as Record<string, string>
+  const Times = createStep({
+    name: 'Times',
+    schema: { data: { a: 'number', b: 'number' }, inputs: { attempt: 'string' } },
+    prompt: (ctx) => <p>{ctx.fields.attempt}</p>,
+    grade: (ctx) => Number(ctx.inputs.attempt) === ctx.data.a * ctx.data.b,
+    findMistake: (_, { attempt }) => named[attempt],
+    wrongAnswers: ({ a, b }) => [
+      {
+        mistake: 'Tu as additionné.',
+        answer: { attempt: String(a + b) },
+        named: () => Promise.resolve(named[String(a + b)]),
+      },
+    ],
+    examples: {
+      accept: [{ a: 3, b: 4, attempt: '12' }],
+      refuse: [{ a: 3, b: 4, attempt: '1' }],
+      mistakes: [{ example: { a: 3, b: 4, attempt: '7' }, names: () => ['Tu as additionné.'] }],
+    },
+  })
+  const listTests = (examples: NonNullable<(typeof Times.config)['examples']>) =>
+    listModuleFeedbackTests({ Times: createStep({ ...Times.config, examples }) })
+
+  test('each become a test, and so do the wrong answers it knows of their data', () => {
+    expect(listModuleFeedbackTests({ Times }).map(([title]) => title)).toEqual([
+      'Times accepts a: 3, b: 4, attempt: 12',
+      'Times refuses a: 3, b: 4, attempt: 1',
+      'Times names the mistake of a: 3, b: 4, attempt: 7',
+      'Times names the wrong answers it knows for a: 3, b: 4',
+    ])
+  })
+  for (const [title, run] of listModuleFeedbackTests({ Times })) test(title, run)
+
+  const example = { a: 3, b: 4 }
+  test.each([
+    ['a wrong answer said right', { accept: [{ ...example, attempt: '1' }] }],
+    ['a right answer said wrong', { refuse: [{ ...example, attempt: '12' }] }],
+    [
+      'a mistake the coach does not name',
+      { mistakes: [{ example: { ...example, attempt: '1' }, names: () => ['Tu as additionné.'] }] },
+    ],
+    ['a wrong answer it knows but does not name', { accept: [{ a: 2, b: 3, attempt: '6' }] }],
+  ])('fail for %s', async (_, examples) => {
+    const ran = await Promise.allSettled(listTests(examples).map(([, run]) => run()))
+    expect(ran.filter(({ status }) => status === 'rejected')).toHaveLength(1)
+  })
+})
+
 const Copy = createStep({
   schema: { data: { n: 'number' }, inputs: { copy: 'string' } },
   prompt: (ctx) => (
@@ -232,7 +281,10 @@ const Half = createStep({
       ]),
     correct: {
       when: ({ n }) => n % 4 === 0,
-      say: ({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`,
+      steps: (f) =>
+        f
+          .say(({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`)
+          .show(({ n }) => <p data-solution>{`${n} = 2 × ${n / 2}`}</p>),
     },
   }),
 })
@@ -298,6 +350,18 @@ describe('a feedback written as its branches', () => {
       ],
     ),
   )
+
+  test("shows the solution of a right answer below the coach's bubble, not in it", async () => {
+    const student = converse(() => <Half id="half-of-twelve" n={12} />)
+    await student.answer('6')
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const solution = document.querySelector('[data-solution]')
+    expect(solution?.textContent).toBe('12 = 2 × 6')
+    expect(solution?.closest('.bg-slate-100') === null).toBe(true)
+    expect(document.body.textContent.indexOf('encore paire')).toBeLessThan(
+      document.body.textContent.indexOf('12 = 2 × 6'),
+    )
+  })
 
   test("says nothing after a right answer when correct's when doesn't hold", async () => {
     const student = converse(() => <Half id="half-of-six" n={6} />)

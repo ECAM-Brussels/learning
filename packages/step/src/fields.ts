@@ -193,11 +193,14 @@ export function createFieldCompiler(c: Context) {
     }
     if (f.unsaved) {
       if (input) fail('Every input is saved', f.line.start)
-      if (f.optional || f.initial)
-        fail('An unsaved field is given by the page, whole', f.line.start)
-      c.out.emit('$unsaved(', f.line.start)
+      if (f.initial)
+        fail(
+          'An unsaved field has no default: mark it `?`, and give its value where it is read',
+          f.initial.start,
+        )
+      c.out.emit(f.optional ? '$unsaved($field(' : '$unsaved(', f.line.start)
       kind(f.kind.text, f.kind.start)
-      c.out.emit(')')
+      c.out.emit(f.optional ? ', { optional: true }))' : ')')
       return
     }
     if (input) {

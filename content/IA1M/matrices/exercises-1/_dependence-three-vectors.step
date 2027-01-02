@@ -1,0 +1,167 @@
+import { matrix, vector } from '@learning/core'
+import { randomInt, range, sample } from 'es-toolkit'
+import { ThreeVectors3D } from '../vectors.figures'
+
+/** Three vectors of ℝ³. */
+data ThreeVectors
+  x1: vector
+  x2: vector
+  x3: vector
+
+step DependenceFigure3D
+  data ThreeVectors
+  inputs
+    attempt: choice
+      dependent: Linearly dependent
+      independent: Linearly independent
+  dependent = vector.areDependent(x1, x2, x3)
+  prompt
+    <div class="flex justify-center">
+      <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
+    </div>
+    Turn the figure to see whether the three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are linearly dependent or linearly independent.
+  grade
+    if dependent
+      attempt is dependent
+    else
+      attempt is independent
+  feedback
+    accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [3, 1, 2], attempt: 'dependent' }
+    accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'independent' }
+    example { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'dependent' }
+    say Not quite.
+    show #comparePlanes
+    move on
+    correct
+      say Right!
+      show #comparePlanes
+
+text comparePlanes
+  if dependent
+    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
+  else
+    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are not coplanar, so they are linearly independent.
+
+/**
+ * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
+ * coplanar, then if needed for their determinant, before asking again; asked again, a wrong
+ * answer is explained, so the exercise always ends.
+ */
+step DependenceThreeVectors
+  data ThreeVectors
+  inputs
+    attempt: choice
+      dependent: Linearly dependent
+      independent: Linearly independent
+  dependent = vector.areDependent(x1, x2, x3)
+  det = matrix.fromColumns(x1, x2, x3).det()
+  prompt
+    Are the vectors
+
+    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+
+    linearly dependent or linearly independent?
+  grade
+    if dependent
+      attempt is dependent
+    else
+      attempt is independent
+  feedback
+    // Dependent, though no two of them are parallel: x3 = -2 x1 + x2.
+    exampleData { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4] }
+    accept { attempt: 'dependent' }
+
+    if [coplanar] previous is not coplanar
+      example { attempt: 'independent' }
+      ask CoplanarVectors { x1, x2, x3 }
+      go back
+    else [explained]
+      example { attempt: 'independent', previous: 'coplanar' }
+      say Not quite.
+      show #tripleProduct
+      move on
+
+    correct
+      say Indeed!
+      show #tripleProduct
+
+text tripleProduct
+  Their triple product is
+
+  $$\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=#det=#det.simplify()$$
+
+  so the vectors are #(dependent ? 'coplanar' : 'not coplanar'): they are linearly #(dependent ? 'dependent' : 'independent').
+
+  <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
+
+/** Asks whether three vectors of ℝ³ are coplanar; a wrong answer asks for their determinant. */
+step CoplanarVectors
+  data ThreeVectors
+  inputs
+    attempt: choice
+      coplanar: Coplanar
+      notCoplanar: Not coplanar
+  // Three vectors of ℝ³ are coplanar exactly when they are dependent.
+  coplanar = vector.areDependent(x1, x2, x3)
+  prompt
+    Are the vectors
+
+    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+
+    coplanar?
+  grade
+    if coplanar
+      attempt is coplanar
+    else
+      attempt is notCoplanar
+  feedback
+    exampleData { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4] }
+    accept { attempt: 'coplanar' }
+    example { attempt: 'notCoplanar' }
+    say Check it with their triple product, the determinant with the three vectors as columns: they are coplanar exactly when it is 0.
+    ask Determinant { x1, x2, x3 }
+    move on
+    correct
+      say Right! Remember that three vectors of $\mathbb{R}^3$ are linearly dependent exactly when they are coplanar.
+
+/** The determinant with three vectors of ℝ³ as columns. */
+step Determinant
+  data ThreeVectors
+  det = matrix.fromColumns(x1, x2, x3).det()
+  prompt
+    Compute the determinant
+    attempt $#det=$ [attempt]
+  grade attempt == det
+  feedback
+    accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4], attempt: $0$ }
+    accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: $2$ }
+    example { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4], attempt: $1$ }
+    say
+      <p>Not quite: the determinant is not $#attempt$. Expand it along its first row,</p>
+      $$\begin{vmatrix}a & b & c\\d & e & f\\g & h & i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)$$
+      <p>and try again!</p>
+    go back
+    correct
+      say Indeed: the determinant is $#det.simplify()$.
+
+helpers
+
+// Each question's numbers are drawn by a function below,
+// given in the page as `generate randomDependenceFigure3D`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomDependenceFigure3D = () => {
+  const dependent = randomInt(0, 2) === 1
+  for (;;) {
+    const x1 = range(3).map(() => randomInt(-2, 3))
+    const x2 = range(3).map(() => randomInt(-2, 3))
+    if (vector(x1).cross(x2).norm().N() === 0) continue
+    const [a, b] = [sample([-1, 1]), sample([-1, 1])]
+    const x3 = dependent
+      ? x1.map((c, i) => a * c + b * x2[i]!)
+      : range(3).map(() => randomInt(-2, 3))
+    const det = matrix.fromColumns(x1, x2, x3).det().N()
+    if (dependent === (det === 0)) return { x1, x2, x3 }
+  }
+}

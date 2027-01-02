@@ -274,7 +274,9 @@ for (const name of listed.split('\n').filter(Boolean))
               prose.has(line.keyword)
                 ? line.children.filter(
                     // `attempt == expected`, a verdict of a grade, is a condition rather than the answer's line.
-                    (l) => ['attempt', 'if', 'else'].includes(l.keyword) && !/^[!=]=/.test(l.rest),
+                    (l) =>
+                      ['attempt', 'if', 'else'].includes(l.keyword) &&
+                      !/^(?:[!=<>]=|[<>]|is\b)/.test(l.rest),
                   )
                 : line.keyword === 'check'
                   ? line.children.filter((l) => inCheck.has(l.keyword))

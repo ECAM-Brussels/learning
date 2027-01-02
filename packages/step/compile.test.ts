@@ -1096,6 +1096,25 @@ describe('a text that several cases say', () => {
     expect(code).toContain(')($flatScope({ side: scope.attempt, }, scope))')
   })
 
+  test('may hold several paragraphs, a formula on its own line, and lines that a condition chooses', () => {
+    const code = compile([
+      '    say #solution',
+      '    go back',
+      'text solution',
+      '  On additionne\u00a0:',
+      '',
+      '  $$1 + 1 = 2$$',
+      '',
+      '  if a',
+      '    Fini.',
+      '  else',
+      '    Recommence.',
+    ])
+    expect(code).toContain('<p>On additionne')
+    expect(code).toContain('<p>{$tex.display`1 + 1 = 2`}</p>')
+    expect(code).toContain('{(scope.a) ? <><p>Fini.</p>')
+  })
+
   test('is refused with other arguments than it takes, inside a sentence, or said by nothing', () => {
     const say = (text: string) => [
       `    say ${text}`,
@@ -1256,6 +1275,27 @@ describe('what a .step file no longer has to write', () => {
     )
   })
 
+  test('shows `next` once the exercise is over, which reads its data, its answers and its values', () => {
+    expect(compile(step(['next', '  Il vaut #length.']))).toContain(
+      'children: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn (<>\n<p>Il vaut {scope.length}.</p>',
+    )
+  })
+
+  test('marks each answer on its own line when the grade gives each a verdict', () => {
+    const code = compile([
+      'step T',
+      '  inputs',
+      '    attemptX: expr',
+      '    attemptY: expr',
+      '  prompt',
+      '    attempt $x=$ [attemptX]',
+      '    attempt $y=$ [attemptY]',
+      '  grade { attemptX: attemptX == 1, attemptY: attemptY == 2 }',
+    ])
+    expect(code).toContain('<ctx.Attempt field="attemptX">')
+    expect(code).toContain('<ctx.Attempt field="attemptY">')
+  })
+
   test("a derived step gives its base's data, prose below a clause, an expression beside it or below it in brackets", () => {
     const code = compile([
       'step T from MultipleChoice',
@@ -1275,6 +1315,32 @@ describe('what a .step file no longer has to write', () => {
 })
 
 describe("a derived step's feedback", () => {
+  test('gives a text it says the values of the step that the text reads', () => {
+    const code = compileStep(
+      [
+        'step T from MultipleChoice',
+        '  data D',
+        '  sides = listSides(triangle)',
+        '  prompt',
+        '    Quel côté\u202f?',
+        "  choices ['a']",
+        "  answer 'a'",
+        '  feedback',
+        '    say #listed',
+        '    move on',
+        '    correct',
+        '      say #listed',
+        'text listed',
+        '  Les côtés sont #sides.',
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain("compute: (v) => v.answered('sides',")
+    const said = code.slice(code.indexOf('correct:'), code.indexOf('steps: (f): '))
+    expect(said).toContain('sides: scope.listSides(scope.triangle)')
+  })
+
   test('reads the values of the step as its prompt does, and those they read, computed again for it', () => {
     const code = compileStep(
       [
@@ -1523,6 +1589,84 @@ describe('Python exercises', () => {
     ).toThrow(
       'A step is the same exercise on other data: write its model answer on the page, with its data',
     )
+  })
+
+  describe('that a step asks on data of its own', () => {
+    const python = (lines: string[]) =>
+      compile([
+        "import { PythonCode } from '@learning/exercises/python/Code'",
+        'step Power from PythonCode',
+        '  data { base: number, n: number }',
+        '  prompt',
+        '    Calculez.',
+        ...lines,
+      ])
+
+    test('gives the programs its tests try, each with the data it completes', () => {
+      const code = python([
+        '  exampleData { base: 4, n: 3 }',
+        '  accept 4 ** 3',
+        '  accept { n: 2 }',
+        '    x = 4',
+        '    x ** 2',
+        '  refuse 4 * 3',
+      ])
+      expect(code).toContain(
+        'accept: [{ base: 4, n: 3, code: `4 ** 3` }, { base: 4, n: 2, code: `x = 4\nx ** 2` }, ]',
+      )
+      expect(code).toContain('refuse: [{ base: 4, n: 3, code: `4 * 3` }, ]')
+    })
+
+    test('gives below a mistake a program that makes it, and what the coach says then, for each value it is repeated for', () => {
+      const code = python([
+        '  each k in [1, n]',
+        '    mistake Pas #k.',
+        '      when code matches /x/',
+        '      example x',
+        '  exampleData { base: 4, n: 3 }',
+      ])
+      expect(code).toContain(
+        'mistakes: [{ example: { base: 4, n: 3, code: `x` }, names: (scope) =>',
+      )
+      expect(code).toContain('([1, scope.n]).flatMap((k) => ((scope) => [`Pas ${scope.k}.`])')
+    })
+
+    test('refuses data that no example takes, and examples beside a feedback, which has its own', () => {
+      expect(() => python(['  exampleData { base: 4, n: 3 }'])).toThrow(
+        'No example takes this data',
+      )
+      expect(() => python(['  accept 4', '  feedback', '    move on'])).toThrow(
+        'Write `accept` under `feedback`',
+      )
+    })
+
+    test('plots a function given as one value as it is, which the CAS may still be computing', () => {
+      expect(python(['  check C', '    plots #{base} on [0, 1]'])).toContain(
+        'expect.matplotlib.plot(scope.base, 0, 1',
+      )
+    })
+
+    test('shows after the answer a text that reads what the step computes', () => {
+      const code = python(['  power = base ** n', '  next', '    Il vaut #power.'])
+      expect(code.slice(code.indexOf('children:'))).toContain('Il vaut {scope.power}.')
+    })
+
+    test('lists in its question what is asked, once for each value', () => {
+      const code = compile([
+        "import { PythonCode } from '@learning/exercises/python/Code'",
+        'step Plot from PythonCode',
+        '  data { orders: number[] }',
+        '  prompt',
+        '    Tracez',
+        '    - la fonction',
+        '    each m in orders',
+        "      - le polynôme d'ordre #m",
+      ])
+      expect(code).toContain('<p>Tracez</p>')
+      expect(code).toContain('<li>la fonction</li>')
+      expect(code).toContain('{(scope.orders).map((m) =>')
+      expect(code.match(/<ul/g)).toHaveLength(1)
+    })
   })
 
   test('the lines of a paragraph join with a space, even next to code, and one may start with a tag', () => {
@@ -1812,6 +1956,25 @@ describe('correct', () => {
 
   test('refuses a correct without say', () => {
     expect(() => compile(['correct', '  if doubled.isEqual(2)'])).toThrow('say')
+  })
+
+  test('says and shows several things, in the order they are written', () => {
+    const code = compile([
+      'correct',
+      '  say Bravo\u202f!',
+      '  show',
+      '    Le double est $#doubled$.',
+    ])
+    const steps = code.slice(code.indexOf('correct: {'))
+    expect(steps).toMatch(
+      /^correct: \{ steps: \(f\) => f\.say\([\s\S]*?\)\.show\([\s\S]*scope\.doubled/,
+    )
+  })
+
+  test('sends a question that follows a right answer to next', () => {
+    expect(() => compile(['correct', '  say Bravo\u202f!', '  ask Root { expr: y }'])).toThrow(
+      '`next`',
+    )
   })
 })
 

@@ -1,0 +1,54 @@
+import { type Expression, isMathJsonFunction, MultipleChoice } from '@learning/core'
+
+/** Whether a rational number has a finite binary expansion: in lowest terms, its denominator is a power of 2. */
+step Representable from MultipleChoice
+  name numerical/Representable
+  skill python/floating-point
+  data
+    /** The number, such as `\frac{3}{4}`. */
+    x: expr
+    require findFraction(x) is not missing
+      Representable expects a rational number
+  fraction = findFraction(x) ?? { p: 0, q: 1 }
+  finite = isPowerOfTwo(fraction.q)
+  prompt
+    Le nombre $#x$ est représentable en binaire avec un nombre fini de bits
+  choices { true: 'Vrai', false: 'Faux' }
+  answer finite ? 'true' : 'false'
+  feedback
+    accept { x: $\frac{3}{4}$, selection: ['true'] }
+    accept { x: $\frac{5}{10}$, selection: ['true'] }
+    accept { x: $\frac{1}{3}$, selection: ['false'] }
+    accept { x: $\frac{1}{10}$, selection: ['false'] }
+    example { x: $\frac{3}{4}$, selection: ['false'] }
+    example { x: $\frac{1}{10}$, selection: ['true'] }
+    show #writeInBinary
+    move on
+    correct
+      show #writeInBinary
+
+text writeInBinary
+  Après simplification, on obtient $\frac{#fraction.p}{#fraction.q}$,
+  et le dénominateur $#fraction.q$ #(finite ? 'est' : "n'est pas") une puissance de $2$.
+  Dès lors, le nombre $#x$ #(finite ? 'est' : "n'est pas") représentable avec un nombre fini de bits.
+
+  En fait,
+
+  $$#x = (#writeBinary(fraction))_{2}$$
+
+helpers
+
+/** A rational number in lowest terms, `p` over `q`: 1 and 2 for `\frac{5}{10}`; nothing for another number. */
+export function findFraction(x: Expression<'output'>) {
+  const json = x.simplify().evaluate().json
+  if (!isMathJsonFunction(json, 2, ['Rational', 'Divide'])) return undefined
+  const [, p, q] = json
+  return typeof p === 'number' && typeof q === 'number' ? { p, q } : undefined
+}
+
+/** Whether a number is a power of 2, as 1, 2 and 8 are. */
+export const isPowerOfTwo = (n: number) => n > 0 && (n & (n - 1)) === 0
+
+/** The binary digits of a fraction, `0.11` for 3/4, followed by dots when they never end. */
+export const writeBinary = ({ p, q }: { p: number; q: number }) =>
+  `${(p / q).toString(2)}${isPowerOfTwo(q) ? '' : '\\dots'}`

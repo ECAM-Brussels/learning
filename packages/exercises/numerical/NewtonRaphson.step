@@ -46,6 +46,69 @@ step NewtonRaphson from PythonCode
   if usesLoop
     mistake L’énoncé demande #n itérations : écris `range(#n)`.
       when code.toSatisfy((text) => [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== n))
+      example
+        import numpy as np
+
+        def f(x):
+            return np.log(x)
+
+        x = 2
+        for i in range(6):
+            x = x - f(x) / f(x + epsilon).dual
+        x
+
+  exampleData { expr: $\ln{x}$, x0: 2, n: 5 }
+  accept
+    import numpy as np
+
+    def f(x):
+        return np.log(x)
+
+    x = 2
+    for i in range(5):
+        x = x - f(x) / f(x + epsilon).dual
+    x
+  accept { expr: $x^2 - 3$, x0: 1.5, n: 2, loop: false }
+    def f(x):
+        return x**2 - 3
+
+    x = 1.5
+    x = x - f(x) / f(x + epsilon).dual
+    x = x - f(x) / f(x + epsilon).dual
+    x
+  accept { expr: $x^2 - 3$, x0: 1.5, n: 1 }
+    def f(x):
+        return x**2 - 3
+
+    x = 1.5
+    x - f(x) / f(x + epsilon).dual
+  // The iterations written out, where a loop is asked.
+  refuse
+    import numpy as np
+
+    def f(x):
+        return np.log(x)
+
+    x = 2
+    x = x - f(x) / f(x + epsilon).dual
+    x = x - f(x) / f(x + epsilon).dual
+    x = x - f(x) / f(x + epsilon).dual
+    x = x - f(x) / f(x + epsilon).dual
+    x = x - f(x) / f(x + epsilon).dual
+    x
+  // One iteration short, then the derivative found by hand rather than with dual numbers.
+  refuse { expr: $x^2 - 3$, x0: 1.5, n: 2, loop: false }
+    def f(x):
+        return x**2 - 3
+
+    x = 1.5
+    x = x - f(x) / f(x + epsilon).dual
+    x
+  refuse { expr: $x^2 - 3$, x0: 1.5, n: 2, loop: false }
+    x = 1.5
+    x = x - (x**2 - 3) / (2 * x)
+    x = x - (x**2 - 3) / (2 * x)
+    x
 
 helpers
 

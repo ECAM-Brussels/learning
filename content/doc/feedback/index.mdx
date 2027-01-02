@@ -181,9 +181,21 @@ L'éditeur souligne un nom qui manque, au `use` ou entre les accolades, et un no
 
 ## Après une bonne réponse
 
-`correct` dit ce que le coach ajoute après une bonne réponse,
-comme la valeur exacte d'une réponse arrondie ;
-`if` en dessous le réserve à certains cas.
+`correct` donne ce qui suit une bonne réponse :
+`say`, ce que le coach ajoute, comme la valeur exacte d'une réponse arrondie,
+et `show`, ce qui s'affiche sous sa bulle, sur toute la largeur, comme une solution détaillée ou une figure.
+
+```step example
+correct
+  say Bravo !
+  show
+    La dérivée est $#derivative$, donc
+
+    $$f'(#a) = #expected$$
+```
+
+`if` en dessous les réserve à certains cas.
+Une question qui suit l'exercice va dans [`next`](/doc/steps/values), pas dans `correct`.
 Sans `correct`, une bonne réponse est simplement marquée juste.
 
 :::question[Vérifiez]

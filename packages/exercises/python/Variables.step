@@ -22,6 +22,24 @@ step Variables from PythonCode
   each variable in Object.keys(vars)
     mistake Python distingue les majuscules : la variable s’appelle exactement `#variable`.
       when code.toSatisfy((text) => new RegExp(`^\\s*${variable}\\s*=`, 'im').test(text) && !new RegExp(`^\\s*${variable}\\s*=`, 'm').test(text))
+      example
+        Largeur = 3
+        Longueur = 4
+        Largeur * Longueur
+
+  exampleData { vars: { largeur: 3, longueur: 4 }, answer: 12, calculate: "l'aire" }
+  accept
+    largeur = 3
+    longueur = 4
+    largeur * longueur
+  // Another value, then a variable missing.
+  refuse
+    largeur = 3
+    longueur = 5
+    12
+  refuse
+    largeur = 3
+    largeur * 4
 
 helpers
 

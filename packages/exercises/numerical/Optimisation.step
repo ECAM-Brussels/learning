@@ -36,11 +36,75 @@ step Optimisation from PythonCode
       code doesn't match /delta/
   mistake La condition d’arrêt porte sur f′(x) : au minimum, c’est la dérivée qui s’annule, pas f.
     when code matches /abs\(\s*f\(\s*x\s*\)\s*\)/
+    example
+      def f(x):
+          return x**2 - 9*x + 13
+
+      x = 0
+      while abs(f(x)) > 1e-7:
+          x = x - f(x) / f(x + epsilon).dual
+      x
   mistake Sans valeur absolue, la boucle s’arrête dès que f′(x) devient négative : compare `abs(…)` à la tolérance.
     when code matches /^(?![\s\S]*\b(abs|fabs|absolute)\s*\()/
+    example { method: 'gradient' }
+      def f(x):
+          return x**2 - 9*x + 13
+
+      x = 0
+      while f(x + epsilon).dual > 1e-7:
+          x = x - 0.1 * f(x + epsilon).dual
+      x
   if method is newton
     mistake Tu cherches où f s’annule : le minimum est là où f′ s’annule, donc la méthode divise f′(x) par f″(x).
       when code matches /\bf\(\s*x\s*\)\s*\/(?!\/)/
+      // It never stops by itself: f′ isn't 0 where f is.
+      example
+        def f(x):
+            return x**2 - 9*x + 13
+
+        x = 0
+        n = 0
+        while abs(f(x + epsilon).dual) > 1e-7 and n < 20:
+            x = x - f(x) / f(x + epsilon).dual
+            n = n + 1
+        x
+
+  exampleData { f: $x^2 - 9x + 13$, error: $10^{-7}$ }
+  accept
+    def f(x):
+        return x**2 - 9*x + 13
+
+    x = 0
+    while abs(f(x + epsilon).dual) > 1e-7:
+        x = x - f(x + epsilon).dual / f(x + epsilon + delta).dual.dual
+    x
+  accept { method: 'gradient' }
+    def f(x):
+        return x**2 - 9*x + 13
+
+    x = 0
+    while abs(f(x + epsilon).dual) > 1e-7:
+        x = x - 0.1 * f(x + epsilon).dual
+    x
+  // The minimum found by hand.
+  refuse 4.5
+  // A descent that stops too early, then one that uses the second derivative.
+  refuse { method: 'gradient' }
+    def f(x):
+        return x**2 - 9*x + 13
+
+    x = 0
+    while abs(f(x + epsilon).dual) > 1e-2:
+        x = x - 0.1 * f(x + epsilon).dual
+    x
+  refuse { method: 'gradient' }
+    def f(x):
+        return x**2 - 9*x + 13
+
+    x = 0
+    while abs(f(x + epsilon).dual) > 1e-7:
+        x = x - f(x + epsilon).dual / f(x + epsilon + delta).dual.dual
+    x
 
 helpers
 

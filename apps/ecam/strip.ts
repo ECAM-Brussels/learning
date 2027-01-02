@@ -8,12 +8,17 @@ type Node = {
   callee?: { type?: string; name?: string }
   key?: { type?: string; name?: string }
   value?: Node
+  arguments?: Node[]
+  properties?: Node[]
 }
+
+/** What makes a step, `$…` in the code of `.step` files. */
+const stepMakers = new Set(['createStep', '$createStep', 'createDerivedStep', '$createDerivedStep'])
 
 /**
  * The ranges to blank out in the browser's build, and what to write at their start:
  * the `solution={…}` attributes of a module's JSX,
- * and the value of `examples` and `accept` in a call to `feedback`, which only its tests read.
+ * the value of `examples` and `accept` in a call to `feedback`, and a step's own `examples`, which only its tests read.
  */
 function findStripped(node: unknown, inFeedback = false, found: [number, number, string][] = []) {
   if (Array.isArray(node)) for (const child of node) findStripped(child, inFeedback, found)
@@ -32,6 +37,11 @@ function findStripped(node: unknown, inFeedback = false, found: [number, number,
       found.push([n.value.start, n.value.end, '[]'])
       return found
     }
+    if (n.type === 'CallExpression' && n.callee?.name && stepMakers.has(n.callee.name))
+      for (const { properties = [] } of n.arguments ?? [])
+        for (const property of properties)
+          if (property.key?.name === 'examples' && property.value)
+            found.push([property.value.start, property.value.end, '{}'])
     // `$feedback`, as the code of `.step` files imports it.
     const entering =
       n.type === 'CallExpression' &&

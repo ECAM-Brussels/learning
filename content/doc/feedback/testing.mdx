@@ -17,6 +17,7 @@ et les tests de la plateforme les rejouent avant chaque publication.
 | `example { …, previous: 'reversed' }` | après une réponse qui a pris `[reversed]`                        |
 | `exampleData { a: 1, b: 4 }`          | les données de tous les exemples, qui n'écrivent que la réponse  |
 | `accept { attempt: $\sqrt{9}$ }`      | cette autre écriture de la bonne réponse est acceptée            |
+| `refuse { attempt: $5$ }`             | cette réponse est refusée, dans un exercice sans `feedback`      |
 | `solution`                            | cette bonne réponse est acceptée                                 |
 | `help`                                | l'aide s'affiche, pour les données de chaque exemple             |
 
@@ -37,6 +38,47 @@ L'ordre des branches est à revoir, ou la condition de `[negative]` à préciser
 2. `bun run test` dans `packages/exercises` rejoue ceux de la plateforme.
 3. Pour un seul fichier : `bun test --conditions=browser chemin/du/fichier`.
    :::
+
+## Un exercice Python
+
+Un exercice Python posé sur des données, `step … from PythonCode`, essaie des programmes,
+écrits comme un·e étudiant·e les écrirait, sous `accept`, `refuse` et `example` :
+
+```step example
+step Square from PythonCode
+  data
+    n: number
+  prompt
+    Calcule le carré de #n.
+  check Le carré
+    shows n ** 2
+  mistake En Python, le carré s'écrit `**`.
+    when code matches /\d\s*x\s*2/
+    example 5 x 2
+
+  exampleData { n: 5 }
+  accept 5 ** 2
+  accept
+    x = 5
+    print(x * x)
+  accept { n: 3 }
+    3 ** 2
+  refuse 5 * 2
+```
+
+- `accept` donne un programme juste, `refuse` un programme faux,
+  sur la même ligne ou en retrait en dessous.
+- `example`, sous une erreur lue dans le code, donne un programme qui la commet :
+  il est refusé, et le coach nomme cette erreur.
+- Entre accolades, un essai donne ses propres données, qui remplacent celles de `exampleData`.
+
+Les réponses fausses écrites sous un `check` n'ont pas besoin d'exemple :
+elles en sont déjà, que les tests essaient avec ces mêmes données.
+
+:::tip[Le programme faux qui compte]
+Donnez à `refuse` ce qu'un·e étudiant·e pressé·e essaierait :
+le résultat tapé à la place du calcul, une itération de moins, un `print` oublié.
+:::
 
 ## Une conversation entière
 

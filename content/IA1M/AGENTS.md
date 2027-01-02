@@ -8,10 +8,10 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 ## Before writing
 
 - Prefer what already exists:
-  `expr`, `vector` and `matrix` from `@learning/core` (`x.add(y)`, `x.dot(y)`, `x.transpose()`,
+  `expr`, `vector` and `matrix` from `@learning/core` (`x + y`, `x @ y`, `x.transpose()`,
   `vector.areDependent(x, y, z)`, `x.isParallel(y)`, `x.scaleFactorTo(y)`, `z.isInSpan(x, y)`,
   `z.coefficientsIn(x, y)`, `matrix.fromColumns(x, y, z).det()`, …),
-  the steps `Simple` and `MultipleChoice` (`packages/exercises`),
+  the step `MultipleChoice` (`packages/exercises`),
   es-toolkit (`randomInt`, `sample`, `shuffle`, `range`, `sum`).
   Look at how other courses do it (e.g. `MA1M/diagnostic-test`).
 - **Ask the teacher first** before creating a step meant for several exercises
@@ -23,27 +23,22 @@ Notation and formatting of the Matrices pages are in `matrices/AGENTS.md`.
 
 ## Which kind of step
 
-Exercises go in `.tsx` files beside the page, never in MDX,
-where the editor can't check them:
+Exercises go in `.step` files beside the page:
 a page with exercises is a folder, `exercises-1/index.mdx`,
-with one file per topic, `_dot-product.tsx`,
-holding its steps, the functions that draw their numbers, and their figures.
-Its tests are beside it, in `_dot-product.test.tsx`.
-The page imports the steps by name
-and writes each `<Sequence>` with one step per line,
-`<DotProduct generate={randomDotProduct} />`.
-A step written inline over several lines
-(a `<Similarity>` followed by a `<MultipleChoice>`)
-becomes a component without props in its topic file,
-that the page uses as one line, `<SongRatings />`.
+with one file per topic, `_dot-product.step`,
+holding its steps and, below `helpers`, the functions that draw their numbers.
+Figures are components of `matrices/vectors.figures.tsx`,
+or of `_figures.tsx` beside the page when only its exercises use them.
+The page imports the steps by name, from `./_dot-product.step`,
+and lists them in its ` ```sequence ` blocks.
 
-| The question                                               | Write it as                                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| a number to compute                                        | `createDerivedStep(Simple, …)`, with `grade` and a worked `feedback`                             |
-| a vector of ℝ² or ℝ³ to compute                            | `createDerivedStep(VectorAnswer, …)`, with a worked `feedback` (`matrices/questions.shared.tsx`) |
-| a multiple choice                                          | `createDerivedStep(MultipleChoice, …)`, with `shuffle: true` and `feedback`                      |
-| a multiple choice asked once, with fixed data              | `<MultipleChoice … shuffle feedback={…} />` in place                                             |
-| several inputs, feedback using the answer, follow-up steps | `createStep`, with the prompt and its `<Attempt>`, `grade` and `feedback`                        |
+| The question                          | Write it as                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| a number to compute                   | a `step` with `grade attempt == x @ y`                                              |
+| a vector of ℝ² or ℝ³ to compute       | `step VectorSum from VectorAnswer` (`matrices/_vector-answer.step`)                 |
+| a choice between fixed answers        | a `step` with `attempt: choice`, its options below it                               |
+| a choice whose options depend on data | `step Transpose from MultipleChoice`, with `shuffle true`                           |
+| a follow-up question                  | a step of its own, in the `next` of the first (`SongRatings`, then `ClosestTastes`) |
 
 - No step in between (such as a generic "concept check"),
   and no helper component for a piece of feedback:
@@ -52,83 +47,57 @@ that the page uses as one line, `<SongRatings />`.
 
 ## Writing a step
 
-### Data
+### Data and values
 
-- Declare vectors as `'vector'`, and compute with `expr`'s methods;
-  use `.N()` only to pass numbers to a figure.
-- A step's data is numbers, text or vectors, never JSX, which is not saved:
-  the step builds its prompt and feedback from its data.
-
-### Local computation
-
-Compute a value where it is used, in `prompt`, `grade` or `feedback`,
-with the methods of `vector` and `matrix` (`vector.areDependent(x1, x2, x3)` for dependent vectors),
-never in a helper at the top of the file
-nor in a `v.transform` added to the data only for the feedback:
-a reader then sees the whole calculation in one place.
-Computing the same value in two places, `answer` and `feedback`, is fine.
-
-- Inside `feedback`, define small functions such as `const value = () => …`
-  and call them in the JSX, so that they read `ctx.data` when it is displayed.
-- When a value takes more than a line and no method of `expr` gives it,
+- Declare vectors as `vector`, and compute with operators (`x + y`, `alpha * x`, `x @ y` for the dot product)
+  and `expr`'s methods; use `.N()` only to pass numbers to a figure or compare them.
+- A step's data is numbers, text or vectors, never JSX, which is not saved.
+- What `grade` and `feedback` share is a value, on a line of its own after `data`:
+  `dependent = vector.areDependent(x, y)`.
+  It may ask SymAPI, as `vector.areDependent`, `isParallel`, `scaleFactorTo`, `isInSpan` and `coefficientsIn` do:
+  nothing has to be awaited.
+- When no method of `expr` gives a value,
   propose such a method to the teacher (it is shared code) before working around it.
-- Questions about vectors are decided exactly, some by SymAPI, so they return a promise:
-  `vector.areDependent`, `isParallel`, `scaleFactorTo`, `isInSpan`, `coefficientsIn`.
-  In the data of `createDerivedStep`, give such a field as a promise,
-  `answer: vector.areDependent(x, y).then((dependent) => (dependent ? 'dependent' : 'independent'))`;
-  in `grade`, `await` it;
-  in `feedback`, read it through `createMemo`, named,
-  `const dependent = createMemo(() => vector.areDependent(ctx.data.x, ctx.data.y), { name: 'dependent' })`.
-- A value that several of `prompt`, `grade` and `feedback` need, found by SymAPI,
-  goes in `compute.asked` of `createStep`, and is read as `ctx.computed`
-  (example: `ReadCoefficients` in `matrices/exercises-1/_span.tsx`).
 - To write a combination with its numbers, `2𝐱 − 𝐲` rather than `2𝐱 + (−1)𝐲`,
   substitute them: `expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })`.
 
 ### Prompt
 
-Write the question as a sentence, with its formulas inline:
-
-```tsx
-prompt: (
-  <p>
-    Compute the dot product of {tex`\mathbf{x}=${data.x}`} and {tex`\mathbf{y}=${data.y}`}.
-  </p>
-),
-```
-
-To centre a formula on its own line, write the `tex` template over several lines,
-rather than a `<div>` or `tex.display`:
-
-```mdx
-{tex`
-\mathbf{x}=${ctx.data.x}`}
-```
-
-A centred formula, an `<Attempt>` or a figure is a block:
-never put one inside a `<p>`, which is invalid HTML that the browser rearranges.
+Write the question as a sentence, with its formulas inline,
+and centre a formula on its own line with `$$…$$`, between blank lines.
 
 ### Feedback
 
-Start with "Right!" or "Not quite.", then give the worked solution or the explanation,
-written out with the student's numbers:
+The coach says "Right!" (`correct`) or "Not quite." (`say`),
+then the worked solution or the explanation shows below its bubble (`show`), written out with the student's numbers.
+A solution that every student sees, right or wrong, is written once, in a `text` below the step;
+one that only a right answer shows goes directly below its `show`:
 
-```tsx
-feedback: (ctx) => (
-  <>
-    <p>{ctx.correct ? 'Right!' : 'Not quite.'}</p>
-    {tex.steps(['\\mathbf{x}^T\\mathbf{y}', ...ctx.data.x.dot(ctx.data.y).steps()])}
-  </>
-),
+```
+feedback
+  exampleData { x: [5, -1, 3], y: [2, 4, -1] }
+  accept { attempt: $3$ }
+  example { attempt: $4$ }
+  say Not quite.
+  show #computeDotProduct
+  move on
+  correct
+    say Right!
+    show #computeDotProduct
+
+text computeDotProduct
+  $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
 ```
 
-The formulas of a solution or a result are always centred,
-with the `tex` template starting on its own line;
-a sentence that leads to one ends with a colon, and goes on in a new `<p>` after it.
+`next` holds only a further question, never an explanation.
+A question to try again says how, then `go back`, as `PriceEstimate` does.
+
+The formulas of a solution or a result are always centred;
+a sentence that leads to one ends with a colon.
 Only a formula that names an object (𝐱, ℝ³) stays inline.
 
-`x.dot(y)` writes a dot product out, negative numbers in parentheses, and `.steps()` works it out;
-`x.dot(x)` writes a squared norm as a sum of squares;
+`x @ y` writes a dot product out, negative numbers in parentheses, and `.steps()` works it out;
+`x @ x` writes a squared norm as a sum of squares;
 `matrix.fromColumns(x1, x2, x3).det()` writes the determinant of vectors as a vmatrix whose columns they are,
 and `.simplify()` or `.N()` gives its value.
 
@@ -136,35 +105,23 @@ and `.simplify()` or `.N()` gives its value.
 
 When a step has several input boxes, give each its own mark once graded,
 so that a student sees which value is wrong:
-`grade` returns a verdict for each input, by its name, every input included,
-and each line is `<ctx.Attempt field="…">`, whose `field` must name an input.
-Examples: `Similarity` in `matrices/exercises-1/_dot-product.tsx`
-and `ReadCoefficients` in `matrices/exercises-1/_span.tsx`.
-A vector is one input, `'vector2'` or `'vector3'`, a field with a box for each component
-(`VectorAnswer` in `matrices/questions.shared.tsx`).
-
-### Type annotations
-
-Write as few as possible, and let TypeScript infer types.
-Annotate only where inference can't work,
-such as the parameters of a top-level function or component.
-Pass values straight to a component as JSX props,
-rather than building a typed object first and spreading it:
-
-```tsx
-<Draw2D target={ctx.data} locked={ctx.draft.correct === true} />
-```
+`grade { attemptAlpha: …, attemptBeta: … }` gives a verdict for each input,
+and each has its own `attempt` line in the prompt.
+Examples: `SongRatings` in `matrices/exercises-1/_dot-product.step`
+and `ReadCoefficients` in `matrices/exercises-1/_span.step`.
+A vector is one input, `vector2` or `vector3`, a field with a box for each component
+(`VectorAnswer`).
 
 ## Random data
 
 For questions with random numbers, use a plain `<Sequence>`,
 whose exercises are all visible at once,
 and give each step its data as a function:
-`<Exercise.DotProduct data={Exercise.randomDotProduct} />`.
+`generate randomDotProduct`, below the step's name.
 The numbers are drawn once, saved with the answer and restored on the next visit.
 
 - Write the function that draws the numbers, `randomDotProduct()`,
-  just before its step, `DotProduct`,
+  below `helpers`, at the end of its step's file, exported,
   with es-toolkit's `randomInt` (`randomInt(-6, 7)` draws from −6 to 6),
   `sample` (`sample([-3, -2, -1, 1, 2, 3])` for a non-zero integer) and `shuffle`.
 - Don't use question banks (`defineSkill`, `createQuestionBank`)
@@ -195,11 +152,6 @@ and three parts, each a `<Sequence>`:
 
 ## Tests
 
-Next to each topic file, in `_topic.test.tsx`, importing `./test.helpers` first, which loads the mocks:
-
-- call each function that draws numbers a few hundred times (`drawsWholeNumbers`),
-  and check that every question is well formed;
-- test each remediation as a conversation (`conversation` from `@learning/core/testing`),
-  one line per turn, right and wrong answers included,
-  as the root `AGENTS.md` asks ("SymAPI"):
-  the tests ask the SymAPI running in the dev container, so answers graded with `isEqual` are tested too.
+An exercise's tests are lines of its feedback, never a file of their own:
+`accept` gives a right answer, and `example`, below each branch, a wrong one that takes it.
+`content/steps.test.tsx` plays them, asking the SymAPI running in the dev container.

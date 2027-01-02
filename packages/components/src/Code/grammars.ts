@@ -410,7 +410,43 @@ const stepClauses: LanguageRegistration['patterns'] = [
     },
   },
   // A Python exercise: its code, its checks, and the mistakes read in its code.
-  pythonBlock('initialCode|reference|checker|given|solution'),
+  pythonBlock('initialCode|reference|checker|given|solution|accept|refuse|example'),
+  {
+    // `initialCode #{initialCode ?? ''}`, a program the exercise computes.
+    begin: '^\\s+(initialCode|reference|checker|given|solution)\\s+(?=#\\{)',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    contentName: 'meta.embedded.expression.step',
+    patterns: [{ include: 'source.tsx' }],
+  },
+  {
+    // `accept 4 ** 3`, a program of one line.
+    begin: '^\\s+(accept|refuse|example)\\s+(?=[^\\s{])',
+    end: '$',
+    beginCaptures: { 1: { name: 'keyword.control.step' } },
+    contentName: 'meta.embedded.python.step',
+    patterns: python,
+  },
+  {
+    // `accept { a: 2 }`, its data, then the program below it.
+    begin: '^(\\s+)(accept|refuse|example)\\s+(?=\\{.*\\}\\s*$)',
+    end: '^(?!\\1\\s+\\S)(?=\\s*\\S)',
+    beginCaptures: { 2: { name: 'keyword.control.step' } },
+    patterns: [
+      {
+        begin: '\\G',
+        end: '$',
+        contentName: 'meta.embedded.expression.step',
+        patterns: [{ include: 'source.tsx#expression' }],
+      },
+      {
+        begin: '^(?=\\s+\\S)',
+        end: '$',
+        contentName: 'meta.embedded.python.step',
+        patterns: python,
+      },
+    ],
+  },
   pythonCheck,
   { include: '#mistakeFrom' },
   {
@@ -424,7 +460,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: closingCommand } },
   },
   {
-    match: '^\\s+(prompt|then|help|feedback|correct|math)\\s*$',
+    match: '^\\s+(prompt|next|help|feedback|correct|math)\\s*$',
     captures: { 1: { name: 'keyword.control.step' } },
   },
   {
@@ -447,7 +483,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     ],
   },
   stepCode(
-    'data|inputs|options|require|complete|default|grade|answer|accept|exampleData|when|possible if|if|else|example|migration|each|mode|layout|explainErrors',
+    'data|inputs|options|require|complete|default|grade|answer|accept|refuse|exampleData|when|possible if|if|else|example|migration|each|mode|layout|explainErrors',
   ),
   // `prompt prompt`, in a step from another: the base step's prop, given a value of the data.
   stepCode('prompt(?=\\s+\\S)'),

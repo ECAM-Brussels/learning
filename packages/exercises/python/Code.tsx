@@ -178,6 +178,10 @@ export const PythonCode = createStep({
     )
     return tests.every((test) => verdict(test).passed)
   },
+  findMistake: async (data, { code }) => {
+    const tests = await mapAsync(data.tests(code, { math: data.math }), async (t) => t.fn())
+    return (await findMistake(code, data.math, tests, data.mistakes))?.text
+  },
   // Each wrong program a check knows, as `toEqualThatOf`'s and `toBehaveLike`'s mistakes give them.
   wrongAnswers: (data) =>
     data.tests('', { math: data.math }).flatMap(({ fn }, index) => {

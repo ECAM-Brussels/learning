@@ -7,11 +7,24 @@ import { converse } from './conversation'
 import { classify, findSpec, listBranches, listCases, noteAfter } from './feedback'
 import { computeAnswered, settleVerdicts } from './grade'
 import { ShapeSchema } from './shape'
+import { findFieldKind } from './step/draft'
 import type { FeedbackProps, StepConfig, StepSchema, TypesOf } from './stepProps'
+import { typedVector } from './turns'
 
 /** What the tests read of a step, whatever its schema and values. */
 type TestedStep<S extends StepSchema, B, A> = {
-  config: Pick<StepConfig<S, B, A>, 'schema' | 'grade' | 'compute' | 'feedback' | 'help' | 'name'>
+  config: Pick<
+    StepConfig<S, B, A>,
+    | 'schema'
+    | 'grade'
+    | 'compute'
+    | 'feedback'
+    | 'help'
+    | 'name'
+    | 'examples'
+    | 'findMistake'
+    | 'wrongAnswers'
+  >
 }
 type AnyStep = TestedStep<StepSchema, object, object>
 
@@ -38,7 +51,12 @@ async function gradeExample(step: AnyStep, example: Record<string, unknown>) {
     inputs,
   )
   const { correct } = await settleVerdicts(step.config.grade({ data, inputs, computed }))
-  return { correct, data, scope: { ...(data as object), ...inputs, ...computed } }
+  return {
+    correct,
+    data,
+    answer: state.output as Record<string, unknown>,
+    scope: { ...(data as object), ...inputs, ...computed },
+  }
 }
 
 /**
@@ -76,14 +94,22 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
   const answer: Record<string, string> = {}
   for (const name of inputNames) {
     const value = example[name]
+    // An optional answer, left empty: its schema has already refused one that isn't.
+    if (value === undefined) continue
     // A selection, such as a multiple choice's, is ticked by its keys, as `answers` writes them.
     if (Array.isArray(value) && value.every((key) => typeof key === 'string'))
       answer[name] = value.join(', ')
+    // A vector's field has a box for each component.
+    else if (
+      Array.isArray(value) &&
+      findFieldKind(step.config.schema.inputs[name]!).startsWith('vector')
+    )
+      answer[name] = typedVector(...(value as (string | number)[]))
     // A field of several parts, such as a point's coordinates, is typed as its values apart by `;`.
     else if (Array.isArray(value) && value.every((part) => typeof part === 'number'))
       answer[name] = value.join(' ; ')
     else if (typeof value === 'string') answer[name] = value
-    else throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
+    else throw new Error(`Its answer ${name} is not typed: ${JSON.stringify(value)}`)
   }
   const Step = step as unknown as Component<Record<string, unknown>>
   const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -213,8 +239,61 @@ function listHelpTests(step: AnyStep): [string, () => Promise<void>][] {
 }
 
 /**
+ * The tests of a step's `examples`, each a title and what it runs: its right answers are accepted, its wrong ones refused,
+ * those of a mistake named as it says, and so is each wrong answer the step knows from the examples' data (`wrongAnswers`),
+ * such as the wrong values a Python check names, unless it gives the right one with these data.
+ */
+function listExampleTests(step: AnyStep): [string, () => Promise<void>][] {
+  const { examples, findMistake, wrongAnswers, name = 'the step' } = step.config
+  if (!examples) return []
+  const { accept = [], refuse = [], mistakes = [] } = examples
+  const inputNames = Object.keys(step.config.schema.inputs)
+  const given = new Map(
+    [...accept, ...refuse, ...mistakes.map(({ example }) => example)].map((example) => {
+      const data = Object.entries(example).filter(([key]) => !inputNames.includes(key))
+      return [show(Object.fromEntries(data)), example]
+    }),
+  )
+  return [
+    ...accept.map((example): [string, () => Promise<void>] => [
+      `${name} accepts ${show(example)}`,
+      async () => expect((await gradeExample(step, example)).correct).toBe(true),
+    ]),
+    ...refuse.map((example): [string, () => Promise<void>] => [
+      `${name} refuses ${show(example)}`,
+      async () => expect((await gradeExample(step, example)).correct).toBe(false),
+    ]),
+    ...mistakes.map(({ example, names }): [string, () => Promise<void>] => [
+      `${name} names the mistake of ${show(example)}`,
+      async () => {
+        const { correct, data, answer } = await gradeExample(step, example)
+        expect(correct).toBe(false)
+        expect(names(data)).toContain((await findMistake?.(data, answer)) ?? 'no mistake')
+      },
+    ]),
+    ...(wrongAnswers
+      ? [...given].map(([shown, example]): [string, () => Promise<void>] => [
+          `${name} names the wrong answers it knows${shown && ` for ${shown}`}`,
+          async () => {
+            const { data } = await gradeExample(step, example)
+            const unnamed: string[] = []
+            for (const { mistake, answer, named } of await wrongAnswers(data)) {
+              if ((await gradeExample(step, { ...example, ...(answer as object) })).correct)
+                continue
+              const found = await named()
+              if (found !== mistake)
+                unnamed.push(`« ${mistake} » is named « ${found ?? 'nothing'} »`)
+            }
+            expect(unnamed).toEqual([])
+          },
+        ])
+      : []),
+  ]
+}
+
+/**
  * The tests of each step a module exports: of its feedback, when `feedback({…})` made it, as `listFeedbackTests` gives them,
- * and of its help.
+ * of its `examples`, and of its help.
  */
 export function listModuleFeedbackTests(module: Record<string, unknown>) {
   return Object.values(module).flatMap((value) => {
@@ -224,6 +303,7 @@ export function listModuleFeedbackTests(module: Record<string, unknown>) {
       ...(findSpec(step.config.feedback)
         ? listFeedbackTests(value as unknown as Parameters<typeof listFeedbackTests>[0])
         : []),
+      ...listExampleTests(value as unknown as AnyStep),
       ...listHelpTests(value as unknown as AnyStep),
     ]
   })

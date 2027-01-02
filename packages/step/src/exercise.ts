@@ -19,6 +19,9 @@ export const pythonKeywords = new Set([
   'solution',
 ])
 
+/** The clauses that give the answers the tests try, in a step that leaves its feedback to its base, or has none. */
+export const exampleKeywords = new Set(['exampleData', 'accept', 'refuse'])
+
 /** What a check of a Python exercise holds besides what it checks. */
 const checkKeywords = new Set(['mistake', 'given', 'reference', 'checker', 'within', 'points'])
 
@@ -44,7 +47,20 @@ export type Prop = (name: string, line: Line, value: () => void) => void
 
 /** Writes an exercise of a page, `exercise Knapsack from PythonCode`, and the props of a Python exercise: its code, checks and mistakes. */
 export function createExerciseCompiler(c: Context, promptCompiler: PromptCompiler) {
-  const { source, lang, report, fail, locals, declare, raw, expression, clause, valueName } = c
+  const {
+    source,
+    lang,
+    report,
+    fail,
+    locals,
+    raw,
+    expression,
+    emitWritten,
+    readObject,
+    withCaseValues,
+    clause,
+    valueName,
+  } = c
   const { propValue } = promptCompiler
 
   /** The Python a clause holds: the lines below it, or else the rest of its line. */
@@ -66,6 +82,19 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
   const pythonText = (text: string, start: number) => {
     const template = pythonTemplate(text, (message, at) => fail(message, start + at))
     expression(template.code, start, false, template.toText)
+  }
+
+  /** A function to plot given as one value, `#{f.taylor('x', 0, 2)}`, as it is: an expression, which the CAS may still be computing. */
+  const lone = (text: string, start: number) => {
+    const value = /^#\{((?:[^{}]|\{[^{}]*\})*)\}$/.exec(text)
+    if (value) expression(value[1]!, start + 2)
+    return value !== null
+  }
+
+  /** The function that a mistake plots, below it: Python, or one value. */
+  const plotted = (line: Line) => {
+    const first = line.children[0]!
+    if (!lone(source.slice(first.start, lastLine(line).end), first.start)) python(line)
   }
 
   /** What a check or the coach says, as a string: `#value` a value, backticks code. */
@@ -125,14 +154,9 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         continue
       }
       if (line.keyword === 'each') {
-        // `each x in list`, or `each [name, value] in Object.entries(vars)`.
-        const match = /^(\w+|\[\s*\w+(?:\s*,\s*\w+)*\s*\])\s+in\s+(\S[\s\S]*)$/.exec(line.rest)
-        if (!match) fail('Write `each x in list`, then its clauses below it', line.restStart)
-        const [, pattern, list] = match as unknown as [string, string, string]
-        const names = pattern.match(/\w+/g)!
-        for (const name of names) declare(name, line.restStart + line.rest.indexOf(name))
+        const { pattern, names, list } = c.readEach(line)
         c.out.emit(as === 'object' ? '...Object.fromEntries((' : '...(', line.start)
-        expression(list, line.restStart + line.rest.indexOf(list, pattern.length))
+        expression(list.text, list.start)
         c.out.emit(`).flatMap((${pattern}) => `)
         if (!c.block.unscoped) c.out.emit('((scope) => ')
         c.out.emit('[\n')
@@ -222,7 +246,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
     }
     /** The settings of the check, those it can't take refused: mistakes written as Python, or as values. */
     const settings = (
-      mistakesAs: 'python' | 'value' | 'none',
+      mistakesAs: 'python' | 'function' | 'value' | 'none',
       allows: { given?: boolean; error?: boolean; points?: boolean },
     ) => {
       const parts: (() => void)[] = []
@@ -269,6 +293,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
               key: () => sentence(mistake.rest, mistake.restStart),
               value: () => {
                 if (mistakesAs === 'python') python(mistake)
+                else if (mistakesAs === 'function') plotted(mistake)
                 else {
                   const below = mistake.children[0]!
                   expression(source.slice(below.start, lastLine(mistake).end), below.start)
@@ -352,13 +377,13 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
       const bounds = splitTopLevel(match[2]!)
       if (bounds.length !== 2) fail('Write the interval as `[a, b]`', at(match[2]!))
       c.out.emit('expect.matplotlib.plot(', first.start)
-      pythonText(match[1]!, at(match[1]!))
+      if (!lone(match[1]!, at(match[1]!))) pythonText(match[1]!, at(match[1]!))
       const offset = at(match[2]!)
       for (const bound of bounds) {
         c.out.emit(', ')
         expression(bound.text, offset + bound.start)
       }
-      settings('python', { error: true, points: true })
+      settings('function', { error: true, points: true })
       c.out.emit(')')
       return
     }
@@ -480,8 +505,11 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
     if (!when)
       fail('Write `when`, the check of the code that passes when it makes the mistake', line.start)
     for (const child of line.children)
-      if (child !== when)
-        fail(`A mistake of the code knows only \`when\`, not \`${child.keyword}\``, child.start)
+      if (child !== when && child.keyword !== 'example')
+        fail(
+          `A mistake of the code knows \`when\` and \`example\`, not \`${child.keyword}\``,
+          child.start,
+        )
     return {
       key: () => sentence(line.rest, line.restStart),
       value: () => codeCheck(clause(when!).text, clause(when!).start),
@@ -546,6 +574,95 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         c.out.emit(' }')
       })
     }
+  }
+
+  /**
+   * An answer the tests try: the fields it writes, data or inputs, `accept { x: $\\frac{3}{4}$, selection: ['true'] }`,
+   * over those of `exampleData`, and the program below it, or after the keyword, the answer to a Python exercise.
+   */
+  const example = (line: Line, given: ReturnType<typeof readObject>) => {
+    const written = line.rest.startsWith('{')
+    const withProgram = written && line.children.length > 0 && line.rest.endsWith('}')
+    const own = !written
+      ? []
+      : withProgram
+        ? readObject(line, { text: line.rest, start: line.restStart })
+        : readObject(line)
+    const names = new Set(own.map((property) => property.name))
+    c.out.emit('{ ', line.start)
+    for (const property of [...given.filter(({ name }) => !names.has(name)), ...own]) {
+      emitWritten(property.text, property.start)
+      c.out.emit(', ')
+    }
+    if (!written || withProgram) {
+      c.out.emit('code: ', line.start)
+      const unscoped = c.block.unscoped
+      // A program as a student types it: it reads nothing of the step.
+      c.block.unscoped = true
+      python(withProgram ? { ...line, rest: '' } : line)
+      c.block.unscoped = unscoped
+    }
+    c.out.emit(' }')
+  }
+
+  /**
+   * The answers the tests try (`examples`): right ones (`accept`), wrong ones (`refuse`),
+   * and, below a mistake read in the code, programs that make it (`example`), with what the coach says of them,
+   * one text for each value of the `each` around it.
+   */
+  const examples = (lines: Line[]) => {
+    const shared = lines.find((line) => line.keyword === 'exampleData')
+    const given = shared ? readObject(shared) : []
+    const mistakes: { line: Line; mistake: Line; loops: Line[] }[] = []
+    const collect = (among: Line[], loops: Line[]) => {
+      for (const line of among) {
+        if (['each', 'if', 'else'].includes(line.keyword))
+          collect(line.children, line.keyword === 'each' ? [...loops, line] : loops)
+        else if (line.keyword === 'mistake')
+          for (const child of line.children)
+            if (child.keyword === 'example') mistakes.push({ line: child, mistake: line, loops })
+      }
+    }
+    collect(lines, [])
+    const tried = lines.filter((line) => line.keyword === 'accept' || line.keyword === 'refuse')
+    if (shared && tried.length + mistakes.length === 0)
+      fail('No example takes this data: write `accept`, `refuse` or `example`', shared.start)
+    if (tried.length + mistakes.length === 0) return
+    c.out.emit('examples: {\n')
+    for (const keyword of ['accept', 'refuse']) {
+      const answers = tried.filter((line) => line.keyword === keyword)
+      if (answers.length === 0) continue
+      c.out.emit(`${keyword}: [`)
+      for (const line of answers) {
+        example(line, given)
+        c.out.emit(', ')
+      }
+      c.out.emit('],\n')
+    }
+    if (mistakes.length > 0) {
+      c.out.emit('mistakes: [')
+      for (const { line, mistake, loops } of mistakes) {
+        c.out.emit('{ example: ')
+        example(line, given)
+        c.out.emit(', names: (scope) => ')
+        withCaseValues(() => {
+          for (const loop of loops) {
+            const { pattern, list } = c.readEach(loop)
+            c.out.emit('(')
+            expression(list.text, list.start)
+            c.out.emit(`).flatMap((${pattern}) => ((scope) => `)
+          }
+          c.out.emit('[')
+          sentence(mistake.rest, mistake.restStart)
+          c.out.emit(']')
+          for (const loop of loops.toReversed())
+            c.out.emit(`)($flatScope({ ${c.readEach(loop).names.join(', ')} }, scope)))`)
+        })
+        c.out.emit(' }, ')
+      }
+      c.out.emit('],\n')
+    }
+    c.out.emit('},\n')
   }
 
   /**
@@ -638,6 +755,12 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
         prop(line.keyword, line, () => c.out.emit(JSON.stringify(line.rest), line.restStart))
       } else prop(line.keyword, line, () => propValue(line, true))
     }
+    for (const line of props)
+      if (exampleKeywords.has(line.keyword) && !named.has(line))
+        fail(
+          "An exercise written once gives its model answer, `solution`: a step's examples are those of its data",
+          line.start,
+        )
     pythonProps(props.filter(isClause), prop, true)
     c.out.emit('/>\n)\n}\n')
     c.block.unscoped = false
@@ -717,7 +840,7 @@ export function createExerciseCompiler(c: Context, promptCompiler: PromptCompile
     c.block.unscoped = false
   }
 
-  return { exercise, sequence, pythonProps }
+  return { exercise, sequence, pythonProps, examples }
 }
 
 export type ExerciseCompiler = ReturnType<typeof createExerciseCompiler>

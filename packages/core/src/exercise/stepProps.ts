@@ -113,6 +113,9 @@ export type Attempt<Inputs = Record<string, unknown>> = {
   note?: string
 }
 
+/** An answer to a step with its data, as a page gives it and as the student types it. */
+type StepExample<T extends StepTypes> = T['dataInput'] & T['draft']
+
 /** What a step computes when it has no `compute`: no key, so that `computed` merges with what it computes. */
 // eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- An object without keys is what it means.
 export type Nothing = Record<never, never>
@@ -234,6 +237,18 @@ type StepBaseProps<T extends StepTypes, B = Nothing, A = Nothing> = {
    * checks that each is graded wrong, and that the feedback names its mistake.
    */
   wrongAnswers?: (data: T['data']) => MaybeAsync<WrongAnswer<T['draft']>[]>
+  /** What the feedback names as the mistake of a wrong answer, if any, as `PythonCode`'s coach says it: its tests read it. */
+  findMistake?: (data: T['data'], answer: T['draft']) => MaybeAsync<string | undefined>
+  /**
+   * Answers that the step's tests try (`listModuleFeedbackTests`), each its data and its inputs, as typed:
+   * `accept` are right, `refuse` wrong, and `mistakes` wrong, each named by the feedback as one of `names`.
+   * They stay out of the browser's build. A step whose feedback `feedback({…})` makes gives its examples there.
+   */
+  examples?: {
+    accept?: StepExample<T>[]
+    refuse?: StepExample<T>[]
+    mistakes?: { example: StepExample<T>; names: (data: T['data']) => string[] }[]
+  }
   /**
    * Classes added to the exercise's frame.
    */

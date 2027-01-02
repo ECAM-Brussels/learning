@@ -12,8 +12,8 @@ function isParagraph(line: string) {
 }
 
 export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
-  const { source, fail, expression, raw, clause } = c
-  const { prose, conditional } = proseCompiler
+  const { source, fail, expression, raw, readEach, clause } = c
+  const { prose, conditional, writeParagraphsWith } = proseCompiler
 
   /**
    * A step's prompt; `answer`, the name of its only input,
@@ -39,7 +39,43 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
   const opensBlock = (line: Line) =>
     line.keyword.startsWith('<') && !isParagraph(source.slice(line.start, line.end).split('\n')[0]!)
 
-  /** The lines of a prompt: paragraphs, blocks of JSX, the answer's line, and lines chosen by `if`. */
+  /** Whether a line repeats those below it for each value of a list, `each m in orders`, rather than start a sentence. */
+  const isEach = (line: Line) =>
+    line.keyword === 'each' &&
+    line.children.length > 0 &&
+    /^(?:\w+|\[[^\]]*\])\s+in\s+\S/.test(line.rest)
+
+  /** Whether a line is an item of a list, `- $f(x)$`, or repeats some. */
+  const isItem = (line: Line): boolean =>
+    line.keyword === '-' || (isEach(line) && line.children.every(isItem))
+
+  /** The lines below `each`, for each value of its list, which they read by its name. */
+  const repeat = (line: Line, body: (lines: Line[]) => void) => {
+    const { pattern, names, list } = readEach(line)
+    c.out.emit('{(', line.start)
+    expression(list.text, list.start)
+    c.out.emit(`).map((${pattern}) => `)
+    if (!c.block.unscoped) c.out.emit('((scope) => ')
+    c.out.emit('<>')
+    body(line.children)
+    c.out.emit('</>')
+    if (!c.block.unscoped) c.out.emit(`)($flatScope({ ${names.join(', ')} }, scope))`)
+    c.out.emit(')}\n')
+  }
+
+  const items = (lines: Line[]) => {
+    for (const line of lines) {
+      if (line.keyword !== '-') {
+        repeat(line, items)
+        continue
+      }
+      c.out.emit('<li>', line.start)
+      prose(clause(line).text, clause(line).start, 'children')
+      c.out.emit('</li>\n')
+    }
+  }
+
+  /** The lines of a prompt: paragraphs, lists, blocks of JSX, the answer's line, and lines chosen by `if`. */
   const promptLines = (lines: Line[]) => {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]!
@@ -47,10 +83,22 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
       if (line.keyword === 'if') {
         i += conditional(lines.slice(i), promptLines) - 1
         c.out.emit('\n')
+      } else if (isItem(line)) {
+        const from = i
+        while (lines[i + 1] && isItem(lines[i + 1]!)) i++
+        c.out.emit('<ul class="list-disc pl-8">\n', line.start)
+        items(lines.slice(from, i + 1))
+        c.out.emit('</ul>\n')
+      } else if (isEach(line)) {
+        repeat(line, promptLines)
       } else if (line.keyword === 'attempt') {
-        c.out.emit(`<$Attempt>`, line.start)
-        prose(clause(line).text, clause(line).start, 'children', true)
-        c.out.emit(`</$Attempt>\n`)
+        const { text, start } = clause(line)
+        const fields = [...text.matchAll(/\[([A-Za-z_]\w*)\]/g)]
+        // Each answer's line shows its own mark when the grade gives each a verdict.
+        const marked = c.block.marksEach && fields.length === 1
+        c.out.emit(marked ? `<ctx.Attempt field="${fields[0]![1]}">` : '<$Attempt>', line.start)
+        prose(text, start, 'children', true)
+        c.out.emit(marked ? '</ctx.Attempt>\n' : '</$Attempt>\n')
       } else if (opensBlock(line)) {
         // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
         let last = line
@@ -75,6 +123,8 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
           lines[i + 1]!.keyword !== 'attempt' &&
           lines[i + 1]!.keyword !== 'if' &&
           lines[i + 1]!.keyword !== 'else' &&
+          !isItem(lines[i + 1]!) &&
+          !isEach(lines[i + 1]!) &&
           !opensBlock(lines[i + 1]!) &&
           !source.slice(lastLine(last).end, lines[i + 1]!.start).includes('\n\n')
         )
@@ -106,6 +156,8 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
       if (/^(['"])[^'"]*\1$/.test(clause(line).text.trim())) c.out.emit(' as const')
     }
   }
+
+  writeParagraphsWith(promptLines)
 
   return { prompt, promptLines, propValue }
 }
