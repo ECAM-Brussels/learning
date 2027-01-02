@@ -1,6 +1,15 @@
 import { cn, ROOM_BELOW_FIELD, Spinner } from '@learning/components'
 import type { AnswerStore } from '@learning/core'
-import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  flush,
+  For,
+  onSettled,
+  Show,
+  untrack,
+} from 'solid-js'
 import { checkPage, checkStepFile } from './check'
 import { PageSpinner } from './Loading'
 import type { FunctionBody } from './module'
@@ -215,11 +224,25 @@ export function PagePreview(props: {
   /** A double click on the page, at what starts on this line of its source, counted from 1. */
   onSource?: (line: number) => void
 }) {
+  let box!: HTMLDivElement
   let frame!: HTMLIFrameElement
   const [port, setPort] = createSignal<MessagePort | undefined>(undefined, {
     name: 'playground-frame-port',
   })
   const [height, setHeight] = createSignal(0, { name: 'playground-frame-height' })
+  /**
+   * Gives the frame its page's height, without moving what the reader sees below it:
+   * a browser may scroll to make up for it by itself, but WebKit does so a moment later,
+   * and a click that falls in between lands beside the button it was for.
+   * Measuring the box also has the browser settle its own scroll at once, which leaves nothing to add.
+   */
+  const resize = (next: number) => {
+    const before = box.getBoundingClientRect().bottom
+    setHeight(next)
+    flush()
+    const moved = box.getBoundingClientRect().bottom - before
+    if (before <= 0 && moved !== 0) window.scrollBy({ top: moved, behavior: 'instant' })
+  }
   // The frame shows the last page that ran until the next one has: a spinner covers it only before the first,
   // and a label says when it is behind its source.
   // The effect that sends a run numbers it, and the label reads the number: a plain count, and a signal of it.
@@ -255,7 +278,7 @@ export function PagePreview(props: {
       const opened = event.ports[0]
       opened.onmessage = (message: MessageEvent<FromFrame>) => {
         const data = message.data
-        if (data.type === 'size') setHeight(data.height)
+        if (data.type === 'size') resize(data.height)
         else if (data.type === 'keyboard') {
           const fieldBottom = frame.getBoundingClientRect().top + data.fieldBottom
           const covered = fieldBottom + ROOM_BELOW_FIELD - (innerHeight - data.height)
@@ -343,7 +366,7 @@ export function PagePreview(props: {
   )
 
   return (
-    <div class={cn('flex min-h-0 flex-col', props.class)}>
+    <div ref={box} class={cn('flex min-h-0 flex-col', props.class)}>
       <Show when={errors().length > 0}>
         <ul
           role="alert"

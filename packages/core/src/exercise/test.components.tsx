@@ -10,6 +10,7 @@ await mock.module('@learning/components', async () => {
   const { FeedbackContext } = await import('../../../components/src/FeedbackContext')
   const { Pagination } = await import('../../../components/src/Pagination')
   const { Scope } = await import('../../../components/src/Scope')
+  const { Spinner } = await import('../../../components/src/Spinner')
   const { Attempt } = await import('../../../components/src/Attempt')
   const { CheckMark } = await import('../../../components/src/CheckMark')
   const environments = await import('../../../components/src/Environment')
@@ -68,6 +69,7 @@ await mock.module('@learning/components', async () => {
     Boundary,
     Pending,
     Skeleton,
+    Spinner,
     ClientOnly,
     Figure,
     GraphDiagram,
