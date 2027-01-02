@@ -1,0 +1,219 @@
+import { expr, vector } from '@learning/core'
+import { randomInt, sample } from 'es-toolkit'
+import { TwoVectors } from '../vectors.figures'
+import { PlaceTwoVectors } from './_figures'
+
+step DependenceFigure2D
+  data
+    x: vector
+    y: vector
+  inputs
+    attempt: choice
+      dependent: Linearly dependent
+      independent: Linearly independent
+  // The α such that y = αx, if there is one: x is never zero.
+  ratio = x.scaleFactorTo(y)
+  prompt
+    <div class="flex justify-center">
+      <TwoVectors x={x} y={y} />
+    </div>
+    Are $\mathbf{x}$ and $\mathbf{y}$ linearly dependent or linearly independent?
+  grade
+    if ratio is missing
+      attempt is independent
+    else
+      attempt is dependent
+  feedback
+    accept { x: [1, 2], y: [-2, -4], attempt: 'dependent' }
+    accept { x: [1, 2], y: [2, 1], attempt: 'independent' }
+    example { x: [1, 2], y: [2, 1], attempt: 'dependent' }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    if ratio is missing
+      The arrows are not on the same line through the origin: no $\alpha$ gives $\mathbf{y}=\alpha\mathbf{x}$, so they are linearly independent.
+    else
+      The arrows are on the same line through the origin:
+
+      $$\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio }))$$
+
+      So they are linearly dependent.
+
+/**
+ * Asks whether two vectors are linearly dependent.
+ * A wrong answer asks whether the vectors are parallel first; a pair with the zero vector is explained instead.
+ * On its own, a dependent pair then asks for the ratio.
+ */
+step DependenceTwoVectors
+  data
+    x: vector
+    y: vector
+  inputs
+    attempt: choice
+      dependent: Linearly dependent
+      independent: Linearly independent
+  dependent = vector.areDependent(x, y)
+  hasZero = x.norm().N() === 0 or y.norm().N() === 0
+  prompt
+    Are the vectors
+
+    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+
+    linearly dependent or linearly independent?
+  grade
+    if dependent
+      attempt is dependent
+    else
+      attempt is independent
+  feedback
+    accept { x: [1, 2, -1], y: [2, 4, 1], attempt: 'independent' }
+    accept { x: [1, 2], y: [3, 6], attempt: 'dependent' }
+
+    if [zero-vector] hasZero
+      example { x: [0, 0], y: [1, 2], attempt: 'independent' }
+      say Not quite.
+      move on
+    else if [dependent] dependent
+      example { x: [1, 2], y: [3, 6], attempt: 'independent' }
+      ask ParallelVectors { x, y }
+      say Remember that two parallel vectors are always linearly dependent: one of them is a multiple of the other.
+      move on
+    else [independent]
+      example { x: [2, -1], y: [4, 1], attempt: 'dependent' }
+      ask ParallelVectors { x, y }
+      say Remember that two vectors that are not parallel are linearly independent: neither is a multiple of the other.
+      go back
+
+    correct
+      say Indeed!
+  then
+    if hasZero
+      One of the vectors is the zero vector, which is a multiple of any vector:
+      a set that contains the zero vector is always linearly dependent.
+    else if dependent
+      <FindRatio x={x} y={y} />
+    else
+      There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
+
+      <TwoVectors x={x} y={y} />
+
+/**
+ * Asks whether two vectors are parallel. The first wrong answer makes the student draw them,
+ * then asks again; a second wrong answer is explained, so the exercise always ends.
+ */
+step ParallelVectors
+  data
+    x: vector
+    y: vector
+  inputs
+    attempt: choice
+      parallel: Parallel
+      notParallel: Not parallel
+  parallel = x.isParallel(y)
+  prompt
+    Are the vectors
+
+    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+
+    parallel?
+  grade
+    if parallel
+      attempt is parallel
+    else
+      attempt is notParallel
+  feedback
+    accept { x: [2, -1], y: [4, 1], attempt: 'notParallel' }
+    accept { x: [1, 2], y: [3, 6], attempt: 'parallel' }
+
+    if [drawing] previous is not drawing
+      example { x: [1, 2], y: [3, 6], attempt: 'notParallel' }
+      ask DrawTwoVectors { x, y }
+      say Look at your drawing, and answer again.
+      go back
+    else [explained]
+      example { x: [1, 2], y: [3, 6], attempt: 'notParallel', previous: 'drawing' }
+      say #whyParallel('Not quite.')
+      move on
+
+    correct
+      say #whyParallel('Right!')
+
+text whyParallel(verdict)
+  if parallel
+    #verdict Both arrows lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are parallel: one of them is a multiple of the other.
+  else
+    #verdict The arrows don't lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are not parallel: neither is a multiple of the other.
+
+/** For parallel vectors, x not zero: the α such that y = αx. */
+step FindRatio
+  data
+    x: vector
+    y: vector
+  ratio = x.scaleFactorTo(y)
+  prompt
+    For the vectors
+
+    $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
+
+    find $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$:
+
+    attempt $\alpha =$ [attempt]
+  grade attempt == ratio!
+  feedback
+    exampleData { x: [1, 2], y: [3, 6] }
+    accept { attempt: $3$ }
+    example { attempt: $2$ }
+    say Not quite! Check this: is $\mathbf{y}$ equal to $#attempt$ times $\mathbf{x}$? Try again!
+    go back
+    correct
+      say Indeed: $\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio! }))$.
+
+/** The student places the heads of x and y, until both are right. */
+step DrawTwoVectors
+  data
+    x: vector
+    y: vector
+  inputs
+    attemptX: number[] = placeAtFirst(x, 0)
+    attemptY: number[] = placeAtFirst(y, 1)
+  prompt
+    if x.dimension === 2
+      Draw $\mathbf{x}$ and $\mathbf{y}$: drag the heads of the arrows to the right points.
+    else
+      Draw $\mathbf{x}$ and $\mathbf{y}$: move the sliders until the arrows are at the right places.
+
+    <PlaceTwoVectors x={x} y={y} drawnX={bind('attemptX')} drawnY={bind('attemptY')} />
+  grade x.isEqual(attemptX) and y.isEqual(attemptY)
+  feedback
+    // The arrows are dragged, not typed: no `example` of a wrong answer, which the tests would type.
+    accept { x: [1, 2], y: [3, 6], attemptX: [1, 2], attemptY: [3, 6] }
+    say Not quite: compare the coordinates of your arrows with the vectors.
+    go back
+    correct
+      say Well done!
+  migration rename x to attemptX, y to attemptY
+
+helpers
+
+// Each question's numbers are drawn by a function below,
+// given in the page as `generate randomDependenceFigure2D`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomDependenceFigure2D = () => {
+  const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
+  if (randomInt(0, 2) === 1) {
+    const k = sample([-2, -1, 2])
+    return { x, y: x.map((c) => k * c) }
+  }
+  for (;;) {
+    const y = [randomInt(-3, 4), randomInt(-3, 4)]
+    if (x[0]! * y[1]! - x[1]! * y[0]! !== 0) return { x, y }
+  }
+}
+
+/** Where the head of an arrow starts: 1 along the axis `i`, 0 along the others. */
+export const placeAtFirst = (target: { dimension: number }, i: number) =>
+  Array.from({ length: target.dimension }, (_, j) => (i === j ? 1 : 0))

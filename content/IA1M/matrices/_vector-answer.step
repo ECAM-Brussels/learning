@@ -1,0 +1,27 @@
+/**
+ * A calculation whose answer is a vector of ℝ² or ℝ³, entered in one field, a box for each component.
+ * Each question built on it, `step VectorSum from VectorAnswer`, gives its own `feedback` and worked solution (`then`).
+ */
+step VectorAnswer
+  data
+    prompt: jsx
+    /** What comes before the `=`, such as `\mathbf{x}+\mathbf{y}`. */
+    label: expr
+    answer: vector
+  // The field of the answer's dimension is the one shown: the other is left empty.
+  inputs
+    x2?: vector2
+    x3?: vector3
+
+  prompt
+    <>#prompt</>
+    if answer.dimension == 3
+      attempt $#label=$ [x3]
+    else
+      attempt $#label=$ [x2]
+
+  grade
+    if answer.dimension == 3
+      x3 is not missing and answer == x3
+    else
+      x2 is not missing and answer == x2

@@ -1,0 +1,223 @@
+import { expr, tex, vector, type Vector } from '@learning/core'
+import { For } from 'solid-js'
+import { ThreeVectors3D } from '../vectors.figures'
+import { DependenceThreeVectors, Determinant } from './_dependence-three-vectors.step'
+import { DependenceTwoVectors, FindRatio } from './_dependence-two-vectors.step'
+import { ThreeVectors2D } from './_figures'
+
+/**
+ * Whether x3 is in span(x1, x2), for x1 and x2 independent, whose span is a plane.
+ * A wrong answer asks for the triple product, which tells whether the three vectors are coplanar.
+ */
+step InSpan
+  data
+    x1: vector
+    x2: vector
+    x3: vector
+  inputs
+    attempt: choice
+      yes: Yes
+      no: No
+  inSpan = x3.isInSpan(x1, x2)
+  prompt
+    $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
+
+    Is $\mathbf{x_3}$ in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$?
+  grade
+    if inSpan
+      attempt is yes
+    else
+      attempt is no
+  feedback
+    accept { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'yes' }
+    accept { x1: [1, 1, 0], x2: [0, 1, 2], x3: [1, 0, 1], attempt: 'no' }
+    example { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'no' }
+    say $\mathbf{x_3}$ is in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$ exactly when the three vectors are coplanar, that is when their triple product is 0.
+    ask Determinant { x1, x2, x3 }
+    move on
+    correct
+      say Indeed!
+  then
+    if inSpan
+      Their triple product is 0: the three vectors are coplanar, so $\mathbf{x_3}$ is in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
+    else
+      Their triple product is not 0: the three vectors are not coplanar, so $\mathbf{x_3}$ is not in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
+
+    <div class="flex justify-center">
+      <ThreeVectors3D x1={x1} x2={x2} x3={x3} plane={[0, 1]} />
+    </div>
+
+/**
+ * Whether vectors form a basis of ℝ² or ℝ³: as many as the dimension, and independent.
+ * A wrong answer about as many vectors as the dimension asks whether they are dependent,
+ * then concludes.
+ */
+step Basis
+  data
+    vectors: vector[]
+  inputs
+    attempt: choice
+      yes: Yes
+      no: No
+  n = vectors[0]!.dimension
+  count = vectors.length
+  dependent = vector.areDependent(...vectors)
+  prompt
+    <VectorList vectors={vectors} />
+
+    Do these vectors form a basis of $\mathbb{R}^#n$?
+  grade
+    if count === n and not dependent
+      attempt is yes
+    else
+      attempt is no
+  feedback
+    accept { vectors: [[2, -1], [-6, 3]], attempt: 'no' }
+    accept { vectors: [[1, 0, 1], [0, 2, 1], [1, 1, 0]], attempt: 'yes' }
+
+    if [count] count !== n
+      example { vectors: [[1, 2, 0], [0, 1, 1]], attempt: 'yes' }
+      say Not quite.
+      move on
+    else if [two-vectors] n === 2
+      example { vectors: [[2, -1], [-6, 3]], attempt: 'yes' }
+      say Not quite. Two vectors of $\mathbb{R}^2$ form a basis exactly when they are linearly independent:
+      ask DependenceTwoVectors { x: vectors[0]!, y: vectors[1]! }
+      if dependent and vectors[0]!.norm().N() !== 0
+        ask FindRatio { x: vectors[0]!, y: vectors[1]! }
+      move on
+    else [three-vectors]
+      example { vectors: [[1, 0, 1], [0, 2, 1], [1, 1, 0]], attempt: 'no' }
+      say Not quite. Three vectors of $\mathbb{R}^3$ form a basis exactly when they are linearly independent:
+      ask DependenceThreeVectors { x1: vectors[0]!, x2: vectors[1]!, x3: vectors[2]! }
+      move on
+
+    correct
+      say Indeed!
+  then
+    if count !== n
+      A basis of $\mathbb{R}^#n$ has exactly #n vectors, the dimension of the space, so #count vectors can't form a basis.
+    else if dependent
+      These vectors are linearly dependent: they don't span $\mathbb{R}^#n$, so they don't form a basis.
+    else
+      These are #n linearly independent vectors of $\mathbb{R}^#n$: they span $\mathbb{R}^#n$, so they form a basis.
+
+/**
+ * The coefficients α and β of z = αx + βy, read on a grid that shows no coordinates;
+ * a wrong answer shows the projections of z that give them,
+ * onto the line of x parallel to y, and onto the line of y parallel to x.
+ */
+step ReadCoefficients
+  data
+    x: vector
+    y: vector
+    z: vector
+  inputs
+    attemptAlpha: expr
+    attemptBeta: expr
+  coefficients = findCoefficients(x, y, z)
+  prompt
+    Read on the figure the numbers $\alpha$ and $\beta$ such that
+
+    $$\mathbf{z}=\alpha\mathbf{x}+\beta\mathbf{y}$$
+
+    <div class="flex justify-center">
+      <ThreeVectors2D x={x} y={y} z={z} />
+    </div>
+
+    attempt $\alpha=$ [attemptAlpha]
+    attempt $\beta=$ [attemptBeta]
+  grade { attemptAlpha: attemptAlpha == coefficients.alpha, attemptBeta: attemptBeta == coefficients.beta }
+  feedback
+    // z = 2x - y
+    exampleData { x: [2, 1], y: [-1, 1], z: [5, 1] }
+    accept { attemptAlpha: $2$, attemptBeta: $-1$ }
+    // The sign of β forgotten.
+    example { attemptAlpha: $2$, attemptBeta: $1$ }
+    say
+      Not quite. Project $\mathbf{z}$ onto the line of $\mathbf{x}$, parallel to $\mathbf{y}$,
+      and also project $\mathbf{z}$ onto the line of $\mathbf{y}$, parallel to $\mathbf{x}$.
+      You have now formed a parallelogram whose diagonal is $\mathbf{z}$,
+      and whose sides are $\alpha\mathbf{x}$ and $\beta\mathbf{y}$.
+      Try again to read $\alpha$ and $\beta$ from the figure!
+    show <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
+    go back
+    correct
+      say Right!
+  then
+    $\alpha\mathbf{x}$ and $\beta\mathbf{y}$ are the projections of $\mathbf{z}$ onto the lines of $\mathbf{x}$ and $\mathbf{y}$,
+    each parallel to the other vector, and $\mathbf{z}$ is the diagonal of the parallelogram they form:
+
+    $$\mathbf{z}=#(expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: coefficients.alpha, b: coefficients.beta }))$$
+
+    <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
+  migration rename alpha to attemptAlpha, beta to attemptBeta
+
+/**
+ * Whether z is in span(x, y), on a figure of ℝ², with x and y independent.
+ * Once the student knows that it is, they read α and β such that z = αx + βy;
+ * a wrong answer first asks whether x and y are dependent, then recalls that they span the plane.
+ */
+step InSpanFigure
+  data
+    x: vector
+    y: vector
+    z: vector
+  inputs
+    attempt: choice
+      yes: Yes
+      no: No
+  prompt
+    <div class="flex justify-center">
+      <ThreeVectors2D x={x} y={y} z={z} />
+    </div>
+    Is $\mathbf{z}$ in $\mathrm{span}(\mathbf{x},\mathbf{y})$?
+  grade attempt is yes
+  feedback
+    exampleData { x: [2, 1], y: [-1, 1], z: [5, 1] }
+    accept { attempt: 'yes' }
+    example { attempt: 'no' }
+    say Not quite. First, look at $\mathbf{x}$ and $\mathbf{y}$:
+    ask DependenceTwoVectors { x, y }
+    say
+      Two linearly independent vectors of $\mathbb{R}^2$ span the whole plane:
+      so $\mathbf{z}$ is in $\mathrm{span}(\mathbf{x},\mathbf{y})$,
+      and there is a linear combination of $\mathbf{x}$ and $\mathbf{y}$ equal to $\mathbf{z}$.
+    move on
+    correct
+      say Right! So there is a linear combination of $\mathbf{x}$ and $\mathbf{y}$ equal to $\mathbf{z}$:
+  then
+    <ReadCoefficients x={x} y={y} z={z} />
+
+helpers
+
+/** The vectors side by side, named x₁, x₂… */
+const VectorList = (props: { vectors: Vector[] }) => (
+  <div class="flex justify-center gap-8">
+    <For each={props.vectors}>{(x, i) => <>{tex`\mathbf{x_${i() + 1}}=${x}`}</>}</For>
+  </div>
+)
+
+/** The α and β of z = αx + βy, for x and y independent: exactly one of each. */
+export const findCoefficients = async (x: Vector, y: Vector, z: Vector) => {
+  const [alpha, beta] = (await z.coefficientsIn(x, y))!
+  return { alpha: alpha!, beta: beta! }
+}
+
+/** The parallelogram that gives α and β: its diagonal is z, its sides αx and βy. */
+const Parallelogram = (props: {
+  x: Vector
+  y: Vector
+  z: Vector
+  coefficients: Awaited<ReturnType<typeof findCoefficients>>
+}) => (
+  <div class="flex justify-center">
+    <ThreeVectors2D
+      x={props.x}
+      y={props.y}
+      z={props.z}
+      alpha={props.coefficients.alpha}
+      beta={props.coefficients.beta}
+    />
+  </div>
+)

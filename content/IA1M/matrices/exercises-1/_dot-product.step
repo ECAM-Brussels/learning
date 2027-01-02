@@ -1,0 +1,308 @@
+import { vector } from '@learning/core'
+import { randomInt, range, sample, sum } from 'es-toolkit'
+import { For } from 'solid-js'
+import { TwoVectors } from '../vectors.figures'
+
+step DotProduct
+  data
+    x: vector
+    y: vector
+  prompt
+    Compute the dot product of $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+    attempt $\mathbf{x}^T\mathbf{y} =$ [attempt]
+  grade attempt == x @ y
+  feedback
+    exampleData { x: [5, -1, 3], y: [2, 4, -1] }
+    accept { attempt: $3$ }
+    example { attempt: $4$ }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
+
+step SimilaritySign
+  data
+    x: vector
+    y: vector
+  inputs
+    attempt: choice
+      positive: Positive
+      zero: Zero
+      negative: Negative
+  product = (x @ y).N()
+  prompt
+    <div class="flex justify-center">
+      <TwoVectors x={x} y={y} />
+    </div>
+    Without computing it, what is the sign of $\mathbf{x}^T\mathbf{y}$?
+  grade
+    if product > 0
+      attempt is positive
+    else if product < 0
+      attempt is negative
+    else
+      attempt is zero
+  feedback
+    accept { x: [1, 2], y: [2, 1], attempt: 'positive' }
+    accept { x: [1, 2], y: [-2, 1], attempt: 'zero' }
+    accept { x: [1, 2], y: [-2, -1], attempt: 'negative' }
+    example { x: [1, 2], y: [-2, -1], attempt: 'positive' }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    if product > 0
+      The angle between $\mathbf{x}$ and $\mathbf{y}$ is smaller than 90°, so the dot product is positive.
+    else if product < 0
+      The angle between $\mathbf{x}$ and $\mathbf{y}$ is larger than 90°, so the dot product is negative.
+    else
+      The angle between $\mathbf{x}$ and $\mathbf{y}$ is exactly 90°, so the dot product is zero.
+
+/** The dot products of Elise's ratings with those of the three others, then whose tastes are closest to hers. */
+step SongRatings
+  inputs
+    attemptF: expr
+    attemptG: expr
+    attemptH: expr
+  prompt
+    A music app asks four people to rate songs:
+    $1$ means they liked it, $-1$ that they disliked it, and $0$ that they have not heard it.
+
+    <RatingsTable />
+
+    Each person is described by the vector of their ratings.
+    Compare Elise ($\mathbf{e}$) to the others:
+
+    attempt $\mathbf{e}^T\mathbf{f}=$ [attemptF]
+    attempt $\mathbf{e}^T\mathbf{g}=$ [attemptG]
+    attempt $\mathbf{e}^T\mathbf{h}=$ [attemptH]
+  grade { attemptF: attemptF == ratings.Elise @ ratings.Farid, attemptG: attemptG == ratings.Elise @ ratings.Gaia, attemptH: attemptH == ratings.Elise @ ratings.Hugo }
+  feedback
+    accept { attemptF: $2$, attemptG: $-3$, attemptH: $0$ }
+    example { attemptF: $2$, attemptG: $3$, attemptH: $0$ }
+    say
+      Not quite: check the dot products marked with a cross.
+      Multiply the ratings two by two, song by song, and add up the results. Try again!
+    go back
+    correct
+      say Indeed!
+  then
+    <ClosestTastes />
+  migration rename b to attemptF, c to attemptG, d to attemptH
+
+step ClosestTastes
+  inputs
+    attempt: choice
+      Farid: Farid
+      Gaia: Gaia
+      Hugo: Hugo
+  prompt
+    Whose tastes are the most similar to Elise's?
+  grade attempt is Farid
+  feedback
+    accept { attempt: 'Farid' }
+    example { attempt: 'Gaia' }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    The largest dot product, $\mathbf{e}^T\mathbf{f}=2$, means the most similar tastes.
+    Gaia's ratings, with $\mathbf{e}^T\mathbf{g}=-3$, are almost the opposite of Elise's,
+    while Hugo's, with $\mathbf{e}^T\mathbf{h}=0$, tell us nothing about hers.
+
+step Orthogonal
+  data
+    x: vector
+    y: vector
+  inputs
+    attempt: choice
+      orthogonal: Orthogonal
+      notOrthogonal: Not orthogonal
+  product = x @ y
+  prompt
+    Are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
+  grade
+    if product == 0
+      attempt is orthogonal
+    else
+      attempt is notOrthogonal
+  feedback
+    accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
+    accept { x: [1, 2, 0], y: [2, 1, 3], attempt: 'notOrthogonal' }
+    example { x: [1, 2, 0], y: [2, -1, 3], attempt: 'notOrthogonal' }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
+
+    So the vectors are #(product.N() === 0 ? 'orthogonal' : 'not orthogonal').
+
+/** x, and y whose last component is t: the t that makes them orthogonal. */
+step MissingComponent
+  data
+    x: vector
+    y: vector
+  product = x @ y
+  solutions = product.roots()
+  prompt
+    For which $t$ are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
+    attempt $t =$ [attempt]
+  grade attempt == solutions[0]!
+  feedback
+    exampleData { x: [1, 2, 1], y: [3, -1, 't'] }
+    accept { attempt: $-1$ }
+    example { attempt: $0$ }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    They are orthogonal when
+
+    $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()]) = 0$$
+
+    that is when
+
+    $$t=#solutions[0]$$
+
+    Setting a dot product to zero gives an equation:
+    in the chapters on linear models and classification,
+    $\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0$ is such an equation,
+    whose solutions form the decision boundary.
+
+step SquaredNorm
+  data
+    x: vector
+  prompt
+    Compute the squared norm of $\mathbf{x}=#x$.
+    attempt $||\mathbf{x}||^2 =$ [attempt]
+  grade attempt == x @ x
+  feedback
+    exampleData { x: [2, -3, 1] }
+    accept { attempt: $14$ }
+    example { attempt: $2$ }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    $$#(['||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}', ...(x @ x).steps()])$$
+
+step SquaredDistance
+  data
+    x: vector
+    y: vector
+  difference = x - y
+  prompt
+    Compute the squared distance between $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
+    attempt $||\mathbf{x}-\mathbf{y}||^2 =$ [attempt]
+  grade attempt == difference @ difference
+  feedback
+    exampleData { x: [3, 0], y: [2, 2] }
+    accept { attempt: $5$ }
+    example { attempt: $3$ }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    The difference is $\mathbf{x}-\mathbf{y}=#difference$, and its squared norm
+
+    $$#(['||\\mathbf{x}-\\mathbf{y}||^2', ...(difference @ difference).steps()])$$
+
+helpers
+
+// Each question's numbers are drawn by a function below,
+// given in the page as `generate randomDotProduct2D`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomDotProduct2D = () => {
+  return { x: range(2).map(() => randomInt(-6, 7)), y: range(2).map(() => randomInt(-6, 7)) }
+}
+
+export const randomDotProduct = () => {
+  const n = randomInt(3, 5)
+  return { x: range(n).map(() => randomInt(-6, 7)), y: range(n).map(() => randomInt(-6, 7)) }
+}
+
+export const randomSimilaritySign = () => {
+  const sign = sample([-1, 0, 1])
+  const x = [sample([-3, -2, -1, 1, 2, 3]), randomInt(-3, 4)]
+  if (sign === 0) {
+    const k = sample([-1, 1])
+    return { x, y: [-k * x[1]!, k * x[0]!] }
+  }
+  // Far enough from a right angle to be seen on the figure: |cos θ| ≥ 0.4.
+  for (;;) {
+    const y = [randomInt(-3, 4), randomInt(-3, 4)]
+    const xy = x[0]! * y[0]! + x[1]! * y[1]!
+    const cos = xy / Math.hypot(...x) / Math.hypot(...y)
+    if (Math.sign(xy) === sign && Math.abs(cos) >= 0.4) return { x, y }
+  }
+}
+
+/** What each person thinks of the four songs. */
+const ratings = {
+  Elise: vector([1, -1, 1, 0]),
+  Farid: vector([1, -1, 0, 1]),
+  Gaia: vector([-1, 1, -1, 1]),
+  Hugo: vector([0, 1, 1, -1]),
+}
+
+const RatingsTable = () => (
+  <table class="mx-auto my-4">
+    <thead>
+      <tr>
+        <th class="px-3">Person</th>
+        <For each={[1, 2, 3, 4]}>{(song) => <th class="px-3">Song {song}</th>}</For>
+      </tr>
+    </thead>
+    <tbody>
+      <For each={Object.entries(ratings)}>
+        {([name, given]) => (
+          <tr>
+            <td class="px-3">{name}</td>
+            <For each={given.N()}>{(rating) => <td class="px-3 text-center">{rating}</td>}</For>
+          </tr>
+        )}
+      </For>
+    </tbody>
+  </table>
+)
+
+export const randomOrthogonal = () => {
+  const isOrthogonal = randomInt(0, 2) === 1
+  const x = range(3).map(() => randomInt(-3, 4))
+  if (!x.some((c) => c !== 0)) x[0] = 1
+  // Not orthogonal, but only just: the dot product must be computed to tell.
+  for (;;) {
+    const y = range(3).map(() => randomInt(-3, 4))
+    const xy = sum(x.map((c, i) => c * y[i]!))
+    if (!y.some((c) => c !== 0)) continue
+    if (isOrthogonal ? xy === 0 : xy !== 0 && Math.abs(xy) <= 3) return { x, y }
+  }
+}
+
+export const randomMissingComponent = () => {
+  for (;;) {
+    const [a, b, d, e] = range(4).map(() => randomInt(-4, 5)) as [number, number, number, number]
+    // Never 0, so that t is defined.
+    const c = sample([-2, -1, 1, 2])
+    const t = -(a * d + b * e) / c
+    if (Number.isInteger(t) && Math.abs(t) <= 10) return { x: [a, b, c], y: [d, e, 't'] }
+  }
+}
+
+export const randomSquaredNorm = () => ({ x: range(3).map(() => randomInt(-6, 7)) })
+
+export const randomSquaredDistance = () => ({
+  x: range(3).map(() => randomInt(-6, 7)),
+  y: range(3).map(() => randomInt(-6, 7)),
+})

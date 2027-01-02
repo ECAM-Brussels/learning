@@ -1,0 +1,194 @@
+import { vector } from '@learning/core'
+import { MultipleChoice } from '@learning/exercises/MultipleChoice'
+import { randomInt, range, shuffle } from 'es-toolkit'
+import { For } from 'solid-js'
+import { VectorAnswer } from '../_vector-answer.step'
+
+step FeatureVector from VectorAnswer
+  data
+    areas: number[]
+    rooms: number[]
+    ages: number[]
+    /** The house to write as a vector, from 0. */
+    house: number
+  features = vector([areas[house]!, rooms[house]!, ages[house]!])
+  prompt
+    Three houses are described by their area, their number of rooms and their age:
+
+    <HousesTable areas={areas} rooms={rooms} ages={ages} />
+
+    Write house #(house + 1) as a feature vector $\mathbf{x}$, with its features in the order of the table.
+  label '\\mathbf{x}'
+  answer features
+  feedback
+    accept { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1, x3: [105, 3, 8] }
+    // The features in another order.
+    example { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1, x3: [3, 105, 8] }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    House #(house + 1) has an area of #areas[house] m², #rooms[house] rooms and is #ages[house] years old:
+
+    $$\mathbf{x}=#features$$
+
+step NotAFeature from MultipleChoice
+  data
+    /** Three of the features of `allFeatures`, by their place in it. */
+    features: number[]
+  prompt
+    A model predicts the selling price of a house from a vector of features.
+    Which of these is **not** one of its features?
+  choices listChoices(features)
+  answer 'price'
+  shuffle true
+  feedback
+    accept { features: [0, 2, 4], selection: ['price'] }
+    example { features: [0, 2, 4], selection: ['feature0'] }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    The selling price is what the model predicts: its output, not one of its inputs.
+    The features are the measurable properties that describe the house.
+
+/** The price of a house estimated as a dot product: prices per unit times features. */
+step PriceEstimate
+  data
+    prices: vector
+    house: vector
+  estimate = prices @ house
+  prompt
+    A real estate agent estimates the price of a house from its area (m²), its number of rooms and its age (years),
+    with these prices in euros, per m², per room and per year of age:
+
+    $$\mathbf{p}=#prices$$
+
+    Estimate the price of the house
+
+    $$\mathbf{x}=#house$$
+
+    attempt $\mathbf{p}^T\mathbf{x}=$ [attempt]
+  grade attempt == estimate
+  feedback
+    exampleData { prices: [2800, 12000, -900], house: [110, 4, 25] }
+    accept { attempt: $333500$ }
+    example { attempt: $300000$ }
+    say
+      Not quite: the estimate is not $#attempt$.
+      Go along the row $\mathbf{p}^T$ and down the column $\mathbf{x}$ at the same time,
+      multiply the components two by two, and add up the results. Try again!
+    go back
+    correct
+      say Right!
+  then
+    $$#(['\\mathbf{p}^T\\mathbf{x}', ...estimate.steps()])$$
+
+    So the estimated price is #estimate.N() €.
+
+/** The dot product of two houses, and why their area weighs the most in it. */
+step HousesDotProduct
+  prompt
+    Two houses are described by their area (m²), their number of rooms and their age:
+
+    $$\mathbf{x}=\begin{pmatrix}150\\5\\30\end{pmatrix}\qquad\text{and}\qquad\mathbf{y}=\begin{pmatrix}95\\2\\8\end{pmatrix}.$$
+
+    Compute their dot product.
+
+    attempt $\mathbf{x}^T\mathbf{y} =$ [attempt]
+  grade attempt == 14500
+  feedback
+    accept { attempt: $150 \cdot 95 + 10 + 240$ }
+    example { attempt: $14250$ }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    $$\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500$$
+
+    <LargestContribution />
+
+step LargestContribution
+  inputs
+    attempt: choice
+      important: The area, because it is the most important feature of a house
+      units: The area, because it is measured in m², which gives much larger numbers
+      rooms: The number of rooms, because one extra room changes a house the most
+      age: The age, because it is the only feature that makes a house cheaper
+  prompt
+    Which feature contributes the most to this dot product, and why?
+  grade attempt is units
+  feedback
+    accept { attempt: 'units' }
+    example { attempt: 'important' }
+    say Not quite.
+    move on
+    correct
+      say Right!
+  then
+    The area gives 14250 out of 14500, the rooms only 10.
+    This doesn't say that the rooms matter less: the result depends on the units of the features.
+    To give each feature a fair weight, the features are first rescaled to comparable ranges: this is called normalization.
+
+helpers
+
+// Each question's numbers are drawn by a function below,
+// given in the page as `generate randomFeatureVector`:
+// they are saved with the answer, and restored on the next visit.
+// `randomInt(a, b)` draws an integer from a to b - 1.
+
+export const randomFeatureVector = () => ({
+  areas: [5 * randomInt(12, 41), 5 * randomInt(12, 41), 5 * randomInt(12, 41)],
+  rooms: [randomInt(1, 7), randomInt(1, 7), randomInt(1, 7)],
+  ages: [randomInt(0, 61), randomInt(0, 61), randomInt(0, 61)],
+  house: randomInt(0, 3),
+})
+
+/** What describes a house, each a feature a model may take. */
+const allFeatures = [
+  'Its area (m²)',
+  'Its number of rooms',
+  'Its age (years)',
+  'The number of bathrooms',
+  'The area of its garden (m²)',
+  'The distance to the nearest station (km)',
+]
+
+export const randomNotAFeature = () => ({
+  features: shuffle(range(allFeatures.length)).slice(0, 3),
+})
+
+/** The choices of `NotAFeature`: the features given, and the price, which is none. */
+export const listChoices = (features: number[]): Record<string, string> => ({
+  ...Object.fromEntries(features.map((i) => [`feature${i}`, allFeatures[i]!])),
+  price: 'Its selling price',
+})
+
+/** The features of the three houses, a house a row. */
+const HousesTable = (props: { areas: number[]; rooms: number[]; ages: number[] }) => (
+  <table class="mx-auto my-4">
+    <thead>
+      <tr>
+        <th class="px-3">House</th>
+        <th class="px-3">Area (m²)</th>
+        <th class="px-3">Rooms</th>
+        <th class="px-3">Age (years)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <For each={[0, 1, 2]}>
+        {(i) => (
+          <tr>
+            <td class="px-3 text-center">{i + 1}</td>
+            <td class="px-3 text-center">{props.areas[i]}</td>
+            <td class="px-3 text-center">{props.rooms[i]}</td>
+            <td class="px-3 text-center">{props.ages[i]}</td>
+          </tr>
+        )}
+      </For>
+    </tbody>
+  </table>
+)
