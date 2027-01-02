@@ -19,6 +19,7 @@ step PythagorasSquare
   data PythagorasData as triangle
   inputs
     attempt: exact
+
   missingSide = sides[missing]
   square = computeSquare(triangle)
 
@@ -145,6 +146,7 @@ step Pythagoras
   data PythagorasData as triangle
   inputs
     attempt: exact
+
   missingSide = sides[missing]
   expected = computeLength(triangle)
 

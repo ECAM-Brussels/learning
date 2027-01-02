@@ -216,6 +216,8 @@ These rules hold whatever the task:
   The blocks have the provided steps that have a snippet (`MultipleChoice`) without the page importing them.
   What the language writes more simply, `a == b` for `a.isEqual(b)`, is a rule of `packages/step/src/lint.ts`:
   give a new shortcut its rule there, an `error` with its `fix` when the two are equivalent, a `warning` otherwise.
+  The values a step computes, `expected = …`, are a paragraph of their own, which `bun run lint` sets apart by empty lines;
+  those of a feedback stay beside the branch that reads them.
   Below its step's clauses, a block declares what that step uses, as a `.step` file does: `step`, `fragment` and `text` from the first column,
   their clauses indented below; the page shows only the step the fence names.
   A step without `data` has none, and one without `inputs` asks for `attempt: expr`, a default saved with its answers that never changes,

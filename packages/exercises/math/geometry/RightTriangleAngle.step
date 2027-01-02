@@ -34,6 +34,7 @@ step RightTriangleAngle
   data RightTriangleAngleData as triangle
   inputs
     attempt: expr
+
   radians = computeRadians(triangle)
   expected = unit is degrees ? radians.toDegrees() : radians
   // The other acute angle, and the units' words and marks.

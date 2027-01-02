@@ -432,6 +432,7 @@ export function lintStep(source: string, compiled: Builder, page = false): StepI
   const texts = new Map<string, Line>()
   const visit = (line: Line, parent?: Line) => {
     if (line.keyword === 'grade') lintGrade(line)
+    if (line.keyword === 'step') lintSpacing(line)
     // Inside an element, an empty line separates nothing.
     if (source.slice(line.start, line.end).startsWith('<p>') && !parent?.keyword.startsWith('<'))
       issues.push({
@@ -455,6 +456,32 @@ export function lintStep(source: string, compiled: Builder, page = false): StepI
       else texts.set(text, line)
     }
     for (const child of line.children) visit(child, line)
+  }
+  /**
+   * The values a step computes, in a paragraph of their own: an empty line apart from its clauses, not from each other.
+   * Those of a feedback stay beside the branch that reads them.
+   */
+  const lintSpacing = (step: Line) => {
+    const isValue = (line: Line) =>
+      /^[A-Za-z_]\w*\s*=(?!=)/.test(source.slice(line.start, line.end))
+    for (const [i, line] of step.children.entries()) {
+      const previous = step.children[i - 1]
+      if (!previous || isValue(previous) === isValue(line)) continue
+      const { end } = lastLine(previous)
+      // The comments between the two are about what follows them: the empty line goes above.
+      if (/\n[ \t]*\n/.test(source.slice(end, line.start))) continue
+      const at = source.indexOf('\n', end)
+      issues.push({
+        rule: 'spacing',
+        severity: 'error',
+        message: isValue(line)
+          ? 'Leave an empty line above the values that a step computes'
+          : 'Leave an empty line below the values that a step computes',
+        start: line.start,
+        end: line.start + Math.max(line.keyword.length, 1),
+        fix: [{ start: at, end: at, text: '\n' }],
+      })
+    }
   }
   /** An `if` block that only picks the option that is right. */
   const lintGrade = (line: Line) => {

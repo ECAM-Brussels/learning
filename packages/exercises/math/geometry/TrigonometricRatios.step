@@ -18,7 +18,9 @@ step OppositeSide from MultipleChoice
   name math/geometry/TrigonometricRatios/OppositeSide
   skill #(vertices is missing ? 'geometry/pythagoras' : 'geometry/trigonometry/ratios')
   data OppositeSideData as triangle
+
   opposite = findOpposite(triangle)
+
   prompt
     if opposite.isRightAngle
       Quel côté est opposé à l'angle droit ?
@@ -61,7 +63,9 @@ step AngleRelation from MultipleChoice
   name math/geometry/TrigonometricRatios/AngleRelation
   skill geometry/trigonometry/ratios
   data AngleTriangleData as triangle
+
   otherRatios = listOtherRatios(ratio)
+
   prompt
     Quelle égalité relie l'angle $#hat(angle)$ aux deux côtés connus ?
     <RightTriangleFigure a={a} b={b} c={c} ask={at} sides={sides} vertices={vertices} rotation={rotation} />

@@ -28,6 +28,7 @@ step VectorFromPoints
   inputs
     attemptX: expr
     attemptY: expr
+
   AB = B - A
   expectedX = AB.components[0]!
   expectedY = AB.components[1]!
@@ -104,6 +105,7 @@ step VectorArrow
       VectorArrow draws its vector: give numbers
   inputs
     attempt: [number, number]
+
   expected = components.N() as [number, number]
 
   prompt

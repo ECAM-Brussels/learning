@@ -34,6 +34,7 @@ step ChainRule
   inputs
     outer: expr
     inner: expr
+
   composition = readComposition(f, variable)
   inside = composition.inside
   outside = composition.outside
@@ -95,6 +96,7 @@ step ProductRule
   inputs
     du: expr
     dv: expr
+
   parts = readParts(f, variable)
   u = parts.u
   v = parts.v
@@ -141,6 +143,7 @@ step QuotientRule
   inputs
     du: expr
     dv: expr
+
   parts = readParts(f, variable)
   u = parts.u
   v = parts.v

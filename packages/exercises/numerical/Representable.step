@@ -9,8 +9,10 @@ step Representable from MultipleChoice
     x: expr
     require findFraction(x) is not missing
       Representable expects a rational number
+
   fraction = findFraction(x) ?? { p: 0, q: 1 }
   finite = isPowerOfTwo(fraction.q)
+
   prompt
     Le nombre $#x$ est représentable en binaire avec un nombre fini de bits
   choices { true: 'Vrai', false: 'Faux' }

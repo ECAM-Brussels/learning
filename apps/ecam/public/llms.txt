@@ -234,6 +234,7 @@ step FactorQuadratic
     variable: variable of expr
   inputs
     attempt: polynomial
+
   equal = attempt == expr
   factored = attempt.isFactored()
 

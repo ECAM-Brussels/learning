@@ -25,6 +25,7 @@ step Antiderivative
     variable: variable of expr
   inputs
     attempt: expr
+
   isAntiderivative = attempt.diff(variable) == expr
   withConstant = hasConstant(expr, attempt, variable)
 
@@ -179,6 +180,7 @@ step LinearInside
   inputs
     attemptFactor: expr
     attemptPrimitive: expr
+
   inside = findInside(f, variable)
   slope = findSlope(f, variable)
   factor = findFactor(f, variable)
@@ -233,6 +235,7 @@ step Integrate
     variable: variable of expr
   inputs
     attempt: expr
+
   // An antiderivative at each bound, which the frequent slips of the evaluation give.
   primitiveAtHigh = evaluatePrimitive(expr, variable, high)
   primitiveAtLow = evaluatePrimitive(expr, variable, low)
