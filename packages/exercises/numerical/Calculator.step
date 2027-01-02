@@ -64,7 +64,7 @@ step Calculator from PythonCode
       when code matches /^[^-+*/]*$/
       example { prompt: $0.1 \cdot 0.1$, answer: 0.010000000000000002, inexact: ['0.1'] }
         0.01
-  then
+  next
     if approximate
       <ExactResult prompt={prompt}>
         <WhyInexact inexact={inexact} rounded={rounded} />

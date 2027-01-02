@@ -290,7 +290,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     clause,
     computed,
   } = c
-  const { textFunction } = proseCompiler
+  const { textFunction, withSharedTexts } = proseCompiler
 
   /**
    * The examples of a case, `example` lines, as they are written,
@@ -1031,7 +1031,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       noteValue(value.name, value.line.start, block)
     }
     const text = source.slice(block.start, lastLine(block).end)
-    const passed = listNeeded(inherited, text)
+    const passed = listNeeded(inherited, withSharedTexts(text))
     if (values.length + passed.length + diagnoses.length > 0) {
       c.out.emit('compute: (v) => v')
       for (const value of [...passed, ...values, ...diagnoses]) computed(value, 'answered')
@@ -1080,7 +1080,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     const correct = lines.find((l) => l.keyword === 'correct')
     if (correct) {
       // Its values are computed after a wrong answer only: a correct one reads the step's.
-      const said = source.slice(correct.start, lastLine(correct).end)
+      const said = withSharedTexts(source.slice(correct.start, lastLine(correct).end))
       for (const value of values)
         if (new RegExp(`\\b${value.name}\\b`).test(said))
           fail(
@@ -1106,7 +1106,10 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
         scopeFunction(text, start, true)
         c.out.emit(', ')
       }
+      // The values of a derived step are computed again in the text itself: those of its feedback follow a wrong answer.
+      c.block.caseValues = listNeeded(inherited, said)
       texts(say, ['say'])
+      c.block.caseValues = []
       c.out.emit('},\n')
     }
     for (const line of lines)

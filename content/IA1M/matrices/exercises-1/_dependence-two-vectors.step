@@ -27,19 +27,22 @@ step DependenceFigure2D
     accept { x: [1, 2], y: [-2, -4], attempt: 'dependent' }
     accept { x: [1, 2], y: [2, 1], attempt: 'independent' }
     example { x: [1, 2], y: [2, 1], attempt: 'dependent' }
-    say Not quite.
+    say #compareArrows('Not quite.')
     move on
     correct
-      say Right!
-  then
-    if ratio is missing
-      The arrows are not on the same line through the origin: no $\alpha$ gives $\mathbf{y}=\alpha\mathbf{x}$, so they are linearly independent.
-    else
-      The arrows are on the same line through the origin:
+      say #compareArrows('Right!')
 
-      $$\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio }))$$
+text compareArrows(verdict)
+  #verdict
 
-      So they are linearly dependent.
+  if ratio is missing
+    The arrows are not on the same line through the origin: no $\alpha$ gives $\mathbf{y}=\alpha\mathbf{x}$, so they are linearly independent.
+  else
+    The arrows are on the same line through the origin:
+
+    $$\mathbf{y}=#(expr('a\\mathbf{x}').subs({ a: ratio }))$$
+
+    So they are linearly dependent.
 
 /**
  * Asks whether two vectors are linearly dependent.
@@ -73,7 +76,7 @@ step DependenceTwoVectors
 
     if [zero-vector] hasZero
       example { x: [0, 0], y: [1, 2], attempt: 'independent' }
-      say Not quite.
+      say #explainDependence('Not quite.')
       move on
     else if [dependent] dependent
       example { x: [1, 2], y: [3, 6], attempt: 'independent' }
@@ -87,17 +90,21 @@ step DependenceTwoVectors
       go back
 
     correct
-      say Indeed!
-  then
-    if hasZero
-      One of the vectors is the zero vector, which is a multiple of any vector:
-      a set that contains the zero vector is always linearly dependent.
-    else if dependent
+      say #explainDependence('Indeed!')
+  next
+    if dependent and not hasZero
       <FindRatio x={x} y={y} />
-    else
-      There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
 
-      <TwoVectors x={x} y={y} />
+text explainDependence(verdict)
+  if hasZero
+    #verdict One of the vectors is the zero vector, which is a multiple of any vector:
+    a set that contains the zero vector is always linearly dependent.
+  else if dependent
+    #verdict
+  else
+    #verdict There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
+
+    <TwoVectors x={x} y={y} />
 
 /**
  * Asks whether two vectors are parallel. The first wrong answer makes the student draw them,

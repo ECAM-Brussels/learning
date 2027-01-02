@@ -13,7 +13,7 @@ function isParagraph(line: string) {
 
 export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
   const { source, fail, expression, raw, readEach, clause } = c
-  const { prose, conditional } = proseCompiler
+  const { prose, conditional, writeParagraphsWith } = proseCompiler
 
   /**
    * A step's prompt; `answer`, the name of its only input,
@@ -156,6 +156,8 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
       if (/^(['"])[^'"]*\1$/.test(clause(line).text.trim())) c.out.emit(' as const')
     }
   }
+
+  writeParagraphsWith(promptLines)
 
   return { prompt, promptLines, propValue }
 }

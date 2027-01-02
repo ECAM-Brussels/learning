@@ -263,8 +263,11 @@ step OppositeSide from MultipleChoice
     Quel côté est opposé à l'angle $#vertex$ ?
   choices ['AB', 'BC', 'AC']
   answer side
-  then
-    Le côté opposé à $#vertex$ est $#side$ : il ne touche pas l'angle.
+  feedback
+    say Le côté opposé à $#vertex$ ne touche pas l'angle.
+    go back
+  next
+    <LengthOfSide side={side} />
 `,
   /** A Python exercise that appears once, with its data written in it. */
   python: `import { PythonCode } from '@learning/exercises/python/Code'

@@ -169,7 +169,7 @@ export function createStepCompiler(
     const isDefinition = (line: Line) =>
       definitions.some((d) => d.line === line) || line.keyword.startsWith('/**')
     const own = base
-      ? ['name', 'skill', 'data', 'feedback', 'migration', 'then', ...exampleKeywords]
+      ? ['name', 'skill', 'data', 'feedback', 'migration', 'next', ...exampleKeywords]
       : [
           'name',
           'skill',
@@ -181,7 +181,7 @@ export function createStepCompiler(
           'grade',
           'feedback',
           'migration',
-          'then',
+          'next',
           ...exampleKeywords,
         ]
     if (!base)
@@ -306,7 +306,7 @@ export function createStepCompiler(
     }
     c.block.attemptLine = undefined
     migrations(lines.filter((l) => l.keyword === 'migration'))
-    const children = find('then')
+    const children = find('next')
     if (children) {
       // What the exercise shows once answered, which reads its data.
       const text = source.slice(children.start, lastLine(children).end)

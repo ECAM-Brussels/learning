@@ -24,14 +24,17 @@ step FeatureVector from VectorAnswer
     accept { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1, x3: [105, 3, 8] }
     // The features in another order.
     example { areas: [100, 105, 110], rooms: [2, 3, 4], ages: [7, 8, 9], house: 1, x3: [3, 105, 8] }
-    say Not quite.
+    say #readFeatures('Not quite.')
     move on
     correct
-      say Right!
-  then
-    House #(house + 1) has an area of #areas[house] m², #rooms[house] rooms and is #ages[house] years old:
+      say #readFeatures('Right!')
 
-    $$\mathbf{x}=#features$$
+text readFeatures(verdict)
+  #verdict
+
+  House #(house + 1) has an area of #areas[house] m², #rooms[house] rooms and is #ages[house] years old:
+
+  $$\mathbf{x}=#features$$
 
 step NotAFeature from MultipleChoice
   data
@@ -46,13 +49,16 @@ step NotAFeature from MultipleChoice
   feedback
     accept { features: [0, 2, 4], selection: ['price'] }
     example { features: [0, 2, 4], selection: ['feature0'] }
-    say Not quite.
+    say #explainFeature('Not quite.')
     move on
     correct
-      say Right!
-  then
-    The selling price is what the model predicts: its output, not one of its inputs.
-    The features are the measurable properties that describe the house.
+      say #explainFeature('Right!')
+
+text explainFeature(verdict)
+  #verdict
+
+  The selling price is what the model predicts: its output, not one of its inputs.
+  The features are the measurable properties that describe the house.
 
 /** The price of a house estimated as a dot product: prices per unit times features. */
 step PriceEstimate
@@ -82,11 +88,14 @@ step PriceEstimate
       multiply the components two by two, and add up the results. Try again!
     go back
     correct
-      say Right!
-  then
-    $$#(['\\mathbf{p}^T\\mathbf{x}', ...estimate.steps()])$$
+      say #computePrice
 
-    So the estimated price is #estimate.N() €.
+text computePrice
+  Right!
+
+  $$#(['\\mathbf{p}^T\\mathbf{x}', ...estimate.steps()])$$
+
+  So the estimated price is #estimate.N() €.
 
 /** The dot product of two houses, and why their area weighs the most in it. */
 step HousesDotProduct
@@ -102,14 +111,17 @@ step HousesDotProduct
   feedback
     accept { attempt: $150 \cdot 95 + 10 + 240$ }
     example { attempt: $14250$ }
-    say Not quite.
+    say #computeHouses('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500$$
-
+      say #computeHouses('Right!')
+  next
     <LargestContribution />
+
+text computeHouses(verdict)
+  #verdict
+
+  $$\mathbf{x}^T\mathbf{y}=\underbrace{150\cdot 95}_{\text{area}}+\underbrace{5\cdot 2}_{\text{rooms}}+\underbrace{30\cdot 8}_{\text{age}}=14250+10+240=14500$$
 
 step LargestContribution
   inputs
@@ -124,14 +136,17 @@ step LargestContribution
   feedback
     accept { attempt: 'units' }
     example { attempt: 'important' }
-    say Not quite.
+    say #explainUnits('Not quite.')
     move on
     correct
-      say Right!
-  then
-    The area gives 14250 out of 14500, the rooms only 10.
-    This doesn't say that the rooms matter less: the result depends on the units of the features.
-    To give each feature a fair weight, the features are first rescaled to comparable ranges: this is called normalization.
+      say #explainUnits('Right!')
+
+text explainUnits(verdict)
+  #verdict
+
+  The area gives 14250 out of 14500, the rooms only 10.
+  This doesn't say that the rooms matter less: the result depends on the units of the features.
+  To give each feature a fair weight, the features are first rescaled to comparable ranges: this is called normalization.
 
 helpers
 

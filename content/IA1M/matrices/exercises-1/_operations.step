@@ -15,14 +15,17 @@ step Transpose from MultipleChoice
   feedback
     accept { x: [1, 2, 3], selection: ['row'] }
     example { x: [1, 2, 3], selection: ['column'] }
-    say Not quite.
+    say #explainTranspose('Not quite.')
     move on
     correct
-      say Right!
-  then
-    Transposing turns the column into a row, and keeps the components in the same order:
+      say #explainTranspose('Right!')
 
-    $$\mathbf{x}^T=#x.transpose()$$
+text explainTranspose(verdict)
+  #verdict
+
+  Transposing turns the column into a row, and keeps the components in the same order:
+
+  $$\mathbf{x}^T=#x.transpose()$$
 
 step VectorSum from VectorAnswer
   data
@@ -36,12 +39,15 @@ step VectorSum from VectorAnswer
     accept { x: [1, 2, 3], y: [4, -5, 6], x3: [5, -3, 9] }
     // One component wrong.
     example { x: [1, 2, 3], y: [4, -5, 6], x3: [5, 7, 9] }
-    say Not quite.
+    say #computeSum('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$\mathbf{x}+\mathbf{y}=#x+#y=#(x + y)$$
+      say #computeSum('Right!')
+
+text computeSum(verdict)
+  #verdict
+
+  $$\mathbf{x}+\mathbf{y}=#x+#y=#(x + y)$$
 
 step VectorDifference from VectorAnswer
   data
@@ -55,12 +61,15 @@ step VectorDifference from VectorAnswer
     accept { x: [1, 2, 3], y: [4, -5, 6], x3: [-3, 7, -3] }
     // Subtracted the wrong way.
     example { x: [1, 2, 3], y: [4, -5, 6], x3: [3, -7, 3] }
-    say Not quite.
+    say #computeDifference('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$\mathbf{x}-\mathbf{y}=#x-#y=#(x - y)$$
+      say #computeDifference('Right!')
+
+text computeDifference(verdict)
+  #verdict
+
+  $$\mathbf{x}-\mathbf{y}=#x-#y=#(x - y)$$
 
 step ScalarMultiple from VectorAnswer
   data
@@ -74,12 +83,15 @@ step ScalarMultiple from VectorAnswer
   feedback
     accept { x: [1, 2, -3], alpha: -2, x3: [-2, -4, 6] }
     example { x: [1, 2, -3], alpha: -2, x3: [-2, -4, -6] }
-    say Not quite.
+    say #computeMultiple('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$#multiple=#alpha#x=#(alpha * x)$$
+      say #computeMultiple('Right!')
+
+text computeMultiple(verdict)
+  #verdict
+
+  $$#multiple=#alpha#x=#(alpha * x)$$
 
 /** A combination of two vectors of ℝ² or ℝ³, written with its numbers, `2𝐱 − 𝐲`. */
 step LinearCombination from VectorAnswer
@@ -98,12 +110,15 @@ step LinearCombination from VectorAnswer
     accept { x: [1, 2, 3], y: [4, 5, 6], alpha: 2, beta: -1, x3: [-2, -1, 0] }
     // One component wrong.
     example { x: [1, 2, 3], y: [4, 5, 6], alpha: 2, beta: -1, x3: [-2, -1, 1] }
-    say Not quite.
+    say #computeCombination('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$#combination=#(alpha * x)+#(beta * y)=#(alpha * x + beta * y)$$
+      say #computeCombination('Right!')
+
+text computeCombination(verdict)
+  #verdict
+
+  $$#combination=#(alpha * x)+#(beta * y)=#(alpha * x + beta * y)$$
 
 helpers
 

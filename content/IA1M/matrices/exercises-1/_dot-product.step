@@ -15,12 +15,15 @@ step DotProduct
     exampleData { x: [5, -1, 3], y: [2, 4, -1] }
     accept { attempt: $3$ }
     example { attempt: $4$ }
-    say Not quite.
+    say #computeDotProduct('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
+      say #computeDotProduct('Right!')
+
+text computeDotProduct(verdict)
+  #verdict
+
+  $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
 
 step SimilaritySign
   data
@@ -49,17 +52,20 @@ step SimilaritySign
     accept { x: [1, 2], y: [-2, 1], attempt: 'zero' }
     accept { x: [1, 2], y: [-2, -1], attempt: 'negative' }
     example { x: [1, 2], y: [-2, -1], attempt: 'positive' }
-    say Not quite.
+    say #explainSign('Not quite.')
     move on
     correct
-      say Right!
-  then
-    if product > 0
-      The angle between $\mathbf{x}$ and $\mathbf{y}$ is smaller than 90°, so the dot product is positive.
-    else if product < 0
-      The angle between $\mathbf{x}$ and $\mathbf{y}$ is larger than 90°, so the dot product is negative.
-    else
-      The angle between $\mathbf{x}$ and $\mathbf{y}$ is exactly 90°, so the dot product is zero.
+      say #explainSign('Right!')
+
+text explainSign(verdict)
+  #verdict
+
+  if product > 0
+    The angle between $\mathbf{x}$ and $\mathbf{y}$ is smaller than 90°, so the dot product is positive.
+  else if product < 0
+    The angle between $\mathbf{x}$ and $\mathbf{y}$ is larger than 90°, so the dot product is negative.
+  else
+    The angle between $\mathbf{x}$ and $\mathbf{y}$ is exactly 90°, so the dot product is zero.
 
 /** The dot products of Elise's ratings with those of the three others, then whose tastes are closest to hers. */
 step SongRatings
@@ -89,7 +95,7 @@ step SongRatings
     go back
     correct
       say Indeed!
-  then
+  next
     <ClosestTastes />
   migration rename b to attemptF, c to attemptG, d to attemptH
 
@@ -105,14 +111,17 @@ step ClosestTastes
   feedback
     accept { attempt: 'Farid' }
     example { attempt: 'Gaia' }
-    say Not quite.
+    say #explainTastes('Not quite.')
     move on
     correct
-      say Right!
-  then
-    The largest dot product, $\mathbf{e}^T\mathbf{f}=2$, means the most similar tastes.
-    Gaia's ratings, with $\mathbf{e}^T\mathbf{g}=-3$, are almost the opposite of Elise's,
-    while Hugo's, with $\mathbf{e}^T\mathbf{h}=0$, tell us nothing about hers.
+      say #explainTastes('Right!')
+
+text explainTastes(verdict)
+  #verdict
+
+  The largest dot product, $\mathbf{e}^T\mathbf{f}=2$, means the most similar tastes.
+  Gaia's ratings, with $\mathbf{e}^T\mathbf{g}=-3$, are almost the opposite of Elise's,
+  while Hugo's, with $\mathbf{e}^T\mathbf{h}=0$, tell us nothing about hers.
 
 step Orthogonal
   data
@@ -134,14 +143,17 @@ step Orthogonal
     accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
     accept { x: [1, 2, 0], y: [2, 1, 3], attempt: 'notOrthogonal' }
     example { x: [1, 2, 0], y: [2, -1, 3], attempt: 'notOrthogonal' }
-    say Not quite.
+    say #explainOrthogonal('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
+      say #explainOrthogonal('Right!')
 
-    So the vectors are #(product.N() === 0 ? 'orthogonal' : 'not orthogonal').
+text explainOrthogonal(verdict)
+  #verdict
+
+  $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
+
+  So the vectors are #(product.N() === 0 ? 'orthogonal' : 'not orthogonal').
 
 /** x, and y whose last component is t: the t that makes them orthogonal. */
 step MissingComponent
@@ -158,23 +170,26 @@ step MissingComponent
     exampleData { x: [1, 2, 1], y: [3, -1, 't'] }
     accept { attempt: $-1$ }
     example { attempt: $0$ }
-    say Not quite.
+    say #findComponent('Not quite.')
     move on
     correct
-      say Right!
-  then
-    They are orthogonal when
+      say #findComponent('Right!')
 
-    $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()]) = 0$$
+text findComponent(verdict)
+  #verdict
 
-    that is when
+  They are orthogonal when
 
-    $$t=#solutions[0]$$
+  $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()]) = 0$$
 
-    Setting a dot product to zero gives an equation:
-    in the chapters on linear models and classification,
-    $\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0$ is such an equation,
-    whose solutions form the decision boundary.
+  that is when
+
+  $$t=#solutions[0]$$
+
+  Setting a dot product to zero gives an equation:
+  in the chapters on linear models and classification,
+  $\mathbf{\tilde{w}}^T\mathbf{\tilde{x}}=0$ is such an equation,
+  whose solutions form the decision boundary.
 
 step SquaredNorm
   data
@@ -187,12 +202,15 @@ step SquaredNorm
     exampleData { x: [2, -3, 1] }
     accept { attempt: $14$ }
     example { attempt: $2$ }
-    say Not quite.
+    say #computeNorm('Not quite.')
     move on
     correct
-      say Right!
-  then
-    $$#(['||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}', ...(x @ x).steps()])$$
+      say #computeNorm('Right!')
+
+text computeNorm(verdict)
+  #verdict
+
+  $$#(['||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}', ...(x @ x).steps()])$$
 
 step SquaredDistance
   data
@@ -207,14 +225,17 @@ step SquaredDistance
     exampleData { x: [3, 0], y: [2, 2] }
     accept { attempt: $5$ }
     example { attempt: $3$ }
-    say Not quite.
+    say #computeDistance('Not quite.')
     move on
     correct
-      say Right!
-  then
-    The difference is $\mathbf{x}-\mathbf{y}=#difference$, and its squared norm
+      say #computeDistance('Right!')
 
-    $$#(['||\\mathbf{x}-\\mathbf{y}||^2', ...(difference @ difference).steps()])$$
+text computeDistance(verdict)
+  #verdict
+
+  The difference is $\mathbf{x}-\mathbf{y}=#difference$, and its squared norm
+
+  $$#(['||\\mathbf{x}-\\mathbf{y}||^2', ...(difference @ difference).steps()])$$
 
 helpers
 

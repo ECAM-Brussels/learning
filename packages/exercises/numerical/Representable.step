@@ -15,7 +15,6 @@ step Representable from MultipleChoice
     Le nombre $#x$ est représentable en binaire avec un nombre fini de bits
   choices { true: 'Vrai', false: 'Faux' }
   answer finite ? 'true' : 'false'
-  // Wrong as well as right, the student reads why.
   feedback
     accept { x: $\frac{3}{4}$, selection: ['true'] }
     accept { x: $\frac{5}{10}$, selection: ['true'] }
@@ -23,15 +22,19 @@ step Representable from MultipleChoice
     accept { x: $\frac{1}{10}$, selection: ['false'] }
     example { x: $\frac{3}{4}$, selection: ['false'] }
     example { x: $\frac{1}{10}$, selection: ['true'] }
+    say #writeInBinary
     move on
-  then
-    Après simplification, on obtient $\frac{#fraction.p}{#fraction.q}$,
-    et le dénominateur $#fraction.q$ #(finite ? 'est' : "n'est pas") une puissance de $2$.
-    Dès lors, le nombre $#x$ #(finite ? 'est' : "n'est pas") représentable avec un nombre fini de bits.
+    correct
+      say #writeInBinary
 
-    En fait,
+text writeInBinary
+  Après simplification, on obtient $\frac{#fraction.p}{#fraction.q}$,
+  et le dénominateur $#fraction.q$ #(finite ? 'est' : "n'est pas") une puissance de $2$.
+  Dès lors, le nombre $#x$ #(finite ? 'est' : "n'est pas") représentable avec un nombre fini de bits.
 
-    $$#x = (#writeBinary(fraction))_{2}$$
+  En fait,
+
+  $$#x = (#writeBinary(fraction))_{2}$$
 
 helpers
 

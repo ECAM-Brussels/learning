@@ -38,7 +38,7 @@ and lists them in its ` ```sequence ` blocks.
 | a vector of ℝ² or ℝ³ to compute       | `step VectorSum from VectorAnswer` (`matrices/_vector-answer.step`)                 |
 | a choice between fixed answers        | a `step` with `attempt: choice`, its options below it                               |
 | a choice whose options depend on data | `step Transpose from MultipleChoice`, with `shuffle true`                           |
-| a follow-up question                  | a step of its own, in the `then` of the first (`SongRatings`, then `ClosestTastes`) |
+| a follow-up question                  | a step of its own, in the `next` of the first (`SongRatings`, then `ClosestTastes`) |
 
 - No step in between (such as a generic "concept check"),
   and no helper component for a piece of feedback:
@@ -52,7 +52,7 @@ and lists them in its ` ```sequence ` blocks.
 - Declare vectors as `vector`, and compute with operators (`x + y`, `alpha * x`, `x @ y` for the dot product)
   and `expr`'s methods; use `.N()` only to pass numbers to a figure or compare them.
 - A step's data is numbers, text or vectors, never JSX, which is not saved.
-- What `grade`, `feedback` or `then` share is a value, on a line of its own after `data`:
+- What `grade` and `feedback` share is a value, on a line of its own after `data`:
   `dependent = vector.areDependent(x, y)`.
   It may ask SymAPI, as `vector.areDependent`, `isParallel`, `scaleFactorTo`, `isInSpan` and `coefficientsIn` do:
   nothing has to be awaited.
@@ -70,21 +70,25 @@ and centre a formula on its own line with `$$…$$`, between blank lines.
 
 Start with "Right!" (`correct`) or "Not quite.",
 then give the worked solution or the explanation, written out with the student's numbers.
-A solution that every student sees, right or wrong, goes in `then`, and the feedback ends with `move on`:
+A solution that every student sees, right or wrong, is written once, in a `text` below the step:
 
 ```
 feedback
   exampleData { x: [5, -1, 3], y: [2, 4, -1] }
   accept { attempt: $3$ }
   example { attempt: $4$ }
-  say Not quite.
+  say #computeDotProduct('Not quite.')
   move on
   correct
-    say Right!
-then
+    say #computeDotProduct('Right!')
+
+text computeDotProduct(verdict)
+  #verdict
+
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
 ```
 
+`next` holds only a further question, never an explanation.
 A question to try again says how, then `go back`, as `PriceEstimate` does.
 
 The formulas of a solution or a result are always centred;

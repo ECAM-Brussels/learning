@@ -1096,6 +1096,25 @@ describe('a text that several cases say', () => {
     expect(code).toContain(')($flatScope({ side: scope.attempt, }, scope))')
   })
 
+  test('may hold several paragraphs, a formula on its own line, and lines that a condition chooses', () => {
+    const code = compile([
+      '    say #solution',
+      '    go back',
+      'text solution',
+      '  On additionne\u00a0:',
+      '',
+      '  $$1 + 1 = 2$$',
+      '',
+      '  if a',
+      '    Fini.',
+      '  else',
+      '    Recommence.',
+    ])
+    expect(code).toContain('<p>On additionne')
+    expect(code).toContain('<p>{$tex.display`1 + 1 = 2`}</p>')
+    expect(code).toContain('{(scope.a) ? <><p>Fini.</p>')
+  })
+
   test('is refused with other arguments than it takes, inside a sentence, or said by nothing', () => {
     const say = (text: string) => [
       `    say ${text}`,
@@ -1256,8 +1275,8 @@ describe('what a .step file no longer has to write', () => {
     )
   })
 
-  test('shows `then` once the exercise is over, which reads its data, its answers and its values', () => {
-    expect(compile(step(['then', '  Il vaut #length.']))).toContain(
+  test('shows `next` once the exercise is over, which reads its data, its answers and its values', () => {
+    expect(compile(step(['next', '  Il vaut #length.']))).toContain(
       'children: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn (<>\n<p>Il vaut {scope.length}.</p>',
     )
   })
@@ -1296,6 +1315,32 @@ describe('what a .step file no longer has to write', () => {
 })
 
 describe("a derived step's feedback", () => {
+  test('gives a text it says the values of the step that the text reads', () => {
+    const code = compileStep(
+      [
+        'step T from MultipleChoice',
+        '  data D',
+        '  sides = listSides(triangle)',
+        '  prompt',
+        '    Quel côté\u202f?',
+        "  choices ['a']",
+        "  answer 'a'",
+        '  feedback',
+        '    say #listed',
+        '    move on',
+        '    correct',
+        '      say #listed',
+        'text listed',
+        '  Les côtés sont #sides.',
+        '',
+      ].join('\n'),
+      'S.step',
+    ).code
+    expect(code).toContain("compute: (v) => v.answered('sides',")
+    const said = code.slice(code.indexOf('correct:'), code.indexOf('steps:'))
+    expect(said).toContain('sides: scope.listSides(scope.triangle)')
+  })
+
   test('reads the values of the step as its prompt does, and those they read, computed again for it', () => {
     const code = compileStep(
       [
@@ -1602,7 +1647,7 @@ describe('Python exercises', () => {
     })
 
     test('shows after the answer a text that reads what the step computes', () => {
-      const code = python(['  power = base ** n', '  then', '    Il vaut #power.'])
+      const code = python(['  power = base ** n', '  next', '    Il vaut #power.'])
       expect(code.slice(code.indexOf('children:'))).toContain('Il vaut {scope.power}.')
     })
 

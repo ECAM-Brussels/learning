@@ -460,7 +460,7 @@ const stepClauses: LanguageRegistration['patterns'] = [
     captures: { 1: { name: closingCommand } },
   },
   {
-    match: '^\\s+(prompt|then|help|feedback|correct|math)\\s*$',
+    match: '^\\s+(prompt|next|help|feedback|correct|math)\\s*$',
     captures: { 1: { name: 'keyword.control.step' } },
   },
   {

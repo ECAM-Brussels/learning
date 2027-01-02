@@ -29,15 +29,18 @@ step DependenceFigure3D
     accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [3, 1, 2], attempt: 'dependent' }
     accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'independent' }
     example { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'dependent' }
-    say Not quite.
+    say #comparePlanes('Not quite.')
     move on
     correct
-      say Right!
-  then
-    if dependent
-      The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
-    else
-      The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are not coplanar, so they are linearly independent.
+      say #comparePlanes('Right!')
+
+text comparePlanes(verdict)
+  #verdict
+
+  if dependent
+    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
+  else
+    The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are not coplanar, so they are linearly independent.
 
 /**
  * Asks whether three vectors of ℝ³ are linearly dependent. A wrong answer asks whether they are
@@ -79,15 +82,15 @@ step DependenceThreeVectors
 
     correct
       say #tripleProduct('Indeed!')
-  then
-    <div class="flex justify-center">
-      <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
-    </div>
 
 text tripleProduct(verdict)
-  <p>#verdict Their triple product is</p>
+  #verdict Their triple product is
+
   $$\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=#det=#det.simplify()$$
-  <p>so the vectors are #(dependent ? 'coplanar' : 'not coplanar'): they are linearly #(dependent ? 'dependent' : 'independent').</p>
+
+  so the vectors are #(dependent ? 'coplanar' : 'not coplanar'): they are linearly #(dependent ? 'dependent' : 'independent').
+
+  <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
 
 /** Asks whether three vectors of ℝ³ are coplanar; a wrong answer asks for their determinant. */
 step CoplanarVectors

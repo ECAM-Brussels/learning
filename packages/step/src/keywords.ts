@@ -70,10 +70,10 @@ export const keywords: Keyword[] = [
     name: 'text',
     in: ['top'],
     example: 'chains',
-    summary: `\`text\` is followed by a name and, on the lines below, something the coach says in several places. Write \`#\` and this name where it is said: for example, the text of \`text checkTip\` is said by \`tip #checkTip\`.`,
+    summary: `\`text\` is followed by a name and, on the lines below, something the coach says in several places. It is written as a question is: paragraphs apart by an empty line, \`$$…$$\`, \`if\`. Write \`#\` and this name where it is said: for example, the text of \`text checkTip\` is said by \`tip #checkTip\`.`,
     compiled: {
       source: `tip #checkTip`,
-      code: `tip: (scope) => ((scope) => <>Dérive ta primitive …</>)(scope)`,
+      code: `tip: (scope) => <>Dérive ta primitive …</>`,
     },
   },
   {
@@ -188,10 +188,10 @@ export const keywords: Keyword[] = [
     },
   },
   {
-    name: 'then',
+    name: 'next',
     in: ['step'],
     example: 'derived',
-    summary: `\`then\` is followed, on the lines below, by text shown once the exercise is over: once the student has given the right answer, or after a wrong one that the feedback ends with \`move on\`.`,
+    summary: `\`next\` is followed, on the lines below, by what comes after the exercise, such as another one that goes further. It shows once the student has given the right answer, or after a wrong one that the feedback ends with \`move on\`. What the coach says of the answer, a worked solution included, goes in \`feedback\` instead.`,
   },
   {
     name: 'feedback',

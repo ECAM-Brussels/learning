@@ -45,7 +45,7 @@ step DiffAtPoint from PythonCode
           return x**3
 
       f(2 + epsilon)
-  then
+  next
     if check
       Vérifions que cela correspond au résultat théorique.
       <DerivativeAtPoint f={expr} x={a} />

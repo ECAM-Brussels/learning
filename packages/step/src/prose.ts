@@ -109,8 +109,28 @@ export function createProseCompiler(c: Context) {
     return i
   }
 
+  /** Writes lines as a question's are, in paragraphs, which the prompt's compiler gives. */
+  let paragraphs: ((lines: Line[]) => void) | undefined
+  const writeParagraphsWith = (write: (lines: Line[]) => void) => {
+    paragraphs = write
+  }
+
+  /** Whether lines are more than one paragraph: an empty line parts them, or `if` chooses only some of them. */
+  const isSeveral = (lines: Line[]) => {
+    const chosen = (line: Line) => line.keyword === 'if' || line.keyword === 'else'
+    return (
+      lines.some(
+        (line, i) =>
+          i > 0 &&
+          !chosen(line) &&
+          source.slice(lastLine(lines[i - 1]!).end, line.start).includes('\n\n'),
+      ) || new Set(lines.map(chosen)).size > 1
+    )
+  }
+
   /** Lines of prose as JSX children, or the lines that `if` chooses among them. */
   const branch = (lines: Line[]): void => {
+    if (paragraphs && isSeveral(lines)) return paragraphs(lines)
     if (lines[0]?.keyword === 'if') {
       const read = conditional(lines, branch)
       if (read < lines.length)
@@ -145,21 +165,22 @@ export function createProseCompiler(c: Context) {
     c.block.copiedRegions.push([shared.line.start, lastLine(shared.line).end])
     c.out.emit('(scope) => ', line.start)
     withCaseValues(() => {
+      if (args.length === 0) {
+        c.out.emit('<>')
+        branch(shared.line.children)
+        c.out.emit('</>')
+        return
+      }
       c.out.emit('((scope) => <>')
       branch(shared.line.children)
-      c.out.emit('</>)(')
-      if (args.length === 0) c.out.emit('scope')
-      else {
-        c.out.emit('$flatScope({ ')
-        const argumentsStart = start + text.indexOf('(') + 1
-        args.forEach((argument, i) => {
-          c.out.emit(`${shared.params[i]}: `)
-          expression(argument.text, argumentsStart + argument.start)
-          c.out.emit(', ')
-        })
-        c.out.emit('}, scope)')
-      }
-      c.out.emit(')')
+      c.out.emit('</>)($flatScope({ ')
+      const argumentsStart = start + text.indexOf('(') + 1
+      args.forEach((argument, i) => {
+        c.out.emit(`${shared.params[i]}: `)
+        expression(argument.text, argumentsStart + argument.start)
+        c.out.emit(', ')
+      })
+      c.out.emit('}, scope))')
     })
     return true
   }
@@ -167,7 +188,7 @@ export function createProseCompiler(c: Context) {
   /** What the coach says, a function of the scope: the clause's text, or the lines that `if` chooses below it. */
   const textFunction = (line: Line) => {
     if (sharedText(line)) return
-    if (line.rest !== '' || line.children[0]?.keyword !== 'if') {
+    if (line.rest !== '' || !(line.children[0]?.keyword === 'if' || isSeveral(line.children))) {
       const { text, start } = clause(line)
       proseFunction(text, start)
       return
@@ -195,6 +216,13 @@ export function createProseCompiler(c: Context) {
     }
   }
 
+  /** Code followed by the shared texts it says, whose lines read its scope as its own do. */
+  const withSharedTexts = (code: string) =>
+    [...code.matchAll(/#(\w+)/g)].reduce((all, [, name]) => {
+      const shared = sharedTexts.get(name!)
+      return shared ? `${all}\n${source.slice(shared.line.start, lastLine(shared.line).end)}` : all
+    }, code)
+
   /** Reports the texts that nothing says. */
   const refuseUnsaid = () => {
     for (const [name, text] of sharedTexts)
@@ -202,7 +230,17 @@ export function createProseCompiler(c: Context) {
         report(new StepError(`\`${name}\` is said by nothing: remove it`, text.line.restStart))
   }
 
-  return { prose, proseFunction, conditional, branch, textFunction, readTexts, refuseUnsaid }
+  return {
+    withSharedTexts,
+    writeParagraphsWith,
+    prose,
+    proseFunction,
+    conditional,
+    branch,
+    textFunction,
+    readTexts,
+    refuseUnsaid,
+  }
 }
 
 export type ProseCompiler = ReturnType<typeof createProseCompiler>
