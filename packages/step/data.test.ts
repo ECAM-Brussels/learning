@@ -78,6 +78,15 @@ describe('a data block', () => {
     expect(compile(step(['unsaved calculate: jsx']))).toContain("calculate: $unsaved('jsx')")
   })
 
+  test('lets a page leave out an unsaved field marked ?, which has no default', () => {
+    expect(compile(step(['unsaved calculate?: jsx']))).toContain(
+      "calculate: $unsaved($field('jsx', { optional: true }))",
+    )
+    expect(() => compile(step(['unsaved count: number = 2']))).toThrow(
+      'An unsaved field has no default',
+    )
+  })
+
   test('refuses data that a requirement refuses, with the message below it, on one line', () => {
     const code = compile(
       step([

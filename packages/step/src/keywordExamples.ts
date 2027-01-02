@@ -314,7 +314,9 @@ step SumOfSquares from PythonCode
   skill algorithms/loops
   data { large: 'boolean', average: 'boolean' }
   prompt
-    Écris \`total(n)\`, la somme des carrés de 1 à \`n\`, puis affiche \`total(3)\` et \`total(10)\`.
+    Écris \`total(n)\`, la somme des carrés de 1 à \`n\`, puis affiche :
+    each n in [3, 10]
+      - \`total(#n)\`
   initialCode
     def total(n):
         pass
@@ -336,6 +338,24 @@ step SumOfSquares from PythonCode
   else
     mistake Une boucle \`for\` suffit.
       when code doesn't use for
+      example
+        def total(n):
+            return 1 if n == 1 else n + total(n - 1)
+  exampleData { large: false, average: false }
+  accept
+    def total(n):
+        s = 0
+        for k in range(1, n + 1):
+            s += k**2
+        return s
+
+    print(total(3), total(10))
+  refuse
+    for k in range(3):
+        print(k**2)
+  refuse { average: true }
+    for k in range(3):
+        print(k)
 `,
 }
 

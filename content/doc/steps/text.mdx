@@ -75,6 +75,19 @@ Plutôt que deux exercices presque pareils, écrivez-en un avec une donnée qui 
 `exact` ici, et laissez l'énoncé et la correction la lire.
 :::
 
+## Répéter des lignes
+
+Une ligne qui commence par `-` est un élément d'une liste,
+et `each` écrit les lignes en dessous une fois pour chaque valeur d'une liste :
+
+```step example
+  prompt
+    Trace sur le même graphe :
+    - $f(x) = #f$
+    each m in orders
+      - son polynôme de Maclaurin d'ordre #m
+```
+
 ## Une figure dans l'énoncé
 
 Une ligne qui commence par `<` est une balise, comme dans une page,

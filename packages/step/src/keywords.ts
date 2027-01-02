@@ -191,7 +191,7 @@ export const keywords: Keyword[] = [
     name: 'then',
     in: ['step'],
     example: 'derived',
-    summary: `\`then\`, in an exercise built on another one (\`step … from MultipleChoice\`), is followed, on the lines below, by text shown once the student has answered.`,
+    summary: `\`then\`, in an exercise built on another one (\`step … from MultipleChoice\`), is followed, on the lines below, by text shown once the student has given the right answer, or after a wrong one that the feedback ends with \`move on\`.`,
   },
   {
     name: 'feedback',
@@ -220,6 +220,23 @@ export const keywords: Keyword[] = [
     },
   },
   {
+    name: 'accept',
+    in: ['step'],
+    example: 'pythonStep',
+    summary: `\`accept\` gives a right answer, and the tests check that the exercise accepts it: for a Python exercise, a program as a student writes it, on the lines below, for the data of \`exampleData\`; for another exercise, its fields, such as \`accept { attempt: $2$ }\`. Between braces before a program, it gives data of its own. Students never see it.`,
+    compiled: {
+      source: `accept`,
+      code: `accept: [{ large: false, average: false, code: \`def total(n):`,
+    },
+  },
+  {
+    name: 'refuse',
+    in: ['step'],
+    example: 'pythonStep',
+    summary: `\`refuse\` gives a wrong answer, written as \`accept\` gives a right one, and the tests check that the exercise refuses it. A wrong answer whose mistake the coach names is an \`example\` below this mistake instead.`,
+    compiled: { source: `refuse { average: true }`, code: `{ large: false, average: true, code: ` },
+  },
+  {
     name: 'question',
     in: ['feedback'],
     example: 'length',
@@ -244,6 +261,12 @@ export const keywords: Keyword[] = [
       source: `exampleData { a: 1, b: 4 }`,
       code: `examples: [{ a: 1, b: 4, attempt: $tex.raw\`-3\`, }, ]`,
     },
+  },
+  {
+    name: 'exampleData',
+    in: ['step'],
+    example: 'pythonStep',
+    summary: `\`exampleData\` gives the data of the answers that the tests try, those of \`accept\`, \`refuse\` and \`example\`, so that each writes only an answer: for example, \`exampleData { large: false, average: false }\`.`,
   },
   {
     name: 'correct',
@@ -412,6 +435,13 @@ const $diagnosis = diagnoseDerivative(…`,
     },
   },
   {
+    name: 'each',
+    in: ['prompt'],
+    example: 'pythonStep',
+    summary: `\`each\`, in a question, writes the lines below once for each item of a list, under the name given: for example, \`each n in [3, 10]\` above \`- total(#n)\` writes a list of two items.`,
+    compiled: { source: `each n in [3, 10]`, code: `{([3, 10]).map((n) =>` },
+  },
+  {
     name: 'exercise',
     in: ['top'],
     example: 'python',
@@ -551,6 +581,16 @@ const $diagnosis = diagnoseDerivative(…`,
     in: ['mistake'],
     example: 'python',
     summary: `\`when\`, below a \`mistake\` of a Python exercise, says how to see the mistake in the student's code: for example, \`when code doesn't use for\`.`,
+  },
+  {
+    name: 'example',
+    in: ['mistake'],
+    example: 'pythonStep',
+    summary: `\`example\`, below a \`mistake\` of a Python exercise, is followed, on the lines below, by a program that makes this mistake, for the data of \`exampleData\`, or for its own, between braces: the tests check that the exercise refuses it and that the coach names this mistake.`,
+    compiled: {
+      source: `example`,
+      code: `mistakes: [{ example: { large: false, average: false, code: `,
+    },
   },
   {
     name: 'solution',

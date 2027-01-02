@@ -172,7 +172,22 @@ step SumOfSquares from PythonCode
   if large
     mistake Pour un grand n, la formule va plus vite qu'une boucle.
       when code uses for
+      example { large: true }
+        def total(n):
+            return sum([k for k in range(n + 1)])
+
+  exampleData { large: false }
+  accept
+    def total(n):
+        return sum([k**2 for k in range(n + 1)])
+  refuse
+    def total(n):
+        return sum([k**2 for k in range(n)])
 ```
+
+Il donne aussi les programmes qui le testent, justes sous `accept` et faux sous `refuse`,
+et sous une erreur lue dans le code, un `example` qui la commet
+([Tester un guidage](/doc/feedback/testing)).
 
 :::question[Vérifiez]
 

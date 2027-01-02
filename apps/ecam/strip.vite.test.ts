@@ -20,6 +20,20 @@ const sources = {
     '```',
     '',
   ].join('\n'),
+  // A step whose tests try right and wrong answers.
+  'Power.step': [
+    "import { PythonCode } from '@learning/exercises/python/Code'",
+    '',
+    'step Power from PythonCode',
+    '  data { base: number }',
+    '  prompt',
+    '    Calculez le cube de #base.',
+    '  check Le cube',
+    '    shows base ** 3',
+    '  exampleData { base: 4 }',
+    "  accept 'secret-answer'",
+    '',
+  ].join('\n'),
 }
 let built: Record<keyof typeof sources, { client: string; server: string }>
 
@@ -50,5 +64,10 @@ describe('a model answer', () => {
     expect(built['blocks.mdx?step'].client).toContain('ZeroToTen')
     expect(built['blocks.mdx?step'].client).not.toContain('secret-answer')
     expect(built['blocks.mdx?step'].server).toContain('secret-answer')
+  })
+
+  test('among the examples of a step never reaches the browser', () => {
+    expect(built['Power.step'].client).toContain('Calculez le cube de')
+    expect(built['Power.step'].client).not.toContain('secret-answer')
   })
 })

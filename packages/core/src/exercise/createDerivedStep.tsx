@@ -110,6 +110,7 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     // Its own: what it saves is its data, which the base step's migrations don't read.
     name: undefined,
     migrations: undefined,
+    examples: undefined,
     schema: { data: schema, inputs: step.schema.inputs },
     compute:
       step.compute && deriveValues<TypesOf<Derived>, TypesOf<S>, B, A>(step.compute, withData),
@@ -120,6 +121,9 @@ export function createDerivedStep<R extends Shape, S extends StepSchema, B, A>(
     },
     grade: (ctx) => withData(ctx.data, (data) => step.grade({ ...ctx, data })),
     wrongAnswers: step.wrongAnswers && ((data) => withData(data, step.wrongAnswers!)),
+    findMistake:
+      step.findMistake &&
+      ((data, answer) => withData(data, (base) => step.findMistake!(base, answer))),
     skill: (data) => {
       const skill = step.skill
       return typeof skill === 'function' ? withData(data, skill) : skill

@@ -187,6 +187,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
   `correct` under `feedback` says something after a right answer, a `say`, or `if condition` and its `say`.
+  A `prompt` writes lists, `- item`, and repeats its lines with `each m in orders`.
   A feedback writes `answer`, `accept`, `exampleData`, `example`, its values and the final question `question` above what the coach does, which the compiler checks.
   A branch says first what it is, `possible if` and `example`, then its values (`part = f`), then what the coach does, in the order the student meets it: the compiler refuses the first ones written lower.
   A `fragment` goes last in the feedback whose branches share it: it reads the exercise's values,
@@ -385,7 +386,12 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   When only the grade matters, `grade(Step, data, inputs)` from `@learning/core/testing` gives it without rendering,
   `null` for an answer the page refuses: `expect(await grade(Root, { expr: 'x^2 - 4' }, { attempt: '2' })).toBe(true)`.
   Give it the right answer, then the mistakes students make, each a test named after the mistake
-  (`a student who prints nothing is wrong`), as in `packages/exercises/numerical/DifferentialQuotient.test.ts`.
+  (`a student who prints nothing is wrong`).
+  A `.step` file needs no test file: a step without a `feedback` block, such as one `from PythonCode`, gives its answers itself,
+  `exampleData`, `accept` and `refuse` after its clauses, each a program below it or fields between braces,
+  and `example` below a `mistake` read in the code, a program that makes it (`packages/exercises/numerical/NewtonRaphson.step`);
+  the wrong answers below a `check` are tried with the data of these examples.
+  Comment an answer with what the student did wrong when the program doesn't show it.
   Python steps run there with Pyodide in the test's own process (`repl.setup.ts`): write their code as students would,
   `import numpy as np` included where the page asks for it.
 - A feedback made by `feedback`: `for (const [title, run] of listFeedbackTests(Step)) test(title, run)`, which tests every case on its examples;

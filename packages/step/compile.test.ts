@@ -1525,6 +1525,84 @@ describe('Python exercises', () => {
     )
   })
 
+  describe('that a step asks on data of its own', () => {
+    const python = (lines: string[]) =>
+      compile([
+        "import { PythonCode } from '@learning/exercises/python/Code'",
+        'step Power from PythonCode',
+        '  data { base: number, n: number }',
+        '  prompt',
+        '    Calculez.',
+        ...lines,
+      ])
+
+    test('gives the programs its tests try, each with the data it completes', () => {
+      const code = python([
+        '  exampleData { base: 4, n: 3 }',
+        '  accept 4 ** 3',
+        '  accept { n: 2 }',
+        '    x = 4',
+        '    x ** 2',
+        '  refuse 4 * 3',
+      ])
+      expect(code).toContain(
+        'accept: [{ base: 4, n: 3, code: `4 ** 3` }, { base: 4, n: 2, code: `x = 4\nx ** 2` }, ]',
+      )
+      expect(code).toContain('refuse: [{ base: 4, n: 3, code: `4 * 3` }, ]')
+    })
+
+    test('gives below a mistake a program that makes it, and what the coach says then, for each value it is repeated for', () => {
+      const code = python([
+        '  each k in [1, n]',
+        '    mistake Pas #k.',
+        '      when code matches /x/',
+        '      example x',
+        '  exampleData { base: 4, n: 3 }',
+      ])
+      expect(code).toContain(
+        'mistakes: [{ example: { base: 4, n: 3, code: `x` }, names: (scope) =>',
+      )
+      expect(code).toContain('([1, scope.n]).flatMap((k) => ((scope) => [`Pas ${scope.k}.`])')
+    })
+
+    test('refuses data that no example takes, and examples beside a feedback, which has its own', () => {
+      expect(() => python(['  exampleData { base: 4, n: 3 }'])).toThrow(
+        'No example takes this data',
+      )
+      expect(() => python(['  accept 4', '  feedback', '    move on'])).toThrow(
+        'Write `accept` under `feedback`',
+      )
+    })
+
+    test('plots a function given as one value as it is, which the CAS may still be computing', () => {
+      expect(python(['  check C', '    plots #{base} on [0, 1]'])).toContain(
+        'expect.matplotlib.plot(scope.base, 0, 1',
+      )
+    })
+
+    test('shows after the answer a text that reads what the step computes', () => {
+      const code = python(['  power = base ** n', '  then', '    Il vaut #power.'])
+      expect(code.slice(code.indexOf('children:'))).toContain('Il vaut {scope.power}.')
+    })
+
+    test('lists in its question what is asked, once for each value', () => {
+      const code = compile([
+        "import { PythonCode } from '@learning/exercises/python/Code'",
+        'step Plot from PythonCode',
+        '  data { orders: number[] }',
+        '  prompt',
+        '    Tracez',
+        '    - la fonction',
+        '    each m in orders',
+        "      - le polynôme d'ordre #m",
+      ])
+      expect(code).toContain('<p>Tracez</p>')
+      expect(code).toContain('<li>la fonction</li>')
+      expect(code).toContain('{(scope.orders).map((m) =>')
+      expect(code.match(/<ul/g)).toHaveLength(1)
+    })
+  })
+
   test('the lines of a paragraph join with a space, even next to code, and one may start with a tag', () => {
     const code = compile(
       exercise([

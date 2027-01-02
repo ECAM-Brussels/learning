@@ -1,10 +1,10 @@
 import { type Case, type Given, readCases } from './branches'
-import { type Definition, readDefinition, writeStringsAsWritten } from './code'
+import { type Definition, readDefinition } from './code'
 import type { Context } from './context'
 import { lastLine, type Line, StepError } from './parse'
 import type { ProseCompiler } from './prose'
-import { listProperties, writeTyped } from './quantities'
-import { readScope, readWrittenScope } from './scope'
+import { listProperties } from './quantities'
+import { readScope } from './scope'
 import { proseToJsx } from './text'
 import { splitConditions } from './words'
 
@@ -282,32 +282,15 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
     noteValue,
     declare,
     raw,
-    reportUnits,
     expression,
+    emitWritten,
+    readObject,
+    listNeeded,
     scopeFunction,
     clause,
     computed,
   } = c
   const { textFunction } = proseCompiler
-
-  /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
-  const emitWritten = (text: string, start: number) => {
-    const typed = writeTyped(text)
-    reportUnits(typed.mistakes, (at) => start + at)
-    const written = writeStringsAsWritten(typed.code)
-    c.out.emitMapped(written.code, (offset) => {
-      const input = written.toInput(offset)
-      const at = input === undefined ? undefined : typed.toInput(input)
-      return at === undefined ? undefined : start + at
-    })
-  }
-
-  const readObject = (line: Line) => {
-    const { text, start } = clause(line)
-    const properties = listProperties(text)
-    if (!properties) return fail(`Write \`${line.keyword} { … }\`, an object`, start)
-    return properties.map((property) => ({ ...property, start: start + property.start }))
-  }
 
   /**
    * The examples of a case, `example` lines, as they are written,
@@ -1048,16 +1031,7 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
       noteValue(value.name, value.line.start, block)
     }
     const text = source.slice(block.start, lastLine(block).end)
-    const needed = new Set<string>()
-    const need = (name: string) => {
-      const value = inherited.find((d) => d.name === name)
-      if (!value || needed.has(name)) return
-      needed.add(name)
-      for (const read of readWrittenScope(value.text, known).names) need(read)
-    }
-    for (const value of inherited)
-      if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
-    const passed = inherited.filter((value) => needed.has(value.name))
+    const passed = listNeeded(inherited, text)
     if (values.length + passed.length + diagnoses.length > 0) {
       c.out.emit('compute: (v) => v')
       for (const value of [...passed, ...values, ...diagnoses]) computed(value, 'answered')

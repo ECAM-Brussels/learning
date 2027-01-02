@@ -1,9 +1,9 @@
-import { awaitOperands, awaits, type Definition } from './code'
+import { awaitOperands, awaits, type Definition, writeStringsAsWritten } from './code'
 import { Builder } from './map'
 import { writeValues } from './operators'
 import { clauseText, lastLine, type Line, StepError } from './parse'
-import { type UnitMistake, writeTyped } from './quantities'
-import { readScope } from './scope'
+import { listProperties, type UnitMistake, writeTyped } from './quantities'
+import { readScope, readWrittenScope } from './scope'
 
 /** What the compiler knows of the block it compiles, a step, a fragment or an exercise: each starts with its own. */
 function createBlockState() {
@@ -227,7 +227,50 @@ export function createContext(
     }
   }
 
+  /** The values a text reads, and those they read in turn, in the order the step computes them. */
+  const listNeeded = (values: Definition[], text: string) => {
+    const needed = new Set<string>()
+    const need = (name: string) => {
+      const value = values.find((d) => d.name === name)
+      if (!value || needed.has(name)) return
+      needed.add(name)
+      for (const read of readWrittenScope(value.text, known).names) need(read)
+    }
+    for (const value of values) if (new RegExp(`\\b${value.name}\\b`).test(text)) need(value.name)
+    return values.filter((value) => needed.has(value.name))
+  }
+
   const clause = (line: Line) => clauseText(source, line)
+
+  /** `each x in list`, or `each [name, value] in Object.entries(vars)`: what it names, and its list. */
+  const readEach = (line: Line) => {
+    const match = /^(\w+|\[\s*\w+(?:\s*,\s*\w+)*\s*\])\s+in\s+(\S[\s\S]*)$/.exec(line.rest)
+    if (!match) fail('Write `each x in list`, then its lines below it', line.restStart)
+    const [, pattern, list] = match as unknown as [string, string, string]
+    const names = pattern.match(/\w+/g)!
+    for (const name of names) declare(name, line.restStart + line.rest.indexOf(name))
+    const start = line.restStart + line.rest.indexOf(list, pattern.length)
+    return { pattern, names, list: { text: list, start } }
+  }
+
+  /** Code whose strings hold LaTeX as a page writes it, their backslashes doubled. */
+  const emitWritten = (text: string, start: number) => {
+    const typed = writeTyped(text)
+    reportUnits(typed.mistakes, (at) => start + at)
+    const written = writeStringsAsWritten(typed.code)
+    c.out.emitMapped(written.code, (offset) => {
+      const input = written.toInput(offset)
+      const at = input === undefined ? undefined : typed.toInput(input)
+      return at === undefined ? undefined : start + at
+    })
+  }
+
+  /** The properties of the object a clause gives, `{ a: 1, b: 4 }`, each where it is written. */
+  const readObject = (line: Line, { text, start } = clause(line)) => {
+    const properties = listProperties(text)
+    if (!properties) return fail(`Write \`${line.keyword} { … }\`, an object`, start)
+    return properties.map((property) => ({ ...property, start: start + property.start }))
+  }
 
   /** A value's name as the file writes it, so that the editor gives its type on hover. */
   const valueName = (value: Definition) =>
@@ -268,7 +311,11 @@ export function createContext(
     isAsync,
     scopeFunction,
     withCaseValues,
+    listNeeded,
     clause,
+    readEach,
+    emitWritten,
+    readObject,
     valueName,
     computed,
   })
