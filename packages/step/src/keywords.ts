@@ -720,6 +720,8 @@ const wordSummaries = {
   not: `\`not\` holds when what follows it, up to the next \`and\` or \`or\`, doesn't: \`not attempt.isFactored()\`.`,
   is: `\`is\` compares with a name written as it is, such as the key of a choice or the kind of a mistake: \`technique is parts\`; \`is not\` holds when they differ. To compare what two expressions are worth, write \`==\`.`,
   missing: `\`is missing\` holds when there is no value, such as an answer not given or a field that the page leaves out, and \`is not missing\` when there is one.`,
+  if: `\`if\`, after an option, says when it is the right one, and \`else\` gives the option that is right otherwise: \`attempt is dependent if ratio > 0 else independent\`. Several follow each other: \`positive if x > 0 else negative if x < 0 else zero\`.`,
+  else: `\`else\` is followed by the option that is right when the condition of the \`if\` before it is false: \`attempt is dependent if ratio > 0 else independent\`.`,
 }
 
 /** The clauses whose text is a condition, in which words stand for signs. */
@@ -763,7 +765,7 @@ function describeWord(source: string, offset: number) {
       ? /\bmissing$/.test(word.text)
         ? 'missing'
         : 'is'
-      : (word.text as 'and' | 'or' | 'not')
+      : (word.text as Exclude<keyof typeof wordSummaries, 'is' | 'missing'>)
     // `is not`, but not the name it compares with.
     const length = key === 'is' ? /^is(?:\s+not)?/.exec(word.text)![0].length : word.text.length
     const described = Object.hasOwn(wordSummaries, key)

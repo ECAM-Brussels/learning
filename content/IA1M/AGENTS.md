@@ -32,13 +32,13 @@ or of `_figures.tsx` beside the page when only its exercises use them.
 The page imports the steps by name, from `./_dot-product.step`,
 and lists them in its ` ```sequence ` blocks.
 
-| The question                          | Write it as                                                                         |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
-| a number to compute                   | a `step` with `grade attempt == x @ y`                                              |
-| a vector of ℝ² or ℝ³ to compute       | `step VectorSum from VectorAnswer` (`matrices/_vector-answer.step`)                 |
-| a choice between fixed answers        | a `step` with `attempt: choice`, its options below it                               |
-| a choice whose options depend on data | `step Transpose from MultipleChoice`, with `shuffle true`                           |
-| a follow-up question                  | a step of its own, in the `next` of the first (`SongRatings`, then `ClosestTastes`) |
+| The question                          | Write it as                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| a number to compute                   | a `step` with `grade attempt == x @ y`                                                                                                   |
+| a vector of ℝ² or ℝ³ to compute       | `step VectorSum from VectorAnswer` (`matrices/_vector-answer.step`)                                                                      |
+| a choice between fixed answers        | a `step` with `attempt: choice`, its options below it, graded in one line: `grade attempt is dependent if areDependent else independent` |
+| a choice whose options depend on data | `step Transpose from MultipleChoice`, with `shuffle true`                                                                                |
+| a follow-up question                  | a step of its own, in the `next` of the first (`SongRatings`, then `ClosestTastes`)                                                      |
 
 - No step in between (such as a generic "concept check"),
   and no helper component for a piece of feedback:
@@ -53,7 +53,7 @@ and lists them in its ` ```sequence ` blocks.
   and `expr`'s methods; use `.N()` only to pass numbers to a figure or compare them.
 - A step's data is numbers, text or vectors, never JSX, which is not saved.
 - What `grade` and `feedback` share is a value, on a line of its own after `data`:
-  `dependent = vector.areDependent(x, y)`.
+  `areDependent = vector.areDependent(x, y)`, never named as an option of the question, `dependent`.
   It may ask SymAPI, as `vector.areDependent`, `isParallel`, `scaleFactorTo`, `isInSpan` and `coefficientsIn` do:
   nothing has to be awaited.
 - When no method of `expr` gives a value,

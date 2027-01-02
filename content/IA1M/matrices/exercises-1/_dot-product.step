@@ -40,13 +40,7 @@ step SimilaritySign
       <TwoVectors x={x} y={y} />
     </div>
     Without computing it, what is the sign of $\mathbf{x}^T\mathbf{y}$?
-  grade
-    if product > 0
-      attempt is positive
-    else if product < 0
-      attempt is negative
-    else
-      attempt is zero
+  grade attempt is positive if product > 0 else negative if product < 0 else zero
   feedback
     accept { x: [1, 2], y: [2, 1], attempt: 'positive' }
     accept { x: [1, 2], y: [-2, 1], attempt: 'zero' }
@@ -134,11 +128,7 @@ step Orthogonal
   product = x @ y
   prompt
     Are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
-  grade
-    if product == 0
-      attempt is orthogonal
-    else
-      attempt is notOrthogonal
+  grade attempt is orthogonal if product == 0 else notOrthogonal
   feedback
     accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
     accept { x: [1, 2, 0], y: [2, 1, 3], attempt: 'notOrthogonal' }

@@ -586,7 +586,7 @@ export const stepFormula: LanguageRegistration = {
     },
     {
       match:
-        '(?<![\\w$.])(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+(?!\\d)|\\d+)((?:\\.\\d+)?(?:e[+-]?\\d+)?)[ \\u00a0\\u202f]+(?!(?:as|in|instanceof|of|satisfies)\\b)([A-Za-z]+(?:\\^-?\\d+)?(?:[*/](?:[A-Za-z]+|\\([^()\\s]+\\))(?:\\^-?\\d+)?)*)',
+        '(?<![\\w$.])(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+(?!\\d)|\\d+)((?:\\.\\d+)?(?:e[+-]?\\d+)?)[ \\u00a0\\u202f]+(?!(?:and|as|else|if|in|instanceof|of|or|satisfies)\\b)([A-Za-z]+(?:\\^-?\\d+)?(?:[*/](?:[A-Za-z]+|\\([^()\\s]+\\))(?:\\^-?\\d+)?)*)',
       captures: {
         1: { name: 'constant.numeric.step' },
         2: { name: 'constant.numeric.step' },
@@ -631,6 +631,19 @@ export const stepFormula: LanguageRegistration = {
         2: { name: 'keyword.control.step' },
         3: { name: 'string.unquoted.step' },
       },
+    },
+    {
+      // `zero if product == 0 else positive`, an option right under a condition.
+      match:
+        "(?<=[\\w$)\\]}'\"]\\s)(else)\\s+(?:([A-Za-z][\\w-]*(?:/[\\w-]+)*)(?![\\w$.(-])|(?='))",
+      captures: {
+        1: { name: 'keyword.control.step' },
+        2: { name: 'string.unquoted.step' },
+      },
+    },
+    {
+      match: "(?<=[\\w'-]\\s)if(?=[\\s(])",
+      name: 'keyword.control.step',
     },
     {
       match: '(?<![\\w$.])(?:(?:and|or)(?=[\\s(])|not(?=\\s*\\(|\\s+[\\w$\'"`!-]))',

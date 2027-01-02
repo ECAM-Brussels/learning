@@ -23,11 +23,7 @@ step InSpan
     $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
 
     Is $\mathbf{x_3}$ in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$?
-  grade
-    if inSpan
-      attempt is yes
-    else
-      attempt is no
+  grade attempt is yes if inSpan else no
   feedback
     accept { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'yes' }
     accept { x1: [1, 1, 0], x2: [0, 1, 2], x3: [1, 0, 1], attempt: 'no' }
@@ -65,16 +61,12 @@ step Basis
       no: No
   n = vectors[0]!.dimension
   count = vectors.length
-  dependent = vector.areDependent(...vectors)
+  areDependent = vector.areDependent(...vectors)
   prompt
     <VectorList vectors={vectors} />
 
     Do these vectors form a basis of $\mathbb{R}^#n$?
-  grade
-    if count === n and not dependent
-      attempt is yes
-    else
-      attempt is no
+  grade attempt is yes if count === n and not areDependent else no
   feedback
     accept { vectors: [[2, -1], [-6, 3]], attempt: 'no' }
     accept { vectors: [[1, 0, 1], [0, 2, 1], [1, 1, 0]], attempt: 'yes' }
@@ -88,7 +80,7 @@ step Basis
       example { vectors: [[2, -1], [-6, 3]], attempt: 'yes' }
       say Not quite. Two vectors of $\mathbb{R}^2$ form a basis exactly when they are linearly independent:
       ask DependenceTwoVectors { x: vectors[0]!, y: vectors[1]! }
-      if dependent and vectors[0]!.norm().N() !== 0
+      if areDependent and vectors[0]!.norm().N() !== 0
         ask FindRatio { x: vectors[0]!, y: vectors[1]! }
       say Let us conclude.
       show #explainBasis
@@ -108,7 +100,7 @@ step Basis
 text explainBasis
   if count !== n
     A basis of $\mathbb{R}^#n$ has exactly #n vectors, the dimension of the space, so #count vectors can't form a basis.
-  else if dependent
+  else if areDependent
     These vectors are linearly dependent: they don't span $\mathbb{R}^#n$, so they don't form a basis.
   else
     These are #n linearly independent vectors of $\mathbb{R}^#n$: they span $\mathbb{R}^#n$, so they form a basis.

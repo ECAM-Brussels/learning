@@ -98,7 +98,14 @@ Ces mots composent les conditions, dans `grade` comme dans `if` :
 | `a or b`                         | l'un des deux tient, ou les deux ; avec `and`, des parenthèses : `(a or b) and c` |
 | `not a`                          | `a` ne tient pas ; `not` porte jusqu'au `and` ou au `or` qui suit                 |
 | `a is parts`, `a is not parts`   | `a` est ce choix, ou ne l'est pas                                                 |
+| `a is parts if b else table`     | `a` est le choix `parts` quand `b` tient, et `table` sinon                        |
 | `a is missing`, `is not missing` | `a` n'a pas de valeur, comme une donnée que la page laisse de côté, ou en a une   |
+
+Quand le bon choix dépend des données, une ligne suffit, comme en Python :
+
+```step example
+grade attempt is positive if product > 0 else negative if product < 0 else zero
+```
 
 `±` termine une comparaison avec `==` ou `!=`, et donne sa tolérance.
 Tapez `+-` après `==` : l'éditeur, VS Code comme celui du site, écrit `±`.

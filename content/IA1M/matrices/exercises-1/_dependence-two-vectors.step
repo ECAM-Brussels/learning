@@ -18,11 +18,7 @@ step DependenceFigure2D
       <TwoVectors x={x} y={y} />
     </div>
     Are $\mathbf{x}$ and $\mathbf{y}$ linearly dependent or linearly independent?
-  grade
-    if ratio is missing
-      attempt is independent
-    else
-      attempt is dependent
+  grade attempt is independent if ratio is missing else dependent
   feedback
     accept { x: [1, 2], y: [-2, -4], attempt: 'dependent' }
     accept { x: [1, 2], y: [2, 1], attempt: 'independent' }
@@ -57,7 +53,7 @@ step DependenceTwoVectors
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
-  dependent = vector.areDependent(x, y)
+  areDependent = vector.areDependent(x, y)
   hasZero = x.norm().N() === 0 or y.norm().N() === 0
   prompt
     Are the vectors
@@ -65,11 +61,7 @@ step DependenceTwoVectors
     $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
 
     linearly dependent or linearly independent?
-  grade
-    if dependent
-      attempt is dependent
-    else
-      attempt is independent
+  grade attempt is dependent if areDependent else independent
   feedback
     accept { x: [1, 2, -1], y: [2, 4, 1], attempt: 'independent' }
     accept { x: [1, 2], y: [3, 6], attempt: 'dependent' }
@@ -79,7 +71,7 @@ step DependenceTwoVectors
       say Not quite.
       show #explainDependence
       move on
-    else if [dependent] dependent
+    else if [dependent] areDependent
       example { x: [1, 2], y: [3, 6], attempt: 'independent' }
       ask ParallelVectors { x, y }
       say Remember that two parallel vectors are always linearly dependent: one of them is a multiple of the other.
@@ -94,14 +86,14 @@ step DependenceTwoVectors
       say Indeed!
       show #explainDependence
   next
-    if dependent and not hasZero
+    if areDependent and not hasZero
       <FindRatio x={x} y={y} />
 
 text explainDependence
   if hasZero
     One of the vectors is the zero vector, which is a multiple of any vector:
     a set that contains the zero vector is always linearly dependent.
-  else if not dependent
+  else if not areDependent
     There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
 
     <TwoVectors x={x} y={y} />
@@ -118,18 +110,14 @@ step ParallelVectors
     attempt: choice
       parallel: Parallel
       notParallel: Not parallel
-  parallel = x.isParallel(y)
+  areParallel = x.isParallel(y)
   prompt
     Are the vectors
 
     $$\mathbf{x}=#x,\qquad\mathbf{y}=#y$$
 
     parallel?
-  grade
-    if parallel
-      attempt is parallel
-    else
-      attempt is notParallel
+  grade attempt is parallel if areParallel else notParallel
   feedback
     accept { x: [2, -1], y: [4, 1], attempt: 'notParallel' }
     accept { x: [1, 2], y: [3, 6], attempt: 'parallel' }
@@ -150,7 +138,7 @@ step ParallelVectors
       show #whyParallel
 
 text whyParallel
-  if parallel
+  if areParallel
     Both arrows lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are parallel: one of them is a multiple of the other.
   else
     The arrows don't lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are not parallel: neither is a multiple of the other.
