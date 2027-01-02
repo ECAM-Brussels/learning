@@ -42,6 +42,8 @@ Il laisse à JavaScript `===`, que `is` devient, et ce qu'il voit être un nombr
 `words.ts` écrit d'abord les mots d'une condition comme les signes de TypeScript :
 `and`, `or` et `not` deviennent `&&`, `||` et `!(…)`,
 `technique is parts` devient `technique === 'parts'`, et `slope is missing`, `slope == null`.
+`attempt is zero if x == 0 else positive` devient `(x == 0 ? attempt === 'zero' : attempt === 'positive')` :
+chaque choix est comparé à part, pour que TypeScript souligne celui qui n'existe pas.
 Un mot n'en est un qu'à sa place, après un opérande pour `and`, `or` et `is` : un nom comme `is.or` n'en contient pas.
 `branches.ts` lit de même chaque `case` d'un `with { part } from diagnose(…)`
 comme la branche `if` ou `else if` qu'il est, avant que `feedback.ts` les écrive.

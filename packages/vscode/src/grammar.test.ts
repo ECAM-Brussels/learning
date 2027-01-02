@@ -172,6 +172,23 @@ describe('The colours of a .step file', () => {
     for (const word of ['use', 'fragment']) expect(keywords).toContain(word)
   })
 
+  test('show the if and else of an option as keywords, and the options as names', async () => {
+    const source = [
+      'step S',
+      '  grade attempt is dependent if ratio > 0 else zero if (ratio == 0) else not-dependent',
+    ].join('\n')
+    const keywords = await listColoured(source, red)
+    expect(keywords.filter((word) => /^(is|if|else)$/.test(word))).toEqual([
+      'is',
+      'if',
+      'else',
+      'if',
+      'else',
+    ])
+    const names = await listColoured(source, '#032F62')
+    for (const option of ['dependent', 'zero', 'not-dependent']) expect(names).toContain(option)
+  })
+
   test('show the words of a condition as keywords, and not those of a sentence', async () => {
     const source = [
       'step S',

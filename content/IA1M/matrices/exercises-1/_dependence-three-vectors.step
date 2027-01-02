@@ -14,17 +14,13 @@ step DependenceFigure3D
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
-  dependent = vector.areDependent(x1, x2, x3)
+  areDependent = vector.areDependent(x1, x2, x3)
   prompt
     <div class="flex justify-center">
       <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
     </div>
     Turn the figure to see whether the three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are linearly dependent or linearly independent.
-  grade
-    if dependent
-      attempt is dependent
-    else
-      attempt is independent
+  grade attempt is dependent if areDependent else independent
   feedback
     accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [3, 1, 2], attempt: 'dependent' }
     accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'independent' }
@@ -37,7 +33,7 @@ step DependenceFigure3D
       show #comparePlanes
 
 text comparePlanes
-  if dependent
+  if areDependent
     The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
   else
     The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are not coplanar, so they are linearly independent.
@@ -53,7 +49,7 @@ step DependenceThreeVectors
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
-  dependent = vector.areDependent(x1, x2, x3)
+  areDependent = vector.areDependent(x1, x2, x3)
   det = matrix.fromColumns(x1, x2, x3).det()
   prompt
     Are the vectors
@@ -61,11 +57,7 @@ step DependenceThreeVectors
     $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
 
     linearly dependent or linearly independent?
-  grade
-    if dependent
-      attempt is dependent
-    else
-      attempt is independent
+  grade attempt is dependent if areDependent else independent
   feedback
     // Dependent, though no two of them are parallel: x3 = -2 x1 + x2.
     exampleData { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4] }
@@ -90,7 +82,7 @@ text tripleProduct
 
   $$\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=#det=#det.simplify()$$
 
-  so the vectors are #(dependent ? 'coplanar' : 'not coplanar'): they are linearly #(dependent ? 'dependent' : 'independent').
+  so the vectors are #(areDependent ? 'coplanar' : 'not coplanar'): they are linearly #(areDependent ? 'dependent' : 'independent').
 
   <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
 
@@ -102,18 +94,14 @@ step CoplanarVectors
       coplanar: Coplanar
       notCoplanar: Not coplanar
   // Three vectors of ℝ³ are coplanar exactly when they are dependent.
-  coplanar = vector.areDependent(x1, x2, x3)
+  areCoplanar = vector.areDependent(x1, x2, x3)
   prompt
     Are the vectors
 
     $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
 
     coplanar?
-  grade
-    if coplanar
-      attempt is coplanar
-    else
-      attempt is notCoplanar
+  grade attempt is coplanar if areCoplanar else notCoplanar
   feedback
     exampleData { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4] }
     accept { attempt: 'coplanar' }

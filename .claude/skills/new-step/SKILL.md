@@ -151,7 +151,8 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   a quantity is written `30 km`, `3 000 m` or `9.81 m/s^2`, without importing `quantity`, in an example too;
   a tolerance ends a comparison, `attempt == expected ± 0.01`, or `± 1%` of the expected value;
   write them rather than `isEqual`, `add` or `multiply`, kept for TypeScript, such as below `helpers`,
-  and compare a choice or a code with `is`, its name without quotes, `technique is parts`, `issue?.code is not sign`.
+  and compare a choice or a code with `is`, its name without quotes, `technique is parts`, `issue?.code is not sign`;
+  a choice whose right option depends on the data is graded in one line, `attempt is dependent if areDependent else independent`, never with `grade`'s `if` block.
   A condition is written in words, `and`, `or`, `not`, `is missing`, `is not missing`, never `&&`, `||`, `!`, `===` or `undefined`,
   which stay TypeScript's, below `helpers` and in TypeScript steps.
   The mistakes a calculation recognises go below `with { part } from diagnoseDerivative(f, attempt, variable)`, each `case trig-sign` and its lines, which read `$#part$`,

@@ -107,6 +107,14 @@ describe('describeKeyword', () => {
     expect(at('needed help.')).toBeUndefined()
   })
 
+  test('tells what the if and else of an option say', () => {
+    const step = 'step S\n  grade attempt is zero if product == 0 else positive\n'
+    const at = (text: string) => describeKeyword(step, step.indexOf(text) + 1)?.text
+    expect(at('if product')).toContain('says when it is the right one')
+    expect(at('else positive')).toContain('the option that is right when the condition')
+    expect(at('positive')).toBeUndefined()
+  })
+
   test('tells what the words of a condition say, but not of a sentence or a name', () => {
     const step = [
       'step S',
