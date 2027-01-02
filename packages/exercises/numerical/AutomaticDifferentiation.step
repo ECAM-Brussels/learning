@@ -39,7 +39,7 @@ step DiffAtPoint from PythonCode
 
       f(2 + epsilon).real
   mistake `f(a + epsilon)` est un nombre dual, dont la dérivée est la partie `.dual`.
-    when code.toSatisfy((text) => text.includes('epsilon') and not text.includes('.dual'))
+    when code.toSatisfy(forgetsDual)
     example
       def f(x):
           return x**3
@@ -97,7 +97,7 @@ step SecondDerivative from PythonCode
       def diff2(x):
           return f(x + epsilon).dual
   mistake `.dual` une seule fois donne encore un nombre dual : la dérivée seconde est la partie `.dual.dual`.
-    when code.toSatisfy((text) => text.includes('.dual') and !/\.dual\s*\.dual/.test(text))
+    when code.toSatisfy(takesDualOnce)
     example
       def f(x):
           return x**2 - 6*x + 13
@@ -112,3 +112,11 @@ step SecondDerivative from PythonCode
 
     def diff2(x):
         return f(x + epsilon + delta).dual.dual
+
+helpers
+
+/** Whether a program computes with `epsilon` but never takes the `.dual` part. */
+const forgetsDual = (code: string) => code.includes('epsilon') && !code.includes('.dual')
+
+/** Whether a program takes `.dual`, but never `.dual.dual`. */
+const takesDualOnce = (code: string) => code.includes('.dual') && !/\.dual\s*\.dual/.test(code)

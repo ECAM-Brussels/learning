@@ -54,7 +54,7 @@ step DependenceTwoVectors
       dependent: Linearly dependent
       independent: Linearly independent
   areDependent = vector.areDependent(x, y)
-  hasZero = x.norm().N() === 0 or y.norm().N() === 0
+  hasZero = x.norm() == 0 or y.norm() == 0
   prompt
     Are the vectors
 
@@ -176,13 +176,13 @@ step DrawTwoVectors
     attemptX: number[] = placeAtFirst(x, 0)
     attemptY: number[] = placeAtFirst(y, 1)
   prompt
-    if x.dimension === 2
+    if x.dimension == 2
       Draw $\mathbf{x}$ and $\mathbf{y}$: drag the heads of the arrows to the right points.
     else
       Draw $\mathbf{x}$ and $\mathbf{y}$: move the sliders until the arrows are at the right places.
 
     <PlaceTwoVectors x={x} y={y} drawnX={bind('attemptX')} drawnY={bind('attemptY')} />
-  grade x.isEqual(attemptX) and y.isEqual(attemptY)
+  grade x == attemptX and y == attemptY
   feedback
     // The arrows are dragged, not typed: no `example` of a wrong answer, which the tests would type.
     accept { x: [1, 2], y: [3, 6], attemptX: [1, 2], attemptY: [3, 6] }

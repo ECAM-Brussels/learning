@@ -43,9 +43,11 @@ step RemarkableIdentity
     example { attemptA: $x$, attemptB: $9$ }
 
     say
-      <p>Avec ces valeurs, on obtient</p>
+      Avec ces valeurs, on obtient
+
       $$#([inLetters, ...identity.subs({ a: attemptA, b: attemptB }).expand().steps()])$$
-      <p>et non $#expr$.</p>
+
+      et non $#expr$.
 
     if [b-wrong] wrong?.wrong is b
       example { attemptA: $x$, attemptB: $9$ }

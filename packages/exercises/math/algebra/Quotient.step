@@ -28,9 +28,11 @@ step Quotient
   feedback
     example { expr: $x^2 - 5x + 6$, factor: $x - 2$, attempt: $x + 3$ }
     say
-      <p>En développant ce produit, on obtient</p>
+      En développant ce produit, on obtient
+
       $$#((factor * attempt).expand().steps())$$
-      <p>et non $#expr$.</p>
+
+      et non $#expr$.
     go back
   migration rename quotient to attempt
 

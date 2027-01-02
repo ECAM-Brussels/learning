@@ -20,14 +20,23 @@ step Print from PythonCode
   check affiche "#message"
     expect.stdout().toSatisfy((stdout) => stdout.toLowerCase().includes(message.toLowerCase()))
   mistake Le programme affiche encore le texte de départ : remplace-le par `#message`.
-    when code.toSatisfy((text) => text.trim() === initialCode?.trim())
+    when code.toSatisfy(isStill(initialCode))
     example { initialCode: "print('Hello world')" }
       print('Hello world')
   mistake Un texte s’écrit entre guillemets : `print('#message')`.
-    when code.toSatisfy((text) => stripLiterals(text).includes(message.split(' ')[0] ?? ''))
+    when code.toSatisfy(forgetsQuotes(message))
     example print(Vive Python)
 
   exampleData { message: 'Vive Python' }
   accept print('vive python')
   refuse print('Hello world')
   refuse x = 'Vive Python'
+
+helpers
+
+/** Whether a program is the one the editor started with. */
+const isStill = (initialCode?: string) => (code: string) => code.trim() === initialCode?.trim()
+
+/** Whether a program has the first word of the message outside quotes: `print(Vive Python)`. */
+const forgetsQuotes = (message: string) => (code: string) =>
+  stripLiterals(code).includes(message.split(' ')[0] ?? '')

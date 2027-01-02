@@ -32,7 +32,7 @@ step CoordinatePythagoras
     default figure = [A, B].every(drawable)
     require not (figure or triangle) or [A, B].every(drawable)
       A figure needs numbers as coordinates: remove figure and triangle
-    require A.N().every((a, i) => a != B.N()[i])
+    require differInEachCoordinate(A, B)
       A and B on a parallel to an axis make no triangle: change a coordinate
   inputs
     attempt: exact
@@ -105,6 +105,9 @@ step CoordinatePythagoras
   migration rename length to attempt
 
 helpers
+
+/** Whether two points have no coordinate in common: not `(1 ; 2)` and `(1 ; 5)`, on a parallel to an axis. */
+const differInEachCoordinate = (A: Vector, B: Vector) => A.N().every((a, i) => a !== B.N()[i])
 
 /**
  * The frequent mistakes in a distance between two points, each with what the coach says, written once for several exercises:

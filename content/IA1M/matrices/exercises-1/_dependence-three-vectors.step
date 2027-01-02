@@ -125,9 +125,11 @@ step Determinant
     accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: $2$ }
     example { x1: [1, 0, 2], x2: [2, 1, 0], x3: [0, 1, -4], attempt: $1$ }
     say
-      <p>Not quite: the determinant is not $#attempt$. Expand it along its first row,</p>
+      Not quite: the determinant is not $#attempt$. Expand it along its first row,
+
       $$\begin{vmatrix}a & b & c\\d & e & f\\g & h & i\end{vmatrix}=a(ei-fh)-b(di-fg)+c(dh-eg)$$
-      <p>and try again!</p>
+
+      and try again!
     go back
     correct
       say Indeed: the determinant is $#det.simplify()$.

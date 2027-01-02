@@ -66,21 +66,21 @@ step Basis
     <VectorList vectors={vectors} />
 
     Do these vectors form a basis of $\mathbb{R}^#n$?
-  grade attempt is yes if count === n and not areDependent else no
+  grade attempt is yes if count == n and not areDependent else no
   feedback
     accept { vectors: [[2, -1], [-6, 3]], attempt: 'no' }
     accept { vectors: [[1, 0, 1], [0, 2, 1], [1, 1, 0]], attempt: 'yes' }
 
-    if [count] count !== n
+    if [count] count != n
       example { vectors: [[1, 2, 0], [0, 1, 1]], attempt: 'yes' }
       say Not quite.
       show #explainBasis
       move on
-    else if [two-vectors] n === 2
+    else if [two-vectors] n == 2
       example { vectors: [[2, -1], [-6, 3]], attempt: 'yes' }
       say Not quite. Two vectors of $\mathbb{R}^2$ form a basis exactly when they are linearly independent:
       ask DependenceTwoVectors { x: vectors[0]!, y: vectors[1]! }
-      if areDependent and vectors[0]!.norm().N() !== 0
+      if areDependent and vectors[0]!.norm() != 0
         ask FindRatio { x: vectors[0]!, y: vectors[1]! }
       say Let us conclude.
       show #explainBasis
@@ -98,7 +98,7 @@ step Basis
       show #explainBasis
 
 text explainBasis
-  if count !== n
+  if count != n
     A basis of $\mathbb{R}^#n$ has exactly #n vectors, the dimension of the space, so #count vectors can't form a basis.
   else if areDependent
     These vectors are linearly dependent: they don't span $\mathbb{R}^#n$, so they don't form a basis.

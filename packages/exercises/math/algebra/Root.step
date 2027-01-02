@@ -35,7 +35,8 @@ step Root
     example { expr: $2x^2 - 3x + 1$, attempt: $2$ }
 
     say
-      <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
+      En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient
+
       $$#(expr.subs({ [variable]: attempt }).steps()) \neq 0$$
     if facts.hint is zero
       say Son terme constant est nul : que vaut-elle en $#variable = 0$ ?

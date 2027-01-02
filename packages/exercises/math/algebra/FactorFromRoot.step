@@ -34,7 +34,8 @@ step FactorFromRoot
       example { attempt: $2x + 1$ }
       example { root: $-1$, variable: 'x', attempt: $2x - 1$ }
       say
-        <p>Le facteur associé à la racine $#root$ doit s'annuler en $#variable = #root$. Or, en remplaçant $#variable$ par $#root$ dans $#attempt$, on obtient</p>
+        Le facteur associé à la racine $#root$ doit s'annuler en $#variable = #root$. Or, en remplaçant $#variable$ par $#root$ dans $#attempt$, on obtient
+
         $$#(attempt.subs({ [variable]: root }).steps()) \neq 0$$
       go back
 

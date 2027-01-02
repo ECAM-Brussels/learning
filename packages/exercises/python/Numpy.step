@@ -100,7 +100,7 @@ step Vectorization from PythonCode
   check numpy est importé
     code imports numpy
   check Le calcul est vectorisé
-    code.toSatisfy((text) => text.split(fn).length < x.length)
+    code.toSatisfy(appliesOnce(fn, x))
   mistake Les fonctions de `math` ne prennent qu’un nombre : pour un vecteur, utilise celles de NumPy, `np.#(fn)(x)`.
     when code matches /\bmath\.\w+\s*\(/
     example
@@ -108,7 +108,7 @@ step Vectorization from PythonCode
       import numpy as np
       math.sin(np.array([0, 1, 2]))
   mistake Applique `np.#fn` une seule fois, au vecteur entier : NumPy la calcule pour chaque coordonnée.
-    when code.toSatisfy((text) => text.split(fn).length >= x.length)
+    when code.toSatisfy(appliesToEach(fn, x))
     example
       import numpy as np
       np.array([np.sin(0), np.sin(1), np.sin(2)])
@@ -144,6 +144,13 @@ step Norm from PythonCode
   accept ((-3)**2 + 4**2)**0.5
 
 helpers
+
+/** Whether a program names a function for each coordinate of a vector, `[np.sin(0), np.sin(1), np.sin(2)]`. */
+const appliesToEach = (fn: string, x: unknown[]) => (code: string) =>
+  code.split(fn).length >= x.length
+
+/** Whether it names it fewer times, as `np.sin(x)` does. */
+const appliesOnce = (fn: string, x: unknown[]) => (code: string) => !appliesToEach(fn, x)(code)
 
 /**
  * What a page gives this exercise: two numbers and two vectors, `<LinearCombination c={[2, -1]} v={[[1, 2], [3, 4]]} />`,
