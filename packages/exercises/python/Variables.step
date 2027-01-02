@@ -21,7 +21,7 @@ step Variables from PythonCode
     mistake from mistakes
   each variable in Object.keys(vars)
     mistake Python distingue les majuscules : la variable s’appelle exactement `#variable`.
-      when code.toSatisfy((text) => new RegExp(`^\\s*${variable}\\s*=`, 'im').test(text) && !new RegExp(`^\\s*${variable}\\s*=`, 'm').test(text))
+      when code.toSatisfy(writesInOtherCase(variable))
       example
         Largeur = 3
         Longueur = 4
@@ -42,6 +42,11 @@ step Variables from PythonCode
     largeur * 4
 
 helpers
+
+/** Whether a program defines a variable in capitals only, `Largeur = 3` for `largeur`. */
+const writesInOtherCase = (variable: string) => (code: string) =>
+  new RegExp(`^\\s*${variable}\\s*=`, 'im').test(code) &&
+  !new RegExp(`^\\s*${variable}\\s*=`, 'm').test(code)
 
 /**
  * What a page gives this exercise: the variables to define, what to calculate with them, and the result,

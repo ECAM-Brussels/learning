@@ -126,9 +126,10 @@ step Orthogonal
       orthogonal: Orthogonal
       notOrthogonal: Not orthogonal
   product = x @ y
+  areOrthogonal = product == 0
   prompt
     Are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
-  grade attempt is orthogonal if product == 0 else notOrthogonal
+  grade attempt is orthogonal if areOrthogonal else notOrthogonal
   feedback
     accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
     accept { x: [1, 2, 0], y: [2, 1, 3], attempt: 'notOrthogonal' }
@@ -143,7 +144,7 @@ step Orthogonal
 text explainOrthogonal
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
 
-  So the vectors are #(product.N() === 0 ? 'orthogonal' : 'not orthogonal').
+  So the vectors are #(areOrthogonal ? 'orthogonal' : 'not orthogonal').
 
 /** x, and y whose last component is t: the t that makes them orthogonal. */
 step MissingComponent

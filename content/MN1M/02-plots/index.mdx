@@ -83,7 +83,7 @@ PythonFunction
   mistake Le texte affiché doit être exactement `Vive Python!`, majuscules et espaces compris.
     when code.toSatisfy((text) =>
         [...text.matchAll(/["']([^"'\n]*)["']/g)].some(
-          ([, shown = '']) => /vive\s*python/i.test(shown) && shown !== 'Vive Python!',
+          ([, shown = '']) => /vive\s*python/i.test(shown) and shown is not 'Vive Python!',
         ),
       )
   solution
@@ -114,12 +114,12 @@ PythonFunction
   check `test()` affiche `A` puis `B`
     expect.with('test()').stdout().toBe('C\nA\nB\nA\nB')
   check 3 appels de `print`
-    expect.code.toSatisfy((code) => code.match(/print/g)?.length === 3)
+    expect.code.toSatisfy((code) => code.match(/print/g)?.length == 3)
   mistake `print("C")` est décalé sous `def`, dans la fonction : aligne-le sur `def` pour l’écrire hors de la fonction.
     when code.toSatisfy((text) => /^[ \t]+print\([ \t]*['"]C/m.test(text))
   mistake Affiche `A` et `B` en deux instructions, un `print` pour chacun.
     when code.toSatisfy(
-        (text) => (text.match(/print/g)?.length ?? 0) < 3 && /\\n|sep\s*=/.test(text),
+        (text) => (text.match(/print/g)?.length ?? 0) < 3 and /\\n|sep\s*=/.test(text),
       )
   solution
     def test():
@@ -197,7 +197,7 @@ PythonFunction
   check `double(5)` affiche `10`
     expect.with('double(5)').stdout().toBe('6\n10')
   mistake `return` renvoie le double sans l’afficher : ici, la fonction l’affiche, avec `print(…)`.
-    when code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text))
+    when code.toSatisfy((text) => /\breturn\b/.test(text) and !/\bprint\s*\(/.test(text))
   solution
     def double(x):
         print(2 * x)
@@ -229,7 +229,7 @@ PythonFunction
   check `produit(15, 1)` affiche `15`
     expect.with('produit(15, 1)').stdout().toBe('15\n15')
   mistake `return` renvoie le produit sans l’afficher : ici, la fonction l’affiche, avec `print(…)`.
-    when code.toSatisfy((text) => /\breturn\b/.test(text) && !/\bprint\s*\(/.test(text))
+    when code.toSatisfy((text) => /\breturn\b/.test(text) and !/\bprint\s*\(/.test(text))
   solution
     def produit(a, b):
         print(a * b)
@@ -923,7 +923,7 @@ Matplotlib
     Assurez-vous que les axes sont affichés et correctement nommés.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
-      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) and /\baxvline\s*\(\s*0\s*[,)]/.test(code),
     )
   check Les axes sont nommés
     axes named /x/i, /y/i
@@ -948,7 +948,7 @@ Matplotlib
     Assurez-vous que les axes sont affichés et correctement nommés.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
-      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) and /\baxvline\s*\(\s*0\s*[,)]/.test(code),
     )
   check Les axes sont nommés
     axes named /x/i, /y/i
@@ -974,7 +974,7 @@ Matplotlib
     Le titre de la figure doit être $\cos x$.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
-      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) and /\baxvline\s*\(\s*0\s*[,)]/.test(code),
     )
   check Les axes sont nommés
     axes named /x/i, /y/i
@@ -1046,7 +1046,7 @@ Matplotlib
     et que vous employez la **même échelle** pour $x$ et $y$.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
-      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) and /\baxvline\s*\(\s*0\s*[,)]/.test(code),
     )
   check Les axes sont nommés
     axes named /x/i, /y/i
@@ -1100,7 +1100,7 @@ Matplotlib
     Le titre de la figure doit être `Approximation polynomiale`.
   check La figure contient les axes demandés
     expect.code.toSatisfy(
-      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) && /\baxvline\s*\(\s*0\s*[,)]/.test(code),
+      (code) => /\baxhline\s*\(\s*0\s*[,)]/.test(code) and /\baxvline\s*\(\s*0\s*[,)]/.test(code),
     )
   check Les axes sont nommés
     axes named /x/i, /y/i

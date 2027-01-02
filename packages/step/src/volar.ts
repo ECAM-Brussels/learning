@@ -3,11 +3,20 @@ import type { IScriptSnapshot, LanguagePlugin, VirtualCode } from '@volar/langua
 import type {} from '@volar/typescript'
 import ts from 'typescript'
 import { compileStep } from './compile'
+import { lintStep, type StepIssue } from './lint'
 import { readPageSteps } from './page'
 import { StepError } from './parse'
 
-/** A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses. */
-export type CompileError = { error: StepError; generated: number; length: number }
+/**
+ * A mistake of a `.step` file, and where its virtual code holds blanks for it, mapped to the word it refuses,
+ * or to what it could write more simply (`issue`, `lintStep`).
+ */
+export type CompileError = {
+  error: StepError
+  generated: number
+  length: number
+  issue?: StepIssue
+}
 
 /** What the compiler refused in each `.step` file's last version, by its path. */
 export const compileErrors = new Map<string, CompileError[]>()
@@ -55,6 +64,7 @@ function createStepCode(
   path: string,
   lang: string,
   check?: (source: string) => StepError[],
+  isPage = false,
 ): VirtualCode {
   const errors: StepError[] = []
   let compiled: ReturnType<typeof compileStep> | undefined
@@ -67,9 +77,20 @@ function createStepCode(
   if (compiled) errors.push(...(check?.(source) ?? []))
   let header = ''
   const found: CompileError[] = []
+  const issues = errors.length === 0 && compiled ? lintStep(source, compiled, isPage) : []
   for (const error of errors) {
     const length = findWordLength(source, error.offset)
     found.push({ error, generated: header.length, length })
+    header += `${' '.repeat(length)} `
+  }
+  for (const issue of issues) {
+    const length = issue.end - issue.start
+    found.push({
+      error: new StepError(issue.message, issue.start),
+      generated: header.length,
+      length,
+      issue,
+    })
     header += `${' '.repeat(length)} `
   }
   header += '\n'
@@ -103,7 +124,7 @@ export function createPageStepsLanguagePlugin<T>(
       if (languageId !== 'mdx') return undefined
       const path = String(scriptId)
       const page = snapshot.getText(0, snapshot.getLength())
-      return createStepCode(readPageSteps(page), path, readLang(path))
+      return createStepCode(readPageSteps(page), path, readLang(path), undefined, true)
     },
     typescript: {
       extraFileExtensions: [

@@ -64,7 +64,8 @@ step Factor
     if [not-equal] not equal
       example { expr: $x^2 - 1$, attempt: $(x - 1)^2$ }
       say
-        <p>Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient</p>
+        Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient
+
         $$#(attempt.expand().steps())$$
 
     if [reducible-factor] reducibleFactor

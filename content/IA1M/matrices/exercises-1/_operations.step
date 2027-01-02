@@ -75,7 +75,7 @@ step ScalarMultiple from VectorAnswer
   data
     x: vector
     alpha: number
-  multiple = expr('a\\mathbf{x}').subs({ a: alpha })
+  multiple = $a\mathbf{x}$.subs({ a: alpha })
   prompt
     Compute $#multiple$ for $\mathbf{x}=#x$.
   label multiple
@@ -100,7 +100,7 @@ step LinearCombination from VectorAnswer
     y: vector
     alpha: number
     beta: number
-  combination = expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: alpha, b: beta })
+  combination = $a\mathbf{x} + b\mathbf{y}$.subs({ a: alpha, b: beta })
   prompt
     Compute $#combination$ for $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
   label combination

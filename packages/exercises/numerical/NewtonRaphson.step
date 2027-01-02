@@ -45,7 +45,7 @@ step NewtonRaphson from PythonCode
       #{iterate(f, x0, n, { step: 'x - f(x + epsilon).dual / f(x)' })}
   if usesLoop
     mistake L’énoncé demande #n itérations : écris `range(#n)`.
-      when code.toSatisfy((text) => [...text.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== n))
+      when code.toSatisfy(loopsOtherThan(n))
       example
         import numpy as np
 
@@ -111,6 +111,10 @@ step NewtonRaphson from PythonCode
     x
 
 helpers
+
+/** Whether a program has a `range` of another number than `n`: `range(5)` for 4. */
+const loopsOtherThan = (n: number) => (code: string) =>
+  [...code.matchAll(/range\(\s*(\d+)\s*\)/g)].some(([, k]) => Number(k) !== n)
 
 /**
  * The Python of `n` iterations of Newton's method from `x0`, for the model answer and for the mistakes:

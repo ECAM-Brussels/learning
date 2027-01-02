@@ -2,7 +2,7 @@ import { splitTopLevel } from './code'
 import type { Context } from './context'
 import type { Builder } from './map'
 import { lastLine, type Line, StepError } from './parse'
-import { checkProse, ProseError, proseToJsx } from './text'
+import { checkProse, ProseError, proseToJsx, readValue } from './text'
 
 /** Writes prose as JSX: what the coach says, lines that `if` chooses, and the texts several cases share. */
 export function createProseCompiler(c: Context) {
@@ -16,6 +16,7 @@ export function createProseCompiler(c: Context) {
     expression,
     withCaseValues,
     clause,
+    noteExpression,
   } = c
 
   /**
@@ -39,6 +40,10 @@ export function createProseCompiler(c: Context) {
     } catch (error) {
       if (error instanceof ProseError) fail(error.message, start + error.offset)
       throw error
+    }
+    for (const { index } of text.matchAll(/(?<!\\)#(?=\()/g)) {
+      const value = readValue(text, index)
+      if (value) noteExpression(text.slice(value.start, value.end), start + value.start)
     }
     for (const use of text.matchAll(/#(\w+)/g))
       if (sharedTexts.has(use[1]!))

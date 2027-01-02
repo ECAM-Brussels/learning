@@ -28,15 +28,15 @@ et sous Windows, un dépôt cloné dans WSL est aussi rapide.
 
 ## Les commandes
 
-| Commande              | Ce qu'elle fait                                               |
-| --------------------- | ------------------------------------------------------------- |
-| `bun dev`             | le site et SymAPI                                             |
-| `bun run test`        | chaque suite de tests, une fois ; dans un paquet, les siennes |
-| `bun run typecheck`   | vérifie les types de tout le dépôt, MDX compris               |
-| `bun run lint`        | corrige et met en forme                                       |
-| `bun run steps`       | écrit les `.step.tsx` que l'éditeur lit                       |
-| `bun run db:generate` | écrit la migration d'un changement du schéma de la base       |
-| `bun run codegen`     | régénère les types de SymAPI, depuis un SymAPI qui tourne     |
+| Commande              | Ce qu'elle fait                                                               |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `bun dev`             | le site et SymAPI                                                             |
+| `bun run test`        | chaque suite de tests, une fois ; dans un paquet, les siennes                 |
+| `bun run typecheck`   | vérifie les types de tout le dépôt, MDX compris                               |
+| `bun run lint`        | corrige et met en forme                                                       |
+| `bun run steps`       | écrit les `.step.tsx` que l'éditeur lit ; `--lint` dit ce qui se lirait mieux |
+| `bun run db:generate` | écrit la migration d'un changement du schéma de la base                       |
+| `bun run codegen`     | régénère les types de SymAPI, depuis un SymAPI qui tourne                     |
 
 Avant chaque commit, Git lance ESLint, Prettier et Ruff sur les fichiers modifiés ;
 la vérification des types, trop longue, est laissée à la CI.

@@ -135,6 +135,23 @@ Elle n'est ni enregistrée ni envoyée au navigateur.
 Les exercices de programmation en ont toujours une ([Python](/doc/code)).
 :::
 
+L'éditeur souligne aussi ce qui se lirait mieux, sans que l'exercice soit faux.
+Ce qui a un équivalent exact se corrige d'un clic, par `bun run lint`, ou en enregistrant votre travail dans git :
+
+| Au lieu de                                 | Écrivez                         |
+| ------------------------------------------ | ------------------------------- |
+| `a.isEqual(b)`, `n === 2`                  | `a == b`, `n == 2`              |
+| `a.isEqual(b, { tolerance: 0.01 })`        | `a == b ± 0.01`                 |
+| `a.add(b)`, `u.dot(v)`, `a.pow(2)`         | `a + b`, `u @ v`, `a ** 2`      |
+| `a && b`, `!a`                             | `a and b`, `not a`              |
+| `x === undefined`, `kind === 'parts'`      | `x is missing`, `kind is parts` |
+| `expr('x^2')`, `quantity('3', 'km')`       | `$x^2$`, `3 km`                 |
+| un `if` qui ne fait que choisir une option | `attempt is a if x > 0 else b`  |
+
+Le reste est un conseil, que vous pouvez ignorer :
+une tolérance écrite avec `.abs() <`, un `.N()` de trop dans une comparaison, `<p>` là où une ligne vide suffit,
+un long texte écrit deux fois, une fonction sans nom dans une condition.
+
 :::method[Avant de publier un exercice]
 
 1. Répondez juste, puis faux de chaque façon que le guidage prévoit, dans l'aperçu.
