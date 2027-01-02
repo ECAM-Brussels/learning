@@ -691,6 +691,16 @@ describe('expression', () => {
       result: ['Power', 'x', 2],
     }),
     define({
+      desc: "latex: a derivative that a student types, f'(x), shows as typed",
+      promise: () => expr("f'(x) = 2x").latex(),
+      result: String.raw`f^{\prime}(x)=2x`,
+    }),
+    define({
+      desc: 'latex: a condition a student types with ≠ shows as typed',
+      promise: () => expr('x \\neq 0').latex(),
+      result: String.raw`x\ne0`,
+    }),
+    define({
       desc: "latex: (sin x)' = cos x",
       promise: () => expr('\\sin{x}').diff().latex(),
       result: String.raw`\cos{\left(x \right)}`,
@@ -1437,6 +1447,26 @@ describe('quantity', () => {
       result: 1,
     }),
     define({
+      desc: 'unit: newtons in a compound unit convert, as a torque to joules',
+      promise: () => quantity(2, 'kN*m').convert('J').magnitude.N(),
+      result: 2000,
+    }),
+    define({
+      desc: 'unit: a pressure in N/m^2 is as many pascals',
+      promise: () => quantity(3, 'N/m^2').isEqual(quantity(3, 'Pa')),
+      result: true,
+    }),
+    define({
+      desc: 'unit: the stiffness of a spring times its extension is a force',
+      promise: () => quantity(3, 'N/m').multiply(quantity(2, 'm')).isEqual(quantity(6, 'N')),
+      result: true,
+    }),
+    define({
+      desc: 'unit: newtons as a math field writes them',
+      promise: () => quantity(3, '\\mathrm{N\\cdot m}').isEqual(quantity(3, 'J')),
+      result: true,
+    }),
+    define({
       desc: 'input: a Quantity head with magnitude and unit',
       promise: () => quantity(['Quantity', 3, 'm']).json,
       result: ['Quantity', '3', 'm'],
@@ -1596,8 +1626,8 @@ describe('quantity', () => {
       error: `Invalid quantity [{},"m"]`,
     },
     {
-      desc: 'compound units with newtons are rejected rather than garbled',
-      f: () => quantity(1, 'N*m'),
+      desc: 'a currency is no physical unit',
+      f: () => quantity(1, 'USD'),
       error: `Invalid quantity`,
     },
     {
@@ -1614,11 +1644,6 @@ describe('quantity', () => {
       desc: 'convert: an unknown target unit is rejected',
       f: () => quantity(1, 'm').convert('foo'),
       error: 'Unknown unit: "foo"',
-    },
-    {
-      desc: 'convert: a garbled target unit is rejected',
-      f: () => quantity(1, 'J').convert('N*m'),
-      error: 'Invalid unit',
     },
     {
       desc: 'convert: incompatible units name the operation',
@@ -1859,7 +1884,7 @@ describe('vector', () => {
     define({
       desc: 'angle: from the values of the dot product and the norms, not their products',
       promise: () => vector([1, 2]).angle([3, 4]).latex(),
-      result: '\\arccos(\\frac{11}{5\\sqrt{5}})',
+      result: '\\arccos(\\frac{11\\sqrt{5}}{25})',
     }),
     define({
       desc: 'norm: written out as the root of a sum of squares',
