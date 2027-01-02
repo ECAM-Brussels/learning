@@ -162,7 +162,7 @@ type Chain<Scope, DataInput, Ex = never> = {
   moveOn: () => Closed<'moveOn'>
   /**
    * The question again, then, once right, which frequent mistake the answer came from,
-   * its branch's `description` offered among the others', then its `tip`:
+   * its branch's `description` offered among the others', then its `tip`, and what follows the step:
    * the branch is a frequent mistake, which the student learns to recognise.
    */
   mistake: () => Closed<'mistake'>
@@ -875,7 +875,10 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
           tip: branch.tip === undefined ? undefined : () => show(branch.tip, at),
         }
       })
-    const back = (content: JSX.Element) => <ScaffoldDepth value={depth}>{content}</ScaffoldDepth>
+    // A function, called inside the context: JSX given as an argument would be created at the remediation's depth.
+    const back = (content: () => JSX.Element) => (
+      <ScaffoldDepth value={depth}>{content()}</ScaffoldDepth>
+    )
     return (
       <>
         <Show when={praised()}>
@@ -894,10 +897,10 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
                   0,
                   found().scope,
                   {
-                    Self: (props) => back(<ctx.Self {...props} />),
+                    Self: (props) => back(() => <ctx.Self {...props} />),
                     Part: (props) => <ctx.Self {...props} />,
                     // What follows the step isn't part of its remediation: its own steps keep their final question.
-                    next: () => back(ctx.next),
+                    next: () => back(() => ctx.next),
                     recognise: (branch) => {
                       const mistakes = found().found.includes(branch!)
                         ? [branch!, ...found().found.filter((b) => b !== branch)]

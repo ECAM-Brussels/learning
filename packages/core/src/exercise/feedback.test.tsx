@@ -497,6 +497,211 @@ describe('a feedback written as its branches', () => {
   )
 })
 
+/** A sum that brings the next question itself, `next` in a `.step` file. */
+const SumThenCopy = createStep({
+  schema: { data: { a: 'number', b: 'number' }, inputs: { answer: 'string' } },
+  prompt: (ctx) => (
+    <p>
+      {ctx.data.a} + {ctx.data.b} = {ctx.fields.answer}
+    </p>
+  ),
+  grade: (ctx) => Number(ctx.inputs.answer) === ctx.data.a + ctx.data.b,
+  feedback: feedback({
+    answer: ({ a, b }) => ({ answer: String(a + b) }),
+    steps: (f) =>
+      f.cases([
+        {
+          name: 'difference',
+          when: ({ a, b, answer }) => Number(answer) === a - b,
+          description: "J'ai soustrait",
+          steps: (b) => b.say(() => 'Le signe + demande une somme.').mistake(),
+          examples: [{ a: 2, b: 3, answer: '-1' }],
+        },
+        {
+          name: 'other',
+          steps: (b) => b.say(() => 'Recompte.').goBack(),
+          examples: [{ a: 2, b: 3, answer: '7' }],
+        },
+      ]),
+  }),
+  children: () => <Copy n={9} />,
+})
+
+/** An exercise whose feedback asks `SumThenCopy`, and says itself what comes next. */
+const AsksSum = createStep({
+  schema: { data: {}, inputs: { answer: 'string' } },
+  prompt: (ctx) => <p>Combien font 2 + 3, puis le double ? {ctx.fields.answer}</p>,
+  grade: (ctx) => ctx.inputs.answer === '10',
+  feedback: feedback({
+    examples: [{ answer: '5' }],
+    steps: (f) =>
+      f
+        .ask(SumThenCopy, () => ({ a: 2, b: 3 }))
+        .say(() => 'Double-la.')
+        .goBack(),
+  }),
+})
+
+// `<A><B /></A>`: whatever happens in A, its student reaches B once A is right or its feedback moves on.
+describe('the exercise that follows another', () => {
+  const sumThenCopy = () => (
+    <Sum a={2} b={3}>
+      <Copy n={4} />
+    </Sum>
+  )
+  const origin = "D'où venait ta première réponse"
+
+  test(
+    'comes right after a right answer',
+    conversation(sumThenCopy, [answers(Sum, '5'), answers(Copy, '4'), ends()]),
+  )
+
+  test(
+    'comes after a mistake, once the answer is right and the mistake recognised',
+    conversation(sumThenCopy, [
+      answers(Sum, '-1'),
+      shows('Le signe + demande une somme.'),
+      answers(Sum, '5'),
+      asks(MultipleChoice, origin),
+      answers(MultipleChoice, "J'ai soustrait"),
+      answers(Copy, '4'),
+      ends(),
+    ]),
+  )
+
+  test(
+    'comes after a mistake, even when the student names another one',
+    conversation(sumThenCopy, [
+      answers(Sum, '-1'),
+      answers(Sum, '5'),
+      answers(MultipleChoice, "J'ai multiplié"),
+      shows("Non, c'était plutôt"),
+      answers(Copy, '4'),
+      ends(),
+    ]),
+  )
+
+  test(
+    'comes once after two different mistakes in a row',
+    conversation(sumThenCopy, [
+      answers(Sum, '-1'),
+      answers(Sum, '6'),
+      answers(Copy, '2'),
+      answers(Copy, '3'),
+      answers(Sum, '5'),
+      answers(MultipleChoice, "J'ai soustrait"),
+      answers(Copy, '4'),
+      ends(),
+    ]),
+  )
+
+  test(
+    'comes after an answer whose feedback goes back to the question',
+    conversation(
+      () => (
+        <Triple n={4}>
+          <Copy n={4} />
+        </Triple>
+      ),
+      [
+        answers(Triple, '7'),
+        answers(Triple, '3'),
+        answers(Triple, '12'),
+        answers(Copy, '4'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'has mistakes of its own to recognise, after those of the first, then what follows it',
+    conversation(
+      () => (
+        <Sum a={2} b={3}>
+          <Sum a={4} b={5}>
+            <Copy n={4} />
+          </Sum>
+        </Sum>
+      ),
+      [
+        answers(Sum, '-1'),
+        answers(Sum, '5'),
+        answers(MultipleChoice, "J'ai soustrait"),
+        answers(Sum, '20'),
+        shows('As-tu bien additionné\u202f?'),
+        answers(Sum, '9'),
+        asks(MultipleChoice, origin),
+        answers(MultipleChoice, "J'ai multiplié"),
+        answers(Copy, '4'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'has mistakes of its own to recognise, after a correction of the first that is only read',
+    conversation(
+      () => (
+        <Product a={2} b={3}>
+          <Sum a={4} b={5} />
+        </Product>
+      ),
+      [
+        answers(Product, '5'),
+        answers(Sum, '20'),
+        answers(Sum, '9'),
+        asks(MultipleChoice, origin),
+        answers(MultipleChoice, "J'ai multiplié"),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'comes after a mistake made once the question is asked again, which the student recognises too',
+    conversation(sumThenCopy, [
+      answers(Sum, '7'),
+      answers(Copy, '2'),
+      answers(Copy, '3'),
+      answers(Sum, '6'),
+      answers(Sum, '5'),
+      asks(MultipleChoice, origin),
+      answers(MultipleChoice, "J'ai multiplié"),
+      answers(Copy, '4'),
+      ends(),
+    ]),
+  )
+
+  test(
+    'comes after a mistake when the exercise itself gives it, rather than the page',
+    conversation(
+      () => <SumThenCopy a={2} b={3} />,
+      [
+        answers(SumThenCopy, '-1'),
+        answers(SumThenCopy, '5'),
+        answers(MultipleChoice, "J'ai soustrait"),
+        answers(Copy, '9'),
+        ends(),
+      ],
+    ),
+  )
+
+  test(
+    'stays out when another exercise asks the first, and says itself what comes next',
+    conversation(
+      () => <AsksSum />,
+      [
+        answers(AsksSum, '5'),
+        answers(SumThenCopy, '-1'),
+        answers(SumThenCopy, '5'),
+        shows('Double-la.'),
+        answers(AsksSum, '10'),
+        ends(),
+      ],
+    ),
+  )
+})
+
 /** A sum whose help, before any answer, recalls the sign, and has a large term copied first. */
 const HelpedSum = createStep({
   name: 'HelpedSum',
