@@ -31,18 +31,17 @@ export default function CoordinatesField(props: {
   let field!: HTMLSpanElement
   let mathfield!: MathfieldElement
   const typed = () => prompts.map((id) => mathfield.getPromptValue(id)) as [string, string]
-  let shown = false
+  let shownName: string | undefined
   createEffect(
-    () => [props.value?.[0], props.value?.[1], props.readonly ?? false] as const,
-    ([x, y, readonly]) => {
+    () => [props.name, props.value?.[0], props.value?.[1], props.readonly ?? false] as const,
+    ([name, x, y, readonly]) => {
       const text = (n: number | undefined) => (n === undefined ? '' : String(n))
-      if (!shown) mathfield.setValue(coordinatesFieldLatex(props.name, text(x), text(y)))
+      if (shownName !== name) mathfield.setValue(coordinatesFieldLatex(name, text(x), text(y)))
+      shownName = name
       // Box by box, so that filling one leaves the other as the student is typing it.
-      else;
       ;[x, y].forEach((n, i) => {
         if (parseCoordinate(typed()[i]!) !== n) mathfield.setPromptValue(prompts[i]!, text(n), {})
       })
-      shown = true
       // The field itself is read-only, so that only its boxes can be edited: these lock too.
       for (const id of prompts) mathfield.setPromptState(id, undefined, readonly)
     },
