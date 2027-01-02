@@ -223,6 +223,8 @@ export function PagePreview(props: {
   heading?: number | undefined
   /** A double click on the page, at what starts on this line of its source, counted from 1. */
   onSource?: (line: number) => void
+  /** What the page says when it fails as it runs, and `undefined` once one runs. */
+  onRunError?: (message: string | undefined) => void
 }) {
   let box!: HTMLDivElement
   let frame!: HTMLIFrameElement
@@ -283,10 +285,15 @@ export function PagePreview(props: {
           const fieldBottom = frame.getBoundingClientRect().top + data.fieldBottom
           const covered = fieldBottom + ROOM_BELOW_FIELD - (innerHeight - data.height)
           if (covered > 0) window.scrollBy({ top: covered, behavior: 'smooth' })
-        } else if (data.type === 'shown') setShownRun((last) => Math.max(last, data.id))
-        else if (data.type === 'source') props.onSource?.(data.line)
+        } else if (data.type === 'shown') {
+          setShownRun((last) => Math.max(last, data.id))
+          props.onRunError?.(undefined)
+        } else if (data.type === 'source') props.onSource?.(data.line)
         // An error is what the run shows, until the next.
-        else if (data.type === 'error') setShownRun(sent())
+        else if (data.type === 'error') {
+          setShownRun(sent())
+          props.onRunError?.(data.message)
+        }
         // Only under the page's address: the frame's code could name the key of another page's answers, or of the pages.
         else if (data.type === 'save' && data.key.startsWith(`${props.url}:`))
           props.store.setItem(data.key, data.value)

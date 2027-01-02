@@ -1,0 +1,280 @@
+# How to write a page of the ECAM learning platform
+
+A page is written in MDX: Markdown, with components. Exercises are written in `.step`, a small language of this platform that you don't know: use only what this guide shows, and don't guess from other languages.
+
+## Pages
+
+- Formulas are LaTeX between dollars, `$x^2$`, or alone between two lines of `$$`.
+- A box is `:::definition[Title]` … `:::`. Its kinds: definition, theorem, example, method, remark, warning, tip, question, info.
+- `:::steps` around a numbered list shows its items one at a time.
+- An exercise is a component, `<Factor id="…" expr="x^2 - 1" />`. Each has an `id` unique in its page, but inside `<Sequence id="…">` only the sequence has one.
+- Outside code, `{` and `<` start code: write `\{` and `\<` for the characters.
+- Values computed by the page: `export const f = expr('x^3 - 3x')` on a line of its own, then `{tex`f'(x) = ${f.diff()}`}`.
+- Nothing else can be imported than the page's own `.step` files: the components below need no import. Python code is shown but doesn't run.
+
+## Exercises
+
+An exercise is written in its page, as a block ``` ```step Name ```, its clauses starting at the first column, or in a file `Name.step`, where `step Name` is the first line and its clauses are indented by two spaces. Indentation matters, as in Python. A page shows a block where it is, and a file's exercise with `<Name id="…" />`.
+
+- **Data and answers** have a kind: `expr`, `polynomial`, `exact` (a number in exact form), `number`, `vector`, `point`, `quantity` (with its unit), `formula` and `reaction` (chemistry), `string`, `boolean`, `jsx`, or `choice` followed by the options, one per line below, `coplanar: Les vecteurs sont coplanaires`.
+- **Values** the exercise computes have a name, `expected = f.diff()`, in a paragraph of their own between the data and the question.
+- **In code**, a formula between dollars is a value: `attempt == $3\cos(3x)$`. It holds no `#`: compute with the data instead, `a * $x$ + b`, `(c - b) / a`, or `$\sin(u)$.subs({ u: a * $x$ })` for $\sin(ax)$.
+- **In a text**, `#name` writes a value, inside a formula too, `$f(x) = #f$`, and `#(a + b)` a calculation. Only texts take `#`: the question, `say`, `show`, `description`, `tip`.
+- Data of kind `expr`, `exact`, `polynomial` compute exactly and have the operations below. Data of kind `number` are JavaScript numbers, approximate and without these operations: `Math.abs(b - a)`. Prefer `exact`.
+- **Compare** with `==`, `!=`, `<`, `<=`, `>`, `>=`. `==` is mathematical equality: `2x + 2 == 2(x + 1)` holds. To ask for a form as well, add it: `attempt == f and attempt.isExpanded()`. Never write `===`, `.isEqual`, `&&`, `||` or `!`.
+- **Tolerance**: `attempt == expected ± 0.01`, or `± 1%`. For a rounded answer, `attempt.isRoundingOf(expected, 2)`.
+- **Calculate** with `+`, `-`, `*`, `/`, `**`, and `@` for the dot product. Combine conditions with `and`, `or`, `not`.
+- **Choices and missing values** read `attempt is coplanar`, `attempt is not coplanar`, `figure is missing`. In one line: `grade attempt is coplanar if det == 0 else notCoplanar`.
+- **Quantities** are written with their unit, `9.81 m/s^2`, without quotes.
+- **Operations of an expression**: expand, factor, simplify, subs({ x: 2 }), solve, roots, degree, diff, integrate, limit, sqrt, abs, N (its decimal value), terms, factors, numerator, denominator, isExpanded, isFactored, isExact, isPolynomial, checkRoot(attempt, variable), steps (the lines of a calculation, to show in `$$#(f.expand().steps())$$`). Of a vector: norm, dot, cross.
+- **TypeScript** goes only below a last line `helpers`, in a `.step` file.
+
+### Feedback
+
+After a wrong answer, the coach plays the steps of `feedback`, from the top, and the first branch whose condition holds.
+
+- Every path ends with one of `go back` (the question is asked again), `move on` (the page goes on), or `mistake`, for a frequent mistake, with its `description`, in the student's words, and its `tip`.
+- A branch has a name between brackets, `if [reversed] …`, and an `example` whose answer takes it: it is checked.
+- Every path must end, so finish a chain of branches with `else [name]`.
+- As soon as a branch ends with `mistake`, start `feedback` with the right answer, `answer { attempt: expected }`, in an exercise made `from MultipleChoice` too. Without any `mistake`, leave `answer` out.
+- `correct` holds `say` and `show` lines, or a single `if condition` with these lines below it: no second `if`, no `else`. To choose between two texts, put the `if` and `else` below `say`.
+- Good feedback starts from the mistake. It names what is right, asks a question or a simpler exercise (`ask`) about what went wrong, and doesn't give the answer.
+
+## Keywords of an exercise
+
+- `step` (in top): `step` starts an exercise. It is followed by the exercise's name, which pages use to show it: for example, `step Length` defines an exercise that a page shows with `<Length … />`. The lines below it describe the exercise: what the page gives (`data`), what the student answers (`inputs`), the question (`prompt`), the help offered before any answer (`help`), how the answer is checked (`grade`) and what happens after a wrong answer (`feedback`).
+- `helpers` (in top): `helpers`, alone on its line, ends the exercises of the file: what follows is TypeScript code that they use, such as a calculation or a figure, which the compiler copies as it is. Hover over one of these functions where an exercise uses it to read what it does.
+- `fragment` (in feedback): `fragment`, last in `feedback`, is followed by a name and, on the lines below, steps of help that several cases share. A case plays them by writing `use` and this name: for example, `use drawArea` plays the steps of `fragment drawArea`. They read the exercise's values. What changes from one case to another is listed between braces, `fragment compareSides { side }`, and given by each: `use compareSides { side: opposite }`.
+- `fragment` (in top): `fragment`, outside the exercises, is followed by a name and, on the lines below, steps of help that several exercises share. Between braces, it lists everything it reads, which each `use` gives: for example, `use checkByDifferentiating { attempt, variable }` plays the steps of `fragment checkByDifferentiating { attempt, variable }`. One that another file uses also has a type: `fragment eachTerm { terms, variable }: FunctionTerms`.
+- `text` (in top): `text` is followed by a name and, on the lines below, something the coach says in several places. It is written as a question is: paragraphs apart by an empty line, `$$…$$`, `if`. Write `#` and this name where it is said: for example, the text of `text checkTip` is said by `tip #checkTip`.
+- `data` (in step, top): `data` lists, one per line below, what a page gives the exercise: a name, then a kind of value. For example, with `a: number`, a page writes `<Length a={1} … />`, and the exercise reads this number as `a`. `?` after the name makes the value optional, and `= …` after the kind gives the value used when the page leaves it out. An exercise that asks the same question every time leaves `data` out. Written outside an exercise, `data` is followed by a name, and exercises take back its lines by writing `...` and this name.
+- `require` (in data, inputs): `require` is followed by a condition, and on the line below by the message shown when it is false. Under `data`, it refuses data that makes no sense, and the teacher reads the message; under `inputs`, it refuses an answer that can't be graded, and the student reads the message before answering again. For example, `require a != b` refuses two equal values.
+- `complete` (in data): `complete` is followed by the name of a function, written below `helpers`, that completes the data a page gives: for example, `complete simplifyFunction`.
+- `default` (in data): `default` gives a value to a line of shared data, taken back with `...`, when the page leaves it out: for example, `default figure = f.isPolynomial()`.
+- `inputs` (in step): `inputs` lists, one per line below, what the student answers: a name, then the kind of answer. For example, `attempt: exact` asks for an exact value, which the exercise reads as `attempt`. Name an answer as what the student gave, which may be wrong: `attempt` rather than `length`. An exercise without `inputs` asks for one expression, `attempt: expr`, its box below the question unless the prompt places it.
+- `prompt` (in step): `prompt` is followed, on the lines below, by the question, written as text. `$…$` writes a formula, and `#` followed by a name writes a value: for example, `$#a$`. A line starting with `attempt` places the answer boxes.
+- `attempt` (in prompt): `attempt`, in a question, starts the line where the student answers: each answer's name, between square brackets, places its box. For example, `attempt $AB =$ [attempt]`.
+- `help` (in step): `help` describes, on the lines below, what the student gets by pressing « Aide » before answering: what the coach says (`say`), shows (`show`) and asks (`ask`), chosen by `if`. It reads the data, never the answer, and no command ends it: the question still waits above it. Asking for it counts as a mistake for the mastery of the skill, as it gives part of the answer.
+- `grade` (in step): `grade` is followed by the condition under which the answer is right. For example, `grade attempt == expected` accepts an answer equal to the expected value, however it is written.
+- `options` (in step): `options` is followed by settings that a page may change, such as a video shown below the question: for example, `options { video: '…' }`.
+- `next` (in step): `next` is followed, on the lines below, by what comes after the exercise, such as another one that goes further. It shows once the student has given the right answer, or after a wrong one that the feedback ends with `move on`. What the coach says of the answer, a worked solution included, goes in `feedback` instead.
+- `feedback` (in step): `feedback` describes, on the lines below, what the coach does after a wrong answer: what it says (`say`), shows (`show`) and asks (`ask`), chosen by `if`, until a closing command says where the student goes next: back to the question (`go back`), the rest of the page (`move on`), or the question again after a frequent mistake (`mistake`). Every path through the feedback ends with one of them. Above them, clauses about the feedback as a whole: the right answer (`answer`), other ways of writing it (`accept`), examples (`example`, `exampleData`), the final question (`question`) and what a right answer gets (`correct`).
+- `answer` (in feedback): `answer` gives the right answer, written as the student's: for example, `answer { attempt: expected }`. The coach then ignores a branch ending with `mistake` that the right answer would also take.
+- `accept` (in feedback): `accept` gives another right way of writing the answer, with its data, and the tests check that it is accepted: for example, `accept { a: 1, b: 4, attempt: $\sqrt{9}$ }` for an expected 3.
+- `question` (in feedback): `question` writes the final question: once the student finds the right answer after a branch that ends with `mistake`, the coach asks what led to their first answer, and offers the `description` of each mistake. Without it, the coach writes this question from the `attempt` line of the question.
+- `ask` (in feedback, help, each, fragment): `ask` asks the student another exercise before going on: for example, `ask Difference { from: a, to: b }` asks the exercise `Difference` with this data. `as` followed by a name lets the next steps read the student's answer to it: after `ask Difference { from: a, to: b } as difference`, `#difference.attempt` is that answer. An exercise may ask itself about other data, such as a part of the expression.
+- `exampleData` (in feedback): `exampleData` gives the data of the examples of this feedback, so that each one writes only an answer: for example, with `exampleData { a: 1, b: 4 }`, `example { attempt: $-3$ }` is the answer -3 to the data 1 and 4.
+- `correct` (in feedback): `correct` is followed, on the line below, by what a right answer gets: what the coach says (`say`), then what is shown below its bubble (`show`), such as the worked solution. `if` and a condition, with these lines below it, keep them for when it holds. Another exercise goes in the step's `next`.
+- `if` (in grade): `if`, under `grade`, is followed by a condition, and on the line below by when the answer is right if it is true; `else` gives when it is right otherwise. For example, `if exact` grades an exact value one way and a rounded value another.
+- `else` (in grade): `else`, under `grade`, is followed by when the answer is right if the condition of the `if` above is false.
+- `possible if` (in feedback): `possible if`, first under a branch that ends with `mistake`, is followed by a condition on the data: the coach looks for the mistake only when it is true. For example, `possible if not exact` looks for a mistake of rounding only when a rounded value is asked.
+- `example` (in feedback): `example` gives an answer as a student would type it, and the tests check that the feedback handles it: under a branch, an answer that must take this branch, for example `example { attempt: $-3$ }`. `previous` gives the branch the answer before it took: `example { attempt: $-3$, previous: 'reversed' }`.
+- `go` (in feedback): `go back` ends a path through the feedback: the student goes back to the question, which is asked again, with what the steps above gave them. `move on` goes on with the page instead.
+- `move` (in feedback): `move on` ends a path through the feedback and goes on with the page, without asking the question again.
+- `mistake` (in feedback): `mistake` ends a path through the feedback, as `go back` does, in the branch of a frequent mistake: the question is asked again, and once the student finds the right answer, the final question offers the `description` below it among those of the other mistakes; then the coach gives its `tip`. Such a branch has a name and a condition, `if [reversed] attempt == a - b`, or is a `case` of a diagnosis. Write the most frequent mistakes first: the first branch that holds is played.
+- `with` (in feedback): `with` is followed by a diagnosis of the answer, such as `diagnoseDerivative(f, attempt, variable)`, which lists frequent mistakes and says which the answer comes from, and on the lines below by the ones to look for, each `case` and its name. Before `from`, it names the data of a mistake, which the coach's words then read: `with { part } from` takes its field `part`, where the mistake was made, `{ part: place }` names it otherwise, and `with total from` names the data whole. After other branches, its cases are tried when none of those holds.
+- `case` (in with): `case`, below `with`, is followed by the name of a mistake that the diagnosis may find, and by the steps played below it when this answer comes from it: for example, `case trig-sign`. Like any branch, it ends by saying where the student goes next, most often with `mistake`.
+- `description` (in closing mistake): `description` is followed by the mistake as the student would describe it, in the first person: for example, `description J'ai soustrait dans le mauvais ordre`. The final question offers it among the descriptions of the other mistakes.
+- `tip` (in closing mistake): `tip` is followed by advice that the coach gives when the student recognises this mistake in the final question.
+- `say` (in correct): `say` is followed by what the coach says.
+- `show` (in correct): `show` is followed by what is shown below the coach's bubble, at full width, such as the worked solution.
+- `use` (in feedback, help, each, fragment): `use` is followed by the name of a `fragment`: it plays the steps of that fragment, then goes on. Between braces, it gives what the fragment lists, as `ask` gives a step its data: for example, `use checkByDifferentiating { attempt, variable }`.
+- `each` (in feedback, help, each, fragment): `each` plays the steps below once for each item of a list, under the name given: for example, `each term in terms` plays them for each item of `terms`, which they read as `term`.
+
+## Components of a page
+
+These are the only ones. Each is shown as it is written.
+
+- Expand: ``<Expand id="developper" expr="(x + 2)^2" />``
+- Factor: ``<Factor id="factoriser" expr="x^2 - 5x + 6" />``
+- CommonFactor: ``<CommonFactor id="facteur-commun" expr="6x^2 + 4x" />``
+- CompleteSquare: ``<CompleteSquare id="carre" expr="2(x - 1)^2 + 3" />``
+- RemarkableIdentity: ``<RemarkableIdentity id="identite" expr="x^2 - 9" identity="a^2 - b^2" />``
+- Root: ``<Root id="racine" expr="x^2 - 5x + 6" />``
+- Derivative: ``<Derivative id="derivee" f="x^3 - 2x" />``
+- DerivativeAtPoint: ``<DerivativeAtPoint id="derivee-en-un-point" f="x^3" x="2" />``
+- Integrate: ``<Integrate id="integrale" expr="3x^2 + 2x" low="0" high="2" />``
+- Antiderivative: ``<Antiderivative id="primitive" expr="3x^2 + 2x" />``
+- Pythagoras: ``<Pythagoras id="hypotenuse" a="3" b="4" />``
+- CoordinatePythagoras: ``<CoordinatePythagoras id="distance" A={['1', '-2']} B={['4', '2']} triangle />``
+- RightTriangleAngle: ``<RightTriangleAngle id="angle" a="4" b="3" angle="A" />``
+- VectorNorm: ``<VectorNorm id="norme" components={['-2', '5']} triangle />``
+- MultipleChoice: ``<MultipleChoice id="qcm" prompt="Quelle fonction est égale à sa dérivée ?" choices={{ A: tex`x^2`, B: tex`e^x`, C: tex`\ln x` }} answer="B" />``
+- Sequence: ``<Sequence id="serie"> <Expand expr="(x + 1)^2" /> <Factor expr="x^2 - 1" /> </Sequence>``
+- Figure: ``<Figure fit={[[0, 0], [4, 3]]} margin={1} wholeUnits label="Un vecteur"> <Figure.Grid /> <Figure.Axes /> <Figure.Arrow from={[0, 0]} to={[4, 3]} label="\vec v" /> </Figure>``
+- Figure.Grid: ``<Figure.Grid />``
+- Figure.Axes: ``<Figure.Axes />``
+- Figure.Point: ``<Figure.Point at={[1, 2]} name="A" />``
+- Figure.Segment: ``<Figure.Segment from={[0, 0]} to={[3, 2]} />``
+- Figure.Arrow: ``<Figure.Arrow from={[0, 0]} to={[3, 2]} label="\vec u" />``
+- Figure.Polygon: ``<Figure.Polygon points={[[0, 0], [4, 0], [4, 3]]} names={["A", "B", "C"]} />``
+- Figure.RightAngle: ``<Figure.RightAngle at={[4, 0]} towards={[[0, 0], [4, 3]]} />``
+- Figure.Angle: ``<Figure.Angle at={[0, 0]} between={[[4, 0], [4, 3]]} label="\alpha" />``
+- Figure.Rectangle: ``<Figure.Rectangle at={[0, 0]} width={2} height={1} />``
+- Figure.Length: ``<Figure.Length from={[0, 0]} to={[4, 0]} awayFrom={[4, 3]}>4</Figure.Length>``
+- Figure.Label: ``<Figure.Label at={[1, 1]}>x</Figure.Label>``
+- Geogebra: ``<Geogebra id="G2yWterN" width={800} height={600} />``
+- Youtube: ``<Youtube src="https://www.youtube.com/watch?v=WUvTyaaNkzM" />``
+
+## Examples
+
+### A page: text, a formula, a box, an existing exercise, a series of them and a multiple choice.
+
+````mdx
+# Factoriser un trinôme
+
+Un trinôme dont on connaît les racines $x_1$ et $x_2$ se factorise :
+
+$$
+ax^2 + bx + c = a(x - x_1)(x - x_2)
+$$
+
+:::example[Un trinôme]
+$x^2 - 5x + 6$ a pour racines $2$ et $3$, donc $x^2 - 5x + 6 = (x - 2)(x - 3)$.
+:::
+
+<Factor id="premier-trinome" expr="x^2 - 7x + 12" />
+
+<Sequence id="serie">
+  <Factor expr="x^2 - 9" />
+  <Factor expr="x^2 + 6x + 9" />
+</Sequence>
+
+```exercise NumberOfRoots from MultipleChoice
+prompt
+  Combien de racines réelles $x^2 + 1$ a-t-il ?
+choices { none: 'Aucune', one: 'Une', two: 'Deux' }
+answer 'none'
+```
+````
+
+### An exercise written in its page, with data, its frequent mistakes, and another exercise asked as help.
+
+````mdx
+# La longueur d'un segment
+
+```step Length
+data
+  a: exact = 2
+  b: exact = 5
+inputs
+  attempt: exact
+
+expected = (b - a).abs()
+
+prompt
+  Sur une droite graduée, $A$ est en $#a$ et $B$ en $#b$.
+  Calcule la longueur $AB$.
+  attempt $AB =$ [attempt]
+
+help
+  say Compte les graduations de $A$ à $B$.
+
+grade attempt == expected
+
+feedback
+  answer { attempt: expected }
+
+  if [reversed] attempt == a - b
+    example { attempt: $-3$ }
+    say Une longueur peut-elle être négative ?
+    mistake
+      description J'ai soustrait dans le mauvais ordre
+      tip Soustrais la plus petite valeur de la plus grande.
+
+  else if [added] attempt == a + b
+    example { attempt: $7$ }
+    say La somme mesure autre chose : regarde d'abord un cas plus simple.
+    ask Distance { a: 0, b } as distance
+    say De $0$ à $B$, il y a $#distance.attempt$ : que faut-il retirer pour partir de $A$ ?
+    go back
+
+  else [other]
+    example { attempt: $10$ }
+    say Place $A$ et $B$ sur une droite, et compte les graduations entre les deux.
+    go back
+
+  correct
+    say Bravo !
+    show $$AB = \left|#b - #a\right| = #expected$$
+
+step Distance
+  data
+    a: exact
+    b: exact
+  inputs
+    attempt: exact
+  prompt
+    Quelle est la distance entre $#a$ et $#b$ ?
+    attempt [attempt]
+  grade attempt == b - a or attempt == a - b
+  feedback
+    example { a: 0, b: 5, attempt: $4$ }
+    say Compte les graduations entre les deux.
+    go back
+```
+````
+
+### An exercise in a file of its own, `FactorQuadratic.step`, which the page imports and gives its data.
+
+````mdx
+import { FactorQuadratic } from './FactorQuadratic.step'
+
+# Factoriser
+
+<FactorQuadratic id="factorisation" expr="x^2 - 5x + 6" />
+````
+
+`FactorQuadratic.step`:
+
+````step
+step FactorQuadratic
+  data
+    expr: expr
+    variable: variable of expr
+  inputs
+    attempt: polynomial
+  equal = attempt == expr
+  factored = attempt.isFactored()
+
+  prompt
+    Factorise <strong>complètement</strong> l'expression suivante :
+    attempt $#expr =$ [attempt]
+
+  grade equal and factored
+
+  feedback
+    accept { expr: $x^2 - 5x + 6$, attempt: $(3 - x)(2 - x)$ }
+    example { expr: $x^2 - 5x + 6$, attempt: $x(x - 5) + 6$ }
+
+    if [not-equal] not equal
+      example { expr: $x^2 - 1$, attempt: $(x - 1)^2$ }
+      say
+        <p>Ta réponse n'est pas égale à $#expr$ : en la développant, on obtient</p>
+        $$#(attempt.expand().steps())$$
+
+    say Il y a un lien entre la factorisation de $#expr$ et ses racines : cherchons-en une.
+    ask QuadraticRoot { expr, variable } as root
+    say $#variable = #root.attempt$ annule $#expr$ : utilise cette racine pour trouver un premier facteur.
+    go back
+
+step QuadraticRoot
+  data
+    expr: expr
+    variable: variable of expr
+  inputs
+    attempt: expr
+
+  prompt
+    Détermine une racine de $#expr$.
+    attempt $#variable =$ [attempt]
+
+  grade expr.checkRoot(attempt, variable)
+
+  feedback
+    example { expr: $x^2 - 5x + 6$, attempt: $1$ }
+    say
+      <p>En remplaçant $#variable$ par $#attempt$ dans $#expr$, on obtient</p>
+      $$#(expr.subs({ [variable]: attempt }).steps()) \neq 0$$
+    go back
+````

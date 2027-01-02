@@ -184,10 +184,10 @@ export function writeTyped(code: string) {
   return {
     code: quantities.code,
     toInput,
-    mistakes: quantities.mistakes.map(({ message, at }) => ({
-      message,
-      at: formulas.toInput(at) ?? 0,
-    })),
+    mistakes: [
+      ...formulas.mistakes,
+      ...quantities.mistakes.map(({ message, at }) => ({ message, at: formulas.toInput(at) ?? 0 })),
+    ],
   }
 }
 

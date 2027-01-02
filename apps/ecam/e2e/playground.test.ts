@@ -190,6 +190,19 @@ for (const [name, device, editor] of [
   })
 }
 
+test('on a computer, a teacher is offered to copy the errors of a page for an assistant, until none is left', async () => {
+  const { page, close } = await openPage(browser, site)
+  await page.goto('/playground')
+  await page.locator('.monaco-editor .view-line').first().waitFor()
+  const copy = page.getByRole('button', { name: "Copier les erreurs pour l'IA" })
+  // Only TypeScript and the page as it runs know that the component doesn't exist.
+  await write(page, '.monaco-editor .view-lines', '# Essai\n\n<Inconnu />')
+  await copy.waitFor()
+  await write(page, '.monaco-editor .view-lines', '# Essai')
+  await copy.waitFor({ state: 'hidden' })
+  await close()
+})
+
 test('on a computer, +- typed after == becomes ± in a `.step` file and in a page, and undoing gives it back', async () => {
   const { page, errors, close } = await openPage(browser, site)
   await page.goto('/playground')

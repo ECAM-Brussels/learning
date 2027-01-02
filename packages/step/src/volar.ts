@@ -77,10 +77,26 @@ function createStepCode(
   if (compiled) errors.push(...(check?.(source) ?? []))
   let header = ''
   const found: CompileError[] = []
-  const issues = errors.length === 0 && compiled ? lintStep(source, compiled, isPage) : []
+  const issues =
+    errors.every(({ rewrite }) => rewrite) && compiled ? lintStep(source, compiled, isPage) : []
   for (const error of errors) {
     const length = findWordLength(source, error.offset)
-    found.push({ error, generated: header.length, length })
+    found.push({
+      error,
+      generated: header.length,
+      length,
+      // French prose, which the editor corrects as it does code that could be simpler.
+      ...(error.rewrite && {
+        issue: {
+          rule: 'prose',
+          message: error.message,
+          start: error.offset,
+          end: error.offset + length,
+          severity: 'error' as const,
+          fix: [error.rewrite],
+        },
+      }),
+    })
     header += `${' '.repeat(length)} `
   }
   for (const issue of issues) {

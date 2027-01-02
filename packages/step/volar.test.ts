@@ -77,3 +77,21 @@ test("the type check reads a page's step blocks as a .step file beside it, each 
   expect(steps.trim().startsWith('```step A')).toBe(true)
   expect(options.host!.getSourceFile(`${path}.step`, ts.ScriptTarget.Latest)?.text).toBe(steps)
 })
+
+test('the editor puts right a space French wants unbreakable, in the file itself', () => {
+  const source = 'step S\n  prompt\n    Que vaut $1 + 1$ ?\n  grade attempt == 2\n'
+  const path = '/S.step'
+  createStepLanguagePlugin(() => 'fr').createVirtualCode!(
+    path,
+    'step',
+    ts.ScriptSnapshot.fromString(source),
+    { getAssociatedScript: () => undefined },
+  )
+  const [found, ...others] = compileErrors.get(path) ?? []
+  expect(others).toEqual([])
+  const fix = found!.issue!.fix![0]!
+  expect(source.slice(0, fix.start) + fix.text + source.slice(fix.end)).toBe(
+    source.replace(' ?', '\u202f?'),
+  )
+  compileErrors.delete(path)
+})

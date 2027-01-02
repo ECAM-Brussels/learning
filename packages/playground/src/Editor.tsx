@@ -1,6 +1,7 @@
 import { Code, type CodeIssue, type EditorHandle, type EditorTools } from '@learning/components'
 import 'client-only'
 import { createEffect, untrack } from 'solid-js'
+import type { EditorError } from './editorErrors'
 
 /**
  * The source of a page of the playground, as MDX, in the editor that `Code` chooses:
@@ -15,6 +16,8 @@ export default function Editor(props: {
   declarations?: Record<string, string>
   grow?: boolean
   onHandle?: (handle: EditorHandle) => void
+  /** The errors the editor finds itself, as they change: only Monaco does, not the phones' editor. */
+  onErrors?: (errors: EditorError[]) => void
   /** The line at the top of the editor, counted from 0, as it scrolls. */
   onTopLine?: (line: number) => void
   /**
@@ -26,14 +29,19 @@ export default function Editor(props: {
   let declare: ((declarations: Record<string, string>) => void) | undefined
   const tools: EditorTools = {
     async monaco() {
-      const { helpWithPage } = await import('./pageMonaco')
+      const [{ helpWithPage }, { watchErrors }] = await Promise.all([
+        import('./pageMonaco'),
+        import('./editorErrors'),
+      ])
       return (editor) => {
+        const errors = watchErrors(editor, (found) => props.onErrors?.(found))
         const help = helpWithPage(editor)
         // Those found while Monaco loaded: the effect below gives it the next ones.
         help.declare(untrack(() => props.declarations ?? {}))
         declare = (declarations) => help.declare(declarations)
         return () => {
           declare = undefined
+          errors.dispose()
           help.stop()
         }
       }

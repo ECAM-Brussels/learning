@@ -56,6 +56,20 @@ A step added there needs its snippet to be read without a mistake: `templates.te
   it stays in this package, which the site's image copies, unlike `eslint/`.
   ESLint's build for the browser reads `process` (`process.ts`) and `require`s `esquery` (the alias in `apps/ecam/vite.config.ts`).
 
+## Help from an assistant
+
+- « Demander à une IA » copies what an assistant needs to write a page (`prompt.ts`):
+  the guide, the page with its files, and a place for the request. Nothing is sent from the site.
+- The guide (`writeGuide` in `guide.ts`) is served at `/llms.txt`, `apps/ecam/public/llms.txt`,
+  which `guide.test.ts` writes, and refuses in CI when it is stale: commit it with the change.
+  Its keywords and components are read from the code; what it says of the language, and its examples, is written there.
+  After a change to the language, give the prompt to a model that knows nothing else, with a few requests,
+  compile its answers and play their examples (`listModuleFeedbackTests`): a rule it breaks is one the guide should say.
+- « Copier les erreurs pour l'IA » gathers the server's errors, those the editors find themselves (`editorErrors.ts`),
+  and what the page says when it fails as it runs: TypeScript alone knows that a component doesn't exist.
+- A space that French wants unbreakable, which no assistant writes, and a masculine alone are warnings here,
+  not errors as in a course (`rewrite` of `StepError`): the page still shows.
+
 ## Where answers go
 
 `createStoreContext` (`@learning/core`) keeps a page's answers in an `AnswerStore`:

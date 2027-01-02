@@ -310,9 +310,9 @@ export function writeValues(code: string) {
       const at = written.toInput(offset)
       return at === undefined ? undefined : formulas.toInput(at)
     },
-    mistakes: written.mistakes.map(({ message, at }) => ({
-      message,
-      at: formulas.toInput(at) ?? 0,
-    })),
+    mistakes: [
+      ...formulas.mistakes,
+      ...written.mistakes.map(({ message, at }) => ({ message, at: formulas.toInput(at) ?? 0 })),
+    ],
   }
 }
