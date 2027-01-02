@@ -77,7 +77,11 @@ function createStepCode(
   if (compiled) errors.push(...(check?.(source) ?? []))
   let header = ''
   const found: CompileError[] = []
-  const issues = errors.length === 0 && compiled ? lintStep(source, compiled, isPage) : []
+  // A missing empty line is for `bun run lint` to add, not to underline while someone types.
+  const issues =
+    errors.length === 0 && compiled
+      ? lintStep(source, compiled, isPage).filter(({ rule }) => rule !== 'spacing')
+      : []
   for (const error of errors) {
     const length = findWordLength(source, error.offset)
     found.push({ error, generated: header.length, length })

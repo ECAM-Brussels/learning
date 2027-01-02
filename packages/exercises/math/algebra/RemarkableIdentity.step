@@ -26,6 +26,7 @@ step RemarkableIdentity
   inputs
     attemptA: expr
     attemptB: expr
+
   letters = identityLetters(expr.unknowns())
   inLetters = identityFor(identity, expr)
   figure = findIdentityFigure(identity, expr)

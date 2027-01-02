@@ -102,6 +102,7 @@ Une formule entre \`$\` y est une valeur.
 
 \`\`\`step SineDerivative
 expected = $3\\cos(3x)$
+
 prompt
   Dérive $f(x) = \\sin(3x)$.
 grade attempt == expected

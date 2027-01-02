@@ -20,6 +20,7 @@ data
   expected: formula = 'SO4^2-'
 inputs
   attempt: formula
+
 issue = attempt.diagnose(expected)[0]
 
 prompt
@@ -94,6 +95,7 @@ data
   unbalanced: reaction = 'Fe + O2 -> Fe2O3'
 inputs
   attempt: reaction
+
 issue = attempt.diagnose(unbalanced.balance())[0]
 
 prompt

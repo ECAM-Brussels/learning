@@ -29,6 +29,7 @@ step CompleteSquare
   data CompleteSquareData
   inputs
     attempt: expr
+
   expanded = expr.expand()
   canonical = findCanonicalForm(expr, variable)
   monic = canonical.a == 1
@@ -130,6 +131,7 @@ step CompletedSquare
   data CompleteSquareData
   inputs
     attempt: expr
+
   canonical = findCanonicalForm(expr, variable)
   half = -canonical.h
   figure = isWrittenPositive(half)
@@ -193,6 +195,7 @@ step SquareRemainder
   data CompleteSquareData
   inputs
     attempt: expr
+
   canonical = findCanonicalForm(expr, variable)
   half = -canonical.h
   figure = isWrittenPositive(half)

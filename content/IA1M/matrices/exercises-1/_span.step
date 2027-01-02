@@ -18,7 +18,9 @@ step InSpan
     attempt: choice
       yes: Yes
       no: No
+
   inSpan = x3.isInSpan(x1, x2)
+
   prompt
     $$\mathbf{x_1}=#x1,\qquad\mathbf{x_2}=#x2,\qquad\mathbf{x_3}=#x3$$
 
@@ -59,9 +61,11 @@ step Basis
     attempt: choice
       yes: Yes
       no: No
+
   n = vectors[0]!.dimension
   count = vectors.length
   areDependent = vector.areDependent(...vectors)
+
   prompt
     <VectorList vectors={vectors} />
 
@@ -118,7 +122,9 @@ step ReadCoefficients
   inputs
     attemptAlpha: expr
     attemptBeta: expr
+
   coefficients = findCoefficients(x, y, z)
+
   prompt
     Read on the figure the numbers $\alpha$ and $\beta$ such that
 

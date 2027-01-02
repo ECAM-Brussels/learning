@@ -37,6 +37,7 @@ step VectorNorm
       A figure needs numbers as coordinates: remove figure and triangle
   inputs
     attempt: exact
+
   // The arrow starts at the origin when the vector is given by its components.
   start = A ?? origin
   end = B ?? components ?? start

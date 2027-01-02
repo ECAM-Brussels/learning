@@ -25,6 +25,7 @@ step Derivative
     variable: variable of f
   inputs
     attempt: expr
+
   expected = f.diff(variable)
 
   prompt

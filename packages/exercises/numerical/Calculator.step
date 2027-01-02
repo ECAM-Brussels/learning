@@ -28,7 +28,9 @@ step Calculator from PythonCode
      * what the coach says, keyed to the wrong answer that makes it, written as `answer` is.
      */
     unsaved mistakes?: Record<string, number | string>
+
   approximate = inexact is not missing or rounded
+
   prompt
     Utilisez Python pour calculer $#prompt$
   check Résultat final

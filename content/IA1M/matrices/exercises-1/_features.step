@@ -11,7 +11,9 @@ step FeatureVector from VectorAnswer
     ages: number[]
     /** The house to write as a vector, from 0. */
     house: number
+
   features = vector([areas[house]!, rooms[house]!, ages[house]!])
+
   prompt
     Three houses are described by their area, their number of rooms and their age:
 
@@ -65,7 +67,9 @@ step PriceEstimate
   data
     prices: vector
     house: vector
+
   estimate = prices @ house
+
   prompt
     A real estate agent estimates the price of a house from its area (m²), its number of rooms and its age (years),
     with these prices in euros, per m², per room and per year of age:

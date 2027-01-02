@@ -11,8 +11,10 @@ step DependenceFigure2D
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
+
   // The α such that y = αx, if there is one: x is never zero.
   ratio = x.scaleFactorTo(y)
+
   prompt
     <div class="flex justify-center">
       <TwoVectors x={x} y={y} />
@@ -53,8 +55,10 @@ step DependenceTwoVectors
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
+
   areDependent = vector.areDependent(x, y)
   hasZero = x.norm() == 0 or y.norm() == 0
+
   prompt
     Are the vectors
 
@@ -110,7 +114,9 @@ step ParallelVectors
     attempt: choice
       parallel: Parallel
       notParallel: Not parallel
+
   areParallel = x.isParallel(y)
+
   prompt
     Are the vectors
 
@@ -148,7 +154,9 @@ step FindRatio
   data
     x: vector
     y: vector
+
   ratio = x.scaleFactorTo(y)
+
   prompt
     For the vectors
 

@@ -16,9 +16,11 @@ step DifferentialQuotient from PythonCode
   name numerical/DifferentialQuotient
   skill numerical/finite-differences/difference-quotient
   data DifferentialQuotientData
+
   // Without a type, the prompt names none, and the quotient is forward.
   kind = type ?? 'forward'
   kindWord = translations[type ?? 'undefined']
+
   prompt
     Avec l'aide de Python, calculez le <em>quotient différentiel #kindWord</em> de $f(x) = #f$ en $a = #x$ avec un pas $h = #h$.
   check La valeur finale est correcte
