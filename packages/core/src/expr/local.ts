@@ -1,8 +1,4 @@
-import {
-  type Expression as BoxedExpression,
-  isFunction,
-  type MathJsonExpression,
-} from '@cortex-js/compute-engine'
+import type { MathJsonExpression } from '@cortex-js/compute-engine'
 import { ce } from './input'
 import { isMathJsonFunction } from './mathjson'
 
@@ -126,24 +122,61 @@ const SAMPLES = [
 /** Far above the errors of rounding, so that a close decimal is left to SymAPI. */
 const CLEAR_DIFFERENCE = 1e-6
 
-/** The value of an expression for given numbers, or `undefined` unless each of its parts is a real number. */
-function computeReal(x: BoxedExpression, values: Record<string, number>): number | undefined {
-  // Compute Engine is wrong on some roots of negative numbers, such as sqrt(-2) / -2, even in a real result.
-  if (isFunction(x) && x.ops.some((part) => computeReal(part, values) === undefined))
-    return undefined
-  const { re, im } = x.subs(values).N()
-  return Number.isFinite(re) && im === 0 ? re : undefined
+const FUNCTIONS: Record<string, (...args: number[]) => number> = {
+  Add: (...terms) => terms.reduce((a, b) => a + b, 0),
+  Subtract: (a, b) => a - b,
+  Multiply: (...factors) => factors.reduce((a, b) => a * b, 1),
+  Divide: (a, b) => a / b,
+  Rational: (a, b) => a / b,
+  Negate: (a) => -a,
+  Power: (a, b) => a ** b,
+  Root: (a, n) => a ** (1 / n),
+  Sqrt: (a) => Math.sqrt(a),
+  Abs: (a) => Math.abs(a),
+  Ln: (a) => Math.log(a),
+  Log: (a, base = 10) => Math.log(a) / Math.log(base),
+  Lb: (a) => Math.log2(a),
+  Sin: (a) => Math.sin(a),
+  Cos: (a) => Math.cos(a),
+  Tan: (a) => Math.tan(a),
+  Cot: (a) => 1 / Math.tan(a),
+  Sec: (a) => 1 / Math.cos(a),
+  Csc: (a) => 1 / Math.sin(a),
+  Sinh: (a) => Math.sinh(a),
+  Cosh: (a) => Math.cosh(a),
+  Tanh: (a) => Math.tanh(a),
+  Arcsin: (a) => Math.asin(a),
+  Arccos: (a) => Math.acos(a),
+  Arctan: (a) => Math.atan(a),
+}
+
+/**
+ * The value of an expression for given numbers, `NaN` unless it and each of its parts are real and finite.
+ * Compute Engine's own takes long for the first trigonometric function,
+ * and is wrong on some roots of negative numbers, such as sqrt(-2) / -2.
+ */
+function computeReal(json: MathJsonExpression, values: Record<string, number>): number {
+  if (typeof json === 'number') return json
+  if (typeof json === 'string')
+    return values[json] ?? { Pi: Math.PI, ExponentialE: Math.E }[json] ?? NaN
+  if (!isMathJsonFunction(json)) return NaN
+  const [head, ...args] = json
+  const parts = args.map((arg) => computeReal(arg, values))
+  const value = parts.every(Number.isFinite) ? FUNCTIONS[head]?.(...parts) : undefined
+  return value !== undefined && Number.isFinite(value) ? value : NaN
 }
 
 /** Whether two expressions clearly have different values once their variables are given numbers. */
-function differByNumbers(x: BoxedExpression, y: BoxedExpression): boolean {
-  const unknowns = [...new Set([...x.unknowns, ...y.unknowns])]
+function differByNumbers(
+  a: MathJsonExpression,
+  b: MathJsonExpression,
+  unknowns: string[],
+): boolean {
   if (unknowns.length > SAMPLES[0]!.length) return false
   return SAMPLES.some((sample) => {
     const values = Object.fromEntries(unknowns.map((name, i) => [name, sample[i]!]))
-    const [a, b] = [computeReal(x, values), computeReal(y, values)]
-    if (a === undefined || b === undefined) return false
-    return Math.abs(a - b) > CLEAR_DIFFERENCE * Math.max(1, Math.abs(a), Math.abs(b))
+    const [x, y] = [computeReal(a, values), computeReal(b, values)]
+    return Math.abs(x - y) > CLEAR_DIFFERENCE * Math.max(1, Math.abs(x), Math.abs(y))
   })
 }
 
@@ -182,7 +215,8 @@ export function areEqual(a: MathJsonExpression, b: MathJsonExpression): boolean 
       if (values.every((value) => value.isRational === true)) return values[0].isSame(values[1])
     }
     if (x.isSame(y)) return true
-    if (differByNumbers(x, y)) return false
+    const unknowns = [...new Set([...x.unknowns, ...y.unknowns])]
+    if (differByNumbers(first, second, unknowns)) return false
     if (hasPartial(first) || hasPartial(second)) return undefined
     return x.isEqual(y) === true ? true : undefined
   })
