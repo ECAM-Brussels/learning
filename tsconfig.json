@@ -33,6 +33,10 @@
       "client-only": ["./scripts/boundary-marker.ts"]
     }
   },
+  // What is built, which `allowJs` would otherwise load with the sources, for each page of `content`, whose project this is:
+  // the site's bundles alone, 77 MB of JavaScript, take the editor's language servers 2 GB each.
+  // The configurations that extend this one leave it out too.
+  "exclude": ["**/node_modules", "**/dist", "**/coverage", "packages/db/db-data"],
   "mdx": {
     "checkMdx": true,
     // Same syntax extensions as satteri's `features` in packages/mdx/config.ts
