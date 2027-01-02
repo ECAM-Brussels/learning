@@ -41,6 +41,8 @@ function createBlockState() {
     given: undefined as { name: string; text: string; start: number }[] | undefined,
     /** The branch whose condition's values are being bound, which may read the names they bind. */
     bindingCase: undefined as Line | undefined,
+    /** Whether the grade gives a verdict for each input, `grade { alpha: …, beta: … }`, which each answer's line marks. */
+    marksEach: false,
   }
 }
 

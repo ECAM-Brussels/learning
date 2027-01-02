@@ -92,9 +92,13 @@ export function createPromptCompiler(c: Context, proseCompiler: ProseCompiler) {
       } else if (isEach(line)) {
         repeat(line, promptLines)
       } else if (line.keyword === 'attempt') {
-        c.out.emit(`<$Attempt>`, line.start)
-        prose(clause(line).text, clause(line).start, 'children', true)
-        c.out.emit(`</$Attempt>\n`)
+        const { text, start } = clause(line)
+        const fields = [...text.matchAll(/\[([A-Za-z_]\w*)\]/g)]
+        // Each answer's line shows its own mark when the grade gives each a verdict.
+        const marked = c.block.marksEach && fields.length === 1
+        c.out.emit(marked ? `<ctx.Attempt field="${fields[0]![1]}">` : '<$Attempt>', line.start)
+        prose(text, start, 'children', true)
+        c.out.emit(marked ? '</ctx.Attempt>\n' : '</$Attempt>\n')
       } else if (opensBlock(line)) {
         // A block of JSX, to the line that closes its tag, which its own indentation leaves out of it.
         let last = line

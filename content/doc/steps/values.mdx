@@ -184,7 +184,13 @@ step OppositeSide from MultipleChoice
 
 Ses lignes donnent les données de l'exercice de départ, `choices` et `answer`,
 à partir des siennes.
-`then` est ce qui s'affiche une fois la réponse juste.
+`then` est ce qui s'affiche une fois l'exercice terminé :
+après une réponse juste,
+ou après une réponse fausse dont le guidage finit par `move on`.
+Tout exercice peut en avoir un, pour une solution détaillée ou une question qui suit ;
+ce qui ne s'adresse qu'à une bonne réponse va dans [`correct`](/doc/feedback).
+Quand un autre exercice pose celui-ci avec `ask`, son `then` ne s'affiche pas :
+c'est l'autre exercice qui dit la suite.
 
 :::tip
 Faites un exercice d'un autre quand il pose la même question sur d'autres données,

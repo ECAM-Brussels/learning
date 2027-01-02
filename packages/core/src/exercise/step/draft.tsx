@@ -32,7 +32,7 @@ import type { SavedStep } from './saved'
 type FieldKind = 'expr' | 'quantity' | 'vector2' | 'vector3' | 'text'
 
 /** The field an input is entered in, from its schema or the one its pipe starts with. */
-function findFieldKind(schema: RawShape[string]): FieldKind {
+export function findFieldKind(schema: RawShape[string]): FieldKind {
   if (typeof schema === 'string') return findFieldKind(CustomSchemas[schema])
   if (schema === CustomSchemas.expr) return 'expr'
   if (schema === CustomSchemas.quantity) return 'quantity'

@@ -191,7 +191,7 @@ export const keywords: Keyword[] = [
     name: 'then',
     in: ['step'],
     example: 'derived',
-    summary: `\`then\`, in an exercise built on another one (\`step … from MultipleChoice\`), is followed, on the lines below, by text shown once the student has given the right answer, or after a wrong one that the feedback ends with \`move on\`.`,
+    summary: `\`then\` is followed, on the lines below, by text shown once the exercise is over: once the student has given the right answer, or after a wrong one that the feedback ends with \`move on\`.`,
   },
   {
     name: 'feedback',

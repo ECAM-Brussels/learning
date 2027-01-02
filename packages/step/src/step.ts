@@ -181,6 +181,7 @@ export function createStepCompiler(
           'grade',
           'feedback',
           'migration',
+          'then',
           ...exampleKeywords,
         ]
     if (!base)
@@ -275,6 +276,8 @@ export function createStepCompiler(
       }
       const inputs = find('inputs')
       if (inputs) inputsCompiler.initialState(inputs)
+      const gradeLine = find('grade')
+      c.block.marksEach = gradeLine !== undefined && clause(gradeLine).text.startsWith('{')
       // A step's only input has its answer line, unless the prompt places it: of several, the prompt says where each goes.
       const names = !inputs
         ? ['attempt']
@@ -303,12 +306,15 @@ export function createStepCompiler(
     }
     c.block.attemptLine = undefined
     migrations(lines.filter((l) => l.keyword === 'migration'))
-    const children = base ? find('then') : undefined
+    const children = find('then')
     if (children) {
       // What the exercise shows once answered, which reads its data.
       const text = source.slice(children.start, lastLine(children).end)
-      c.block.caseValues = listNeeded(definitions, text)
-      c.out.emit('children: (ctx) => {\nconst scope = ctx.data\nreturn ', children.start)
+      c.block.caseValues = base ? listNeeded(definitions, text) : []
+      c.out.emit(
+        `children: (ctx) => {\nconst scope = ${base ? 'ctx.data' : '$flatScope(ctx.data, ctx.inputs, ctx.computed)'}\nreturn `,
+        children.start,
+      )
       withCaseValues(() => {
         c.out.emit('(<>\n')
         promptLines(children.children)

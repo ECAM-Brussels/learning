@@ -7,7 +7,9 @@ import { converse } from './conversation'
 import { classify, findSpec, listBranches, listCases, noteAfter } from './feedback'
 import { computeAnswered, settleVerdicts } from './grade'
 import { ShapeSchema } from './shape'
+import { findFieldKind } from './step/draft'
 import type { FeedbackProps, StepConfig, StepSchema, TypesOf } from './stepProps'
+import { typedVector } from './turns'
 
 /** What the tests read of a step, whatever its schema and values. */
 type TestedStep<S extends StepSchema, B, A> = {
@@ -92,14 +94,22 @@ async function playExample(step: AnyStep, example: Record<string, unknown>, titl
   const answer: Record<string, string> = {}
   for (const name of inputNames) {
     const value = example[name]
+    // An optional answer, left empty: its schema has already refused one that isn't.
+    if (value === undefined) continue
     // A selection, such as a multiple choice's, is ticked by its keys, as `answers` writes them.
     if (Array.isArray(value) && value.every((key) => typeof key === 'string'))
       answer[name] = value.join(', ')
+    // A vector's field has a box for each component.
+    else if (
+      Array.isArray(value) &&
+      findFieldKind(step.config.schema.inputs[name]!).startsWith('vector')
+    )
+      answer[name] = typedVector(...(value as (string | number)[]))
     // A field of several parts, such as a point's coordinates, is typed as its values apart by `;`.
     else if (Array.isArray(value) && value.every((part) => typeof part === 'number'))
       answer[name] = value.join(' ; ')
     else if (typeof value === 'string') answer[name] = value
-    else throw new Error(`Its answer ${name} is not typed: ${String(value)}`)
+    else throw new Error(`Its answer ${name} is not typed: ${JSON.stringify(value)}`)
   }
   const Step = step as unknown as Component<Record<string, unknown>>
   const sequenceId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-')

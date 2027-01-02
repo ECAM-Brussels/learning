@@ -1256,6 +1256,27 @@ describe('what a .step file no longer has to write', () => {
     )
   })
 
+  test('shows `then` once the exercise is over, which reads its data, its answers and its values', () => {
+    expect(compile(step(['then', '  Il vaut #length.']))).toContain(
+      'children: (ctx) => {\nconst scope = $flatScope(ctx.data, ctx.inputs, ctx.computed)\nreturn (<>\n<p>Il vaut {scope.length}.</p>',
+    )
+  })
+
+  test('marks each answer on its own line when the grade gives each a verdict', () => {
+    const code = compile([
+      'step T',
+      '  inputs',
+      '    attemptX: expr',
+      '    attemptY: expr',
+      '  prompt',
+      '    attempt $x=$ [attemptX]',
+      '    attempt $y=$ [attemptY]',
+      '  grade { attemptX: attemptX == 1, attemptY: attemptY == 2 }',
+    ])
+    expect(code).toContain('<ctx.Attempt field="attemptX">')
+    expect(code).toContain('<ctx.Attempt field="attemptY">')
+  })
+
   test("a derived step gives its base's data, prose below a clause, an expression beside it or below it in brackets", () => {
     const code = compile([
       'step T from MultipleChoice',
