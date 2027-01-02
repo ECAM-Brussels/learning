@@ -1,8 +1,9 @@
+import { renderLatexIn } from '@learning/mdx/katex'
 import JXG, { JSXGraph } from 'jsxgraph'
-import katex from 'katex'
 import 'katex/dist/katex.min.css'
 
-Reflect.set(globalThis, 'katex', katex)
+// The labels' formulas are drawn as those of the page, in the course's notation.
+Reflect.set(globalThis, 'katex', { render: renderLatexIn })
 JXG.Options.text.useKatex = true
 
 // JSXGraph places every label with autoPosition at each update, even empty labels of hidden points,

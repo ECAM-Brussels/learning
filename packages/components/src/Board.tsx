@@ -507,7 +507,7 @@ export const Board = Object.assign(
      * An arrow from `from` to `to`, such as a vector.
      *
      * @example
-     * <Board.Arrow from={[0, 0]} to={[2, 1]} name="\\vec{u}" />
+     * <Board.Arrow from={[0, 0]} to={[2, 1]} name="\\vec{u}" withLabel />
      */
     Arrow: (
       props: {
