@@ -12,6 +12,8 @@ describe('writeQuantities', () => {
     ['3\u202f000\u00a0m', "$quantity('3000', 'm')"],
     ['1.5e3 kg*m^2/s^2', "$quantity('1.5e3', 'kg*m^2/s^2')"],
     ['4185 J/(kg*K)', "$quantity('4185', 'J/(kg*K)')"],
+    ['5 N/m', "$quantity('5', 'N/m')"],
+    ['3 kN*m', "$quantity('3', 'kN*m')"],
     ['90 km / h', "$quantity('90', 'km') / h"],
     ["(20 degC).convert('K')", "($quantity('20', 'degC')).convert('K')"],
     ['[1 km, 2 km]', "[$quantity('1', 'km'), $quantity('2', 'km')]"],
@@ -59,7 +61,7 @@ describe('writeQuantities', () => {
     ['90 km/v', 'put spaces around the sign, `3 km / v`'],
     ['20 °C', 'Write `degC`'],
     ['3 m²', '`m^2`'],
-    ['5 N/m', '`kg/s^2`'],
+    ['5 USD', '`USD` is not a unit'],
     ['5 s^-1', '`Hz`'],
     ['4185 J/kg/K', '`J/(kg*K)`'],
   ])('says what to write instead of %s', (code, message) => {

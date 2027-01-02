@@ -19,16 +19,16 @@ const renamed: Record<string, string> = { '°C': 'degC', '°F': 'degF', '°': 'd
 function findUnitMistake(text: string) {
   const names = [...text.matchAll(new RegExp(symbol, 'gu'))].map(([name]) => name)
   for (const name of names) {
-    if (getUnitDimension(name)) continue
+    const dimension = getUnitDimension(name)
+    // Compute Engine counts a currency last, which `quantity` refuses.
+    if (dimension && !dimension[7]) continue
     if (renamed[name]) return `Write \`${renamed[name]}\` for \`${name}\``
     if (/[²³·]/.test(name)) return 'Write a unit as `m^2`, `m^3` or `kg*m`'
     return name === names[0]
       ? `\`${name}\` is not a unit that the site knows`
       : `\`${name}\` is not a unit that the site knows: to divide or multiply by a value, put spaces around the sign, \`3 ${names[0]} / ${name}\``
   }
-  // Compute Engine reads this N as a function, and an inverse such as `s^-1` as no unit.
-  if (names.includes('N') && text !== 'N')
-    return 'The newton is only read on its own: write `kg*m/s^2` for it, `kg/s^2` for `N/m`'
+  // Compute Engine reads an inverse such as `s^-1` as no unit.
   if (/^[^*/]+\^-1$/.test(text))
     return `The inverse of a unit is not read on its own: write \`1 / (3 ${names[0]})\`, or \`Hz\` for \`s^-1\``
   // Compute Engine reads `J/kg/K` as `J/(kg/K)`.

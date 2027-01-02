@@ -30,6 +30,9 @@ const instructionOps = new Set([
 export function hasInstructionOp(value: MathJsonExpression): boolean {
   if (!isMathJsonFunction(value)) return false
   const [head, ...tail] = value
+  // `f'(x)`, which Compute Engine reads as `Derivative` applied to x, is written so: nothing is to be computed.
+  if (head === 'Apply' && isMathJsonFunction(tail[0]) && tail[0][0] === 'Derivative')
+    return tail.slice(1).some(hasInstructionOp)
   if (typeof head === 'string' && instructionOps.has(head)) return true
   return tail.some(hasInstructionOp)
 }

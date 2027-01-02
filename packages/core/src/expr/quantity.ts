@@ -1,9 +1,5 @@
 import { type MathJsonExpression } from '@cortex-js/compute-engine'
-import {
-  type DimensionVector,
-  findNamedUnit,
-  getExpressionDimension,
-} from '@cortex-js/compute-engine/numerics'
+import { findNamedUnit, getExpressionDimension } from '@cortex-js/compute-engine/numerics'
 import stringify from 'safe-stable-stringify'
 import * as v from 'valibot'
 import { node } from './expression'
@@ -32,6 +28,9 @@ type QuantityJson = readonly ['Quantity', MathJsonExpression, MathJsonExpression
 const isQuantityJson = (json: unknown): json is QuantityJson =>
   Array.isArray(json) && json[0] === 'Quantity' && json.length === 3
 
+/** Where Compute Engine counts a currency, after the seven dimensions of physics. */
+const CURRENCY = 7
+
 export const Unit = v.pipe(
   v.custom<MathJsonExpression>(() => true),
   v.transform((rawUnit) => {
@@ -40,17 +39,18 @@ export const Unit = v.pipe(
     const json = ce.expr(['Quantity', 1, unit]).json
     return isQuantityJson(json) ? json[2] : unit
   }),
-  // Compute Engine reads N (newton) inside a compound unit as its N() function and leaves an
-  // Error node: reject it here, or isEqual would quietly grade every such answer as wrong.
+  // Reject what Compute Engine reads with an error, or isEqual would quietly grade every such answer as wrong.
   v.check(
     (unit) => !hasErrorNode(unit),
     ({ input }) => `Invalid unit: ${stringify(input)}`,
   ),
   // Compute Engine takes any symbol for a unit, but cannot convert an unknown one, even to itself.
+  // It knows currencies, which measure nothing physical: a dimension here has no place for them.
   v.check(
     (unit) =>
       hasErrorNode(unit) ||
-      isQuantityJson(ce.expr(['UnitConvert', ['Quantity', 1, unit], unit]).evaluate().json),
+      (isQuantityJson(ce.expr(['UnitConvert', ['Quantity', 1, unit], unit]).evaluate().json) &&
+        !getExpressionDimension(unit as never)?.[CURRENCY]),
     ({ input }) => `Unknown unit: ${stringify(input)}`,
   ),
 )
@@ -124,7 +124,7 @@ export function unitDimension(unit: Unit): Dimensions {
   if (unit === 1) return DIMENSIONLESS
   const dimension = getExpressionDimension(v.parse(Unit, unit) as never)
   if (!dimension) throw new Error(`Cannot tell the dimension of ${stringify(unit)}`)
-  return dimension
+  return dimension.slice(0, CURRENCY) as unknown as Dimensions
 }
 
 /** A dimension, as `dimension` gives it. */
@@ -149,9 +149,7 @@ export function describeDimension(vector: Dimensions): Dimension {
       sameDimension(vector, DIMENSIONLESS)
         ? '1'
         : // A quantity of 1 in the unit writes it upright, \\mathrm{N}, where the unit alone reads as a variable.
-          ce
-            .expr(['Quantity', 1, siUnit(vector as unknown as DimensionVector)], { form: 'raw' })
-            .latex.replace(/^1\\,/, ''),
+          ce.expr(['Quantity', 1, siUnit(vector)], { form: 'raw' }).latex.replace(/^1\\,/, ''),
     measuresSameAs: (unit) => sameDimension(vector, unitDimension(unit)),
   }
 }
@@ -172,8 +170,8 @@ export type QuantityMistake =
 
 export type { Described, DimensionIssue, NumericIssue, NumericTolerance }
 
-function siUnit(dimension: DimensionVector): MathJsonExpression {
-  const named = findNamedUnit(dimension)
+function siUnit(dimension: Dimensions): MathJsonExpression {
+  const named = findNamedUnit([...dimension, 0])
   if (named) return named
   const power = (unit: string, exponent: number): MathJsonExpression =>
     exponent === 1 ? unit : ['Power', unit, exponent]
@@ -298,12 +296,12 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
       if (v.safeParse(Unit, inverted[2]).success)
         return createQuantity({ json: inverted[1] }, inverted[2])
       const dimension = unitDimension(json[2]).map((d) => (d === 0 ? 0 : -d))
-      const unit = siUnit(dimension as unknown as DimensionVector)
+      const unit = siUnit(dimension as unknown as Dimensions)
       if (!v.safeParse(Unit, unit).success)
         throw new Error(
           `The inverse of a quantity in ${unitText(unitDimension(json[2]))} has no unit that can be computed with`,
         )
-      const si = apply('UnitConvert', json, siUnit(unitDimension(json[2]) as never))
+      const si = apply('UnitConvert', json, siUnit(unitDimension(json[2])))
       return createQuantity({ json: invert(si.json)[1] }, unit)
     },
     /**
@@ -359,11 +357,7 @@ function buildQuantity(...rawQuantity: v.InferInput<typeof QuantityArgs>) {
      * quantity('90', 'km/h').toSI() // 25 m/s
      * quantity('2', 'kN').toSI() // 2000 N
      */
-    toSI: () => {
-      const dimension = getExpressionDimension(json[2] as string)
-      if (!dimension) throw new Error(`Cannot tell the dimension of ${stringify(json[2])}`)
-      return apply('UnitConvert', json, siUnit(dimension))
-    },
+    toSI: () => apply('UnitConvert', json, siUnit(unitDimension(json[2]))),
     unit: json[2],
     json,
     /**
