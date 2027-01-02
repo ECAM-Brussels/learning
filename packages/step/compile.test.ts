@@ -1337,7 +1337,7 @@ describe("a derived step's feedback", () => {
       'S.step',
     ).code
     expect(code).toContain("compute: (v) => v.answered('sides',")
-    const said = code.slice(code.indexOf('correct:'), code.indexOf('steps:'))
+    const said = code.slice(code.indexOf('correct:'), code.indexOf('steps: (f): '))
     expect(said).toContain('sides: scope.listSides(scope.triangle)')
   })
 
@@ -1956,6 +1956,25 @@ describe('correct', () => {
 
   test('refuses a correct without say', () => {
     expect(() => compile(['correct', '  if doubled.isEqual(2)'])).toThrow('say')
+  })
+
+  test('says and shows several things, in the order they are written', () => {
+    const code = compile([
+      'correct',
+      '  say Bravo\u202f!',
+      '  show',
+      '    Le double est $#doubled$.',
+    ])
+    const steps = code.slice(code.indexOf('correct: {'))
+    expect(steps).toMatch(
+      /^correct: \{ steps: \(f\) => f\.say\([\s\S]*?\)\.show\([\s\S]*scope\.doubled/,
+    )
+  })
+
+  test('sends a question that follows a right answer to next', () => {
+    expect(() => compile(['correct', '  say Bravo\u202f!', '  ask Root { expr: y }'])).toThrow(
+      '`next`',
+    )
   })
 })
 

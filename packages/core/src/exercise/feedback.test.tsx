@@ -281,7 +281,10 @@ const Half = createStep({
       ]),
     correct: {
       when: ({ n }) => n % 4 === 0,
-      say: ({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`,
+      steps: (f) =>
+        f
+          .say(({ n }) => `Et sa moitié est encore paire\u00a0: ${n / 2}.`)
+          .show(({ n }) => <p data-solution>{`${n} = 2 × ${n / 2}`}</p>),
     },
   }),
 })
@@ -347,6 +350,18 @@ describe('a feedback written as its branches', () => {
       ],
     ),
   )
+
+  test("shows the solution of a right answer below the coach's bubble, not in it", async () => {
+    const student = converse(() => <Half id="half-of-twelve" n={12} />)
+    await student.answer('6')
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const solution = document.querySelector('[data-solution]')
+    expect(solution?.textContent).toBe('12 = 2 × 6')
+    expect(solution?.closest('.bg-slate-100') === null).toBe(true)
+    expect(document.body.textContent.indexOf('encore paire')).toBeLessThan(
+      document.body.textContent.indexOf('12 = 2 × 6'),
+    )
+  })
 
   test("says nothing after a right answer when correct's when doesn't hold", async () => {
     const student = converse(() => <Half id="half-of-six" n={6} />)

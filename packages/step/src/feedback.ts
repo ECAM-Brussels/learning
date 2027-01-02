@@ -1088,29 +1088,36 @@ export function createFeedbackCompiler(c: Context, proseCompiler: ProseCompiler)
             correct.start,
           )
       const [first, ...others] = correct.children
-      const say = first?.keyword === 'if' ? first.children : correct.children
+      const conditional = first?.keyword === 'if'
+      const steps = conditional ? first.children : correct.children
+      const asked = steps.find((line) => line.keyword === 'ask')
+      if (asked) fail('Write the question that follows a right answer in `next`', asked.start)
       if (
-        others.length > 0 ||
-        say.length !== 1 ||
-        say[0]!.keyword !== 'say' ||
-        (first?.keyword === 'if' && first.rest === '')
+        steps.length === 0 ||
+        steps.some((line) => line.keyword !== 'say' && line.keyword !== 'show') ||
+        (conditional && (others.length > 0 || first.rest === ''))
       )
         fail(
-          'What a correct answer gets is one `say`, or `if condition` and its `say` below it',
+          'What a right answer gets is `say` and `show` lines, or `if condition` and these lines below it',
           correct.start,
         )
       c.out.emit('correct: { ', correct.start)
-      if (first!.keyword === 'if') {
-        const { text, start } = clause({ ...first!, children: [] })
-        c.out.emit('when: ', first!.start)
+      if (conditional) {
+        const { text, start } = clause({ ...first, children: [] })
+        c.out.emit('when: ', first.start)
         scopeFunction(text, start, true)
         c.out.emit(', ')
       }
       // The values of a derived step are computed again in the text itself: those of its feedback follow a wrong answer.
       c.block.caseValues = listNeeded(inherited, said)
-      texts(say, ['say'])
+      c.out.emit('steps: (f) => f')
+      for (const line of steps) {
+        c.out.emit(`.${line.keyword}(`, line.start)
+        textFunction(line)
+        c.out.emit(')')
+      }
       c.block.caseValues = []
-      c.out.emit('},\n')
+      c.out.emit(' },\n')
     }
     for (const line of lines)
       if (

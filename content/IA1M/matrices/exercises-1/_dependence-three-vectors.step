@@ -29,14 +29,14 @@ step DependenceFigure3D
     accept { x1: [1, 0, 2], x2: [2, 1, 0], x3: [3, 1, 2], attempt: 'dependent' }
     accept { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'independent' }
     example { x1: [1, 1, 0], x2: [0, 1, 1], x3: [1, 0, 1], attempt: 'dependent' }
-    say #comparePlanes('Not quite.')
+    say Not quite.
+    show #comparePlanes
     move on
     correct
-      say #comparePlanes('Right!')
+      say Right!
+      show #comparePlanes
 
-text comparePlanes(verdict)
-  #verdict
-
+text comparePlanes
   if dependent
     The three vectors $\mathbf{x_1}, \mathbf{x_2}, \mathbf{x_3}$ are coplanar, so they are linearly dependent.
   else
@@ -77,14 +77,16 @@ step DependenceThreeVectors
       go back
     else [explained]
       example { attempt: 'independent', previous: 'coplanar' }
-      say #tripleProduct('Not quite.')
+      say Not quite.
+      show #tripleProduct
       move on
 
     correct
-      say #tripleProduct('Indeed!')
+      say Indeed!
+      show #tripleProduct
 
-text tripleProduct(verdict)
-  #verdict Their triple product is
+text tripleProduct
+  Their triple product is
 
   $$\mathbf{x_1}\cdot(\mathbf{x_2}\times\mathbf{x_3})=#det=#det.simplify()$$
 

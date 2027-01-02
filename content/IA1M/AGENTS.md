@@ -68,23 +68,24 @@ and centre a formula on its own line with `$$…$$`, between blank lines.
 
 ### Feedback
 
-Start with "Right!" (`correct`) or "Not quite.",
-then give the worked solution or the explanation, written out with the student's numbers.
-A solution that every student sees, right or wrong, is written once, in a `text` below the step:
+The coach says "Right!" (`correct`) or "Not quite." (`say`),
+then the worked solution or the explanation shows below its bubble (`show`), written out with the student's numbers.
+A solution that every student sees, right or wrong, is written once, in a `text` below the step;
+one that only a right answer shows goes directly below its `show`:
 
 ```
 feedback
   exampleData { x: [5, -1, 3], y: [2, 4, -1] }
   accept { attempt: $3$ }
   example { attempt: $4$ }
-  say #computeDotProduct('Not quite.')
+  say Not quite.
+  show #computeDotProduct
   move on
   correct
-    say #computeDotProduct('Right!')
+    say Right!
+    show #computeDotProduct
 
-text computeDotProduct(verdict)
-  #verdict
-
+text computeDotProduct
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
 ```
 

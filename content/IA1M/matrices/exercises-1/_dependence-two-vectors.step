@@ -27,14 +27,14 @@ step DependenceFigure2D
     accept { x: [1, 2], y: [-2, -4], attempt: 'dependent' }
     accept { x: [1, 2], y: [2, 1], attempt: 'independent' }
     example { x: [1, 2], y: [2, 1], attempt: 'dependent' }
-    say #compareArrows('Not quite.')
+    say Not quite.
+    show #compareArrows
     move on
     correct
-      say #compareArrows('Right!')
+      say Right!
+      show #compareArrows
 
-text compareArrows(verdict)
-  #verdict
-
+text compareArrows
   if ratio is missing
     The arrows are not on the same line through the origin: no $\alpha$ gives $\mathbf{y}=\alpha\mathbf{x}$, so they are linearly independent.
   else
@@ -76,7 +76,8 @@ step DependenceTwoVectors
 
     if [zero-vector] hasZero
       example { x: [0, 0], y: [1, 2], attempt: 'independent' }
-      say #explainDependence('Not quite.')
+      say Not quite.
+      show #explainDependence
       move on
     else if [dependent] dependent
       example { x: [1, 2], y: [3, 6], attempt: 'independent' }
@@ -90,19 +91,18 @@ step DependenceTwoVectors
       go back
 
     correct
-      say #explainDependence('Indeed!')
+      say Indeed!
+      show #explainDependence
   next
     if dependent and not hasZero
       <FindRatio x={x} y={y} />
 
-text explainDependence(verdict)
+text explainDependence
   if hasZero
-    #verdict One of the vectors is the zero vector, which is a multiple of any vector:
+    One of the vectors is the zero vector, which is a multiple of any vector:
     a set that contains the zero vector is always linearly dependent.
-  else if dependent
-    #verdict
-  else
-    #verdict There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
+  else if not dependent
+    There is no $\alpha$ such that $\mathbf{y}=\alpha\mathbf{x}$: the vectors are linearly independent.
 
     <TwoVectors x={x} y={y} />
 
@@ -141,17 +141,19 @@ step ParallelVectors
       go back
     else [explained]
       example { x: [1, 2], y: [3, 6], attempt: 'notParallel', previous: 'drawing' }
-      say #whyParallel('Not quite.')
+      say Not quite.
+      show #whyParallel
       move on
 
     correct
-      say #whyParallel('Right!')
+      say Right!
+      show #whyParallel
 
-text whyParallel(verdict)
+text whyParallel
   if parallel
-    #verdict Both arrows lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are parallel: one of them is a multiple of the other.
+    Both arrows lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are parallel: one of them is a multiple of the other.
   else
-    #verdict The arrows don't lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are not parallel: neither is a multiple of the other.
+    The arrows don't lie on the same line through the origin, so $\mathbf{x}$ and $\mathbf{y}$ are not parallel: neither is a multiple of the other.
 
 /** For parallel vectors, x not zero: the α such that y = αx. */
 step FindRatio

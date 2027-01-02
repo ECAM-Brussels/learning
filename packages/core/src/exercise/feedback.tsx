@@ -75,6 +75,12 @@ type Closed<C extends Closing = Closing> = { readonly closed: C }
  */
 export type FeedbackEnd = Closed<Plain>
 
+/** What follows a correct answer: what the coach says and shows. Another exercise is the step's `children`. */
+type Reaction<Scope> = {
+  say: (text: (scope: Scope) => JSX.Element) => Reaction<Scope>
+  show: (content: (scope: Scope) => JSX.Element) => Reaction<Scope>
+}
+
 /**
  * What the coach does after a wrong answer, in order: what it says, what is shown, other steps to answer,
  * and the branches it chooses between, until a closing command says where the student goes next.
@@ -85,7 +91,7 @@ export type FeedbackEnd = Closed<Plain>
 type Chain<Scope, DataInput, Ex = never> = {
   /** What the coach says. */
   say: (text: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput, Ex>
-  /** What isn't a step nor the coach's, such as a figure to try. */
+  /** What stands below the coach's bubble, at full width: a worked solution, or a figure to try. */
   show: (content: (scope: Scope) => JSX.Element) => Chain<Scope, DataInput, Ex>
   /** Another step, about the data it returns; once right, what follows, which reads its inputs and values as `name`. */
   ask: <S extends AnyStep, N extends string = never>(
@@ -325,12 +331,12 @@ export type FeedbackSpec<T extends StepTypes, B, A, Found> = {
     >,
   ) => Closed<Plain>
   /**
-   * What the coach says after a correct answer, when `when` holds:
-   * such as a figure drawn with the student's own values, which only a correct answer can draw.
+   * What the coach says and shows after a correct answer, when `when` holds: `(f) => f.say(…).show(…)`,
+   * such as the worked solution, or a figure drawn with the student's own values, which only a correct answer can draw.
    */
   correct?: {
     when?: (scope: StepScope<T, B, A>) => MaybeAsync<boolean>
-    say: Text<StepScope<T, B, A>>
+    steps: (chain: Reaction<StepScope<T, B, A>>) => Reaction<StepScope<T, B, A>>
   }
 } & (
   | { answer?: never; question?: never }
@@ -445,7 +451,10 @@ type AnySpec = {
   examples?: object[]
   steps: (chain: Recorder) => Recorder
   answer?: (scope: object) => Record<string, unknown>
-  correct?: { when?: (scope: object) => MaybeAsync<boolean>; say: AnyText }
+  correct?: {
+    when?: (scope: object) => MaybeAsync<boolean>
+    steps: (chain: Recorder) => Recorder
+  }
   question?: (scope: object) => JSX.Element
 }
 
@@ -690,7 +699,7 @@ function play(
     case 'show':
       return (
         <>
-          {op.content(scope)}
+          <div class="my-4 empty:hidden [&>p]:my-2">{op.content(scope)}</div>
           {go()}
         </>
       )
@@ -870,7 +879,10 @@ export function feedback<T extends StepTypes, B, A, Found = Nothing>(
     return (
       <>
         <Show when={praised()}>
-          <Coach>{show(run.correct!.say, scope())}</Coach>
+          {play(run.correct!.steps(new Recorder()).ops, 0, scope(), nowhere, {
+            cases: [],
+            excluded: new Set(),
+          })}
         </Show>
         <Show when={verdict()}>
           {(found) => (

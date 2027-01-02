@@ -22,10 +22,10 @@ step Representable from MultipleChoice
     accept { x: $\frac{1}{10}$, selection: ['false'] }
     example { x: $\frac{3}{4}$, selection: ['false'] }
     example { x: $\frac{1}{10}$, selection: ['true'] }
-    say #writeInBinary
+    show #writeInBinary
     move on
     correct
-      say #writeInBinary
+      show #writeInBinary
 
 text writeInBinary
   Après simplification, on obtient $\frac{#fraction.p}{#fraction.q}$,

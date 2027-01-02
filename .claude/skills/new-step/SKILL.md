@@ -186,7 +186,7 @@ A new step of `packages/exercises` gets a `name`, its path and export (`math/alg
   A teacher reads a helper through its doc comment, which VS Code shows on hover where the step calls it:
   say what it computes in the lesson's words, with an example (`7` and `-1` for `(3 ; -4)`), never how (no `null`, promise or schema).
   ESLint reads a compiled file's helpers only (`eslint/step-helpers.js`) and fixes nothing there: fix the `.step` by hand.
-  `correct` under `feedback` says something after a right answer, a `say`, or `if condition` and its `say`.
+  `correct` under `feedback` gives what follows a right answer, `say` for the coach's words and `show` for a worked solution or a figure below its bubble, or `if condition` and these lines; another exercise goes in `next`.
   A `prompt` writes lists, `- item`, and repeats its lines with `each m in orders`.
   A feedback writes `answer`, `accept`, `exampleData`, `example`, its values and the final question `question` above what the coach does, which the compiler checks.
   A branch says first what it is, `possible if` and `example`, then its values (`part = f`), then what the coach does, in the order the student meets it: the compiler refuses the first ones written lower.

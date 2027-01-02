@@ -266,6 +266,9 @@ step OppositeSide from MultipleChoice
   feedback
     say Le côté opposé à $#vertex$ ne touche pas l'angle.
     go back
+    correct
+      say Bravo !
+      show $[#side]$ et $#vertex$ n'ont aucun point commun.
   next
     <LengthOfSide side={side} />
 `,

@@ -34,17 +34,19 @@ step InSpan
     example { x1: [1, 0, 2], x2: [0, 1, -1], x3: [2, 3, 1], attempt: 'no' }
     say $\mathbf{x_3}$ is in $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$ exactly when the three vectors are coplanar, that is when their triple product is 0.
     ask Determinant { x1, x2, x3 }
-    say #explainSpan('Let us conclude.')
+    say Let us conclude.
+    show #explainSpan
     move on
     correct
-      say #explainSpan('Indeed!')
+      say Indeed!
+      show #explainSpan
 
-text explainSpan(verdict)
+text explainSpan
   if inSpan
-    #verdict The triple product of the three vectors is 0: they are coplanar,
+    The triple product of the three vectors is 0: they are coplanar,
     so $\mathbf{x_3}$ is in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
   else
-    #verdict The triple product of the three vectors is not 0: they are not coplanar,
+    The triple product of the three vectors is not 0: they are not coplanar,
     so $\mathbf{x_3}$ is not in the plane $\mathrm{span}(\mathbf{x_1},\mathbf{x_2})$.
 
   <ThreeVectors3D x1={x1} x2={x2} x3={x3} plane={[0, 1]} />
@@ -79,7 +81,8 @@ step Basis
 
     if [count] count !== n
       example { vectors: [[1, 2, 0], [0, 1, 1]], attempt: 'yes' }
-      say #explainBasis('Not quite.')
+      say Not quite.
+      show #explainBasis
       move on
     else if [two-vectors] n === 2
       example { vectors: [[2, -1], [-6, 3]], attempt: 'yes' }
@@ -87,25 +90,28 @@ step Basis
       ask DependenceTwoVectors { x: vectors[0]!, y: vectors[1]! }
       if dependent and vectors[0]!.norm().N() !== 0
         ask FindRatio { x: vectors[0]!, y: vectors[1]! }
-      say #explainBasis('Let us conclude.')
+      say Let us conclude.
+      show #explainBasis
       move on
     else [three-vectors]
       example { vectors: [[1, 0, 1], [0, 2, 1], [1, 1, 0]], attempt: 'no' }
       say Not quite. Three vectors of $\mathbb{R}^3$ form a basis exactly when they are linearly independent:
       ask DependenceThreeVectors { x1: vectors[0]!, x2: vectors[1]!, x3: vectors[2]! }
-      say #explainBasis('Let us conclude.')
+      say Let us conclude.
+      show #explainBasis
       move on
 
     correct
-      say #explainBasis('Indeed!')
+      say Indeed!
+      show #explainBasis
 
-text explainBasis(verdict)
+text explainBasis
   if count !== n
-    #verdict A basis of $\mathbb{R}^#n$ has exactly #n vectors, the dimension of the space, so #count vectors can't form a basis.
+    A basis of $\mathbb{R}^#n$ has exactly #n vectors, the dimension of the space, so #count vectors can't form a basis.
   else if dependent
-    #verdict These vectors are linearly dependent: they don't span $\mathbb{R}^#n$, so they don't form a basis.
+    These vectors are linearly dependent: they don't span $\mathbb{R}^#n$, so they don't form a basis.
   else
-    #verdict These are #n linearly independent vectors of $\mathbb{R}^#n$: they span $\mathbb{R}^#n$, so they form a basis.
+    These are #n linearly independent vectors of $\mathbb{R}^#n$: they span $\mathbb{R}^#n$, so they form a basis.
 
 /**
  * The coefficients α and β of z = αx + βy, read on a grid that shows no coordinates;
@@ -148,18 +154,15 @@ step ReadCoefficients
     show <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
     go back
     correct
-      say #explainProjections
+      say Right!
+      show
+        $\alpha\mathbf{x}$ and $\beta\mathbf{y}$ are the projections of $\mathbf{z}$ onto the lines of $\mathbf{x}$ and $\mathbf{y}$,
+        each parallel to the other vector, and $\mathbf{z}$ is the diagonal of the parallelogram they form:
+
+        $$\mathbf{z}=#(expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: coefficients.alpha, b: coefficients.beta }))$$
+
+        <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
   migration rename alpha to attemptAlpha, beta to attemptBeta
-
-text explainProjections
-  Right!
-
-  $\alpha\mathbf{x}$ and $\beta\mathbf{y}$ are the projections of $\mathbf{z}$ onto the lines of $\mathbf{x}$ and $\mathbf{y}$,
-  each parallel to the other vector, and $\mathbf{z}$ is the diagonal of the parallelogram they form:
-
-  $$\mathbf{z}=#(expr('a\\mathbf{x} + b\\mathbf{y}').subs({ a: coefficients.alpha, b: coefficients.beta }))$$
-
-  <Parallelogram x={x} y={y} z={z} coefficients={coefficients} />
 
 /**
  * Whether z is in span(x, y), on a figure of ℝ², with x and y independent.

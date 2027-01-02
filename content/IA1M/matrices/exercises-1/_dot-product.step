@@ -15,14 +15,14 @@ step DotProduct
     exampleData { x: [5, -1, 3], y: [2, 4, -1] }
     accept { attempt: $3$ }
     example { attempt: $4$ }
-    say #computeDotProduct('Not quite.')
+    say Not quite.
+    show #computeDotProduct
     move on
     correct
-      say #computeDotProduct('Right!')
+      say Right!
+      show #computeDotProduct
 
-text computeDotProduct(verdict)
-  #verdict
-
+text computeDotProduct
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...(x @ y).steps()])$$
 
 step SimilaritySign
@@ -52,14 +52,14 @@ step SimilaritySign
     accept { x: [1, 2], y: [-2, 1], attempt: 'zero' }
     accept { x: [1, 2], y: [-2, -1], attempt: 'negative' }
     example { x: [1, 2], y: [-2, -1], attempt: 'positive' }
-    say #explainSign('Not quite.')
+    say Not quite.
+    show #explainSign
     move on
     correct
-      say #explainSign('Right!')
+      say Right!
+      show #explainSign
 
-text explainSign(verdict)
-  #verdict
-
+text explainSign
   if product > 0
     The angle between $\mathbf{x}$ and $\mathbf{y}$ is smaller than 90°, so the dot product is positive.
   else if product < 0
@@ -111,14 +111,14 @@ step ClosestTastes
   feedback
     accept { attempt: 'Farid' }
     example { attempt: 'Gaia' }
-    say #explainTastes('Not quite.')
+    say Not quite.
+    show #explainTastes
     move on
     correct
-      say #explainTastes('Right!')
+      say Right!
+      show #explainTastes
 
-text explainTastes(verdict)
-  #verdict
-
+text explainTastes
   The largest dot product, $\mathbf{e}^T\mathbf{f}=2$, means the most similar tastes.
   Gaia's ratings, with $\mathbf{e}^T\mathbf{g}=-3$, are almost the opposite of Elise's,
   while Hugo's, with $\mathbf{e}^T\mathbf{h}=0$, tell us nothing about hers.
@@ -143,14 +143,14 @@ step Orthogonal
     accept { x: [1, 2, 0], y: [2, -1, 3], attempt: 'orthogonal' }
     accept { x: [1, 2, 0], y: [2, 1, 3], attempt: 'notOrthogonal' }
     example { x: [1, 2, 0], y: [2, -1, 3], attempt: 'notOrthogonal' }
-    say #explainOrthogonal('Not quite.')
+    say Not quite.
+    show #explainOrthogonal
     move on
     correct
-      say #explainOrthogonal('Right!')
+      say Right!
+      show #explainOrthogonal
 
-text explainOrthogonal(verdict)
-  #verdict
-
+text explainOrthogonal
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()])$$
 
   So the vectors are #(product.N() === 0 ? 'orthogonal' : 'not orthogonal').
@@ -170,14 +170,14 @@ step MissingComponent
     exampleData { x: [1, 2, 1], y: [3, -1, 't'] }
     accept { attempt: $-1$ }
     example { attempt: $0$ }
-    say #findComponent('Not quite.')
+    say Not quite.
+    show #findComponent
     move on
     correct
-      say #findComponent('Right!')
+      say Right!
+      show #findComponent
 
-text findComponent(verdict)
-  #verdict
-
+text findComponent
   They are orthogonal when
 
   $$#(['\\mathbf{x}^T\\mathbf{y}', ...product.steps()]) = 0$$
@@ -202,14 +202,14 @@ step SquaredNorm
     exampleData { x: [2, -3, 1] }
     accept { attempt: $14$ }
     example { attempt: $2$ }
-    say #computeNorm('Not quite.')
+    say Not quite.
+    show #computeNorm
     move on
     correct
-      say #computeNorm('Right!')
+      say Right!
+      show #computeNorm
 
-text computeNorm(verdict)
-  #verdict
-
+text computeNorm
   $$#(['||\\mathbf{x}||^2=\\mathbf{x}^T\\mathbf{x}', ...(x @ x).steps()])$$
 
 step SquaredDistance
@@ -225,14 +225,14 @@ step SquaredDistance
     exampleData { x: [3, 0], y: [2, 2] }
     accept { attempt: $5$ }
     example { attempt: $3$ }
-    say #computeDistance('Not quite.')
+    say Not quite.
+    show #computeDistance
     move on
     correct
-      say #computeDistance('Right!')
+      say Right!
+      show #computeDistance
 
-text computeDistance(verdict)
-  #verdict
-
+text computeDistance
   The difference is $\mathbf{x}-\mathbf{y}=#difference$, and its squared norm
 
   $$#(['||\\mathbf{x}-\\mathbf{y}||^2', ...(difference @ difference).steps()])$$
