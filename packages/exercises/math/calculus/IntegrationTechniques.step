@@ -31,6 +31,7 @@ step IntegrationTechnique
       partial-fractions: Une décomposition en fractions simples
       trigonometric-identities: Une formule de trigonométrie
       trigonometric-substitution: Une substitution trigonométrique
+
   found = expr.findIntegrationTechnique(variable, chooseAngle(expr))
 
   prompt
@@ -83,6 +84,7 @@ step ChooseU
     technique: 'substitution' | 'parts'
   inputs
     u: expr
+
   // A substitution's new variable, or the factor `u` of `\int u\,\mathrm{d}v`.
   letter = technique is substitution ? chooseNewVariable(expr) : 'u'
   candidates = expr.listCandidates(technique, variable)
@@ -110,6 +112,7 @@ step Substitution
   inputs
     u: expr
     integral: expr
+
   // The new variable's name, `u` unless the function holds it already.
   letter = chooseNewVariable(expr)
   inU = expr.changeVariable({ [letter]: u }, variable)
@@ -162,6 +165,7 @@ step IntegrationByParts
   inputs
     u: expr
     v: expr
+
   verdict = judgeParts(expr, variable, { u, v })
 
   prompt
@@ -210,6 +214,7 @@ step PartialFractions
     expr: expr
   inputs
     decomposition: expr
+
   equal = decomposition == expr
 
   prompt
@@ -244,6 +249,7 @@ step TrigonometricRewrite
   data Integrand
   inputs
     rewritten: expr
+
   inTable = integrateByTable(rewritten, variable) is not missing
 
   prompt
@@ -278,6 +284,7 @@ step CyclicParts
   data Integrand
   inputs
     attempt: expr
+
   found = expr.findIntegrationTechnique(variable)
 
   prompt
@@ -310,6 +317,7 @@ step TrigonometricSubstitution
   inputs
     substitution: expr
     integral: expr
+
   angle = chooseAngle(expr)
   inAngle = expr.substituteTrigonometric({ [variable]: substitution }, angle)
 

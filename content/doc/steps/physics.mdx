@@ -21,6 +21,7 @@ Dans le code de l'exercice, une grandeur s'écrit comme sur papier, `30 km` ou `
 ```step TrainDistance
 inputs
   attempt: quantity
+
 expected = 90 km/h * 20 min
 issue = attempt.diagnose(expected)
 
@@ -123,6 +124,7 @@ et relève ce qui n'a pas de sens, quelles que soient les valeurs.
 ```step FallSpeed
 inputs
   attempt: expr
+
 units = { g: 'm/s^2', h: 'm' }
 issue = attempt.dimension(units).issues[0]
 

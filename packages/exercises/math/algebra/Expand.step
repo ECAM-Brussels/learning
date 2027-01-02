@@ -27,6 +27,7 @@ step Expand
     expr: expr
   inputs
     attempt: expr
+
   equal = attempt == expr
   expanded = attempt.isExpanded()
 

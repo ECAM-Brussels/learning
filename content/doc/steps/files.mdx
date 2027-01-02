@@ -148,6 +148,9 @@ Ce qui a un équivalent exact se corrige d'un clic, par `bun run lint`, ou en en
 | `expr('x^2')`, `quantity('3', 'km')`       | `$x^2$`, `3 km`                 |
 | un `if` qui ne fait que choisir une option | `attempt is a if x > 0 else b`  |
 
+`bun run lint` met aussi une ligne vide autour des valeurs qu'un exercice calcule, `expected = …`,
+qui forment ainsi un paragraphe à part ; celles du guidage restent à côté de la branche qui les lit.
+
 Le reste est un conseil, que vous pouvez ignorer :
 une tolérance écrite avec `.abs() <`, un `.N()` de trop dans une comparaison, `<p>` là où une ligne vide suffit,
 un long texte écrit deux fois, une fonction sans nom dans une condition.

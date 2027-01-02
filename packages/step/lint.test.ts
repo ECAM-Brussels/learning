@@ -8,11 +8,11 @@ import { compileErrors } from './src/volar'
 const compile = (source: string) => compileStep(source, 'S.step', undefined, 'en')
 /** A step whose value is the code given, which its prompt shows. */
 const withValue = (code: string) =>
-  `step S\n  data D\n  value = ${code}\n  prompt\n    Compute $#value$.\n  grade attempt == value\n`
+  `step S\n  data D\n\n  value = ${code}\n\n  prompt\n    Compute $#value$.\n  grade attempt == value\n`
 const lint = (source: string) => lintStep(source, compile(source))
 const fix = (code: string) => {
   const fixed = fixStep(withValue(code), compile)
-  return fixed.slice(fixed.indexOf('value = ') + 'value = '.length, fixed.indexOf('\n  prompt'))
+  return fixed.slice(fixed.indexOf('value = ') + 'value = '.length, fixed.indexOf('\n\n  prompt'))
 }
 
 describe('what has an exact equivalent', () => {
@@ -71,6 +71,34 @@ describe('what has an exact equivalent', () => {
     expect(say("It is #(n === 1 ? 'one' : 'many').")).toEqual(['equality'])
     expect(say("It is #(expr('x')).")).toEqual(['formula'])
     expect(say("It is $y = #(expr('x'))$.")).toEqual([])
+  })
+
+  test('the values of a step stand apart from its clauses, their comments with them, and those of a feedback stay', () => {
+    const write = (empty: string) =>
+      [
+        'step S',
+        `  data D${empty}`,
+        '  // Doubled, then doubled again.',
+        '  twice = 2 * a',
+        `  four = 2 * twice${empty}`,
+        '  // What the student reads.',
+        '  prompt',
+        '    Compute.',
+        '  grade attempt == four',
+        '  feedback',
+        '    half = four / 2',
+        '    if [positive] half > 0',
+        '      example { attempt: $1$ }',
+        '      say Try again.',
+        '    go back',
+        '',
+      ].join('\n')
+    expect(lint(write('')).map(({ rule, severity }) => `${rule} ${severity}`)).toEqual([
+      'spacing error',
+      'spacing error',
+    ])
+    expect(fixStep(write(''), compile)).toBe(write('\n'))
+    expect(lint(write('\n'))).toEqual([])
   })
 
   test('is left alone below helpers, which are TypeScript', () => {

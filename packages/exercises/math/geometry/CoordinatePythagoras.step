@@ -36,6 +36,7 @@ step CoordinatePythagoras
       A and B on a parallel to an axis make no triangle: change a coordinate
   inputs
     attempt: exact
+
   AB = (B - A).norm()
 
   prompt

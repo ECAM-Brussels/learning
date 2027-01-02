@@ -34,7 +34,9 @@ step SimilaritySign
       positive: Positive
       zero: Zero
       negative: Negative
+
   product = (x @ y).N()
+
   prompt
     <div class="flex justify-center">
       <TwoVectors x={x} y={y} />
@@ -125,8 +127,10 @@ step Orthogonal
     attempt: choice
       orthogonal: Orthogonal
       notOrthogonal: Not orthogonal
+
   product = x @ y
   areOrthogonal = product == 0
+
   prompt
     Are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
   grade attempt is orthogonal if areOrthogonal else notOrthogonal
@@ -151,8 +155,10 @@ step MissingComponent
   data
     x: vector
     y: vector
+
   product = x @ y
   solutions = product.roots()
+
   prompt
     For which $t$ are $\mathbf{x}=#x$ and $\mathbf{y}=#y$ orthogonal?
     attempt $t =$ [attempt]
@@ -207,7 +213,9 @@ step SquaredDistance
   data
     x: vector
     y: vector
+
   difference = x - y
+
   prompt
     Compute the squared distance between $\mathbf{x}=#x$ and $\mathbf{y}=#y$.
     attempt $||\mathbf{x}-\mathbf{y}||^2 =$ [attempt]

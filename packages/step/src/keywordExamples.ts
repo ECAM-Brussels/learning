@@ -79,7 +79,9 @@ DiffAtPoint
     decimals: number = 1
   inputs
     attempt: number
+
   expected = Math.acos(adjacent / hypotenuse) * 180 / Math.PI
+
   options { video: 'https://www.youtube.com/embed/32u4Pr0-XDk' }
 
   prompt

@@ -21,6 +21,7 @@ step CommonFactor
     attempt: polynomial
     require attempt != 0
       0 n'est un facteur d'aucun terme.
+
   greatest = expr.termsGcd()
 
   prompt

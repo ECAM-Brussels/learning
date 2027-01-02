@@ -12,6 +12,7 @@ export const starterStep = dedent /* step */ `
       variable: variable of expr
     inputs
       attempt: polynomial
+
     equal = attempt == expr
     factored = attempt.isFactored()
 

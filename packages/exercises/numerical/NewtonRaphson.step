@@ -8,9 +8,11 @@ step NewtonRaphson from PythonCode
   name numerical/NewtonRaphson
   skill numerical/newton-raphson
   data { expr: 'expr', x0: 'number', n: 'number', loop: v.optional(v.boolean(), true), prompt: v.optional(schemas.jsx) }
+
   f = expr.python()
   usesLoop = loop and n > 1
   writesEachIteration = not usesLoop
+
   math
   prompt
     if prompt

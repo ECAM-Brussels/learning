@@ -26,6 +26,7 @@ step AxisLength
       The two points of AxisLength are on a parallel to an axis
   inputs
     attempt: exact
+
   axis = findAxis(P, Q)
   coordinateP = coordinate(P, axis)
   coordinateQ = coordinate(Q, axis)

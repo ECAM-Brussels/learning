@@ -14,7 +14,9 @@ step DependenceFigure3D
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
+
   areDependent = vector.areDependent(x1, x2, x3)
+
   prompt
     <div class="flex justify-center">
       <ThreeVectors3D x1={x1} x2={x2} x3={x3} />
@@ -49,8 +51,10 @@ step DependenceThreeVectors
     attempt: choice
       dependent: Linearly dependent
       independent: Linearly independent
+
   areDependent = vector.areDependent(x1, x2, x3)
   det = matrix.fromColumns(x1, x2, x3).det()
+
   prompt
     Are the vectors
 
@@ -93,8 +97,10 @@ step CoplanarVectors
     attempt: choice
       coplanar: Coplanar
       notCoplanar: Not coplanar
+
   // Three vectors of ℝ³ are coplanar exactly when they are dependent.
   areCoplanar = vector.areDependent(x1, x2, x3)
+
   prompt
     Are the vectors
 
@@ -115,7 +121,9 @@ step CoplanarVectors
 /** The determinant with three vectors of ℝ³ as columns. */
 step Determinant
   data ThreeVectors
+
   det = matrix.fromColumns(x1, x2, x3).det()
+
   prompt
     Compute the determinant
     attempt $#det=$ [attempt]

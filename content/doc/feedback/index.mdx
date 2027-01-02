@@ -28,6 +28,7 @@ data
   a: exact = $0$
 inputs
   attempt: exact
+
 derivative = f.diff()
 expected = derivative.subs({ x: a })
 
