@@ -137,7 +137,7 @@ function computeReal(x: BoxedExpression, values: Record<string, number>): number
 
 /** Whether two expressions clearly have different values once their variables are given numbers. */
 function differByNumbers(x: BoxedExpression, y: BoxedExpression): boolean {
-  const unknowns = [...new Set([...x.unknowns, ...y.unknowns])].sort()
+  const unknowns = [...new Set([...x.unknowns, ...y.unknowns])]
   if (unknowns.length > SAMPLES[0]!.length) return false
   return SAMPLES.some((sample) => {
     const values = Object.fromEntries(unknowns.map((name, i) => [name, sample[i]!]))
