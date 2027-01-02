@@ -4,6 +4,7 @@ import type { Context } from '.'
 import { hasInstructionOp, lineNode, node } from '.'
 import { encrypt } from '../../crypto'
 import { ce, parseValid } from '../input'
+import { writeResult } from '../local'
 import { isMathJsonFunction } from '../mathjson'
 import symapi from '../symapi'
 import { calculationSteps, expansionSteps } from '../written'
@@ -47,7 +48,11 @@ export function buildDisplay({ json, rawInput, display, evaluateLocally }: Conte
      * // In a page, `tex` does this for you:
      * {tex`(x^3)' = ${expr('x^3').diff()}`}
      */
-    latex: () => display?.() ?? evaluateLocally()?.latex ?? symapi.expr.latex({ expr: json }),
+    latex: () =>
+      display?.() ??
+      evaluateLocally()?.latex ??
+      writeResult(json) ??
+      symapi.expr.latex({ expr: json }),
     /**
      * The expression in Python, with NumPy for functions, as for `expect.matplotlib.plot`.
      * With `true`, operations still pending are carried out first, which may ask SymAPI: it is then a promise.

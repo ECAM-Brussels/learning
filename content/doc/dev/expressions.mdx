@@ -10,7 +10,12 @@ import { tex } from '@learning/core'
 Deux moteurs y répondent :
 **Compute Engine**, dans le navigateur, pour ce qu'il décide vite et sûrement,
 et **SymAPI**, un service FastAPI qui répond avec SymPy, pour le reste.
-L'étape ne sait pas lequel répond : une opération qui demande à SymAPI renvoie une promesse.
+L'étape ne sait pas lequel répond : une opération qui peut demander à SymAPI renvoie une promesse.
+
+`isEqual` essaie d'abord Compute Engine, sans requête :
+il répond « égal » quand l'égalité vaut pour toutes les valeurs,
+et « différent » entre deux nombres rationnels seulement.
+Tout le reste va à SymPy, comme $\ln(x^2)$ et $2\ln(x)$, qui ne sont égaux que pour $x > 0$.
 
 ## L'expression
 
@@ -27,6 +32,7 @@ Les questions sur l'écriture, comme `isFactored` ou `isSimplified`, en ont beso
 | `vector.ts`, `matrix.ts`, `set.ts` | vecteurs, matrices, ensembles                                  |
 | `input.ts`                         | ce que les autres lisent à leur chargement : `MathInput`, `ce` |
 | `expression/`                      | les opérations, par groupe                                     |
+| `local.ts`                         | ce que Compute Engine décide sans SymAPI                       |
 | `symapi.ts`                        | les appels à SymAPI, typés par `symapi.d.ts`                   |
 | `tex.tsx`                          | `tex`, qui écrit une expression ou une valeur en LaTeX         |
 
