@@ -2153,13 +2153,13 @@ describe('requests to SymAPI', () => {
     },
     {
       desc: 'isEqual asks equal with both expressions when Compute Engine is not sure',
-      promise: () => x2.isEqual('x + 1'),
-      requests: [{ path: '/expr/equal', body: { expr1: x2.json, expr2: expr('x + 1').json } }],
+      promise: () => expr('\\sqrt{x^2}').isEqual('x'),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
       desc: 'isEqual awaits a promised expression first',
-      promise: () => x2.isEqual(Promise.resolve('x + 1')),
-      requests: [{ path: '/expr/equal', body: { expr1: x2.json, expr2: expr('x + 1').json } }],
+      promise: () => expr('\\sqrt{x^2}').isEqual(Promise.resolve('x')),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
       desc: 'checkRoot decides a number without asking SymAPI',
@@ -2314,8 +2314,8 @@ describe('requests to SymAPI', () => {
     },
     {
       desc: 'vector isEqual asks equal only for the components Compute Engine is not sure of',
-      promise: () => vector([1, 'x']).isEqual([1, 'y']),
-      requests: [{ path: '/expr/equal', body: { expr1: 'x', expr2: 'y' } }],
+      promise: () => vector([1, '\\sqrt{x^2}']).isEqual([1, 'x']),
+      requests: [{ path: '/expr/equal', body: { expr1: expr('\\sqrt{x^2}').json, expr2: 'x' } }],
     },
     {
       desc: 'vector isEqual does not ask when dimensions differ',

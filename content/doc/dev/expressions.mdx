@@ -14,7 +14,7 @@ L'étape ne sait pas lequel répond : une opération qui peut demander à SymAP
 
 `isEqual` essaie d'abord Compute Engine, sans requête :
 il répond « égal » quand l'égalité vaut pour toutes les valeurs,
-et « différent » entre deux nombres rationnels seulement.
+et « différent » quand les valeurs diffèrent nettement pour quelques nombres positifs.
 Tout le reste va à SymPy, comme $\ln(x^2)$ et $2\ln(x)$, qui ne sont égaux que pour $x > 0$.
 
 ## L'expression

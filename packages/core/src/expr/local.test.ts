@@ -39,13 +39,31 @@ describe('what holds only for some values is left to SymAPI', () => {
   })
 })
 
-test('a wrong answer with a variable is left to SymAPI rather than refused', () => {
-  expect(compare('x^2 + 1', 'x^2')).toBeUndefined()
+describe('a wrong answer is recognised in the browser, from its values', () => {
+  test.each([
+    ['x^2 + 1', 'x^2'],
+    ['2\\cos(2x)', '-2\\cos(2x)'],
+    ['\\ln(x + y)', '\\ln(x) + \\ln(y)'],
+    ['\\sqrt{x^2 + 1}', 'x + 1'],
+    ['\\sqrt{2}', '1.414'],
+  ])('%s is not %s', (a, b) => {
+    expect(compare(a, b)).toBe(false)
+  })
+})
+
+test('a decimal too close to tell is left to SymAPI', () => {
+  expect(compare('\\sqrt{2}', '1.41421356')).toBeUndefined()
 })
 
 test('what has no value, or no end, is left to SymAPI', () => {
   expect(compare('\\frac{1}{0}', '\\frac{2}{0}')).toBeUndefined()
   expect(compare('\\infty', '\\infty')).toBeUndefined()
+})
+
+test('a right answer with the root of a negative number is not refused', () => {
+  const [a, b] = ['\\frac{1}{\\sqrt{x - 9}}', '\\frac{\\sqrt{x - 9}}{x - 9}']
+  expect(compare(a, b)).not.toBe(false)
+  expect(compare('\\frac{1}{\\sqrt{-2}}', '\\frac{\\sqrt{-2}}{-2}')).not.toBe(false)
 })
 
 test('a long computation is left to SymAPI, so that the page does not freeze', () => {

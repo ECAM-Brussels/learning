@@ -1,4 +1,8 @@
-import type { MathJsonExpression } from '@cortex-js/compute-engine'
+import {
+  type Expression as BoxedExpression,
+  isFunction,
+  type MathJsonExpression,
+} from '@cortex-js/compute-engine'
 import { ce } from './input'
 import { isMathJsonFunction } from './mathjson'
 
@@ -113,6 +117,36 @@ const hasLargePower = (json: MathJsonExpression): boolean =>
   ((json[0] === 'Power' && typeof json[2] === 'number' && Math.abs(json[2]) > MAX_EXPONENT) ||
     json.slice(1).some(hasLargePower))
 
+/** Positive, so that the conventions on negative numbers, such as the cube root of -8, don't matter. */
+const SAMPLES = [
+  [0.7312, 1.3729, 1.9171, 0.4137, 2.3019],
+  [1.3141, 0.5713, 0.6967, 2.1173, 0.8311],
+  [2.1713, 1.7189, 0.3253, 1.1317, 0.5923],
+]
+/** Far above the errors of rounding, so that a close decimal is left to SymAPI. */
+const CLEAR_DIFFERENCE = 1e-6
+
+/** The value of an expression for given numbers, or `undefined` unless each of its parts is a real number. */
+function computeReal(x: BoxedExpression, values: Record<string, number>): number | undefined {
+  // Compute Engine is wrong on some roots of negative numbers, such as sqrt(-2) / -2, even in a real result.
+  if (isFunction(x) && x.ops.some((part) => computeReal(part, values) === undefined))
+    return undefined
+  const { re, im } = x.subs(values).N()
+  return Number.isFinite(re) && im === 0 ? re : undefined
+}
+
+/** Whether two expressions clearly have different values once their variables are given numbers. */
+function differByNumbers(x: BoxedExpression, y: BoxedExpression): boolean {
+  const unknowns = [...new Set([...x.unknowns, ...y.unknowns])].sort()
+  if (unknowns.length > SAMPLES[0]!.length) return false
+  return SAMPLES.some((sample) => {
+    const values = Object.fromEntries(unknowns.map((name, i) => [name, sample[i]!]))
+    const [a, b] = [computeReal(x, values), computeReal(y, values)]
+    if (a === undefined || b === undefined) return false
+    return Math.abs(a - b) > CLEAR_DIFFERENCE * Math.max(1, Math.abs(a), Math.abs(b))
+  })
+}
+
 /** What Compute Engine finds in the time it is given, or `undefined`. */
 function decide<T>(compute: () => T | undefined): T | undefined {
   const { timeLimit } = ce
@@ -128,10 +162,11 @@ function decide<T>(compute: () => T | undefined): T | undefined {
 
 /**
  * Whether two expressions are equal, when Compute Engine is sure:
- * `true` for an identity that holds for every value, `false` only between two fractions or decimals.
+ * `true` for an identity that holds for every value, `false` when their values differ for some positive numbers.
  *
  * @example
  * areEqual(expr('(x + 1)^2').json, expr('x^2 + 2x + 1').json) // true
+ * areEqual(expr('x^2 + 1').json, expr('x^2').json) // false
  * areEqual(expr('\\ln(x^2)').json, expr('2\\ln(x)').json) // undefined, as it is false for a negative x
  */
 export function areEqual(a: MathJsonExpression, b: MathJsonExpression): boolean | undefined {
@@ -147,6 +182,7 @@ export function areEqual(a: MathJsonExpression, b: MathJsonExpression): boolean 
       if (values.every((value) => value.isRational === true)) return values[0].isSame(values[1])
     }
     if (x.isSame(y)) return true
+    if (differByNumbers(x, y)) return false
     if (hasPartial(first) || hasPartial(second)) return undefined
     return x.isEqual(y) === true ? true : undefined
   })
